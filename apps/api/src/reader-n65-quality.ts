@@ -28,6 +28,10 @@ const signThemes:Record<Lang,string[]>={
  uk:['швидко брати ініціативу','зберігати звичний ритм','обговорювати різні варіанти','шукати відчуття безпеки','виражати себе творчо','перевіряти деталі','домовлятися з іншими','працювати з непростими змінами','шукати сенс і нові можливості','планувати послідовні кроки','мислити самостійно','спиратися на уяву й співчуття'],
  en:['take initiative quickly','keep a familiar rhythm','talk through different options','seek a sense of security','express yourself creatively','check the details','find agreement with others','work through difficult changes','seek meaning and new options','plan sequential steps','think independently','draw on imagination and empathy']
 };
+const actions:Record<Lang,string[]>={
+ uk:['Зробіть один невеликий пробний крок, перш ніж братися за всю справу.','Відведіть час на повторення однієї звичної дії без поспіху.','Перед рішенням запишіть два варіанти й обговоріть їх.','Назвіть одну умову, яка дала б вам більше відчуття безпеки.','Спробуйте виразити свою ідею на конкретному прикладі.','Перевірте одну важливу деталь, перш ніж робити висновок.','Сформулюйте одну домовленість, прийнятну для обох сторін.','Розділіть складну зміну на один посильний крок.','Запишіть, заради чого варто продовжувати саме цю справу.','Виберіть наступний крок і визначте строк його виконання.','Порівняйте власне рішення з поширеною думкою.','Спробуйте спершу описати ситуацію словами іншої людини.'],
+ en:['Take one small trial step before committing to the whole task.','Set aside time to repeat one familiar action without rushing.','Write down two options and discuss them before deciding.','Name one condition that would help you feel more secure.','Try expressing your idea through a concrete example.','Check one important detail before drawing a conclusion.','State one agreement that works for both people.','Break a difficult change into one manageable step.','Write down why this particular task is worth continuing.','Choose the next step and give it a deadline.','Compare your own decision with the prevailing opinion.','Try describing the situation from the other person’s point of view.']
+};
 const roles:Record<Planet,Record<Lang,string>>={
  Sun:{uk:'у питаннях відповідальності',en:'when taking responsibility'},Moon:{uk:'в емоційних реакціях',en:'in emotional reactions'},
  Mars:{uk:'у способі діяти',en:'when taking action'},Mercury:{uk:'у навчанні та спілкуванні',en:'when learning and communicating'},
@@ -44,12 +48,12 @@ export function n65D60Note(chart:CalculatedChart,lang:Lang):string|undefined{
  const a=signThemes[lang][factor.d1Sign-1],b=signThemes[lang][factor.d60Sign-1];
  if(!a||!b)return;
  return lang==='uk'?
-  'Умовне уточнення за точно введеним часом (D60): '+(a===b?
-   'у двох розрахованих картах повторюється тема '+role+'. Поспостерігайте, коли вам допомагає звичка '+a+'.':
-   'основна й додаткова карти дають різні відтінки '+role+': прагнення '+a+' та потребу '+b+'. Поспостерігайте, який підхід допомагає вам у різних ситуаціях.'):
-  'Conditional note for the entered birth time (D60): '+(a===b?
-   'both calculated charts repeat a theme '+role+'. Notice when it helps you to '+a+'.':
-   'the main and additional charts suggest different nuances '+role+': wanting to '+a+' and needing to '+b+'. Notice which approach helps in different situations.');
+  'Локальне умовне уточнення (D60): '+(a===b?
+   'обидва розраховані знаки вказують на можливу схильність '+a+' '+role+'. ':
+   'за точного часу '+role+' можуть поєднуватися прагнення '+a+' та потреба '+b+'. ')+actions.uk[factor.d60Sign-1]:
+  'Local conditional note (D60): '+(a===b?
+   'both calculated signs suggest a possible tendency to '+a+' '+role+'. ':
+   'if the birth time is accurate, wanting to '+a+' may coexist with needing to '+b+' '+role+'. ')+actions.en[factor.d60Sign-1];
 }
 export function buildN65LocalQuality(chart:CalculatedChart,lang:Lang,allowD60:boolean):N65LocalQuality|undefined{
  const verified=verifiedVargaSource(chart);if(!verified)return;
@@ -98,6 +102,9 @@ export function n65LiteralIssue(text:string,local:N65LocalQuality):string|null{
     if(p&&h>=1&&h<=12&&p.house!==h)return 'semantic_house_mismatch';
    }
    const p=local.positions[d]?.[n];if(!p)continue;
+   const exalted=new RegExp(planet+'\\s+(?:is\\s+exalted|(?:в|у)\\s+екзальтації)|(?:екзальтація\\s+'+planet+'\\s+(?:у|в)|exaltation\\s+of\\s+'+planet+'\\s+in)','iu');
+   const fallen=new RegExp(planet+'\\s+(?:is\\s+debilitated|(?:в|у)\\s+падінні)|(?:падіння\\s+'+planet+'\\s+(?:у|в)|debilitation\\s+of\\s+'+planet+'\\s+in)','iu');
+   if(exalted.test(s)&&p.dignity!=='exalted'||fallen.test(s)&&p.dignity!=='debilitated')return 'semantic_dignity_mismatch';
    for(let i=0;i<12;i++){
     const ukSign=SIGN_IN[i].uk.replace(/^(?:у|в) /u,'');
     const enSign=SIGN_NAME[i].en;
