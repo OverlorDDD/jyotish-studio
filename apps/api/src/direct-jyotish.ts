@@ -451,6 +451,9 @@ export async function generateDirectJyotish(
      reason=response.status===429?'rate_limited':response.status===401||response.status===403?'provider_rejected':
       response.status>=500?'provider_unavailable':'invalid_response';
      diagnostic(provider,'http',reason,response.status);
+     if(n65&&provider==='gemini'&&response.status===503&&attempt===0&&index===order.length-1&&deadline-Date.now()>45000){
+      correctiveReason='provider_unavailable';diagnostic(provider,'validation','n65_transient_503_retry');continue;
+     }
      redact(reason,provider);break;
     }
     if(n6&&provider==='groq'&&!repair)admittedFullPayload=providerPayload;
@@ -474,7 +477,7 @@ export async function generateDirectJyotish(
      const checked=choice?.finish_reason==='length'?{reader:null,reason:'token_limit',chapter:undefined}:merged===null?{reader:null,reason:'repair_shape',chapter:undefined}:inspectN6Response(merged,opts.reader10,n6,false,provider==='groq');
      const reader10=checked.reader;
      if(!reader10){reason='invalid_response';const code='n6_'+checked.reason;diagnostic(provider,'validation',code+(checked.chapter?'_'+checked.chapter:''));
-      if(n65&&merged!==null&&choice?.finish_reason==='stop'&&checked.reason.startsWith('semantic_')){
+      if(n65&&merged!==null&&choice?.finish_reason==='stop'&&(checked.reason.startsWith('semantic_')||checked.chapter==='timing'&&checked.reason==='thin_chapter')){
        const safe=recoverN65SemanticChapter(merged,opts.reader10,n6,provider==='groq');
        if(safe){semanticRecovery={id:safe.id,result:{provider,model:parsed?.model||model,reader10:safe.reader,text:safe.reader.chapters.map(c=>[c.lead,...c.paragraphs].join('\n')).join('\n\n')}};
         diagnostic(provider,'validation','n65_local_recovery_ready_'+safe.id);}
