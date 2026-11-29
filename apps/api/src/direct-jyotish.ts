@@ -1,4 +1,5 @@
-import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
+import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,n65ProviderBrief,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
+import {N65_PROMPT} from './reader-n65-quality.ts';
 import type {Reader10Report} from './reader10.ts';
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import {classicalLordshipTable,yogakarakasForLagna} from './reader-classical.ts';
@@ -273,6 +274,7 @@ export async function generateDirectJyotish(
  const order=opts.order??productionDirectAiOrder().filter(provider=>
   provider!=='openrouter'||process.env.GALAXIORA_NATAL_OPENROUTER_DISABLED!=='1');
  const n6=opts.reader10?buildN6Brief(opts.reader10,chart,asOf):null;
+ const n65=Boolean(n6?.chapters.some(c=>c.localQuality));
  const priority=n6?null:planConsultationQuality(chart,asOf);
  const hasVerifiedVargas=Boolean(verifiedVargaSource(chart));
  const facts=n6?'':compactJyotishFacts(chart,asOf)+'\n\n'+compactQualityBrief(priority!);
@@ -360,14 +362,15 @@ export async function generateDirectJyotish(
        '\nCORRECTION: The previous draft omitted the required source-bound N4 comparison. Cite exactly two different additional verified D-codes appearing in the provided facts and connect them to D1; do not invent placements.':'')+
       (correctiveReason==='missing_d9_d10_analysis'?
        '\nCORRECTION: The previous version omitted real D9 and/or D10 interpretation. In the relationship section, interpret one VERIFIED D9 graha, its sign and house from the facts. In the career section, interpret one VERIFIED D10 graha, its sign and house. Do not merely list D9 and D10 codes or invent placements. Retain the two additional verified N4 divisions and end in a complete sentence.':'');
-    const providerBrief=n6&&provider==='groq'&&groqBrief?(repair?{...groqBrief,chapters:groqBrief.chapters.filter(c=>repair!.ids.some(id=>id===c.id))}:groqBrief):repair?.brief??n6;
+    const originalProviderBrief=n6&&provider==='groq'&&groqBrief?(repair?{...groqBrief,chapters:groqBrief.chapters.filter(c=>repair!.ids.some(id=>id===c.id))}:groqBrief):repair?.brief??n6;
+    const providerBrief=n65&&originalProviderBrief?n65ProviderBrief(originalProviderBrief):originalProviderBrief;
     // Reuse explicit source-bound citation packets to reduce missed IDs in Gemini.
     // Only Groq's repair path prunes optional facts for its smaller token budget.
     const packed=n6&&(provider==='groq'||provider==='gemini')?packGroqN6(providerBrief??n6,provider==='groq'&&Boolean(repair)):null;
     const supplied=packed?.brief??providerBrief;
     const providerPayload=n6?(provider==='groq'?groqN6Payload(supplied!):n6ProviderPayload(supplied!,false)):backup?backupFacts:facts;
     const contract=supplied?n6OutputContract(supplied):'';
-    const n6Instruction=n6?(provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
+    const n6Instruction=n6?(n65?N65_PROMPT:provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
       +(repair?'\n'+(repairAll?'Regenerate the complete consultation.':'Return only replacement chapters.')+' Correct: '+repair.issues.join(', ')+'. Use ordinary words without digits in prose; keep all IDs in evidenceIds.':correctiveReason?'\nPrevious response failed '+correctiveReason+'. Produce the complete valid JSON.':'')
       +'\n'+contract:'';
     if(n6&&provider==='groq'&&attempt>0&&groqRemainingTokens!==null){
