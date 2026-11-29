@@ -22,7 +22,7 @@ export function buildN6Reader(chart:CalculatedChart,lang:Lang,asOf:string,exactT
  return {...base,chapters:chapters.map(c=>{
   const display=c.details&&analysis?buildN64Presentation(chart,lang,c,analysis,asOf):undefined;
   if(insights&&c.details){
-   const keep=(t:string)=>!/^D60\s*[:(]/u.test(t);
+   const keep=(t:string)=>!/^D60\b/u.test(t);
    const paragraphs=c.details.paragraphs.filter(keep);
    const rows=display?renderN64Presentation(display).filter(keep):paragraphs;
    if(c.id==='path'&&insights.d60){const full=d60TechnicalRows(insights.d60,lang);paragraphs.push(...full);rows.push(...full);}
@@ -204,7 +204,7 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
   let compact=spec.presentation&&details?{...details,compact:renderN64Presentation(spec.presentation,all)}:details;
   if(spec.insight){
    const baseRows=original.details?.compact||original.details?.paragraphs||[];
-   const selected=(compact?.compact||compact?.paragraphs||[]).filter(t=>!/^D60\s*[:(]/u.test(t));
+   const selected=(compact?.compact||compact?.paragraphs||[]).filter(t=>!/^D60\b/u.test(t));
    const rows=[...new Set([...baseRows,...selected,...spec.insight.display])];
    compact={paragraphs:[...new Set([...(details?.paragraphs||[]),...spec.insight.display])],basis:original.details?.basis||(reader.language==='uk'?'Основа: перевірені розрахунки.':'Basis: verified calculations.'),links:original.details?.links||[],compact:rows};
   }
@@ -320,6 +320,8 @@ export function n65ProviderBrief(brief:N6Brief):N6Brief{
 export function n6OutputContract(brief:N6Brief):string{
  const ids=brief.chapters.map(c=>c.id);
  const d60=brief.chapters.some(c=>c.id==='path'&&c.evidence.some(e=>e.id==='path.v60'));
+ const insight=n66Enabled()&&brief.chapters.some(c=>c.evidence.some(e=>e.text.includes('Personal Insight: ')));
+ if(insight)return 'Return exactly '+ids.length+' chapter objects in this order: '+ids.join(', ')+'. Use each required ID in evidenceIds. A core packet contains supporting facts and a Personal Insight; explain the selected actual relationship, not every supporting placement. Keep technical labels, dates and D60 names out of prose. No other chapters.';
  return 'Return exactly '+ids.length+' chapter objects in this order: '+ids.join(', ')+'. No other chapters. For each chapter use every ID in its required array in the evidenceIds arrays of the paragraphs that actually discuss those facts. An ID ending .core represents a supplied bundle: discuss its constituent facts and cite the bundle. Never write evidence IDs or their labels in lead or paragraph text. Do not copy dates, degrees, percentages or money amounts into prose. '+(d60?'Only path may discuss the supplied conditional D60 sign comparison; omit it from every other chapter.':'Do not mention D60 or its traditional names in any chapter.');
 }
 export const N6_REPAIR_PROMPT='Return ONLY JSON {"chapters":[{"id":"requested chapter id","lead":"A complete sentence.","paragraphs":[{"text":"A complete paragraph.","evidenceIds":["provided evidence id"]}]}]}. Return only the requested chapters in the supplied order. Use their required evidence IDs, minimum words and paragraph counts. Do not invent or recalculate facts. Write original analysis from verified facts. Explain competing factors, dignity contrasts and direct vs indirect relationships; give a concrete everyday implication. If path is requested and its supplied facts include D60, a distinct contrast may be stated conditionally in path only; otherwise omit D60 entirely. Hora category alone does not establish savings ability; and do not promise wealth, marriage, career success or other outcomes, and retain the distinct long and short current periods if timing is requested. Use three concise paragraphs and 85–110 words for rich timing. Other chapters use two or three paragraphs. Use ordinary prose: no digits at all in lead or text, no chart labels or evidence citations in prose, no dates, links, Markdown, HTML or unsupported planets. Describe a chart factor by its life theme rather than writing its technical label. Put the exact evidence IDs only in evidenceIds arrays. Never copy their labels or technical notation into prose. End all prose with punctuation. No guaranteed events, fabricated biography, medical or investment directives. Do not return other chapters.';
