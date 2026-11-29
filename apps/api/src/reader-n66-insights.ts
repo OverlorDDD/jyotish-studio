@@ -24,7 +24,6 @@ const strong=(d:Dignity)=>d==='own'||d==='exalted';
 const contrast=(a:Dignity,b:Dignity)=>strong(a)&&b==='debilitated'||a==='debilitated'&&strong(b);
 const signs=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
 const H=['personal choices','income and retained resources','initiative, skills and communication','home and family security','creative work and learning','service, routine and problem solving','partnership and agreements','shared resources and difficult changes','education, values and mentors','career and responsibility','networks and gains','privacy, recovery and expenditure'];
-const UK_H=['особисті рішення','доходи й накопичені ресурси','ініціатива, навички та спілкування','дім і сімейна стабільність','творчість і навчання','щоденна праця й розв’язання проблем','партнерство й домовленості','спільні ресурси та зміни','освіта, цінності й наставники','кар’єра й відповідальність','зв’язки й надходження','особистий простір, відновлення та витрати'];
 const THEMES:Record<Planet,string>={Sun:'responsibility and recognition',Moon:'emotional needs and security',Mars:'initiative and handling conflict',Mercury:'learning and communication',Jupiter:'judgment and guidance',Venus:'cooperation and aesthetic choices',Saturn:'structure and long-term obligations',Rahu:'unfamiliar ambitions',Ketu:'distance and selective involvement'};
 const SPECS:Record<Area,{houses:number[];natural:Planet;divisions:number[];question:string}>={
  self:{houses:[1],natural:'Moon',divisions:[27,9],question:'Describe a recognizable behavior, what energizes or drains the person, and how to work with that tendency.'},
@@ -63,7 +62,7 @@ function localized(p:Pos,lang:Lang){const d=p.dignity==='neutral'?'':lang==='uk'
 export function d60TechnicalRows(d:N66D60,lang:Lang):string[]{
  const uk=lang==='uk';
  return ['D60 ('+(uk?'за введеним точним часом':'for the entered exact time')+'): '+(uk?'Асцендент — ':'Ascendant — ')+SIGN_NAME[d.lagna-1][lang]+'. '+(uk?'Це карта для введеного моменту, а не незалежна перевірка часу народження.':'Chart for the entered moment, not independent birth-time verification.'),
- ...d.planets.map(p=>localized(p,lang)+(uk?'; управління: ': '; rules: ')+Array.from({length:12},(_,i)=>i+1).filter(h=>lord(d.lagna,h)===p.name).join('/')+(uk?'; аспекти: ': '; aspects: ')+(aspectedHouses(p.name,p.house).join('/')||'—'))];
+ ...d.planets.map(p=>'D60: '+localized(p,lang)+(uk?'; управління: ': '; rules: ')+Array.from({length:12},(_,i)=>i+1).filter(h=>lord(d.lagna,h)===p.name).join('/')+(uk?'; аспекти: ': '; aspects: ')+(aspectedHouses(p.name,p.house).join('/')||'—'))];
 }
 /** Select the strongest relevant contrast among all eligible ordinary positions;
  * topic rulers remain primary, no independent-votes or event-score arithmetic. */
@@ -76,6 +75,7 @@ export function buildN66Insights(chart:CalculatedChart,lang:Lang,asOf:string|und
  for(const [id,spec] of Object.entries(SPECS) as [Area,typeof SPECS[Area]][]){
   const timeNames=id==='timing'&&major&&minor?[major.lord,minor.lord].filter((n):n is Planet=>PLANETS.includes(n as Planet)):[];
   const roles=id==='timing'?timeNames:spec.houses.map(h=>lord(f.lagna.sign,h));
+  if(id==='timing'&&timeNames.length!==2){byArea[id]={id:id+'.insight',text:'No verified current pair; explain that the period cannot be interpreted for this date, without inventing a cycle or predicting outcomes.',display:[],d60:false};continue;}
   const primary=roles[0]||spec.natural;
   const natal=f.planets[primary],secondary=roles[1]||spec.natural;
   const display:string[]=[];
@@ -107,10 +107,11 @@ export function buildN66Insights(chart:CalculatedChart,lang:Lang,asOf:string|und
    const areaHouse=spec.houses[0]||1;
    const p=d60.planets.find(p=>p.name===primary)!;
    const fineLord=d60.planets.find(p=>p.name===lord(d60.lagna,areaHouse))!;
-   const candidates=d60.planets.filter(q=>q.name!=='Rahu'&&q.name!=='Ketu').map(q=>({q,score:(q.name===primary?7:roles.includes(q.name)?5:0)+(q.name===fineLord.name?4:0)+(contrast(f.planets[q.name].dignity,q.dignity)?9:0)+(q.house===areaHouse?3:0)})).sort((a,b)=>b.score-a.score||PLANETS.indexOf(a.q.name)-PLANETS.indexOf(b.q.name));
+   const candidates=d60.planets.filter(q=>q.name!=='Rahu'&&q.name!=='Ketu'&&(roles.includes(q.name)||q.name===fineLord.name||q.name===spec.natural||q.house===areaHouse)).map(q=>({q,score:(q.name===primary?7:roles.includes(q.name)?5:0)+(q.name===fineLord.name?4:0)+(contrast(f.planets[q.name].dignity,q.dignity)?9:0)+(q.house===areaHouse?3:0)})).sort((a,b)=>b.score-a.score||PLANETS.indexOf(a.q.name)-PLANETS.indexOf(b.q.name));
    const notable=candidates[0]?.q;
-   const chosen=[...new Map([p,fineLord,...(notable?[notable]:[])].map(q=>[q.name,q])).values()];
-   fragments.push('D60 nominal: lagna '+signs[d60.lagna-1]+'; '+chosen.map(q=>compact(q)+' vs D1 H'+f.planets[q.name].house+' '+f.planets[q.name].dignity).join('; ')+'. Use as a subtle modifier of this topic, never a prediction or independent confirmation.');
+   const extra=id==='timing'?d60.planets.filter(q=>timeNames.includes(q.name)):notable?[notable]:[];
+   const chosen=[...new Map([p,fineLord,...extra].map(q=>[q.name,q])).values()];
+   fragments.push('D60 nominal: lagna '+signs[d60.lagna-1]+'; '+chosen.map(q=>compact(q)+' vs D1 '+compact(f.planets[q.name])).join('; ')+'. Use as a subtle modifier of this topic, never a prediction or independent confirmation.');
    display.push('D60: '+(uk?'Асцендент ':'Ascendant ')+SIGN_NAME[d60.lagna-1][lang]+'; '+chosen.map(q=>localized(q,lang)).join('; ')+'.');
    usesD60=true;
   }
