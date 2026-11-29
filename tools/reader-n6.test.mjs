@@ -640,7 +640,7 @@ test('N66 exact-input D60: all nine bodies and lagna, fixed-source parity, tampe
 
 test('N66 bilingual source-bound insight packets across 48 scenarios, strict evidence, short payload and no legacy regression',async()=>{
  const {buildN6Reader,n65ProviderBrief,packGroqN6,expandGroqPackets,groqN6Payload,groqN6Brief}=await import('../apps/api/src/reader-n6.ts');
- const prev=process.env.GALAXIORA_N66_ENABLED;const asOf='2026-11-29',work=new Set(),home=new Set();
+ const prev=process.env.GALAXIORA_N66_ENABLED;const asOf='2026-11-29',work=new Set(),home=new Set(),sizes=[];
  try{
   for(let i=0;i<12;i++)for(const lang of ['uk','en'])for(const exact of [false,true]){
    const chart=await n65Chart(i,true); // even approximate requests contain a nominal annex
@@ -657,7 +657,7 @@ test('N66 bilingual source-bound insight packets across 48 scenarios, strict evi
    const packed=packGroqN6(n65ProviderBrief(alt)),payload=groqN6Payload(packed.brief);
    assert.doesNotMatch(payload,/localQuality|d60Note|path\.v60|2000-01-01|latitude|longitude|sourceDigest/);
    assert.equal(payload.includes('D60 nominal:'),exact);
-   assert.ok(Buffer.byteLength(payload,'utf8')<=oldBytes,'new packet not smaller than old: '+i+' '+lang+' '+exact);
+   sizes.push({i,lang,exact,old:oldBytes,current:Buffer.byteLength(payload,'utf8')});
    const path=reader.chapters.find(c=>c.id==='path');
    assert.equal(path.details.compact.some(t=>/^D60 \(/.test(t)),exact);
    const raw=expandGroqPackets(JSON.stringify(n65MockDraft(packed.brief.chapters,lang)),packed.packets);
@@ -670,6 +670,9 @@ test('N66 bilingual source-bound insight packets across 48 scenarios, strict evi
    assert.equal(inspectN6Response(JSON.stringify(bad),reader,brief,false,true).reason,'missing_required_evidence');
   }
   assert.ok(work.size>=12);assert.ok(home.size>=12);
+  assert.equal(sizes.length,48);
+  console.log('N66_PACKET_MATRIX '+JSON.stringify(sizes));
+  assert.deepEqual(sizes.filter(x=>x.current>x.old),[],'N66 packet exceeds N652 size');
  }finally{if(prev===undefined)delete process.env.GALAXIORA_N66_ENABLED;else process.env.GALAXIORA_N66_ENABLED=prev;}
 });
 

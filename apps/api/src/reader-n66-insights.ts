@@ -77,7 +77,7 @@ export function buildN66Insights(chart:CalculatedChart,lang:Lang,asOf:string|und
   const roles=id==='timing'?timeNames:spec.houses.map(h=>lord(f.lagna.sign,h));
   if(id==='timing'&&timeNames.length!==2){byArea[id]={id:id+'.insight',text:'Personal Insight: No verified current pair; explain that the period cannot be interpreted for this date, without inventing a cycle or predicting outcomes.',display:[],d60:false};continue;}
   const primary=roles[0]||spec.natural;
-  const natal=f.planets[primary],secondary=roles[1]||spec.natural;
+  const natal=f.planets[primary];
   const display:string[]=[];
   const roleFacts=[...new Set(roles)].map(n=>{const p=f.planets[n];return compact(p)+' rules '+(p.rules.join('/')||'none');});
   const relevant=PLANETS.filter(n=>n!=='Rahu'&&n!=='Ketu').flatMap(n=>spec.divisions.flatMap(div=>{
@@ -91,15 +91,15 @@ export function buildN66Insights(chart:CalculatedChart,lang:Lang,asOf:string|und
   const other=relevant.find(x=>x.div!==best?.div&&x.p.name!==best?.p.name);
   const aspects=PLANETS.filter(n=>n!==primary&&aspectedHouses(n,f.planets[n].house).includes(natal.house)).slice(0,2);
   const examples=id==='work'?WORK_EXAMPLES:id==='money'?MONEY_EXAMPLES:id==='home'?HOME_EXAMPLES:id==='love'?LOVE_EXAMPLES:H;
-  const fragments:string[]=[spec.question];
+  const fragments:string[]=[id==='work'?'Describe suitable types of tasks, conditions and learning.':id==='love'?'Explain closeness and disagreement.':id==='home'?'Explain security and competing needs.':id==='path'?'Explain values and practice.':id==='timing'?'Explain both cycles and their link.':id==='summary'?'Connect the main tension.':id==='self'?'Describe recognizable behavior.':'Explain money habits.'];
   if(id==='timing'&&!timeNames.length)fragments.push('No verified period pair; do not invent timing.');
-  else fragments.push((id==='timing'?'Long then short rulers: ':'D1 topic rulers: ')+roleFacts.join('; ')+'. Main link: '+THEMES[primary]+' in '+H[natal.house-1]+'. Possible everyday setting: '+examples[natal.house-1]+'.');
-  if(id==='self'){fragments.push('Moon '+compact(f.planets.Moon)+'; actual influences '+(f.aspectsOnMoon.map(p=>p.name).join('/')||'none')+'.');}
-  if(id==='money'&&roles.length===3)fragments.push('Savings / earnings / expenses in that order. Earnings setting: '+MONEY_EXAMPLES[f.planets[roles[1]].house-1]+'; expense context: '+H[f.planets[roles[2]].house-1]+'.');
-  if(aspects.length&&!(id==='timing'&&!timeNames.length))fragments.push('D1 influences on primary house: '+aspects.map(n=>n+' ('+THEMES[n]+')').join('; ')+'.');
+  else fragments.push((id==='timing'?'Long then short D1 rulers: ':'D1 topic rulers: ')+roleFacts.join('; ')+'. '+THEMES[primary]+'; e.g. '+examples[natal.house-1]+'.');
+  if(id==='self'){fragments.push(compact(f.planets.Moon)+'; aspects from '+(f.aspectsOnMoon.map(p=>p.name).join('/')||'none')+'.');}
+  if(id==='money'&&roles.length===3)fragments.push('Savings / earnings / expenses in order. Earnings: '+MONEY_EXAMPLES[f.planets[roles[1]].house-1]+'; expenses: '+H[f.planets[roles[2]].house-1]+'.');
+  if(aspects.length&&!(id==='timing'&&!timeNames.length))fragments.push('D1 aspects on primary ruler: '+aspects.join('/')+'.');
   if(best&&!(id==='timing'&&!timeNames.length)){
    const selected=[best,...(other?[other]:[])];
-   fragments.push('Thematic comparison: '+selected.map(x=>'D1 '+compact(x.a)+' vs D'+x.div+' '+compact(x.p)+(x.flip?' [dignity contrast]':'')).join('; ')+'. Explain at least the first comparison in everyday words, not as a label.');
+   fragments.push('Compare '+selected.map(x=>compact(x.a)+' (D1) vs D'+x.div+' '+compact(x.p)).join('; ')+'.');
    for(const x of selected)display.push('D1: '+localized(x.a,lang)+' → D'+x.div+': '+localized(x.p,lang)+(x.flip?(uk?' (контраст знакових гідностей)':' (dignity contrast)'):''));
   }
   let usesD60=false;
@@ -111,12 +111,11 @@ export function buildN66Insights(chart:CalculatedChart,lang:Lang,asOf:string|und
    const notable=candidates[0]?.q;
    const extra=id==='timing'?d60.planets.filter(q=>timeNames.includes(q.name)):notable?[notable]:[];
    const chosen=[...new Map([p,fineLord,...extra].map(q=>[q.name,q])).values()];
-   fragments.push('D60 nominal: lagna '+signs[d60.lagna-1]+'; '+chosen.map(q=>compact(q)+' vs D1 '+compact(f.planets[q.name])).join('; ')+'. Use as a subtle modifier of this topic, never a prediction or independent confirmation.');
+   fragments.push('D60 nominal: lagna '+signs[d60.lagna-1]+'; '+chosen.map(q=>compact(q)+' vs D1 H'+f.planets[q.name].house+' '+f.planets[q.name].dignity).join('; ')+'.');
    display.push('D60: '+(uk?'Асцендент ':'Ascendant ')+SIGN_NAME[d60.lagna-1][lang]+'; '+chosen.map(q=>localized(q,lang)).join('; ')+'.');
    usesD60=true;
   }
-  const role=secondary===primary?'':'; '+THEMES[secondary];
-  fragments.push('Lead with a recognizable specific quality, not praise. Translate the link '+THEMES[primary]+role+' into a concrete situation and a low-risk practical choice. Distinguish possibilities from biography.');
+
   byArea[id]={id:id+'.insight',text:'Personal Insight: '+fragments.join(' '),display,d60:usesD60};
  }
  return {byArea,d60};

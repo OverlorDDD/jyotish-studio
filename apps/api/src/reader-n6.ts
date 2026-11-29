@@ -275,7 +275,8 @@ export function recoverN65SemanticChapter(raw:string,reader:Reader10Report,brief
  const uk=reader.language==='uk';
  const paragraphs=[...original.paragraphs];
  if(id==='path'&&spec.localQuality?.d60Note&&spec.evidence.some(e=>e.id==='path.v60'))paragraphs.push(spec.localQuality.d60Note);
- const local:Reader10Chapter={...original,lead:(uk?'Локальний Reader: ':'Local Reader: ')+original.lead,paragraphs};
+ const restoredDetails=spec.insight?{paragraphs:[...new Set([...(original.details?.paragraphs||[]),...spec.insight.display])],basis:original.details?.basis||(uk?'Основа: перевірені розрахунки.':'Basis: verified calculations.'),links:original.details?.links||[],compact:[...new Set([...(original.details?.compact||original.details?.paragraphs||[]),...spec.insight.display])]}:original.details;
+ const local:Reader10Chapter={...original,details:restoredDetails,lead:(uk?'Локальний Reader: ':'Local Reader: ')+original.lead,paragraphs};
  const chapters=[...accepted.reader.chapters];chapters.splice(i,0,local);
  return {reader:{...reader,chapters},id};
 }
@@ -340,7 +341,9 @@ export function mergeN6Repair(raw:string,repair:N6Repair):string|null{
 export function n65ProviderBrief(brief:N6Brief):N6Brief{
  if(n66Enabled()&&brief.chapters.some(c=>c.evidence.some(e=>e.id===c.id+'.insight'))){
   const keep=new Set(brief.chapters.flatMap(c=>c.required));
-  return {...brief,context:brief.context.filter(e=>keep.has(e.id)),chapters:brief.chapters.map(c=>({...c,evidence:c.evidence.filter(e=>e.id!=='path.v60'&&keep.has(e.id))}))};
+  const shared=new Map(brief.context.map(e=>[e.id,e]));
+  // Move shared facts into each requesting chapter, so packet packing does not also transmit a redundant global copy.
+  return {...brief,context:[],chapters:brief.chapters.map(c=>({...c,evidence:[...c.evidence.filter(e=>e.id!=='path.v60'&&keep.has(e.id)),...c.required.flatMap(id=>shared.has(id)&&!c.evidence.some(e=>e.id===id)?[shared.get(id)!]:[])]}))};
  }
  return {...brief,chapters:brief.chapters.map(c=>({...c,evidence:c.evidence.filter(e=>e.id!=='path.v60')}))};
 }
