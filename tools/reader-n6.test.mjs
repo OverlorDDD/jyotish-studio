@@ -589,3 +589,113 @@ test('N652 Gemini transient 503 retries once with isolated provider, but yields 
  let calls=0;const unavailable=await generateDirectJyotish(chart,'en',asOf,{reader10:r,order:['gemini'],keys:{gemini:'fixture'},freeConfirmed:{gemini:true},limit:()=>true,fetcher:async()=>{calls++;return new Response('{}',{status:503});}});
  assert.equal(calls,2);assert.equal(unavailable.result,null);assert.equal(unavailable.reason,'provider_unavailable');
 });
+
+
+test('N66 exact-input D60: all nine bodies and lagna, fixed-source parity, tampering, approximate exclusion',async()=>{
+ const {nominalD60,d60TechnicalRows,buildN66Insights}=await import('../apps/api/src/reader-n66-insights.ts');
+ const {dignityOf,signLord,aspectedHouses}=await import('../apps/api/src/reader10-facts.ts');
+ const {calculateVargaFromLongitudes}=await import('../packages/jyotish-core/src/vargas.ts');
+ const distinct=new Set();
+ for(let i=0;i<12;i++){
+  const chart=await n65Chart(i,true),nominal=nominalD60(chart,true);
+  assert.ok(nominal);assert.equal(nominal.scope,'nominal_entered_time');
+  assert.equal(nominal.planets.length,9);
+  distinct.add(chart.ascendant.sign);
+  assert.equal(nominal.lagna,chart.n4D60.lagna.sign);
+  assert.equal(nominalD60(chart,false),null);
+  const expected=calculateVargaFromLongitudes(60,chart.ascendant.longitude,chart.d1.map(p=>({name:p.name,longitude:p.longitude,speed:p.retrograde?-1:1})));
+  assert.equal(nominal.lagna,expected.lagna.vargaSign);
+  for(const p of nominal.planets){
+   const q=expected.planets.find(x=>x.name===p.name);
+   assert.equal(p.sign,q.vargaSign);assert.equal(p.house,q.house);
+   assert.equal(p.house,((p.sign-nominal.lagna+12)%12)+1);
+   assert.equal(p.dignity,dignityOf(p.name,p.sign));
+   if(p.name==='Rahu'||p.name==='Ketu'){assert.equal(p.dignity,'neutral');assert.deepEqual(aspectedHouses(p.name,p.house),[]);}
+  }
+  for(const lang of ['uk','en']){
+   const rows=d60TechnicalRows(nominal,lang);
+   assert.equal(rows.length,10);assert.ok(rows.every(x=>x.startsWith('D60')));
+   assert.doesNotMatch(rows.join(' '),/undefined|null/);
+   const full=buildN66Insights(chart,lang,'2026-11-29',true),approx=buildN66Insights(chart,lang,'2026-11-29',false);
+   assert.equal(Object.keys(full.byArea).length,8);
+   assert.ok(full.byArea.work.d60&&full.byArea.love.d60&&full.byArea.home.d60);
+   assert.ok(full.byArea.work.text.includes('D60 nominal:'));
+   assert.equal(approx.d60,null);
+   assert.ok(Object.values(approx.byArea).every(x=>!x.d60&&!x.text.includes('D60 nominal:')));
+   assert.match(full.byArea.work.text,/suitable types of tasks/);
+   assert.match(full.byArea.money.text,/Savings \/ earnings \/ expenses/);
+  }
+  const d=chart.n4D60;
+  for(const patch of [
+   {sourceDigest:'f'.repeat(64)},{method:'unverified'},{continuousTimeStabilityCertified:true},{d60HouseInterpretationEligible:true},
+   {lagna:{...d.lagna,sign:d.lagna.sign%12+1}},
+   {planets:d.planets.slice(1)},
+   {planets:d.planets.map((p,j)=>j? p:{...p,sign:p.sign%12+1,house:p.house%12+1})},
+   {planets:d.planets.map((p,j)=>j? p:{...p,part:p.part%60+1})}
+  ])assert.equal(nominalD60({...chart,n4D60:{...d,...patch}},true),null);
+  assert.equal(nominalD60({...chart,n4D60:undefined},true),null);
+ }
+ assert.equal(distinct.size,12);
+});
+
+test('N66 bilingual source-bound insight packets across 48 scenarios, strict evidence, short payload and no legacy regression',async()=>{
+ const {buildN6Reader,n65ProviderBrief,packGroqN6,expandGroqPackets,groqN6Payload,groqN6Brief}=await import('../apps/api/src/reader-n6.ts');
+ const prev=process.env.GALAXIORA_N66_ENABLED;const asOf='2026-11-29',work=new Set(),home=new Set();
+ try{
+  for(let i=0;i<12;i++)for(const lang of ['uk','en'])for(const exact of [false,true]){
+   const chart=await n65Chart(i,true); // even approximate requests contain a nominal annex
+   delete process.env.GALAXIORA_N66_ENABLED;
+   const old=buildN6Brief(buildN6Reader(chart,lang,asOf,exact),chart,asOf);
+   const oldBytes=Buffer.byteLength(groqN6Payload(packGroqN6(n65ProviderBrief(old)).brief),'utf8');
+   process.env.GALAXIORA_N66_ENABLED='1';
+   const reader=buildN6Reader(chart,lang,asOf,exact),brief=buildN6Brief(reader,chart,asOf);
+   assert.equal(reader.chapters.length,8);
+   for(const c of brief.chapters){assert.ok(c.insight);assert.ok(c.required.includes(c.id+'.insight'));assert.ok(c.evidence.some(e=>e.id===c.id+'.insight'));}
+   const w=brief.chapters.find(c=>c.id==='work'),h=brief.chapters.find(c=>c.id==='home');
+   work.add(w.insight.text);home.add(h.insight.text);
+   const alt=groqN6Brief(brief,chart,asOf);
+   const packed=packGroqN6(n65ProviderBrief(alt)),payload=groqN6Payload(packed.brief);
+   assert.doesNotMatch(payload,/localQuality|d60Note|path\.v60|2000-01-01|latitude|longitude|sourceDigest/);
+   assert.equal(payload.includes('D60 nominal:'),exact);
+   assert.ok(Buffer.byteLength(payload,'utf8')<=oldBytes,'new packet not smaller than old: '+i+' '+lang+' '+exact);
+   const path=reader.chapters.find(c=>c.id==='path');
+   assert.equal(path.details.compact.some(t=>/^D60 \(/.test(t)),exact);
+   const raw=expandGroqPackets(JSON.stringify(n65MockDraft(packed.brief.chapters,lang)),packed.packets);
+   const check=inspectN6Response(raw,reader,brief,false,true);
+   assert.ok(check.reader,'valid mock '+i+' '+lang+' '+exact+' '+check.reason);
+   assert.equal(check.reader.chapters.length,8);
+   assert.equal(check.reader.chapters.find(c=>c.id==='work').details.compact.some(t=>t.startsWith('D60:')),exact);
+   const bad=JSON.parse(raw),badWork=bad.chapters.find(c=>c.id==='work');
+   for(const p of badWork.paragraphs)p.evidenceIds=p.evidenceIds.filter(id=>id!=='work.insight');
+   assert.equal(inspectN6Response(JSON.stringify(bad),reader,brief,false,true).reason,'missing_required_evidence');
+  }
+  assert.ok(work.size>=12);assert.ok(home.size>=12);
+ }finally{if(prev===undefined)delete process.env.GALAXIORA_N66_ENABLED;else process.env.GALAXIORA_N66_ENABLED=prev;}
+});
+
+test('N66 enabled adapters: both providers, exact and approximate, repair preserves insight source and bounded budget',async()=>{
+ const {buildN6Reader}=await import('../apps/api/src/reader-n6.ts');
+ const {generateDirectJyotish}=await import('../apps/api/src/direct-jyotish.ts');
+ const prev=process.env.GALAXIORA_N66_ENABLED;process.env.GALAXIORA_N66_ENABLED='1';
+ try{
+  for(const provider of ['gemini','groq']){
+   const lang=provider==='gemini'?'uk':'en',exact=provider==='groq',chart=await n65Chart(exact?5:2,true),asOf='2026-11-29',reader=buildN6Reader(chart,lang,asOf,exact),b=buildN6Brief(reader,chart,asOf);
+   const wrong=b.chapters[0].localQuality.positions[1].Mars.house%12+1;
+   let calls=0,permits=0;const events=[];
+   const result=await generateDirectJyotish(chart,lang,asOf,{reader10:reader,order:[provider],keys:{[provider]:'fixture'},freeConfirmed:{[provider]:true},limit:()=>{permits++;return true;},onDiagnostic:d=>events.push(d),fetcher:async(_url,req)=>{
+    calls++;const body=JSON.parse(req.body),p=JSON.parse(body.messages[1].content.split('facts:\n')[1]);
+    assert.match(body.messages[0].content,/Personal Insight/);
+    assert.equal(JSON.stringify(p).includes('D60 nominal:'),exact);
+    assert.doesNotMatch(JSON.stringify(p),/localQuality|d60Note|path\.v60|latitude|longitude|2000-01-01/);
+    const mock=n65MockDraft(p.chapters,lang);
+    if(calls===1){mock.chapters[2].paragraphs[0].text+=' '+(lang==='uk'?'Марс у '+N65_UK[wrong-1]+' домі.':'Mars is in the '+N65_EN[wrong-1]+' house.');}
+    else assert.deepEqual(p.chapters.map(c=>c.id),['work']);
+    return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(mock)}}]}));
+   }});
+   assert.equal(calls,2);assert.equal(permits,2);assert.equal(result.result?.provider,provider);
+   assert.ok(events.some(d=>d.reason==='n6_semantic_house_mismatch_work'));
+   assert.ok(events.some(d=>d.reason==='n6_repaired_complete'));
+   assert.equal(result.result.reader10.chapters.length,8);
+  }
+ }finally{if(prev===undefined)delete process.env.GALAXIORA_N66_ENABLED;else process.env.GALAXIORA_N66_ENABLED=prev;}
+});
