@@ -92,7 +92,35 @@ export function buildN6Brief(reader:Reader10Report,chart?:CalculatedChart,asOf?:
   const primary={money:2,work:10,love:9,home:4,path:20} as const;
   if(c.id in primary){const item=thematic.find(e=>e.id===c.id+'.v'+primary[c.id as keyof typeof primary]);if(item)core.push(item);}
   const insight=insights?.byArea[c.id];
-  if(insight){evidence.push({id:insight.id,text:insight.text});core.push({id:insight.id,text:insight.text});}
+  if(insight){
+   const selected={id:insight.id,text:insight.text};
+   evidence.push(selected);
+   // N66 deliberately selects, rather than appends to, the old mandatory
+   // packet. Keep every original fact locally; send the central topic
+   // evidence plus the source-bound insight. Avoid spending free TPM on
+   // repeated placements and forcing the model to paraphrase every chart.
+   const retained:Evidence[]=[];
+   if(c.id in primary){
+    const item=thematic.find(e=>e.id===c.id+'.v'+primary[c.id as keyof typeof primary]);
+    if(item)retained.push(item);
+   }else if(c.id==='self'){
+    if(chain)retained.push(chain);
+    if(dominant)retained.push(dominant);
+   }else if(c.id==='summary'){
+    if(dominant)retained.push(dominant);
+    else if(evidence[0])retained.push(evidence[0]);
+   }else if(c.id==='timing'){
+    // Period names and actual direct/indirect relation are non-negotiable.
+    // Dates were already scrubbed above.
+    if(richTiming){
+     retained.push(...evidence.slice(0,2));
+     const relation=evidence.find(e=>/^(?:Зв’язок управителів періодів|Relationship between period rulers):/u.test(e.text));
+     if(relation)retained.push(relation);
+     else retained.push(...evidence.slice(2,5));
+    }else if(evidence[0])retained.push(evidence[0]);
+   }
+   core.splice(0,core.length,selected,...retained);
+  }
   const presentation=chart&&analysis?buildN64Presentation(chart,reader.language,c,analysis,asOf,context,evidence):undefined;
   const item:BriefChapter={id:c.id,lead:c.lead,paragraphs:c.paragraphs,evidence,required:[...new Set(core.map(e=>e.id))],minWords:richTiming?(localQuality?50:85):c.id==='summary'||!c.details?20:30,minParagraphs:richTiming?3:2};
   // Local-only exact proof (including dates) is never serializable or copied
