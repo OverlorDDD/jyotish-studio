@@ -534,3 +534,58 @@ test('N651 local recovery validates every remaining chapter together and never s
   assert.equal(recoverN65SemanticChapter(JSON.stringify({chapters:draft.chapters.slice(0,7)}),r,b,true),null);
  }
 });
+
+
+test('N652 compact timing accepts meaningful shorter text; restores only timing after exhausted attempts',async()=>{
+ const {buildN6Reader,n65ProviderBrief,packGroqN6,expandGroqPackets,recoverN65SemanticChapter}=await import('../apps/api/src/reader-n6.ts');
+ const {generateDirectJyotish}=await import('../apps/api/src/direct-jyotish.ts');
+ for(const lang of ['en','uk']){
+  const chart=await n65Chart(4,lang==='en'),asOf='2026-11-29',r=buildN6Reader(chart,lang,asOf,lang==='en'),b=buildN6Brief(r,chart,asOf);
+  const p=packGroqN6(n65ProviderBrief(b)),draft=n65MockDraft(p.brief.chapters,lang),timing=draft.chapters.find(c=>c.id==='timing');
+  assert.equal(b.chapters.find(c=>c.id==='timing').minWords,50);
+  const concise=lang==='en'?[
+   'The longer cycle brings attention to commitments you can sustain, especially when competing responsibilities demand a choice.',
+   'The shorter cycle asks you to consider personal needs alongside those obligations before deciding what deserves your attention.',
+   'Choose one commitment this week and decide which smaller task can wait without disrupting it.'
+  ]:[
+   'Тривалий цикл привертає увагу до зобов’язань, які можна виконувати послідовно, навіть коли кілька справ одночасно потребують вашого часу.',
+   'Коротший цикл пропонує зважати на власні потреби поруч із цими обов’язками, перш ніж визначати справді важливі завдання.',
+   'Оберіть одну справу на найближчий тиждень і вирішіть, яке менше завдання можна відкласти без шкоди для неї.'
+  ];
+  timing.paragraphs.forEach((row,i)=>row.text=concise[i]);
+  const expanded=expandGroqPackets(JSON.stringify(draft),p.packets);
+  assert.ok(inspectN6Response(expanded,r,b,false,true).reader);
+  const short=lang==='en'?['Review your responsibilities.','Consider your immediate needs.','Choose one manageable task.']:['Перегляньте свої обов’язки.','Зважайте на власні потреби.','Оберіть одне посильне завдання.'];
+  timing.paragraphs.forEach((row,i)=>row.text=short[i]);
+  const thin=expandGroqPackets(JSON.stringify(draft),p.packets);
+  assert.equal(inspectN6Response(thin,r,b,false,true).reason,'thin_chapter');
+  assert.equal(recoverN65SemanticChapter(thin,r,b,true)?.id,'timing');
+  let calls=0;const events=[];
+  const answer=await generateDirectJyotish(chart,lang,asOf,{reader10:r,order:['groq'],keys:{groq:'fixture'},freeConfirmed:{groq:true},limit:()=>true,onDiagnostic:d=>events.push(d),fetcher:async(_url,req)=>{
+   calls++;const body=JSON.parse(req.body),payload=JSON.parse(body.messages[1].content.split('facts:\n')[1]);
+   const mock=n65MockDraft(payload.chapters,lang);
+   mock.chapters.find(c=>c.id==='timing').paragraphs.forEach((row,i)=>row.text=short[i]);
+   return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(mock)}}]}));
+  }});
+  assert.equal(calls,2);assert.equal(answer.result?.reader10?.chapters.length,8);
+  assert.ok(events.some(d=>d.reason==='n65_local_chapter_recovered_timing'));
+ }
+});
+
+test('N652 Gemini transient 503 retries once with isolated provider, but yields to configured fallback',async()=>{
+ const {buildN6Reader}=await import('../apps/api/src/reader-n6.ts');
+ const {generateDirectJyotish}=await import('../apps/api/src/direct-jyotish.ts');
+ const chart=await n65Chart(2,true),asOf='2026-11-29',r=buildN6Reader(chart,'en',asOf,true);
+ for(const order of [['gemini'],['gemini','groq']]){
+  let calls=0,permits=0;const events=[];
+  const result=await generateDirectJyotish(chart,'en',asOf,{reader10:r,order,keys:{gemini:'fixture',groq:'fixture'},freeConfirmed:{gemini:true,groq:true},limit:()=>{permits++;return true;},onDiagnostic:d=>events.push(d),fetcher:async(_url,req)=>{
+   calls++;if(calls===1)return new Response('{}',{status:503});
+   const body=JSON.parse(req.body),p=JSON.parse(body.messages[1].content.split('facts:\n')[1]);
+   return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(n65MockDraft(p.chapters,'en'))}}]}));
+  }});
+  assert.equal(calls,2);assert.equal(permits,2);assert.equal(result.result?.provider,order.at(-1));
+  assert.equal(events.some(d=>d.reason==='n65_transient_503_retry'),order.length===1);
+ }
+ let calls=0;const unavailable=await generateDirectJyotish(chart,'en',asOf,{reader10:r,order:['gemini'],keys:{gemini:'fixture'},freeConfirmed:{gemini:true},limit:()=>true,fetcher:async()=>{calls++;return new Response('{}',{status:503});}});
+ assert.equal(calls,2);assert.equal(unavailable.result,null);assert.equal(unavailable.reason,'provider_unavailable');
+});
