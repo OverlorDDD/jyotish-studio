@@ -11,7 +11,7 @@ import {buildVargaIntelligence} from './reader-n63-vargas.ts';
 import {buildN64Presentation,renderN64Presentation,reviewN64Text,type N64Presentation} from './reader-n64-quality.ts';
 import {PLANET_NAME,SIGN_NAME} from './reader10-texts.ts';
 import {buildN65LocalQuality,n65LiteralIssue,n65StyleFlags,type N65LocalQuality} from './reader-n65-quality.ts';
-export const N6_QUALITY_VERSION=process.env.GALAXIORA_N65_LEGACY==='1'?'n6-quality-5':'n6-quality-6';
+export const N6_QUALITY_VERSION=process.env.GALAXIORA_N65_LEGACY==='1'?'n6-quality-5':'n6-quality-7';
 export function buildN6Reader(chart:CalculatedChart,lang:Lang,asOf:string,exactTime:boolean):Reader10Report|null{
  const base=buildReader10(exactTime?chart:{...chart,n4D60:undefined} as CalculatedChart,lang);
  if(!base)return null;
@@ -200,6 +200,34 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
  chapter=undefined;
  if(!repairProbe&&modified<Math.ceil(reader.chapters.length/2))return fail('unchanged_classic');
  return {reader:{...reader,chapters:result},reason:'ok'};
+}
+/** A last-resort local chapter replacement, never a rewrite of a wrong
+ * number in otherwise unsupported model prose. Only one literal semantic
+ * error is eligible; the other seven chapters must pass the existing full
+ * cross-document validator as a group. Keep provenance visible in prose. */
+export function recoverN65SemanticChapter(raw:string,reader:Reader10Report,brief:N6Brief,groqPresentation=false):{reader:Reader10Report;id:Reader10Chapter['id']}|null{
+ if(!brief.chapters.every(c=>c.localQuality)||reader.chapters.length!==8||brief.chapters.length!==8)return null;
+ const x=decode(raw);if(!x||x.chapters.length!==8)return null;
+ const decision=inspectN6Repair(raw,reader,brief,groqPresentation).repair;
+ if(!decision||decision.ids.length!==1||!decision.issues[0].split(':')[1]?.startsWith('semantic_'))return null;
+ const id=decision.ids[0];
+ // A synthesis can depend on any of the other themes; never silently
+ // salvage an unvalidated summary or an unverified chart source.
+ const i=reader.chapters.findIndex(c=>c.id===id);
+ if(i<0)return null;
+ const original=reader.chapters[i],spec=brief.chapters[i];
+ const accepted=inspectN6Response(JSON.stringify({chapters:x.chapters.filter((_,j)=>j!==i)}),
+  {...reader,chapters:reader.chapters.filter((_,j)=>j!==i)},
+  {...brief,chapters:brief.chapters.filter((_,j)=>j!==i)},false,groqPresentation);
+ if(!accepted.reader)return null;
+ // Structural/evidence errors in the rejected draft must not leak into
+ // the recovered output. Use only the original trusted Reader chapter.
+ const uk=reader.language==='uk';
+ const paragraphs=[...original.paragraphs];
+ if(id==='path'&&spec.localQuality?.d60Note&&spec.evidence.some(e=>e.id==='path.v60'))paragraphs.push(spec.localQuality.d60Note);
+ const local:Reader10Chapter={...original,lead:(uk?'Локальний Reader: ':'Local Reader: ')+original.lead,paragraphs};
+ const chapters=[...accepted.reader.chapters];chapters.splice(i,0,local);
+ return {reader:{...reader,chapters},id};
 }
 export function reviewN64Report(reader:Reader10Report,brief:N6Brief):string[]{
  if(brief.chapters.some(c=>c.localQuality))return reader.chapters.flatMap(c=>n65StyleFlags([c.lead,...c.paragraphs].join(' ')).map(flag=>c.id+'_n65_'+flag));
