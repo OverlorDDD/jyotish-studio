@@ -398,3 +398,61 @@ test('N65 literal claims distinguish chart scope, house, sign and dignity',async
  assert.equal(n65LiteralIssue('Юпітер у першому домі D2.',local),'semantic_hora_house');
  assert.deepEqual(n65StyleFlags('Унікальний час. Ланцюжок диспозиторів.'),['jargon','stock']);
 });
+
+
+const N65_EN=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
+const N65_UK=['першому','другому','третьому','четвертому',"п’ятому",'шостому','сьомому','восьмому',"дев’ятому",'десятому','одинадцятому','дванадцятому'];
+async function n65Chart(index,exact){
+ const {calculateChart}=await import('../packages/jyotish-core/src/index.ts');
+ const {makeN4RcPayload}=await import('../apps/api/src/n4-rc-contract.ts');
+ const {makeN4D60Candidate}=await import('../apps/api/src/n4-d60-candidate.ts');
+ const names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
+ const longitudes=[335.17,72.23,345.38,350.42,255.63,15.71,332.89,120.13,300.13];
+ const raw=calculateChart({date:'2000-01-01',time:'12:00',timeZone:'UTC',latitude:0,longitude:0},
+  {ayanamsa:23.8,ascendant:(38.8+index*30)%360,julianDay:2451545,backend:'synthetic',
+  positions:names.map((name,i)=>({name,longitude:(longitudes[i]+index*13.19)%360,speed:1}))});
+ const proof={version:'jyotish-integrity-v3',status:'verified_internal',digest:String(index+1).padStart(64,'0'),externalReferenceChecked:false,checks:['synthetic_unit_source']};
+ return {...raw,verification:proof,n4:makeN4RcPayload(raw,proof),...(exact?{n4D60:makeN4D60Candidate(raw,proof)}:{})};
+}
+function n65MockDraft(chapters,lang){
+ return {chapters:chapters.map(c=>{
+  const n=c.id;
+  const lead=lang==='uk'?'Окремий редакційний висновок для теми '+n+' розглядає різні способи дії.':'A separate editorial observation for '+n+' considers different ways to act.';
+  const rows=lang==='uk'?[
+   'У темі '+n+' корисно розрізняти ситуації, коли вам варто самостійно обміркувати рішення, і моменти, коли обговорення допомагає перевірити припущення перед наступним кроком. Це залишає місце для особистого вибору.',
+   'Для теми '+n+' можна порівняти два підходи до однієї конкретної справи, записати очікуваний результат і потім зіставити його з реальним досвідом, не покладаючись лише на перше враження.',
+   'Додатково в темі '+n+' зручно визначити, які зобов’язання потребують уваги тепер, а які можна відкласти до наступного етапу, залишаючи достатньо часу на відпочинок та оцінку зробленого.'
+  ]:[
+   'For '+n+', distinguish situations that reward independent consideration from those where discussing a decision helps to examine assumptions before taking action. This preserves room for individual choices without promising an outcome.',
+   'In '+n+', compare two possible approaches to a specific task, write down the expected result and then examine what actually happened, rather than relying entirely on the first impression.',
+   'A further step for '+n+' is to decide which commitments need attention now and which can wait until a later stage, allowing enough room for rest and a careful review of completed tasks.'
+  ];
+  return {id:n,lead,paragraphs:rows.slice(0,c.minParagraphs).map(text=>({text,evidenceIds:[...c.required]}))};
+ })};
+}
+test('N65 matrix: twelve synthetic ascendants, both languages and both time precisions',async()=>{
+ const {buildN6Reader,n65ProviderBrief,packGroqN6,expandGroqPackets,groqN6Payload}=await import('../apps/api/src/reader-n6.ts');
+ const {n65LiteralIssue}=await import('../apps/api/src/reader-n65-quality.ts');
+ const seen=new Set();let d60Count=0;
+ for(let i=0;i<12;i++)for(const lang of ['uk','en'])for(const exact of [false,true]){
+  const chart=await n65Chart(i,exact),asOf='2026-11-27';seen.add(chart.ascendant.sign);
+  const r=buildN6Reader(chart,lang,asOf,exact);assert.ok(r);assert.equal(r.chapters.length,8);
+  const b=buildN6Brief(r,chart,asOf),local=b.chapters[0].localQuality;assert.ok(local);
+  const p=local.positions[1].Jupiter.house,wrong=p%12+1;
+  const claim=h=>lang==='uk'?'Юпітер у '+N65_UK[h-1]+' домі.':'Jupiter is in the '+N65_EN[h-1]+' house.';
+  assert.equal(n65LiteralIssue(claim(p),local),null);
+  assert.equal(n65LiteralIssue(claim(wrong),local),'semantic_house_mismatch');
+  const packed=packGroqN6(n65ProviderBrief(b)),payload=groqN6Payload(packed.brief);
+  assert.doesNotMatch(payload,/localQuality|d60Note|path\.v60/);
+  const raw=expandGroqPackets(JSON.stringify(n65MockDraft(packed.brief.chapters,lang)),packed.packets);
+  const checked=inspectN6Response(raw,r,b,false,true);
+  assert.ok(checked.reader,'valid mock '+i+' '+lang+' '+exact+' '+checked.reason);
+  const path=checked.reader.chapters.find(c=>c.id==='path'),note=path.paragraphs.find(t=>/\(D60\):/.test(t));
+  const eligible=b.chapters.find(c=>c.id==='path').evidence.some(e=>e.id==='path.v60')&&Boolean(local.d60Note);
+  if(eligible){assert.ok(exact&&note);assert.deepEqual(path.evidenceIds.at(-1),['path.v60']);d60Count++;}
+  else assert.equal(note,undefined);
+  const bad=JSON.parse(raw);bad.chapters[0].paragraphs[0].text+=' '+claim(wrong);
+  assert.equal(inspectN6Response(JSON.stringify(bad),r,b,false,true).reason,'semantic_house_mismatch');
+ }
+ assert.equal(seen.size,12);assert.ok(d60Count>0);
+});
