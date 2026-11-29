@@ -379,3 +379,22 @@ test('N641 Groq all-chapter numeric rejection uses one full regeneration and sti
   else assert.equal(result.result?.provider,'groq');
  }
 });
+
+
+test('N65 literal claims distinguish chart scope, house, sign and dignity',async()=>{
+ const {n65LiteralIssue,n65StyleFlags}=await import('../apps/api/src/reader-n65-quality.ts');
+ const local={positions:{
+  1:{Mars:{sign:12,house:9,dignity:'neutral'},Jupiter:{sign:9,house:6,dignity:'own'}},
+  7:{Jupiter:{sign:2,house:1,dignity:'neutral'}},
+  10:{Mars:{sign:10,house:6,dignity:'exalted'}}
+ }};
+ for(const text of ['Екзальтація Марса в десятому домі у відповідній карті підтверджує успіх.','Jupiter in the first house gives optimism.','Юпітер у першому домі свідчить про оптимізм.','Mars is exalted in the tenth house of D10.'])assert.equal(n65LiteralIssue(text,local),'semantic_house_mismatch',text);
+ for(const text of ['Mars is in the sixth house of D10.','Марс у шостому домі професійної карти.','Юпітер у першому домі карти дітей.','Jupiter is in Sagittarius in the natal chart.','Марс у Рибах.','Jupiter is not in the first house.','Jupiter rules the ninth house.','Марс аспектує четвертий дім.','Mars in D1 and D10 suggests different conditions.'])assert.equal(n65LiteralIssue(text,local),null,text);
+ assert.equal(n65LiteralIssue('Mars is in Leo in D10.',local),'semantic_sign_mismatch');
+ assert.equal(n65LiteralIssue('Марс у падінні в професійній карті.',local),'semantic_dignity_mismatch');
+ assert.equal(n65LiteralIssue('Mars forms a raja yoga.',local),'semantic_uncertified_yoga');
+ assert.equal(n65LiteralIssue('Марс створює раджа-йогу.',local),'semantic_uncertified_yoga');
+ assert.equal(n65LiteralIssue('Mars is in the first house of D60.',local),'semantic_d60_house');
+ assert.equal(n65LiteralIssue('Юпітер у першому домі D2.',local),'semantic_hora_house');
+ assert.deepEqual(n65StyleFlags('Унікальний час. Ланцюжок диспозиторів.'),['jargon','stock']);
+});
