@@ -199,13 +199,14 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
   if(copiedProse(original,lead.text,paragraphs))return fail('near_copy');
   if(changed)modified++;
   if(!changed&&spec.minParagraphs===3)return fail('unchanged_timing');
-  const shared=[...new Set([...brief.context.filter(e=>all.has(e.id)),...spec.evidence.filter(e=>all.has(e.id)&&(original.id==='summary'&&!original.details||/\.v\d+$/.test(e.id)))].map(e=>e.text))];
+  const shared=[...new Set([...brief.context.filter(e=>all.has(e.id)),...spec.evidence.filter(e=>all.has(e.id)&&!e.id.endsWith('.insight')&&(original.id==='summary'&&!original.details||/\.v\d+$/.test(e.id)))].map(e=>e.text))];
   const details=shared.length?{paragraphs:[...(original.details?.paragraphs||[]),...shared],basis:original.details?.basis||(reader.language==='uk'?'Основа: перевірені спільні закономірності D1.':'Basis: verified shared D1 patterns.'),links:original.details?.links||[]}:original.details;
   let compact=spec.presentation&&details?{...details,compact:renderN64Presentation(spec.presentation,all)}:details;
   if(spec.insight){
    const baseRows=original.details?.compact||original.details?.paragraphs||[];
-   const rows=[...new Set([...baseRows,...spec.insight.display])];
-   compact={paragraphs:[...(original.details?.paragraphs||[]),...spec.insight.display],basis:original.details?.basis||(reader.language==='uk'?'Основа: перевірені розрахунки.':'Basis: verified calculations.'),links:original.details?.links||[],compact:rows};
+   const selected=(compact?.compact||compact?.paragraphs||[]).filter(t=>!/^D60\s*[:(]/u.test(t));
+   const rows=[...new Set([...baseRows,...selected,...spec.insight.display])];
+   compact={paragraphs:[...new Set([...(details?.paragraphs||[]),...spec.insight.display])],basis:original.details?.basis||(reader.language==='uk'?'Основа: перевірені розрахунки.':'Basis: verified calculations.'),links:original.details?.links||[],compact:rows};
   }
   const citations=c.paragraphs.map(p=>[...p.evidenceIds]);
   // The local, clearly labelled note is composed only after the provider
