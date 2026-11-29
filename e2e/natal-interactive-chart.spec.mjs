@@ -151,6 +151,11 @@ test('keyboard skip navigation preserves the entry form and the calculated resul
  await page.locator('.jy-calc-btn').click();
  const result=page.getByTestId('natal-chart-result');
  await expect(result.getByRole('heading',{level:1})).toBeFocused();
+ const resultUrl=page.url(),historyLength=await page.evaluate(()=>history.length);
  await skipNavigation();
  await expect(result).toBeVisible();await expect(page.locator('#natal-birth-date')).toBeHidden();
+ // A skip link moves focus, not calculator history. Keep the calculated
+ // result entry and the user's Back navigation intact.
+ expect(page.url()).toBe(resultUrl);
+ expect(await page.evaluate(()=>history.length)).toBe(historyLength);
 });
