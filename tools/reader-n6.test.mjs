@@ -456,3 +456,29 @@ test('N65 matrix: twelve synthetic ascendants, both languages and both time prec
  }
  assert.equal(seen.size,12);assert.ok(d60Count>0);
 });
+
+
+test('N65 provider adapter repairs one erroneous chapter with the existing two-call ceiling',async()=>{
+ const {buildN6Reader}=await import('../apps/api/src/reader-n6.ts');
+ const {generateDirectJyotish}=await import('../apps/api/src/direct-jyotish.ts');
+ const chart=await n65Chart(2,true),asOf='2026-11-27',r=buildN6Reader(chart,'en',asOf,true),b=buildN6Brief(r,chart,asOf);
+ const wrong=b.chapters[0].localQuality.positions[1].Mars.house%12+1;
+ for(const provider of ['gemini','groq']){
+  let calls=0,permits=0;const events=[];
+  const result=await generateDirectJyotish(chart,'en',asOf,{reader10:r,order:[provider],keys:{[provider]:'fixture'},freeConfirmed:{[provider]:true},limit:()=>{permits++;return true;},onDiagnostic:d=>events.push(d),fetcher:async(_url,req)=>{
+   calls++;const body=JSON.parse(req.body),payload=JSON.parse(body.messages[1].content.split('facts:\n')[1]);
+   assert.match(body.messages[0].content,/complete beginner/);
+   assert.doesNotMatch(JSON.stringify(payload),/localQuality|d60Note|path\.v60|latitude|longitude|2000-01-01/);
+   const mock=n65MockDraft(payload.chapters,'en');
+   if(calls===1)mock.chapters[2].paragraphs[0].text+=' Mars is in the '+N65_EN[wrong-1]+' house.';
+   else assert.deepEqual(payload.chapters.map(c=>c.id),['work']);
+   return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(mock)}}]}));
+  }});
+  assert.equal(calls,2);assert.equal(permits,2);assert.equal(result.result?.provider,provider);
+  assert.ok(events.some(d=>d.reason==='n6_semantic_house_mismatch_work'));
+  assert.ok(events.some(d=>d.reason==='n6_repaired_complete'));
+ }
+ const previous=process.env.GALAXIORA_N65_LEGACY;
+ try{process.env.GALAXIORA_N65_LEGACY='1';assert.equal(buildN6Brief(r,chart,asOf).chapters[0].localQuality,undefined);}
+ finally{if(previous===undefined)delete process.env.GALAXIORA_N65_LEGACY;else process.env.GALAXIORA_N65_LEGACY=previous;}
+});
