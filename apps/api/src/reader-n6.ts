@@ -11,7 +11,7 @@ import {buildVargaIntelligence} from './reader-n63-vargas.ts';
 import {buildN64Presentation,renderN64Presentation,reviewN64Text,type N64Presentation} from './reader-n64-quality.ts';
 import {PLANET_NAME,SIGN_NAME} from './reader10-texts.ts';
 import {buildN65LocalQuality,n65LiteralIssue,n65StyleFlags,type N65LocalQuality} from './reader-n65-quality.ts';
-export const N6_QUALITY_VERSION=process.env.GALAXIORA_N65_LEGACY==='1'?'n6-quality-5':'n6-quality-7';
+export const N6_QUALITY_VERSION=process.env.GALAXIORA_N65_LEGACY==='1'?'n6-quality-5':'n6-quality-8';
 export function buildN6Reader(chart:CalculatedChart,lang:Lang,asOf:string,exactTime:boolean):Reader10Report|null{
  const base=buildReader10(exactTime?chart:{...chart,n4D60:undefined} as CalculatedChart,lang);
  if(!base)return null;
@@ -81,7 +81,7 @@ export function buildN6Brief(reader:Reader10Report,chart?:CalculatedChart,asOf?:
   const primary={money:2,work:10,love:9,home:4,path:20} as const;
   if(c.id in primary){const item=thematic.find(e=>e.id===c.id+'.v'+primary[c.id as keyof typeof primary]);if(item)core.push(item);}
   const presentation=chart&&analysis?buildN64Presentation(chart,reader.language,c,analysis,asOf,context,evidence):undefined;
-  const item:BriefChapter={id:c.id,lead:c.lead,paragraphs:c.paragraphs,evidence,required:[...new Set(core.map(e=>e.id))],minWords:richTiming?85:c.id==='summary'||!c.details?20:30,minParagraphs:richTiming?3:2};
+  const item:BriefChapter={id:c.id,lead:c.lead,paragraphs:c.paragraphs,evidence,required:[...new Set(core.map(e=>e.id))],minWords:richTiming?(localQuality?50:85):c.id==='summary'||!c.details?20:30,minParagraphs:richTiming?3:2};
   // Local-only exact proof (including dates) is never serializable or copied
   // into provider requests, even via an accidental generic JSON.stringify.
   if(presentation)Object.defineProperty(item,'presentation',{value:presentation,enumerable:false});
@@ -203,13 +203,15 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
 }
 /** A last-resort local chapter replacement, never a rewrite of a wrong
  * number in otherwise unsupported model prose. Only one literal semantic
- * error is eligible; the other seven chapters must pass the existing full
+ * error or one short timing chapter is eligible; the other seven chapters must pass the existing full
  * cross-document validator as a group. Keep provenance visible in prose. */
 export function recoverN65SemanticChapter(raw:string,reader:Reader10Report,brief:N6Brief,groqPresentation=false):{reader:Reader10Report;id:Reader10Chapter['id']}|null{
  if(!brief.chapters.every(c=>c.localQuality)||reader.chapters.length!==8||brief.chapters.length!==8)return null;
  const x=decode(raw);if(!x||x.chapters.length!==8)return null;
  const decision=inspectN6Repair(raw,reader,brief,groqPresentation).repair;
- if(!decision||decision.ids.length!==1||!decision.issues[0].split(':')[1]?.startsWith('semantic_'))return null;
+ if(!decision||decision.ids.length!==1)return null;
+ const issue=decision.issues[0].split(':')[1];
+ if(!issue?.startsWith('semantic_')&&!(decision.ids[0]==='timing'&&issue==='thin_chapter'))return null;
  const id=decision.ids[0];
  // A synthesis can depend on any of the other themes; never silently
  // salvage an unvalidated summary or an unverified chart source.
