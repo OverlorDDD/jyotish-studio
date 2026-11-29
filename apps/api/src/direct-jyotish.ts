@@ -1,4 +1,4 @@
-import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,n65ProviderBrief,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
+import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,n65ProviderBrief,recoverN65SemanticChapter,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
 import {N65_PROMPT} from './reader-n65-quality.ts';
 import type {Reader10Report} from './reader10.ts';
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
@@ -314,6 +314,7 @@ export async function generateDirectJyotish(
   let groqTokenLimit:number|null=null,groqResetMs:number|null=null,groqObservedAt=0;
   let admittedFullPayload:string|null=null;
   let bestVerified:{result:Result;missing:number}|null=null;
+  let semanticRecovery:{result:Result;id:string}|null=null;
   try{
    let correctiveReason='';
    let groqPlainJson=false;
@@ -473,6 +474,11 @@ export async function generateDirectJyotish(
      const checked=choice?.finish_reason==='length'?{reader:null,reason:'token_limit',chapter:undefined}:merged===null?{reader:null,reason:'repair_shape',chapter:undefined}:inspectN6Response(merged,opts.reader10,n6,false,provider==='groq');
      const reader10=checked.reader;
      if(!reader10){reason='invalid_response';const code='n6_'+checked.reason;diagnostic(provider,'validation',code+(checked.chapter?'_'+checked.chapter:''));
+      if(n65&&merged!==null&&choice?.finish_reason==='stop'&&checked.reason.startsWith('semantic_')){
+       const safe=recoverN65SemanticChapter(merged,opts.reader10,n6,provider==='groq');
+       if(safe){semanticRecovery={id:safe.id,result:{provider,model:parsed?.model||model,reader10:safe.reader,text:safe.reader.chapters.map(c=>[c.lead,...c.paragraphs].join('\n')).join('\n\n')}};
+        diagnostic(provider,'validation','n65_local_recovery_ready_'+safe.id);}
+      }
       if((provider==='groq'||provider==='gemini')&&attempt===0){
        const enoughTime=deadline-Date.now()>(provider==='gemini'?45000:30000)+reservedForFallback;
        if(!enoughTime)diagnostic(provider,'validation','n6_repair_no_time');
@@ -545,6 +551,11 @@ export async function generateDirectJyotish(
   finally{if(timer!==undefined)clearTimeout(timer);}
   // A corrective request may fail its validation or hit the free quota.
   // Retain the strictly source-verified first answer rather than losing AI.
+  if(semanticRecovery){
+   try{await opts.onUsage?.({provider,model:semanticRecovery.result.model,outcome:'returned'});}catch{}
+   diagnostic(provider,'success','n65_local_chapter_recovered_'+semanticRecovery.id);
+   return {result:semanticRecovery.result};
+  }
   if(bestVerified){
    try{await opts.onUsage?.({provider,model:bestVerified.result.model,outcome:'returned'});}catch{}
    diagnostic(provider,'success','complete_quality_fallback');
