@@ -10,7 +10,8 @@ import {verifiedVargaSource} from './reader-varga-n4.ts';
 import {buildVargaIntelligence} from './reader-n63-vargas.ts';
 import {buildN64Presentation,renderN64Presentation,reviewN64Text,type N64Presentation} from './reader-n64-quality.ts';
 import {PLANET_NAME,SIGN_NAME} from './reader10-texts.ts';
-export const N6_QUALITY_VERSION='n6-quality-5' as const;
+import {buildN65LocalQuality,n65LiteralIssue,n65StyleFlags,type N65LocalQuality} from './reader-n65-quality.ts';
+export const N6_QUALITY_VERSION=process.env.GALAXIORA_N65_LEGACY==='1'?'n6-quality-5':'n6-quality-6';
 export function buildN6Reader(chart:CalculatedChart,lang:Lang,asOf:string,exactTime:boolean):Reader10Report|null{
  const base=buildReader10(exactTime?chart:{...chart,n4D60:undefined} as CalculatedChart,lang);
  if(!base)return null;
@@ -22,13 +23,14 @@ export function buildN6Reader(chart:CalculatedChart,lang:Lang,asOf:string,exactT
  })};
 }
 type Evidence={id:string;text:string};
-type BriefChapter={id:string;lead:string;paragraphs:string[];evidence:Evidence[];required:string[];minWords:number;minParagraphs:number;presentation?:N64Presentation};
+type BriefChapter={id:string;lead:string;paragraphs:string[];evidence:Evidence[];required:string[];minWords:number;minParagraphs:number;presentation?:N64Presentation;localQuality?:N65LocalQuality};
 export type N6Brief={version:typeof N6_VERSION;language:Lang;chapters:BriefChapter[];context:Evidence[]};
 export function buildN6Brief(reader:Reader10Report,chart?:CalculatedChart,asOf?:string):N6Brief{
  const context:Evidence[]=[];
  const uk=reader.language==='uk';
  const allowD60=Boolean(reader.chapters.find(c=>c.id==='path')?.details?.paragraphs.some(p=>/D60\s*\(/.test(p)));
  const analysis=chart?buildVargaIntelligence(chart,reader.language,allowD60,asOf):null;
+ const localQuality=chart&&analysis&&process.env.GALAXIORA_N65_LEGACY!=='1'?buildN65LocalQuality(chart,reader.language,Boolean(analysis.d60)):undefined;
  // Shared chart-specific patterns, only from the same source-bound calculation.
  // Never send birth input, degrees of birth, coordinates, name or place.
  if(chart&&verifiedVargaSource(chart)){
@@ -83,13 +85,14 @@ export function buildN6Brief(reader:Reader10Report,chart?:CalculatedChart,asOf?:
   // Local-only exact proof (including dates) is never serializable or copied
   // into provider requests, even via an accidental generic JSON.stringify.
   if(presentation)Object.defineProperty(item,'presentation',{value:presentation,enumerable:false});
+  if(localQuality)Object.defineProperty(item,'localQuality',{value:localQuality,enumerable:false});
   return item;
  })};
 }
 export const N6_PROMPT='You are an expert Parashari Jyotish interpreter and careful Ukrainian/English editor. Return ONLY JSON {"chapters":[{"id":"self","lead":"A complete sentence.","paragraphs":[{"text":"A complete paragraph.","evidenceIds":["self.0","self.1"]}]}]}. Include all eight supplied chapter IDs exactly once in order. Each chapter uses its listed required evidence IDs across its paragraphs, plus any useful optional local evidence or shared context. Other chapters’ local IDs are not allowed. Shared facts must be used only where they actually explain the topic. Do not calculate or invent facts. Write an original consultation from the supplied evidence, not a placement-by-placement paraphrase. Start each chapter with its most distinctive conclusion. Explain a specific interaction and its everyday implication. If the supplied facts establish a debilitated lagna dispositor, explain it in self; explain supplied thematic dignity contrasts in their own chapters and the actual D1 link of both dasha rulers in timing; distinguish indirect links. Never equate Hora category with savings ability. If eligible D60 adds a distinct contrast, state it conditionally in the existing path chapter. Prefer concrete examples over praise. Use the strongest verified concentration and dispositor links where relevant, without treating a shared whole-sign house as a close conjunction. Assess functional lordships and dignity in context; a favorable aspect does not cancel every challenge. Do not turn a placement into a fixed profession, guaranteed marriage, wealth or family history. Use concrete, chart-specific everyday situations as possibilities, not biography. In money distinguish earning opportunities from retention and effort; in work connect abilities, work conditions and skills; in love explain needs and reciprocal responsibilities rather than asserting facts about a partner; in home distinguish security from professional ambition. In path reconcile opportunity with sustained effort. The summary must connect the dominant pattern, its main tension and a concrete practical focus, not repeat headings or generic praise. Use divisional evidence as a modifier of the natal theme, not an independent prediction. Each thematic .v evidence was selected from all nine grahas, not merely the first planet. Explain the strongest relationship or contrast between those placements and D1; a repeated sign across vargas is correlated evidence, not independent confirmation. For Hora use only Sun/Moon categories, never ordinary sign dignity or houses. For conditional D60 use only supplied sign comparisons, never houses, ascendant or karma claims. Do not invent a conclusion for every chart; integrate relevant supporting vargas without enumerating them. Analyze partnership and creativity, career and education, resources and comfort, home and family, spiritual practice and resilience through the corresponding supplied chart evidence. Do not treat editorial strength labels as classical guarantees. In timing, distinguish the long cycle from the current shorter cycle, synthesize both rulers’ actual D1 houses and lordships, discuss the specific interaction and aspects or verified D9/D10 evidence when relevant, and end with a realistic low-risk practical focus. For a supplied timing chapter with minimum 85 words write 3–4 paragraphs and aim for 100–140 words. If a period is unavailable, do not infer it. For other chapters write 2–3 paragraphs with a distinctive lead. Aim for 520–700 words total. Plain natural language: use no digits in lead or paragraph text. Describe divisional evidence by its life theme, never by its technical label. Put the exact evidence IDs only in evidenceIds arrays, never inline. Do not use raw dates, technical jargon, Markdown, links or HTML in prose; the server renders technical facts separately. D60 only as a supplied provisional sign comparison, never a boundary warning as evidence for personality. No guaranteed outcomes, invented biography, past lives, medical or investment directives. Avoid empty praise, repeated stock phrases and automatic fatalism. Proofread Ukrainian case agreement. Only the JSON object, no commentary.';
 /** Evidence-only input for both providers. Local prose remains in memory for comparison, never in the prompt. */
 export function n6ProviderPayload(brief:N6Brief,_compact:boolean):string{
- return JSON.stringify({...brief,chapters:brief.chapters.map(({lead,paragraphs,presentation,...chapter})=>chapter)});
+ return JSON.stringify({...brief,chapters:brief.chapters.map(({lead,paragraphs,presentation,localQuality,...chapter})=>chapter)});
 }
 export const N6_COMPACT_PROMPT='Return 400–520 words total. Keep the current life period at 85–110 words when required; use three concise paragraphs there. Prioritize the required IDs and the strongest shared connections over repeating all optional facts. The full JSON object must finish.';
 type Draft={id:string;lead:string;paragraphs:{text:string;evidenceIds:string[]}[]};
@@ -154,20 +157,22 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
  for(let i=0;i<reader.chapters.length;i++){
   const original=reader.chapters[i],c=chapters[i] as Draft|null,spec=brief.chapters[i];
   chapter=original.id;
-  const allowed=new Set([...spec.evidence,...brief.context].map(e=>e.id));
+  const allowed=new Set([...spec.evidence,...brief.context].filter(e=>!spec.localQuality||e.id!=='path.v60').map(e=>e.id));
   const technical=groqPresentation?new Set([...spec.evidence,...brief.context].flatMap(e=>[...e.text.matchAll(/\bD(\d{1,3})\b/g)].map(m=>Number(m[1])))):undefined;
-  if(technical&&!spec.evidence.some(e=>e.id==='path.v60'))technical.delete(60);
+  if(technical&&(spec.localQuality||!spec.evidence.some(e=>e.id==='path.v60')))technical.delete(60);
   if(!c||c.id!==original.id)return fail('chapter_order');
   const lead=prose(c.lead,350,technical);if(lead.reason!=='ok')return fail(lead.reason);
-  const d60Allowed=spec.evidence.some(e=>e.id==='path.v60');
+  const d60Allowed=!spec.localQuality&&spec.evidence.some(e=>e.id==='path.v60');
   const unsupportedD60=(text:string)=>!d60Allowed&&/Шаштіамш|Шаштьямш|Shashtia?msh|Shashtiams|sixtieth divisional chart/iu.test(text);
   if(unsupportedD60(lead.text))return fail('plain_unknown_division');
+  if(spec.localQuality){const issue=n65LiteralIssue(lead.text,spec.localQuality);if(issue)return fail(issue);}
   if(!Array.isArray(c.paragraphs)||c.paragraphs.length<spec.minParagraphs||c.paragraphs.length>(spec.minParagraphs===3?4:3))return fail('chapter_shape');
   const normalizedLead=norm(lead.text);if(seen.has(normalizedLead))return fail('repeated_text');seen.add(normalizedLead);
   const all=new Set<string>(),paragraphs:string[]=[];
   for(const p of c.paragraphs){
    const checked=prose(p?.text,1300,technical);if(checked.reason!=='ok')return fail(checked.reason);
    if(unsupportedD60(checked.text))return fail('plain_unknown_division');
+   if(spec.localQuality){const issue=n65LiteralIssue(checked.text,spec.localQuality);if(issue)return fail(issue);}
    paragraphs.push(checked.text);
    if(!Array.isArray(p.evidenceIds)||!p.evidenceIds.length||p.evidenceIds.some(id=>typeof id!=='string'||!allowed.has(id)))return fail('unknown_evidence');
    for(const id of p.evidenceIds)all.add(id);
@@ -183,13 +188,21 @@ export function inspectN6Response(raw:string,reader:Reader10Report,brief:N6Brief
   const shared=[...new Set([...brief.context.filter(e=>all.has(e.id)),...spec.evidence.filter(e=>all.has(e.id)&&(original.id==='summary'&&!original.details||/\.v\d+$/.test(e.id)))].map(e=>e.text))];
   const details=shared.length?{paragraphs:[...(original.details?.paragraphs||[]),...shared],basis:original.details?.basis||(reader.language==='uk'?'Основа: перевірені спільні закономірності D1.':'Basis: verified shared D1 patterns.'),links:original.details?.links||[]}:original.details;
   const compact=spec.presentation&&details?{...details,compact:renderN64Presentation(spec.presentation,all)}:details;
-  result.push({...original,details:compact,lead:lead.text,paragraphs,evidenceIds:c.paragraphs.map(p=>p.evidenceIds)});
+  const citations=c.paragraphs.map(p=>[...p.evidenceIds]);
+  // The local, clearly labelled note is composed only after the provider
+  // draft passes all existing checks. It is not provider prose or a retry.
+  if(!repairProbe&&original.id==='path'&&spec.localQuality?.d60Note&&spec.evidence.some(e=>e.id==='path.v60')){
+   paragraphs.push(spec.localQuality.d60Note);
+   citations.push(['path.v60']);
+  }
+  result.push({...original,details:compact,lead:lead.text,paragraphs,evidenceIds:citations});
  }
  chapter=undefined;
  if(!repairProbe&&modified<Math.ceil(reader.chapters.length/2))return fail('unchanged_classic');
  return {reader:{...reader,chapters:result},reason:'ok'};
 }
 export function reviewN64Report(reader:Reader10Report,brief:N6Brief):string[]{
+ if(brief.chapters.some(c=>c.localQuality))return reader.chapters.flatMap(c=>n65StyleFlags([c.lead,...c.paragraphs].join(' ')).map(flag=>c.id+'_n65_'+flag));
  return reviewN64Text(reader,brief);
 }
 export function parseN6Response(raw:string,reader:Reader10Report,brief:N6Brief):Reader10Report|null{
@@ -244,6 +257,11 @@ export function inspectN6RepairResponse(raw:string,repair:N6Repair):{merged:stri
 export function mergeN6Repair(raw:string,repair:N6Repair):string|null{
  return inspectN6RepairResponse(raw,repair).merged;
 }
+/** D60 local note is not provider evidence in N6.5; keep the original brief
+ * intact for the local proof and existing repair validator. */
+export function n65ProviderBrief(brief:N6Brief):N6Brief{
+ return {...brief,chapters:brief.chapters.map(c=>({...c,evidence:c.evidence.filter(e=>e.id!=='path.v60')}))};
+}
 /** Short request-specific contract. Only provider-visible facts are used. */
 export function n6OutputContract(brief:N6Brief):string{
  const ids=brief.chapters.map(c=>c.id);
@@ -274,7 +292,7 @@ export function groqN6Brief(brief:N6Brief,chart:CalculatedChart,asOf:string):N6B
  * where the same exact fact already appears in the shared context. */
 export function groqN6Payload(brief:N6Brief):string{
  const shared=new Map(brief.context.map(e=>[e.text,e.id]));
- return JSON.stringify({...brief,chapters:brief.chapters.map(({lead,paragraphs,presentation,...c})=>({...c,evidence:c.evidence.map(e=>{
+ return JSON.stringify({...brief,chapters:brief.chapters.map(({lead,paragraphs,presentation,localQuality,...c})=>({...c,evidence:c.evidence.map(e=>{
   const ref=shared.get(e.text);return ref?{id:e.id,text:'Same verified fact as '+ref}:e;
  })}))});
 }
