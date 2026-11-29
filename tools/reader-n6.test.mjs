@@ -482,3 +482,55 @@ test('N65 provider adapter repairs one erroneous chapter with the existing two-c
  try{process.env.GALAXIORA_N65_LEGACY='1';assert.equal(buildN6Brief(r,chart,asOf).chapters[0].localQuality,undefined);}
  finally{if(previous===undefined)delete process.env.GALAXIORA_N65_LEGACY;else process.env.GALAXIORA_N65_LEGACY=previous;}
 });
+
+
+test('N651 Groq JSON failure then one bad house: automatic labelled local chapter, no third request',async()=>{
+ const {buildN6Reader}=await import('../apps/api/src/reader-n6.ts');
+ const {generateDirectJyotish}=await import('../apps/api/src/direct-jyotish.ts');
+ const chart=await n65Chart(4,true),asOf='2026-11-27',r=buildN6Reader(chart,'en',asOf,true),b=buildN6Brief(r,chart,asOf);
+ const wrong=b.chapters[0].localQuality.positions[1].Mars.house%12+1;
+ const incorrect='Mars is in the '+N65_EN[wrong-1]+' house.';
+ for(const extraFailure of [false,true]){
+  let calls=0,permits=0;const events=[];
+  const result=await generateDirectJyotish(chart,'en',asOf,{reader10:r,order:['groq'],keys:{groq:'fixture'},freeConfirmed:{groq:true},limit:()=>{permits++;return true;},onDiagnostic:d=>events.push(d),fetcher:async(_url,req)=>{
+   calls++;const body=JSON.parse(req.body);
+   if(calls===1){assert.deepEqual(body.response_format,{type:'json_object'});return new Response(JSON.stringify({error:{code:'json_validate_failed',message:'Failed to generate JSON'}}),{status:400});}
+   assert.equal(body.response_format,undefined);
+   const payload=JSON.parse(body.messages[1].content.split('facts:\n')[1]),mock=n65MockDraft(payload.chapters,'en');
+   mock.chapters[2].paragraphs[0].text+=' '+incorrect;
+   if(extraFailure)mock.chapters[3].paragraphs[0].evidenceIds=['invented'];
+   return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(mock)}}]}));
+  }});
+  assert.equal(calls,2);assert.equal(permits,2);
+  assert.ok(events.some(d=>d.reason==='groq_json_generation_failed'));
+  assert.ok(events.some(d=>d.reason==='n6_semantic_house_mismatch_work'));
+  if(extraFailure){assert.equal(result.result,null);continue;}
+  assert.equal(result.result?.provider,'groq');
+  const report=result.result.reader10;
+  assert.equal(report.chapters.length,8);
+  assert.deepEqual(report.chapters.filter(c=>c.lead.startsWith('Local Reader: ')).map(c=>c.id),['work']);
+  assert.deepEqual(report.chapters[2].paragraphs,r.chapters[2].paragraphs);
+  assert.ok(!result.result.text.includes(incorrect));
+  assert.ok(events.some(d=>d.reason==='n65_local_chapter_recovered_work'));
+ }
+});
+
+test('N651 local recovery validates every remaining chapter together and never salvages truncation or multiple bad chapters',async()=>{
+ const {buildN6Reader,n65ProviderBrief,packGroqN6,expandGroqPackets,recoverN65SemanticChapter}=await import('../apps/api/src/reader-n6.ts');
+ for(const lang of ['uk','en']){
+  const chart=await n65Chart(7,true),asOf='2026-11-27',r=buildN6Reader(chart,lang,asOf,true),b=buildN6Brief(r,chart,asOf);
+  const p=packGroqN6(n65ProviderBrief(b)),draft=JSON.parse(expandGroqPackets(JSON.stringify(n65MockDraft(p.brief.chapters,lang)),p.packets));
+  const wrong=b.chapters[0].localQuality.positions[1].Jupiter.house%12+1;
+  const claim=lang==='uk'?'Юпітер у '+N65_UK[wrong-1]+' домі.':'Jupiter is in the '+N65_EN[wrong-1]+' house.';
+  draft.chapters[2].paragraphs[0].text+=' '+claim;
+  const valid=recoverN65SemanticChapter(JSON.stringify(draft),r,b,true);
+  assert.ok(valid);assert.equal(valid.id,'work');assert.equal(valid.reader.chapters.length,8);
+  assert.equal(valid.reader.chapters[2].lead,(lang==='uk'?'Локальний Reader: ':'Local Reader: ')+r.chapters[2].lead);
+  const duplicate=structuredClone(draft);duplicate.chapters[4].lead=duplicate.chapters[0].lead;
+  assert.equal(recoverN65SemanticChapter(JSON.stringify(duplicate),r,b,true),null);
+  const multiple=structuredClone(draft);multiple.chapters[4].paragraphs[0].text+=' '+claim;
+  assert.equal(recoverN65SemanticChapter(JSON.stringify(multiple),r,b,true),null);
+  assert.equal(recoverN65SemanticChapter('{',r,b,true),null);
+  assert.equal(recoverN65SemanticChapter(JSON.stringify({chapters:draft.chapters.slice(0,7)}),r,b,true),null);
+ }
+});
