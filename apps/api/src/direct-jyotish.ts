@@ -1,5 +1,6 @@
 import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,n65ProviderBrief,recoverN65SemanticChapter,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
 import {N65_PROMPT} from './reader-n65-quality.ts';
+import {N66_PROMPT} from './reader-n66-insights.ts';
 import type {Reader10Report} from './reader10.ts';
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import {classicalLordshipTable,yogakarakasForLagna} from './reader-classical.ts';
@@ -275,6 +276,7 @@ export async function generateDirectJyotish(
   provider!=='openrouter'||process.env.GALAXIORA_NATAL_OPENROUTER_DISABLED!=='1');
  const n6=opts.reader10?buildN6Brief(opts.reader10,chart,asOf):null;
  const n65=Boolean(n6?.chapters.some(c=>c.localQuality));
+ const n66=Boolean(n6?.chapters.some(c=>c.insight));
  const priority=n6?null:planConsultationQuality(chart,asOf);
  const hasVerifiedVargas=Boolean(verifiedVargaSource(chart));
  const facts=n6?'':compactJyotishFacts(chart,asOf)+'\n\n'+compactQualityBrief(priority!);
@@ -371,7 +373,7 @@ export async function generateDirectJyotish(
     const supplied=packed?.brief??providerBrief;
     const providerPayload=n6?(provider==='groq'?groqN6Payload(supplied!):n6ProviderPayload(supplied!,false)):backup?backupFacts:facts;
     const contract=supplied?n6OutputContract(supplied):'';
-    const n6Instruction=n6?(n65?N65_PROMPT:provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
+    const n6Instruction=n6?(n66?N66_PROMPT:n65?N65_PROMPT:provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
       +(repair?'\n'+(repairAll?'Regenerate the complete consultation.':'Return only replacement chapters.')+' Correct: '+repair.issues.join(', ')+'. Use ordinary words without digits in prose; keep all IDs in evidenceIds.':correctiveReason?'\nPrevious response failed '+correctiveReason+'. Produce the complete valid JSON.':'')
       +'\n'+contract:'';
     if(n6&&provider==='groq'&&attempt>0&&groqRemainingTokens!==null){
