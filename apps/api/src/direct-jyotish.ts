@@ -1,4 +1,6 @@
-import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
+import {buildN6Brief,inspectN6Response,N6_PROMPT,n6ProviderPayload,inspectN6Repair,inspectN6RepairResponse,n6OutputContract,n65ProviderBrief,recoverN65SemanticChapter,N6_REPAIR_PROMPT,groqN6Brief,groqN6Payload,N631_GROQ_PROMPT,packGroqN6,expandGroqPackets,reviewN64Report,type N6Repair} from './reader-n6.ts';
+import {N65_PROMPT} from './reader-n65-quality.ts';
+import {N66_PROMPT} from './reader-n66-insights.ts';
 import type {Reader10Report} from './reader10.ts';
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import {classicalLordshipTable,yogakarakasForLagna} from './reader-classical.ts';
@@ -273,6 +275,8 @@ export async function generateDirectJyotish(
  const order=opts.order??productionDirectAiOrder().filter(provider=>
   provider!=='openrouter'||process.env.GALAXIORA_NATAL_OPENROUTER_DISABLED!=='1');
  const n6=opts.reader10?buildN6Brief(opts.reader10,chart,asOf):null;
+ const n65=Boolean(n6?.chapters.some(c=>c.localQuality));
+ const n66=Boolean(n6?.chapters.some(c=>c.insight));
  const priority=n6?null:planConsultationQuality(chart,asOf);
  const hasVerifiedVargas=Boolean(verifiedVargaSource(chart));
  const facts=n6?'':compactJyotishFacts(chart,asOf)+'\n\n'+compactQualityBrief(priority!);
@@ -312,6 +316,7 @@ export async function generateDirectJyotish(
   let groqTokenLimit:number|null=null,groqResetMs:number|null=null,groqObservedAt=0;
   let admittedFullPayload:string|null=null;
   let bestVerified:{result:Result;missing:number}|null=null;
+  let semanticRecovery:{result:Result;id:string}|null=null;
   try{
    let correctiveReason='';
    let groqPlainJson=false;
@@ -360,14 +365,15 @@ export async function generateDirectJyotish(
        '\nCORRECTION: The previous draft omitted the required source-bound N4 comparison. Cite exactly two different additional verified D-codes appearing in the provided facts and connect them to D1; do not invent placements.':'')+
       (correctiveReason==='missing_d9_d10_analysis'?
        '\nCORRECTION: The previous version omitted real D9 and/or D10 interpretation. In the relationship section, interpret one VERIFIED D9 graha, its sign and house from the facts. In the career section, interpret one VERIFIED D10 graha, its sign and house. Do not merely list D9 and D10 codes or invent placements. Retain the two additional verified N4 divisions and end in a complete sentence.':'');
-    const providerBrief=n6&&provider==='groq'&&groqBrief?(repair?{...groqBrief,chapters:groqBrief.chapters.filter(c=>repair!.ids.some(id=>id===c.id))}:groqBrief):repair?.brief??n6;
+    const originalProviderBrief=n6&&provider==='groq'&&groqBrief?(repair?{...groqBrief,chapters:groqBrief.chapters.filter(c=>repair!.ids.some(id=>id===c.id))}:groqBrief):repair?.brief??n6;
+    const providerBrief=n65&&originalProviderBrief?n65ProviderBrief(originalProviderBrief):originalProviderBrief;
     // Reuse explicit source-bound citation packets to reduce missed IDs in Gemini.
     // Only Groq's repair path prunes optional facts for its smaller token budget.
     const packed=n6&&(provider==='groq'||provider==='gemini')?packGroqN6(providerBrief??n6,provider==='groq'&&Boolean(repair)):null;
     const supplied=packed?.brief??providerBrief;
     const providerPayload=n6?(provider==='groq'?groqN6Payload(supplied!):n6ProviderPayload(supplied!,false)):backup?backupFacts:facts;
     const contract=supplied?n6OutputContract(supplied):'';
-    const n6Instruction=n6?(provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
+    const n6Instruction=n6?(n66?N66_PROMPT:n65?N65_PROMPT:provider==='groq'?N631_GROQ_PROMPT:repair&&!repairAll?N6_REPAIR_PROMPT:N6_PROMPT)
       +(repair?'\n'+(repairAll?'Regenerate the complete consultation.':'Return only replacement chapters.')+' Correct: '+repair.issues.join(', ')+'. Use ordinary words without digits in prose; keep all IDs in evidenceIds.':correctiveReason?'\nPrevious response failed '+correctiveReason+'. Produce the complete valid JSON.':'')
       +'\n'+contract:'';
     if(n6&&provider==='groq'&&attempt>0&&groqRemainingTokens!==null){
@@ -447,6 +453,9 @@ export async function generateDirectJyotish(
      reason=response.status===429?'rate_limited':response.status===401||response.status===403?'provider_rejected':
       response.status>=500?'provider_unavailable':'invalid_response';
      diagnostic(provider,'http',reason,response.status);
+     if(n65&&provider==='gemini'&&response.status===503&&attempt===0&&index===order.length-1&&deadline-Date.now()>45000){
+      correctiveReason='provider_unavailable';diagnostic(provider,'validation','n65_transient_503_retry');continue;
+     }
      redact(reason,provider);break;
     }
     if(n6&&provider==='groq'&&!repair)admittedFullPayload=providerPayload;
@@ -470,6 +479,11 @@ export async function generateDirectJyotish(
      const checked=choice?.finish_reason==='length'?{reader:null,reason:'token_limit',chapter:undefined}:merged===null?{reader:null,reason:'repair_shape',chapter:undefined}:inspectN6Response(merged,opts.reader10,n6,false,provider==='groq');
      const reader10=checked.reader;
      if(!reader10){reason='invalid_response';const code='n6_'+checked.reason;diagnostic(provider,'validation',code+(checked.chapter?'_'+checked.chapter:''));
+      if(n65&&merged!==null&&choice?.finish_reason==='stop'&&(checked.reason.startsWith('semantic_')||checked.chapter==='timing'&&checked.reason==='thin_chapter')){
+       const safe=recoverN65SemanticChapter(merged,opts.reader10,n6,provider==='groq');
+       if(safe){semanticRecovery={id:safe.id,result:{provider,model:parsed?.model||model,reader10:safe.reader,text:safe.reader.chapters.map(c=>[c.lead,...c.paragraphs].join('\n')).join('\n\n')}};
+        diagnostic(provider,'validation','n65_local_recovery_ready_'+safe.id);}
+      }
       if((provider==='groq'||provider==='gemini')&&attempt===0){
        const enoughTime=deadline-Date.now()>(provider==='gemini'?45000:30000)+reservedForFallback;
        if(!enoughTime)diagnostic(provider,'validation','n6_repair_no_time');
@@ -542,6 +556,11 @@ export async function generateDirectJyotish(
   finally{if(timer!==undefined)clearTimeout(timer);}
   // A corrective request may fail its validation or hit the free quota.
   // Retain the strictly source-verified first answer rather than losing AI.
+  if(semanticRecovery){
+   try{await opts.onUsage?.({provider,model:semanticRecovery.result.model,outcome:'returned'});}catch{}
+   diagnostic(provider,'success','n65_local_chapter_recovered_'+semanticRecovery.id);
+   return {result:semanticRecovery.result};
+  }
   if(bestVerified){
    try{await opts.onUsage?.({provider,model:bestVerified.result.model,outcome:'returned'});}catch{}
    diagnostic(provider,'success','complete_quality_fallback');
