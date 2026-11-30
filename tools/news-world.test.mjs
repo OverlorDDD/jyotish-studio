@@ -241,3 +241,22 @@ test('every rubric period has its own original picture, reused each year',()=>{
  const og=readFileSync(new URL('../apps/web/app/[locale]/news/[slug]/opengraph-image.tsx',import.meta.url),'utf8');
  assert.match(og,/rubricPicture\(slug\)/);
 });
+
+
+test('Curated archive keeps original dates and rejects stale predictions or ordinary out-of-range items',async()=>{
+ const {eligibleEvergreenArchive,classify}=await import('../apps/api/src/news-domain.ts');
+ const {selectedNewsSources,headlineOnlyNewsSource}=await import('../apps/api/src/news-sources.ts');
+ const date=new Date(Date.now()-180*86400000);
+ const c={url:'https://tinybuddha.com/blog/boundaries/',title:'How to build healthy boundaries',description:'A thoughtful guide to personal growth and mindfulness in relationships.',source:'Tiny Buddha',language:'en',publishedAt:date,hint:'self-development',allowEvergreenArchive:true};
+ assert.equal(eligibleEvergreenArchive(c),true);
+ assert.equal(classify(c)?.topic,'self-development');
+ assert.equal(classify(c)?.publishedAt,date);
+ assert.equal(classify({...c,allowEvergreenArchive:false}),null);
+ assert.equal(classify({...c,title:'Today horoscope and tarot forecast'}),null);
+ assert.equal(classify({...c,publishedAt:new Date(Date.now()-400*86400000)}),null);
+ assert.ok(headlineOnlyNewsSource(c.url));
+ assert.ok(!headlineOnlyNewsSource('https://example.org/'));
+ assert.equal(selectedNewsSources({}).rss.some(s=>s.key==='tiny-buddha'),false);
+ assert.equal(selectedNewsSources({NEWS_BALANCED_SOURCES_ENABLED:'1'}).rss.some(s=>s.key==='tiny-buddha'),true);
+ assert.equal(selectedNewsSources({NEWS_BALANCED_SOURCES_ENABLED:'1',NEWS_SOURCE_DISABLED_KEYS:'tiny-buddha'}).rss.some(s=>s.key==='tiny-buddha'),false);
+});

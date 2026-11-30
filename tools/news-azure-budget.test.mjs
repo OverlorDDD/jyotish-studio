@@ -216,7 +216,7 @@ test('Balanced Azure rollout falls back to a smaller batch without spending over
  const prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
  const meter=mockMeter(),writes=[],title='A new astrology headline';
  const db={...meter,newsArticle:{
-  findMany:async({where})=>[{id:where.topic,topic:where.topic,title,titleUk:null,titleEn:null,
+  findMany:async({where})=>[{id:where.topic,topic:where.topic,publishedAt:new Date(),title,titleUk:null,titleEn:null,
    summaryUk:null,summaryEn:null,feedDescription:null,summary:null,summaryKind:'no_context',editorialAttempts:0,language:'en'}],
   updateMany:async x=>{writes.push(x);return {count:1}}
  }};

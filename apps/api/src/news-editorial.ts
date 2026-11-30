@@ -192,7 +192,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
      {OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''},{summaryUk:null},{summaryUk:''},{summaryEn:null},{summaryEn:''}]}
    ]};
  const select={id:true,title:true,titleUk:true,titleEn:true,feedDescription:true,summary:true,summaryUk:true,summaryEn:true,summaryKind:true,
-   language:true,editorialAttempts:true,topic:true} as const;
+   language:true,editorialAttempts:true,topic:true,publishedAt:true} as const;
  const localLegacy=scope==='full'&&selectedNewsTranslationProvider()!=='azure';
  const needsWork=(x:Draft)=>scope==='headlines'?headlineNeedsWork(x):
   localLegacy?(!x.titleUk?.trim()||(!x.summaryUk?.trim()&&hasEditorialEvidence(x))):
@@ -201,13 +201,14 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  const balanced=process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1'&&selectedNewsTranslationProvider()==='azure';
  const candidates=balanced?[]:await prisma.newsArticle.findMany({
   where,orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,select});
- type QueueRow=Draft&{topic:string;editorialAttempts:number};
+ type QueueRow=Draft&{topic:string;editorialAttempts:number;publishedAt:Date};
  let rows:QueueRow[]=balanced?await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>{
   return prisma.newsArticle.findMany({
    where:{...where,topic},select,orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,
    ...(cursor?{cursor:{id:cursor},skip:1}:{})
   });
- },needsWork):candidates.filter(needsWork).slice(0,limit);
+ },row=>needsWork(row)&&(!row.publishedAt||now.getTime()-row.publishedAt.getTime()<=7*86400000||
+  !/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|rashifal)\b|гороскоп на сьогодні|гороскоп на завтра|आज का राशिफल|कल का राशिफल/iu.test(row.title))):candidates.filter(needsWork).slice(0,limit);
  if(!rows.length)return {processed:0,
   reason:scope==='headlines'?'queue_empty_headlines':'queue_empty_no_grounded_work',
   noEvidenceSkipped:scope==='full'?candidates.filter(x=>!x.summaryUk?.trim()&&!hasEditorialEvidence(x)).length:0};
