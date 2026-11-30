@@ -3,7 +3,7 @@
  */
 import type {PrismaService} from './prisma.ts';
 import {randomUUID} from 'node:crypto';
-import {cleanDescription} from './news-domain.ts';
+import {cleanDescription,TOPICS} from './news-domain.ts';
 import {editorialSourceFacts,hasEditorialEvidence} from './news-editorial-coverage.ts';
 import {checkNewsTranslator,newsScopeApproved,newsTranslationScope,selectedNewsTranslationProvider,translateNewsText,translateLocalizedHeadline,type TranslationFetch} from './news-translation.ts';
 import {reserveAzureNewsCharacters,NewsTranslationBudgetExceeded,NewsTranslationPaceExceeded} from './news-translation-budget.ts';
@@ -129,6 +129,43 @@ export async function enrichPendingNews(prisma:PrismaService,fetcher:Translation
  try{return await enrichPendingNewsUnlocked(prisma,fetcher);}
  finally{await db.updateMany({where:{id,token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
 }
+/** Rotate the first category each UTC five-minute slot. A sparse topic can
+ * draw from older existing eligible publisher records; never invent or duplicate
+ * a story, reset quarantines, or change the original publication date.
+ * Bounded cursor scan avoids the global newest-1000 starvation problem. */
+export async function balancedNewsQueue<T extends {id:string;topic:string}>(limit:number,now:Date,
+ page:(topic:string,cursor?:string)=>Promise<T[]>,eligible:(row:T)=>boolean):Promise<T[]>{
+ if(!Number.isSafeInteger(limit)||limit<1||limit>12||!Number.isFinite(now.getTime()))throw Error('Invalid balanced news queue input');
+ const offset=Math.floor(now.getTime()/300000)%TOPICS.length;
+ const topics=[...TOPICS.slice(offset),...TOPICS.slice(0,offset)];
+ const buckets:T[][]=[];
+ const seen=new Set<string>();
+ for(const topic of topics){
+  const bucket:T[]=[];let cursor:string|undefined;
+  // At most 2,000 scanned rows per topic and 12 selected, no unbounded DB loop.
+  for(let n=0;n<10&&bucket.length<limit;n++){
+   const batch=await page(topic,cursor);
+   if(!batch.length)break;
+   for(const row of batch){
+    if(row.topic!==topic||seen.has(row.id)||!eligible(row))continue;
+    seen.add(row.id);bucket.push(row);
+    if(bucket.length>=limit)break;
+   }
+   const last=batch.at(-1)!.id;
+   if(batch.length<200||last===cursor)break;
+   cursor=last;
+  }
+  buckets.push(bucket);
+ }
+ const out:T[]=[];
+ for(let rank=0;rank<limit&&out.length<limit;rank++)
+  for(const bucket of buckets){
+   if(bucket[rank])out.push(bucket[rank]);
+   if(out.length===limit)break;
+  }
+ return out;
+}
+
 async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:TranslationFetch=fetch){
  if(process.env.NEWS_TRANSLATION_ENABLED==='0')return {processed:0,reason:'translation_disabled'};
  // No machine translations are persisted until the selected EN->UK engine
@@ -147,25 +184,29 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  const limit=Math.min(12,Math.max(1,Number.isFinite(raw)&&raw>0?Math.floor(raw):6));
  const now=new Date();
  const scope=newsTranslationScope();
- const candidates=await prisma.newsArticle.findMany({
-  where:{status:'PUBLISHED',
+ const where={status:'PUBLISHED',
    AND:[
     {OR:[{editorialNextAttemptAt:null},{editorialNextAttemptAt:{lte:now}}]},
     {editorialAttempts:{lt:MAX_NEWS_TRANSLATION_ATTEMPTS}},
     scope==='headlines'?{}:
      {OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''},{summaryUk:null},{summaryUk:''},{summaryEn:null},{summaryEn:''}]}
-   ]},
-  // Prioritize newly discovered publisher stories while the Azure budget is scarce.
-  // Older articles remain eligible for future batches; no content is removed.
-  orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,
-  select:{id:true,title:true,titleUk:true,titleEn:true,feedDescription:true,summary:true,summaryUk:true,summaryEn:true,summaryKind:true,
-   language:true,editorialAttempts:true}
- });
+   ]};
+ const select={id:true,title:true,titleUk:true,titleEn:true,feedDescription:true,summary:true,summaryUk:true,summaryEn:true,summaryKind:true,
+   language:true,editorialAttempts:true,topic:true} as const;
  const localLegacy=scope==='full'&&selectedNewsTranslationProvider()!=='azure';
- const rows=candidates.filter(x=>scope==='headlines'
-  ?headlineNeedsWork(x)
-  :localLegacy?(!x.titleUk?.trim()||(!x.summaryUk?.trim()&&hasEditorialEvidence(x)))
-  :(headlineNeedsWork(x)||teaserNeedsWork(x))).slice(0,limit);
+ const needsWork=(x:Draft)=>scope==='headlines'?headlineNeedsWork(x):
+  localLegacy?(!x.titleUk?.trim()||(!x.summaryUk?.trim()&&hasEditorialEvidence(x))):
+  (headlineNeedsWork(x)||teaserNeedsWork(x));
+ // Explicit opt-in for the balanced Azure rollout. No change to other providers.
+ const balanced=process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1'&&selectedNewsTranslationProvider()==='azure';
+ const candidates=balanced?[]:await prisma.newsArticle.findMany({
+  where,orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,select});
+ let rows=balanced?await balancedNewsQueue(limit,now,async(topic,cursor)=>{
+  return prisma.newsArticle.findMany({
+   where:{...where,topic},select,orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,
+   ...(cursor?{cursor:{id:cursor},skip:1}:{})
+  });
+ },needsWork):candidates.filter(needsWork).slice(0,limit);
  if(!rows.length)return {processed:0,
   reason:scope==='headlines'?'queue_empty_headlines':'queue_empty_no_grounded_work',
   noEvidenceSkipped:scope==='full'?candidates.filter(x=>!x.summaryUk?.trim()&&!hasEditorialEvidence(x)).length:0};
@@ -173,7 +214,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  // network call. This avoids partial batches after a quota stop and keeps
  // the cap consistent across concurrent API workers / process restarts.
  if(selectedNewsTranslationProvider()==='azure'){
-  const estimated=rows.reduce((sum,row)=>{
+  const estimate=(batch:typeof rows)=>batch.reduce((sum,row)=>{
    const title=cleanDescription(row.title).slice(0,240);
    if(scope==='headlines')
     return sum+(!isLocalizedNewsTitle(row.titleUk,'uk')?headlineNmtBudgetCharacters(title,'uk'):0)
@@ -188,7 +229,17 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
     +(source&&!teaserLocaleReady(row,'uk')?teaserNmtCharacterCost(source,'uk'):0)
     +(source&&!teaserLocaleReady(row,'en')?teaserNmtCharacterCost(source,'en'):0);
   },0);
-  try{await reserveAzureNewsCharacters(prisma,estimated,now);}
+  try{
+   for(;;){
+    try{await reserveAzureNewsCharacters(prisma,estimate(rows),now);break;}
+    catch(error){
+     // Atomic failed reservations spend nothing. Try a smaller balanced prefix
+     // so the last available capacity is not wasted on an oversized batch.
+     if(!balanced||rows.length<=1||!(error instanceof NewsTranslationBudgetExceeded))throw error;
+     rows=rows.slice(0,Math.max(1,Math.floor(rows.length/2)));
+    }
+   }
+  }
   catch(error){
    if(error instanceof NewsTranslationPaceExceeded)
     return {processed:0,reason:'azure_budget_paced_until_later_utc',

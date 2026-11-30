@@ -180,3 +180,58 @@ test('Pacing rejects a whole translation batch before any network or article wri
   keys.forEach((k,i)=>previous[i]===undefined?delete process.env[k]:process.env[k]=previous[i]);
  }
 });
+
+
+test('Balanced Azure queue rotates eight topics, uses older eligible rows, fills spare slots and never duplicates',async()=>{
+ const {balancedNewsQueue}=await import('../apps/api/src/news-editorial.ts');
+ const {TOPICS}=await import('../apps/api/src/news-domain.ts');
+ const start=new Date('2026-12-01T00:00:00Z');
+ const calls=[];
+ const page=async(topic,cursor)=>{
+  calls.push({topic,cursor});
+  if(topic==='tarot'&&!cursor)return Array.from({length:200},(_,i)=>({id:'done'+i,topic,ready:true}));
+  if(topic==='tarot')return [{id:'older-tarot',topic,ready:false}];
+  return Array.from({length:12},(_,i)=>({id:topic+i,topic,ready:false}));
+ };
+ const eligible=x=>!x.ready;
+ const rows=await balancedNewsQueue(12,start,page,eligible);
+ assert.equal(rows.length,12);
+ assert.equal(new Set(rows.map(x=>x.id)).size,12);
+ assert.deepEqual(new Set(rows.slice(0,8).map(x=>x.topic)),new Set(TOPICS));
+ assert.ok(rows.some(x=>x.id==='older-tarot'));
+ assert.ok(calls.some(c=>c.topic==='tarot'&&c.cursor==='done199'));
+ const first=await balancedNewsQueue(1,start,page,eligible);
+ const next=await balancedNewsQueue(1,new Date(start.getTime()+300000),page,eligible);
+ assert.notEqual(first[0].topic,next[0].topic);
+ const sparse=await balancedNewsQueue(12,start,async(topic)=>topic==='yoga'?
+  [{id:'y1',topic},{id:'y2',topic}]:[],()=>true);
+ assert.deepEqual(sparse.map(x=>x.id),['y1','y2']);
+});
+
+test('Balanced Azure rollout falls back to a smaller batch without spending over accrued quota',async()=>{
+ const {TOPICS}=await import('../apps/api/src/news-domain.ts');
+ const keys=['NEWS_TRANSLATION_ENABLED','NEWS_TRANSLATION_PROVIDER','NEWS_TRANSLATION_HEADLINES_APPROVED',
+ 'NEWS_TRANSLATION_CONTENT_SCOPE','NEWS_TRANSLATION_TOPIC_BALANCE','NEWS_AZURE_PACING_ENABLED',
+ 'NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_TRANSLATION_BATCH_LIMIT','AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION'];
+ const prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ const meter=mockMeter(),writes=[],title='A new astrology headline';
+ const db={...meter,newsArticle:{
+  findMany:async({where})=>[{id:where.topic,topic:where.topic,title,titleUk:null,titleEn:null,
+   summaryUk:null,summaryEn:null,feedDescription:null,summary:null,summaryKind:'no_context',editorialAttempts:0,language:'en'}],
+  updateMany:async x=>{writes.push(x);return {count:1}}
+ }};
+ try{
+  Object.assign(process.env,{NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_PROVIDER:'azure',
+   NEWS_TRANSLATION_HEADLINES_APPROVED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'headlines',
+   NEWS_TRANSLATION_TOPIC_BALANCE:'1',NEWS_AZURE_PACING_ENABLED:'0',
+   NEWS_AZURE_MONTHLY_CHAR_LIMIT:String(title.length*2),NEWS_TRANSLATION_BATCH_LIMIT:'8',
+   AZURE_TRANSLATOR_KEY:'fixture',AZURE_TRANSLATOR_REGION:'eastus'});
+  let calls=0;
+  const out=await enrichPendingNews(db,async()=>{
+   calls++;return new Response(JSON.stringify([{translations:[{to:'uk',text:'Новий астрологічний заголовок'}]}]),{status:200});
+  });
+  assert.equal(out.processed,2);assert.equal(calls,2);assert.equal(writes.length,2);
+  assert.ok(writes.every(w=>TOPICS.includes(w.where.id)));
+  assert.equal(meter.rows.get(utcTranslationPeriod()).characters,title.length*2);
+ }finally{for(const k of keys)if(prior[k]===undefined)delete process.env[k];else process.env[k]=prior[k];}
+});
