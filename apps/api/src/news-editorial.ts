@@ -201,7 +201,8 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  const balanced=process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1'&&selectedNewsTranslationProvider()==='azure';
  const candidates=balanced?[]:await prisma.newsArticle.findMany({
   where,orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,select});
- let rows=balanced?await balancedNewsQueue(limit,now,async(topic,cursor)=>{
+ type QueueRow=Draft&{topic:string;editorialAttempts:number};
+ let rows:QueueRow[]=balanced?await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>{
   return prisma.newsArticle.findMany({
    where:{...where,topic},select,orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,
    ...(cursor?{cursor:{id:cursor},skip:1}:{})
