@@ -36,7 +36,7 @@ test('unlicensed RSS previews are kept only as thumbnails, never as licensed ima
 // SCD deterministic acceptance: independent from wall clock, database and Azure.
 import {smartNewsTopic,smartEvergreen,TOPICS as SCD_TOPICS} from '../apps/api/src/news-domain.ts';
 import {archiveFeedUrl,selectedNewsSources as scdSources,headlineOnlyNewsSource} from '../apps/api/src/news-sources.ts';
-import {buildDiscoveryPlan,discoveryTarget,estimatedArticleChars} from '../apps/api/src/news-smart-discovery.ts';
+import {buildDiscoveryPlan,discoveryTarget,estimatedArticleChars,probeGrowthSources} from '../apps/api/src/news-smart-discovery.ts';
 test('SCD headline evidence keeps growth separate from meditation and rejects unrelated content',()=>{
  const now=new Date('2026-12-01T12:00:00Z');
  const item=(title,description='',hint)=>({url:'https://example.org/story',title,description,hint,source:'Fixture',language:'en',publishedAt:now,smartDiscovery:true,curatedSource:Boolean(hint),publishedAccuracy:'published'});
@@ -103,4 +103,22 @@ test('SCD budget sizing is bounded across all month lengths; cost is source-base
  }
  const row={title:'How to build healthy boundaries',language:'en',feedDescription:null,summary:null,summaryKind:'no_context'};
  assert.equal(estimatedArticleChars(row),row.title.length);
+});
+
+
+test('SCD growth preflight accepts only real eligible RSS records and never follows cross-site redirects',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T12:00:00Z')});
+ const calls=[];
+ const xml='<rss><channel><item><title>How to set healthy boundaries</title><link>https://example.org/growth</link><pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate><description>Personal growth through reflection.</description></item></channel></rss>';
+ const fetcher=async(url,options)=>{
+  calls.push(String(url));assert.equal(options.redirect,'manual');
+  if(calls.length===1)return new Response('',{status:302,headers:{location:'https://unexpected.example/feed'}});
+  return new Response(xml,{status:200,headers:{'content-type':'application/rss+xml'}});
+ };
+ const probe=await probeGrowthSources(fetcher,{NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'});
+ assert.equal(probe.provenEligibleFeeds,2);
+ assert.equal(calls.length,3);
+ assert.ok(!calls.some(x=>x.includes('unexpected.example')));
+ assert.ok(probe.results[0].status.includes('redirect refused'));
+ assert.ok(probe.results.slice(1).every(x=>x.eligible===1));
 });

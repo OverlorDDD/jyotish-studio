@@ -1,7 +1,7 @@
 /** SCD: deterministic discovery planning. No LLM, scraping, schema change or
  * new external billing. Counts are DB facts; cost is a planning estimate. */
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,parseXml,classifyWithReason,type Topic} from './news-domain.ts';
 import {archiveFeedUrl,selectedNewsSources,smartDiscoveryEnabled,type RssSource} from './news-sources.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from './news-translation-budget.ts';
 import {publicTitleForLocale} from './news-localization.ts';
@@ -77,7 +77,9 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
   prisma.newsArticle.count({where:{...where,editorialAttemptedAt:{gte:since},editorialNextAttemptAt:null,titleUk:{not:null}}}),
   prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{createdAt:{gte:week},accepted:{gt:0}},_sum:{accepted:true}})
  ]);
- const costs=sample.map(estimatedArticleChars).filter(n=>Number.isFinite(n)&&n>0);
+ // A malformed historic title must not prevent all discovery or admin reports.
+ let unplannable=0;
+ const costs=sample.flatMap(row=>{try{const n=estimatedArticleChars(row);return Number.isFinite(n)&&n>0?[n]:[];}catch{unplannable++;return [];}});
  const avgChars=costs.length?Math.max(1,Math.round(costs.reduce((s,n)=>s+n,0)/costs.length)):400;
  const limit=azureNewsMonthlyCharLimit(),spent=usage?.characters??0;
  const ceiling=utcNewsAccruedCharCeiling(now,limit),available=Math.max(0,ceiling-spent);
@@ -97,7 +99,44 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
  return {enabled:smartDiscoveryEnabled(),generatedAt:now.toISOString(),coverage,sourceEvidence:proven,nonemptyCategories:coverage.filter(c=>c.total>0).length,
   new24h:coverage.reduce((n,c)=>n+c.new24h,0),recentSuccessfulEditorialRows:completedRecent,
   quota:{period:utcTranslationPeriod(now),limit,spent,available,remaining:Math.max(0,limit-spent),accruedCeiling:ceiling,
-   estimatedCharsPerArticle:avgChars,costSample:costs.length,estimatedAvailableArticles:Math.floor(available/avgChars),
+   estimatedCharsPerArticle:avgChars,costSample:costs.length,unplannable,estimatedAvailableArticles:Math.floor(available/avgChars),
    note:'Internal reserved characters include failed attempts; estimated article cost is based on recent publisher metadata, not Azure billing.'},
   limits:{maxRssPerCycle:12,maxIndexPerCycle:1,maxArchivePerCycle:2,maxArchiveAgeDays:365}};
+}
+
+
+/** Read-only preflight for the previously empty topic, using only the configured
+ * public feeds, with the same same-site redirect rule as ingestion. No DB writes,
+ * no Azure calls, no user-supplied network endpoints. */
+export async function probeGrowthSources(fetcher:typeof fetch=fetch,env=process.env){
+ const feeds=selectedNewsSources(env).rss.filter(s=>s.hint==='self-development').slice(0,8);
+ const results:{key:string;status:string;candidates:number;eligible:number;exampleTitles:string[]}[]=[];
+ for(const source of feeds){
+  let candidates=0,eligible=0;const exampleTitles:string[]=[];
+  try{
+   let target=source.url,response:Response|null=null;
+   for(let hop=0;hop<4;hop++){
+    response=await fetcher(target,{redirect:'manual',signal:AbortSignal.timeout(9000),
+     headers:{Accept:'application/rss+xml,application/atom+xml,application/xml,text/xml','User-Agent':'GalaxioraNews/1.2 (+https://galaxiora.com/en/methodology)'}});
+    if(response.status<300||response.status>=400)break;
+    const loc=response.headers.get('location');if(!loc||hop===3)throw Error('redirect refused');
+    const next=new URL(loc,target),prev=new URL(target);
+    if(next.protocol!=='https:'||next.username||next.password||next.port||next.hostname.replace(/^www\./,'')!==prev.hostname.replace(/^www\./,''))throw Error('cross-site redirect refused');
+    target=next.toString();
+   }
+   if(!response?.ok)throw Error('HTTP '+(response?.status??0));
+   if(Number(response.headers.get('content-length')||0)>1500000)throw Error('feed too large');
+   const type=response.headers.get('content-type')||'';
+   if(!/xml|rss|atom|text|octet-stream/i.test(type))throw Error('unexpected content type');
+   const xml=await response.text();if(xml.length>1500000)throw Error('feed too large');
+   const items=parseXml(xml,source.name);candidates=items.length;
+   for(const item of items){
+    const {article}=classifyWithReason({...item,hint:source.hint,smartDiscovery:true,curatedSource:true,allowEvergreenArchive:true,allowSnippet:false});
+    if(article?.topic==='self-development'){eligible++;if(exampleTitles.length<2)exampleTitles.push(article.title);}
+   }
+   results.push({key:source.key,status:eligible?'eligible':candidates?'no_eligible_items':'empty',candidates,eligible,exampleTitles});
+  }catch(error){results.push({key:source.key,status:String(error instanceof Error?error.message:error).slice(0,120),candidates,eligible,exampleTitles});}
+  if(results.filter(x=>x.eligible>0).length>=2)break;
+ }
+ return {results,provenEligibleFeeds:results.filter(x=>x.eligible>0).length};
 }
