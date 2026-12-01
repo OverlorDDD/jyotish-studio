@@ -51,7 +51,9 @@ test('SCD headline evidence keeps growth separate from meditation and rejects un
   ['Understanding a natal chart','Planets and houses.','astrology','astrology'],
   ['A telescope discovers new exoplanets','Astronomy and stars.','astronomy','astronomy'],
   ['Understanding the Vimshottari dasha','Natal chart interpretation.',undefined,'jyotish'],
-  ['Football league transfers announced','Sports fixtures.',undefined,null],
+  ['Football league transfers announced','Personal growth and mindfulness.',undefined,null],
+  ['A meditation practice for emotional resilience','Mindfulness exercises.','self-development','meditation'],
+  ['Vedic astrology: understanding the lagna','Birth chart meanings.','astrology','jyotish'],
   ['Book your tarot reading now','Special limited offer.','tarot',null]
  ];
  for(const [title,desc,hint,expected] of cases)assert.equal(smartNewsTopic(item(title,desc,hint))?.primary??null,expected,title);
@@ -95,8 +97,9 @@ test('SCD plans bounded deficit-first scans, fair rotation, cooldown and durable
 test('SCD budget sizing is bounded across all month lengths; cost is source-based',()=>{
  for(const [year,month,days] of [[2027,1,28],[2028,1,29],[2026,3,30],[2026,11,31]]){
   const now=new Date(Date.UTC(year,month,1));
-  assert.equal(discoveryTarget(1800000,now,400),Math.min(20,Math.floor(1800000/days/400/8)));
-  assert.ok(discoveryTarget(1800000,now,100000)<=20);
+  assert.equal(discoveryTarget(1800000,now,400),Math.min(80,Math.floor(1800000/days/400/8)));
+  assert.ok(discoveryTarget(1800000,now,100000)<=80);
+  assert.ok(discoveryTarget(1800000,now,100)>20);
  }
  const row={title:'How to build healthy boundaries',language:'en',feedDescription:null,summary:null,summaryKind:'no_context'};
  assert.equal(estimatedArticleChars(row),row.title.length);

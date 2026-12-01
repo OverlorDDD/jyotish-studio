@@ -123,10 +123,13 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const now=new Date();
    const [snapshot,history,archiveRows]=await Promise.all([
     discoverySnapshot(this.prisma,now),
-    this.prisma.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-24*3600000)}},orderBy:{createdAt:'desc'},take:1800,select:{sourceKey:true,createdAt:true,status:true,accepted:true,candidates:true,duplicates:true}}),
+    this.prisma.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-24*3600000)}},orderBy:{createdAt:'desc'},take:1800,select:{sourceKey:true,createdAt:true,status:true,accepted:true,candidates:true,duplicates:true,failure:true}}),
     this.prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},_max:{createdAt:true}})
    ]);
    const archived=new Map(archiveRows.map(x=>[x.sourceKey,x._max.createdAt?.getTime()??0]));
+   const restored=sourceRetryStateFromHistory(history,now.getTime());
+   for(const [key,until] of restored.retryUntil)this.sourceRetryUntil.set(key,Math.max(until,this.sourceRetryUntil.get(key)||0));
+   this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,restored.gdeltRetryUntil);
    const plan=buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,

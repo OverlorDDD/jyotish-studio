@@ -92,14 +92,14 @@ const smartTerms:Record<Topic,RegExp>={
  yoga:/\b(?:yoga|yogic|asanas?|pranayama|hatha|ashtanga|vinyasa|yoga nidra|sun salutation)\b|йог|пранаям/i,
  meditation:/\b(?:meditat\w*|mindfulness|mindful breathing|mantras?|zazen|vipassana|loving.kindness|mindful awareness)\b|медитац|мантр/i,
  vedic:/\b(?:vedic|vedanta|upanishads?|bhagavad.gita|hinduism|hindu tradition|sanatana dharma|sanskrit|advaita|atman|brahman|satsang|bhakti)\b|ведичн|ведант|упанішад|індуїзм/i,
- 'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
- astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox)\b|астроном|телескоп|затемнен|метеорн/i
+ 'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness|how to say no|stop comparing|being yourself|personal values|make better decisions|emotional health)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
+ astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox|mars rover|planetary science|space telescope|spacecraft|supernova|neutron star|cosmic rays)\b|астроном|телескоп|затемнен|метеорн/i
 };
 export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null{
  const title=cleanDescription(c.title),desc=cleanDescription(c.description||'').slice(0,600);
  // Ads, course launches and commercial/medical promises are not educational
  // stories. No AI or broad source-only fallback.
- if(/\b(?:discount|coupon|buy now|sale ends|book (?:your|a) (?:reading|consultation)|register now|enroll now|limited.time offer|cures? cancer|guaranteed cure)\b/i.test(title))return null;
+ if(/\b(?:discount|coupon|buy now|sale ends|book (?:your|a) (?:(?:tarot|astrology|jyotish) )?(?:reading|consultation)|register now|enroll now|limited.time offer|cures? cancer|guaranteed cure)\b/i.test(title))return null;
  const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
  const matched=[...new Set([...inTitle,...inDesc])];
@@ -107,11 +107,13 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // Explicit discipline beats generic benefits: yoga for confidence stays yoga;
  // a title about personal boundaries is growth even if description says mindfulness.
  const titlePriority=priority.filter(t=>inTitle.includes(t));
- const primary=(c.curatedSource&&c.hint&&inTitle.includes(c.hint)?c.hint:null)
-  ||(inTitle.includes('jyotish')?'jyotish':null)
+ const primary=(inTitle.includes('jyotish')?'jyotish':null)
   ||(c.curatedSource&&c.hint==='astronomy'&&inTitle.includes('astronomy')?'astronomy':null)
-  ||titlePriority[0]||(c.curatedSource&&c.hint&&inDesc.includes(c.hint)?c.hint:null)
-  ||priority.find(t=>inDesc.includes(t));
+  ||(c.curatedSource&&c.hint&&c.hint!=='self-development'&&inTitle.includes(c.hint)?c.hint:null)
+  ||titlePriority[0]
+  ||(c.curatedSource&&c.hint&&inDesc.includes(c.hint)&&/\b(?:how|why|what|guide|learn|understand|practice|meaning|ways|lessons)\b/i.test(title)?c.hint:null);
+ // Index hits require explicit title evidence. A dedicated publisher with a
+ // generic educational headline also needs topic evidence in its description.
  return primary?{primary,matched}:null;
 }
 export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
@@ -120,7 +122,7 @@ export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  if(!Number.isFinite(age)||age<0||age>365)return false;
  const title=cleanDescription(c.title);
  if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
- return /\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons)\b/iu.test(title);
+ return /\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models)\b/iu.test(title);
 }
 export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
  if(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:'archive_not_evergreen'};

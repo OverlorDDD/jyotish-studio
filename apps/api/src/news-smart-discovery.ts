@@ -14,7 +14,7 @@ type Scan={sourceKey:string;createdAt:Date;status:string;accepted:number;candida
 export type DiscoveryJob={key:string;topic:Topic;isGdelt:boolean;source?:RssSource;page?:number;query?:string;url?:string};
 export function discoveryTarget(limit:number,now:Date,avgChars:number){
  const days=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();
- return Math.max(1,Math.min(20,Math.floor(limit/days/Math.max(1,avgChars)/TOPICS.length)));
+ return Math.max(1,Math.min(80,Math.floor(limit/days/Math.max(1,avgChars)/TOPICS.length)));
 }
 export function buildDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources>,coverage:readonly Pick<Coverage,'topic'|'total'|'deficit'>[],
  history:readonly Scan[],archiveHistory:ReadonlyMap<string,number>,retry:ReadonlyMap<string,number>,gdeltRetry:number,now:Date,available:number){
@@ -30,7 +30,7 @@ export function buildDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources
   const overdueA=age(a.key)>=3*HOUR,overdueB=age(b.key)>=3*HOUR;
   if(overdueA!==overdueB)return overdueA?-1:1;
   if(overdueA&&overdueB&&age(a.key)!==age(b.key))return age(b.key)-age(a.key);
-  return rank(b.topic)-rank(a.topic)||age(b.key)-age(a.key)||a.key.localeCompare(b.key);
+  return rank(b.topic)-rank(a.topic)||age(b.key)-age(a.key)||((latest.get(b.key)?.accepted??0)-(latest.get(a.key)?.accepted??0))||a.key.localeCompare(b.key);
  };
  const rss:DiscoveryJob[]=sources.rss.map(s=>({key:s.key,topic:s.hint,isGdelt:false,source:s,url:s.url}))
   .filter(s=>due(s.key,deficit(s.topic)>0?15*60000:60*60000)).sort(order).slice(0,12);
@@ -68,13 +68,14 @@ export function estimatedArticleChars(row:CostRow){
 export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
  const since=new Date(now.getTime()-DAY),week=new Date(now.getTime()-7*DAY);
  const where={status:'PUBLISHED'} as const;
- const [total,new24h,fresh24h,sample,usage,completedRecent]=await Promise.all([
+ const [total,new24h,fresh24h,sample,usage,completedRecent,sourceRows]=await Promise.all([
   prisma.newsArticle.groupBy({by:['topic'],where,_count:{_all:true}}),
   prisma.newsArticle.groupBy({by:['topic'],where:{...where,discoveredAt:{gte:since}},_count:{_all:true}}),
   prisma.newsArticle.groupBy({by:['topic'],where:{...where,publishedAt:{gte:since},publishedAccuracy:'published'},_count:{_all:true}}),
   prisma.newsArticle.findMany({where:{...where,discoveredAt:{gte:week},NOT:{source:{startsWith:'Galaxiora'}}},take:240,orderBy:{discoveredAt:'desc'},select:{title:true,language:true,feedDescription:true,summary:true,summaryKind:true}}),
   prisma.newsTranslationUsage.findUnique({where:{period:utcTranslationPeriod(now)}}),
-  prisma.newsArticle.count({where:{...where,editorialAttemptedAt:{gte:since},editorialNextAttemptAt:null,titleUk:{not:null}}})
+  prisma.newsArticle.count({where:{...where,editorialAttemptedAt:{gte:since},editorialNextAttemptAt:null,titleUk:{not:null}}}),
+  prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{createdAt:{gte:week},accepted:{gt:0}},_sum:{accepted:true}})
  ]);
  const costs=sample.map(estimatedArticleChars).filter(n=>Number.isFinite(n)&&n>0);
  const avgChars=costs.length?Math.max(1,Math.round(costs.reduce((s,n)=>s+n,0)/costs.length)):400;
@@ -90,7 +91,10 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
    readyEn:rows.filter(r=>Boolean(publicTitleForLocale(r,'en'))).length,
    headlinePending:rows.filter(headlineNeedsWork).length,teaserPending:rows.filter(teaserNeedsWork).length};
  }));
- return {enabled:smartDiscoveryEnabled(),generatedAt:now.toISOString(),coverage,nonemptyCategories:coverage.filter(c=>c.total>0).length,
+ const configured=selectedNewsSources();
+ const proven=coverage.map(c=>({topic:c.topic,configured:configured.rss.filter(s=>s.hint===c.topic).length,
+  acceptedIn7d:configured.rss.filter(s=>s.hint===c.topic&&sourceRows.some(r=>r.sourceKey===s.key)).map(s=>s.key)}));
+ return {enabled:smartDiscoveryEnabled(),generatedAt:now.toISOString(),coverage,sourceEvidence:proven,nonemptyCategories:coverage.filter(c=>c.total>0).length,
   new24h:coverage.reduce((n,c)=>n+c.new24h,0),recentSuccessfulEditorialRows:completedRecent,
   quota:{period:utcTranslationPeriod(now),limit,spent,available,remaining:Math.max(0,limit-spent),accruedCeiling:ceiling,
    estimatedCharsPerArticle:avgChars,costSample:costs.length,estimatedAvailableArticles:Math.floor(available/avgChars),
