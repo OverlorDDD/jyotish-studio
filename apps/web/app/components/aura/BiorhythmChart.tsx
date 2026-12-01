@@ -32,7 +32,7 @@ function Timeline({locale,days,today,values,range,offset=0,future=false}:{locale
  return <svg className={styles.graph} viewBox="0 0 560 231" role="img" aria-label={uk?'Графік біоритмів зі шкалою від 0 до 100 відсотків та датами':'Biorhythm chart with dates and percentage scale'}>
    {[0,25,50,75,100].map(v=><g key={v}><line x1="45" x2="535" y1={y(v)} y2={y(v)} stroke="#526078" strokeOpacity=".45"/><text x="38" y={y(v)+4} fill="#b9c4d4" textAnchor="end" fontSize="10">{v}%</text></g>)}
    {ticks.map(n=><g key={n}><line x1={x(n)} x2={x(n)} y1="20" y2="190" stroke="#526078" strokeOpacity=".25"/><text x={x(n)} y="216" fontSize="10" textAnchor="middle" fill="#b9c4d4">{fmt.format(at(n))}</text></g>)}
-   <line x1={x(0)} x2={x(0)} y1="15" y2="193" stroke="#e7bd72" strokeWidth="1.5" strokeDasharray="4 4"/><text x={x(0)} y="11" fill="#f6dca4" fontSize="10" textAnchor="middle">{uk?'СЬОГОДНІ':'TODAY'}</text>
+   <line x1={x(0)} x2={x(0)} y1="15" y2="193" stroke="#e7bd72" strokeWidth="1.5" strokeDasharray="4 4"/><text x={x(0)} y="11" fill="#f6dca4" fontSize="10" textAnchor={future?'start':'middle'}>{uk?'СЬОГОДНІ':'TODAY'}</text>
    {PERIODS.map((p,i)=><g key={p}><polyline fill="none" stroke={colors[i]} strokeWidth="2.2" points={Array.from({length:(hi-lo)*8+1},(_,k)=>{const d=lo+k/8;return x(d)+','+y((Math.sin(2*Math.PI*(days+d)/p)+1)*50);}).join(' ')}/><circle cx={x(0)} cy={y(values[i])} r="3.7" fill={colors[i]} stroke="#fff" strokeWidth="1.1"/></g>)}
    {selected!==0&&<g><line x1={x(selected)} x2={x(selected)} y1="20" y2="190" stroke="#e9edf5" strokeDasharray="2 3"/>{PERIODS.map((p,i)=><circle key={p} cx={x(selected)} cy={y(cycle(days+selected,p))} r="3.5" fill={colors[i]} stroke="white"/>)}</g>}
   </svg>;

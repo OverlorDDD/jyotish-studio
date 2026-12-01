@@ -25,6 +25,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const birthEdited=useRef(false);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
  const [reportBirth,setReportBirth]=useState('');
+ const [scanBio,setScanBio]=useState<number[]|null>(null);
  const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
@@ -47,10 +48,10 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
  useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setVideoReady(false);setSegReady(false);setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
-  cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);
+  cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);setScanBio(null);
   const id=generation.current;const live=()=>id===generation.current;const requestAt=performance.now();let cameraMs=0,modelsMs=0;
   const today=localDay();let values:number[]|null=null,d=0;
-  try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
+  try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);setScanBio(values);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError(t('Камера недоступна. Потрібен HTTPS або localhost.','Camera unavailable. HTTPS or localhost required.'));setPhase('error');return;}
   setPhase('loading');
   let stream:MediaStream|undefined,engines:Awaited<ReturnType<typeof loadEngines>>|undefined,raf=0,busy=false,closing=false,segBusy=false;
@@ -114,7 +115,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      {!videoReady&&!result&&<div className={styles.orb} aria-hidden="true"><span>✧</span></div>}
      {running&&<span className={styles.status} role="status">{phase==='loading'?(videoReady?t('Камера готова · завантажуємо моделі','Camera ready · loading models'):t('Підключаємо камеру…','Connecting camera…')):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+Math.floor(elapsed)+'/12'}</span>}
     </div>
-    {phase==='scan'&&<progress className={styles.progress} value={elapsed} max={12} aria-label={t('Прогрес сканування','Scan progress')}/>}
+    {phase==='scan'&&<><progress className={styles.progress} value={elapsed} max={12} aria-label={t('Прогрес сканування','Scan progress')}/><div className={styles.breathGuide}><span className={styles.breathRing} style={{transform:'scale('+(elapsed<2?.65: .65+.35*(Math.floor((elapsed-2)/2.5)%2===0?(elapsed-2)%2.5/2.5:1-(elapsed-2)%2.5/2.5))+')'}} aria-hidden="true"/><div><strong>{elapsed<2?t('Підготовка','Preparation'):Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale')}</strong><p className={styles.note}>{t('Дихайте у комфортному темпі.','Breathe at a comfortable pace.')}</p></div></div>{scanBio&&<div className={styles.liveBio}>{scanBio.map((v,i)=><div key={i}><small>{(uk?['Фізичний','Емоційний','Інтелектуальний','Духовний']:['Physical','Emotional','Intellectual','Spiritual'])[i]}</small><strong style={{color:['#f87171','#38bdf8','#facc15','#c084fc'][i]}}>{v}%</strong></div>)}</div>}</>}
     {error&&<p className={styles.error} role="alert">{error}</p>}
    </div>
   </div>
