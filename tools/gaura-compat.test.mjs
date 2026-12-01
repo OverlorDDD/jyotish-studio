@@ -26,3 +26,15 @@ test('three identical expression traces yield the same color without calling ran
 import {selectBirthDate,validBirthDate} from '../apps/web/lib/aura/birth-profile.ts';
 test('birth date required and validated',()=>{assert.equal(validBirthDate('','2026-12-01'),false);assert.equal(validBirthDate('2026-12-02','2026-12-01'),false);assert.equal(validBirthDate('1992-05-18','2026-12-01'),true);});
 test('only primary or sole owned natal chart can prefill',()=>{const a={id:'a',date:'1992-05-18'},b={id:'b',date:'1990-07-21'},day='2026-12-01';assert.deepEqual(selectBirthDate({profile:{primaryChartId:'b'},charts:[a,b]},day),{date:b.date,source:'primary'});assert.deepEqual(selectBirthDate({charts:[a]},day),{date:a.date,source:'single'});for(const p of [null,{charts:[]},{charts:[a,b]},{profile:{primaryChartId:'other'},charts:[a]},{charts:[a],staleSelectedChart:true},{charts:[{date:'2027-01-01'}]}])assert.equal(selectBirthDate(p,day),null);});
+
+import ts from 'typescript';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+test('Aura TS/TSX source parses before starting Next.js',()=>{
+ const dirs=['apps/web/app/components/aura','apps/web/lib/aura','apps/web/app/[locale]/aura','apps/web/app/embed/v1/aura'];
+ const paths=dirs.flatMap(dir=>readdirSync(dir).filter(n=>/\.tsx?$/.test(n)).map(n=>join(dir,n)));
+ for(const path of paths){
+  const source=ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest,true,path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+  assert.equal(source.parseDiagnostics.length,0,path+': '+source.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,'\n')).join('; '));
+ }
+});
