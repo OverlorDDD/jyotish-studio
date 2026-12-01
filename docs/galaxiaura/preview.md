@@ -23,3 +23,5 @@ Report expansion: source archive seven JSON files + backend/pdf_generator.py sec
 Seven-center diagram highlights symbolic correspondence only. Live scan includes a paced breathing indicator and four date-based values, no synthetic sensors. Both are adapted from the original HUD concept; no camera-independent fake vitals.
 
 Optional breathing sound cues are generated locally with Web Audio; no copied MP3 assets. Audio follows the existing scan clock and is disposed with camera cleanup. No source scan or biometric formula changes.
+
+Editorial correction: four practices per color in original terapia_recomendada order (28 total, bilingual), source file recorded. Removed generic invented daily rhythm, repeated caveats and personal attribution inside interpretations; preserved brief method footer and explicit random-result label. Adaptations exclude medical promises and avoid rue in the brown bath suggestion; incense use is framed with ventilation. Same data in screen and print. Direct original scanner integration remains open.

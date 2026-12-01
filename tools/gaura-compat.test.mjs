@@ -40,4 +40,6 @@ test('Aura TS/TSX source parses before starting Next.js',()=>{
 });
 
 import {auraReport} from '../apps/web/lib/aura/report-content.ts';
-test('all seven colors have complete UK/EN report sections',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);assert.equal(Object.keys(r).length,8);assert.ok(Object.values(r).every(x=>typeof x==='string'&&x.trim().length>0));}});
+test('all seven colors have complete UK/EN report sections',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);assert.equal(r.practices.length,4);assert.ok(r.source.endsWith('.json'));for(const [key,value] of Object.entries(r))if(key!=='practices')assert.ok(typeof value==='string'&&value.trim().length>0);for(const p of r.practices)assert.ok(p.title.trim()&&p.description.trim());}});
+
+test('report source and ordered practice count are locale-independent',()=>{const files=['violeta.json','rosa.json','verde.json','amarillo.json','azul.json','rojo.json','marron.json'];PALETTE.forEach((color,i)=>{const uk=auraReport(color,'uk'),en=auraReport(color,'en');assert.equal(uk.source,files[i]);assert.equal(en.source,uk.source);assert.equal(uk.practices.length,4);assert.equal(en.practices.length,4);});});

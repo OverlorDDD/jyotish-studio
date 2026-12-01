@@ -19,7 +19,7 @@ export default function BiorhythmChart({locale,values,days,today}:{locale:'uk'|'
   <div className={styles.printGraphs}>{([7,30] as const).map(n=><div key={n}><h3>{uk?'Наступні':'Next'} {n} {uk?'днів':'days'}</h3><Timeline locale={locale} days={days} today={today} values={values} range={n} future/></div>)}</div>
   <label className={styles.dayPicker}>{uk?'Виберіть день на графіку':'Explore a day on the chart'}<input type="range" min={lo} max={hi} value={selected} onChange={e=>setOffset(Number(e.target.value))}/></label>
   <div className={styles.dayValues}><strong>{fmt.format(at(selected))}{selected===0?(uk?' · сьогодні':' · today'):''}</strong>{PERIODS.map((p,i)=><span key={p} style={{color:colors[i]}}>{names[locale][i]}: {cycle(days+selected,p)}%</span>)}</div>
-  <p className={styles.note}>{uk?'Це математичні цикли за датою народження, а не медичний прогноз.':'These are mathematical birth-date cycles, not medical predictions.'}</p>
+  <p className={styles.note}>{uk?'Біоритми розраховано за датою народження.':'Biorhythms are calculated from your birth date.'}</p>
  </section>;
 }
 

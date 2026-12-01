@@ -1,257 +1,503 @@
-// Original editorial summaries of the seven report templates in the supplied Aura Reader archive.
-// Not verbatim translations; spiritual associations are presented as tradition, not measured facts.
+// Adapted UK/EN summaries from the owner-supplied Aura Reader archive.
+// Each practice maps in order to the four entries in report_templates/<source>.terapia_recomendada.
+// Spiritual framing and safe-use edits; not verbatim translations or clinical claims.
 import type {AuraColor} from './core.ts';
 type Pair=[string,string];
-type Entry=[AuraColor,Pair,Pair,Pair,Pair,Pair,Pair,Pair,Pair];
+type Entry={color:AuraColor;source:string;name:Pair;chakra:Pair;ray:Pair;guides:Pair;mantra:Pair;analysis:Pair;practices:{title:Pair;description:Pair}[]};
 const entries:Entry[]=[
- [
-  "#a855f7",
-  [
+ {
+  "color": "#a855f7",
+  "source": "violeta.json",
+  "name": [
    "Фіолетовий містичний",
    "Mystic violet"
   ],
-  [
+  "chakra": [
    "Аджна та Сахасрара",
    "Ajna and Sahasrara"
   ],
-  [
+  "ray": [
    "Сьомий промінь — перетворення, прощення і свобода",
    "Seventh ray — transformation, forgiveness and freedom"
   ],
-  [
+  "guides": [
    "Сен-Жермен, архангел Задкіїл та Свята Аметист",
    "Saint Germain, Archangel Zadkiel and Holy Amethyst"
   ],
-  [
-   "Аметист, фіолетовий флюорит",
-   "Amethyst, violet fluorite"
-  ],
-  [
+  "mantra": [
    "Я відкриваюся перетворенню, прощенню та свободі.",
    "I welcome transformation, forgiveness and freedom."
   ],
-  [
-   "Фіолетовий промінь у традиції Хав’єра пов’язаний із духовним пошуком, інтуїцією та звільненням від старих звичок. Він нагадує про цінність тиші та споглядання.",
-   "In Javier’s tradition, violet represents spiritual exploration, intuition and letting go of old habits. It invites stillness and contemplation."
+  "analysis": [
+   "Фіолетовий промінь у духовній символіці пов’язаний із перетворенням, інтуїцією та свободою душі. Його теми — прощення, внутрішнє оновлення та звільнення від старих прив’язаностей.",
+   "In spiritual symbolism, the violet ray represents transformation, intuition and freedom of the soul. Its themes are forgiveness, inner renewal and release from old attachments."
   ],
-  [
-   "Візуалізуйте фіолетове світло під час медитації; присвятіть кілька хвилин прощенню та відпусканню образ.",
-   "Visualize violet light in meditation; spend a few minutes reflecting on forgiveness and letting go."
+  "practices": [
+   {
+    "title": [
+     "Аметист і фіолетовий флюорит",
+     "Amethyst and violet fluorite"
+    ],
+    "description": [
+     "Використовуйте аметист або фіолетовий флюорит як предмет споглядання під час медитації.",
+     "Use amethyst or violet fluorite as an object of contemplation during meditation."
+    ]
+   },
+   {
+    "title": [
+     "Фіолетове полум’я та Акашичні записи",
+     "Violet Flame and Akashic Records"
+    ],
+    "description": [
+     "Духовна практика фіолетового полум’я або консультація щодо Акашичних записів для роздумів про життєвий шлях.",
+     "Explore Violet Flame practice or an Akashic Records consultation for spiritual reflection on your life path."
+    ]
+   },
+   {
+    "title": [
+     "Медитація перетворення та прощення",
+     "Transformation and forgiveness meditation"
+    ],
+    "description": [
+     "Присвятіть 10 хвилин на день медитації прощення та відпускання минулих образ.",
+     "Spend ten minutes a day meditating on forgiveness and letting go of past grievances."
+    ]
+   },
+   {
+    "title": [
+     "Пахощі",
+     "Incense"
+    ],
+    "description": [
+     "Лаванда або пахощі семи променів як частина духовного ритуалу в провітрюваному приміщенні.",
+     "Lavender or Seven Rays incense as part of a spiritual ritual in a ventilated room."
+    ]
+   }
   ]
- ],
- [
-  "#ec4899",
-  [
+ },
+ {
+  "color": "#ec4899",
+  "source": "rosa.json",
+  "name": [
    "Рожевий сяючий",
    "Radiant pink"
   ],
-  [
+  "chakra": [
    "Анахата — серцевий центр",
    "Anahata — heart center"
   ],
-  [
+  "ray": [
    "Третій промінь — божественна любов та активний розум",
    "Third ray — divine love and active intelligence"
   ],
-  [
+  "guides": [
    "Архангел Хамуїл, Карітас і Леді Ровена",
    "Archangel Chamuel, Charity and Lady Rowena"
   ],
-  [
-   "Рожевий кварц, родохрозит",
-   "Rose quartz, rhodochrosite"
-  ],
-  [
+  "mantra": [
    "Я відкриваю серце любові та співчуттю.",
    "I open my heart to love and compassion."
   ],
-  [
+  "analysis": [
    "Рожевий промінь символізує безумовну любов, ніжність і здатність приймати та дарувати турботу. У цій традиції він є нагадуванням про примирення і повагу до себе та інших.",
    "The pink ray symbolizes unconditional love, tenderness and giving and receiving care. In this tradition it invites reconciliation and respect for oneself and others."
   ],
-  [
-   "Медитація на співчуття, споглядання рожевого світла, добра дія для близької людини; за бажанням — практика рейкі як духовний ритуал.",
-   "Try compassion meditation, pink-light visualization or an act of kindness; optionally explore Reiki as a spiritual ritual."
+  "practices": [
+   {
+    "title": [
+     "Рожевий кварц і родохрозит",
+     "Rose quartz and rhodochrosite"
+    ],
+    "description": [
+     "Тримайте рожевий кварц біля серця під час 15-хвилинної медитації.",
+     "Hold rose quartz near your heart during a fifteen-minute meditation."
+    ]
+   },
+   {
+    "title": [
+     "Рейкі та гармонізація Анахати",
+     "Reiki and Anahata harmonization"
+    ],
+    "description": [
+     "Практика рейкі або медитація із зосередженням на серцевій чакрі.",
+     "Explore Reiki practice or meditation focused on the heart chakra."
+    ]
+   },
+   {
+    "title": [
+     "Аромати троянди та жасмину",
+     "Rose and jasmine aromas"
+    ],
+    "description": [
+     "Використовуйте аромат троянди або жасмину під час духовної практики, якщо добре його переносите.",
+     "Use a rose or jasmine fragrance during spiritual practice if you tolerate it well."
+    ]
+   },
+   {
+    "title": [
+     "Пахощі семи архангелів або променів",
+     "Seven Archangels or Seven Rays incense"
+    ],
+    "description": [
+     "Додайте пахощі до ритуалу спокою та споглядання у провітрюваному приміщенні.",
+     "Include incense in a ritual of calm contemplation in a ventilated room."
+    ]
+   }
   ]
- ],
- [
-  "#34d399",
-  [
+ },
+ {
+  "color": "#34d399",
+  "source": "verde.json",
+  "name": [
    "Зелений смарагдовий",
    "Emerald green"
   ],
-  [
+  "chakra": [
    "Анахата — серцевий центр",
    "Anahata — heart center"
   ],
-  [
+  "ray": [
    "П’ятий промінь — істина, зосередження та відновлення",
    "Fifth ray — truth, concentration and renewal"
   ],
-  [
+  "guides": [
    "Архангел Рафаїл, Марія та Іларіон",
    "Archangel Raphael, Mother Mary and Hilarion"
   ],
-  [
-   "Зелений авантюрин, нефрит, малахіт",
-   "Green aventurine, jade, malachite"
-  ],
-  [
+  "mantra": [
    "Я обираю гармонію, правду та оновлення.",
    "I choose harmony, truth and renewal."
   ],
-  [
-   "Смарагдовий колір в авторській традиції уособлює рівновагу, зв’язок із природою та пошук істини. Це образ поступового оновлення та уважності до власного ритму.",
-   "In the original tradition, emerald represents balance, connection with nature and the search for truth. It is an image of renewal and attention to one's own rhythm."
+  "analysis": [
+   "Смарагдовий промінь у метафізичній традиції уособлює оновлення, істину та рівновагу. Його символіка поєднує зосередженість, внутрішній спокій та природні цикли відродження.",
+   "In metaphysical tradition, the emerald ray represents renewal, truth and balance. Its symbolism brings together concentration, inner peace and the natural cycles of renewal."
   ],
-  [
-   "Прогулянка на природі, спокійна медитація із зеленим світлом, час для відпочинку та споглядання.",
-   "Take a mindful walk in nature, meditate with a green-light visualization, and make time for rest and contemplation."
+  "practices": [
+   {
+    "title": [
+     "Зелений авантюрин, нефрит і малахіт",
+     "Green aventurine, jade and malachite"
+    ],
+    "description": [
+     "Оберіть один із цих кристалів для духовного споглядання.",
+     "Choose one of these crystals for spiritual contemplation."
+    ]
+   },
+   {
+    "title": [
+     "Смарагдове рейкі та енергетичні практики",
+     "Emerald Reiki and energy practices"
+    ],
+    "description": [
+     "У духовній традиції зеленого променя використовують смарагдове рейкі та практику, відому як квантове зцілення.",
+     "The green-ray tradition includes Emerald Reiki and the spiritual practice known as quantum healing."
+    ]
+   },
+   {
+    "title": [
+     "Усвідомлені прогулянки на природі",
+     "Mindful walks in nature"
+    ],
+    "description": [
+     "Прогуляйтеся серед дерев і рослин, зосереджуючи увагу на природі.",
+     "Walk among trees and plants, paying attention to nature."
+    ]
+   },
+   {
+    "title": [
+     "Ритуальні пахощі",
+     "Ritual incense"
+    ],
+    "description": [
+     "Використовуйте пахощі як частину духовного ритуалу у провітрюваному приміщенні.",
+     "Use incense as part of a spiritual ritual in a ventilated room."
+    ]
+   }
   ]
- ],
- [
-  "#fef08a",
-  [
+ },
+ {
+  "color": "#fef08a",
+  "source": "amarillo.json",
+  "name": [
    "Золотий сонячний",
    "Solar gold"
   ],
-  [
+  "chakra": [
    "Маніпура — сонячне сплетіння",
    "Manipura — solar plexus"
   ],
-  [
+  "ray": [
    "Другий промінь — мудрість, просвітлення та розрізнення",
    "Second ray — wisdom, illumination and discernment"
   ],
-  [
+  "guides": [
    "Архангел Йофіїл, Крістіна, Ланто та Кутхумі",
    "Archangel Jophiel, Christine, Lord Lanto and Kuthumi"
   ],
-  [
-   "Цитрин, тигрове око",
-   "Citrine, tiger’s eye"
-  ],
-  [
+  "mantra": [
    "Я відкриваюся мудрості, що освітлює мій шлях.",
    "I welcome wisdom that illuminates my path."
   ],
-  [
-   "Золотий промінь асоціюється з ясністю, навчанням, оптимізмом та уважним вибором. У метафізичній традиції Хав’єра це образ світла, яке допомагає розрізняти важливе.",
-   "The golden ray is associated with clarity, learning, optimism and thoughtful choices. In Javier’s metaphysical tradition it symbolizes light and discernment."
+  "analysis": [
+   "Золотий промінь асоціюється з ясністю думки, мудрістю, оптимізмом і творчою радістю. У метафізичній традиції це Другий промінь, символ просвітлення та здатності розрізняти важливе.",
+   "The golden ray is associated with clarity of thought, wisdom, optimism and creative joy. In metaphysical tradition, it is the Second Ray, a symbol of illumination and discernment."
   ],
-  [
-   "Виділіть час для навчання, запишіть одну важливу думку, практикуйте спокійне усвідомлене дихання.",
-   "Make time for learning, write down one important insight and practice gentle conscious breathing."
+  "practices": [
+   {
+    "title": [
+     "Цитрин і тигрове око",
+     "Citrine and tiger’s eye"
+    ],
+    "description": [
+     "Оберіть цитрин або тигрове око для споглядання символіки золотого променя.",
+     "Choose citrine or tiger’s eye for contemplation of the golden ray."
+    ]
+   },
+   {
+    "title": [
+     "Гармонізація Маніпури та сонячне рейкі",
+     "Manipura harmonization and solar Reiki"
+    ],
+    "description": [
+     "Практикуйте духовне зосередження на чакрі сонячного сплетіння або сонячне рейкі.",
+     "Explore spiritual concentration on the solar plexus chakra or solar Reiki."
+    ]
+   },
+   {
+    "title": [
+     "Пранаяма на світанку",
+     "Pranayama at dawn"
+    ],
+    "description": [
+     "Присвятіть час усвідомленому, комфортному диханню на світанку.",
+     "Make time for gentle, conscious breathing at dawn."
+    ]
+   },
+   {
+    "title": [
+     "Пахощі семи променів або чакр",
+     "Seven Rays or Seven Chakras incense"
+    ],
+    "description": [
+     "Використовуйте пахощі під час ритуалу споглядання у провітрюваному просторі.",
+     "Use incense during a contemplative ritual in a ventilated space."
+    ]
+   }
   ]
- ],
- [
-  "#3b82f6",
-  [
-   "Синій індиго",
-   "Indigo blue"
+ },
+ {
+  "color": "#3b82f6",
+  "source": "azul.json",
+  "name": [
+   "Синій сапфіровий",
+   "Sapphire blue"
   ],
-  [
+  "chakra": [
    "Вішуддха — горловий центр",
    "Vishuddha — throat center"
   ],
-  [
+  "ray": [
    "Перший промінь — воля, віра та захист",
    "First ray — will, faith and protection"
   ],
-  [
+  "guides": [
    "Архангел Михаїл, Віра та Ель Морія",
    "Archangel Michael, Faith and El Morya"
   ],
-  [
-   "Лазурит, содаліт, синій агат",
-   "Lapis lazuli, sodalite, blue agate"
-  ],
-  [
+  "mantra": [
    "Я говорю правду спокійно та з повагою.",
    "I speak truth calmly and respectfully."
   ],
-  [
+  "analysis": [
    "Синій промінь уособлює внутрішню тишу, віру, щирість і силу слова. Він пропонує звернути увагу на ясне та доброзичливе спілкування.",
    "The blue ray symbolizes inner stillness, faith, sincerity and the power of speech. It invites clear and considerate communication."
   ],
-  [
-   "Тихе повторення мантри, медитація на синє світло, уважне слухання та спокійне висловлення власних думок.",
-   "Repeat a mantra quietly, visualize blue light, listen attentively and express your thoughts calmly."
+  "practices": [
+   {
+    "title": [
+     "Лазурит, содаліт і синій агат",
+     "Lapis lazuli, sodalite and blue agate"
+    ],
+    "description": [
+     "Оберіть один із кристалів для споглядання символіки синього променя.",
+     "Choose one of these crystals for contemplation of the blue ray."
+    ]
+   },
+   {
+    "title": [
+     "Гармонізація Вішуддхи та захисне рейкі",
+     "Vishuddha harmonization and protective Reiki"
+    ],
+    "description": [
+     "Духовна практика рейкі або зосередження на горловій чакрі.",
+     "Explore Reiki as a spiritual practice or focus on the throat chakra."
+    ]
+   },
+   {
+    "title": [
+     "Спів мантр та афірмації",
+     "Mantra chanting and affirmations"
+    ],
+    "description": [
+     "Повторюйте мантру або духовну афірмацію вголос.",
+     "Repeat a mantra or spiritual affirmation aloud."
+    ]
+   },
+   {
+    "title": [
+     "Ритуальні пахощі",
+     "Ritual incense"
+    ],
+    "description": [
+     "Додайте пахощі до домашнього духовного ритуалу у провітрюваному приміщенні.",
+     "Include incense in a home spiritual ritual in a ventilated room."
+    ]
+   }
   ]
- ],
- [
-  "#ef4444",
-  [
+ },
+ {
+  "color": "#ef4444",
+  "source": "rojo.json",
+  "name": [
    "Червоний рубіновий",
    "Ruby red"
   ],
-  [
+  "chakra": [
    "Муладхара — кореневий центр",
    "Muladhara — root center"
   ],
-  [
+  "ray": [
    "Зв’язок із землею та первісною творчою енергією",
    "Connection with the earth and primordial creative energy"
   ],
-  [
+  "guides": [
    "Архангел Михаїл та образ Геї",
    "Archangel Michael and the image of Gaia"
   ],
-  [
-   "Кристали для символічного заземлення",
-   "Crystals for symbolic grounding"
-  ],
-  [
+  "mantra": [
    "Я знаходжу опору, силу та мир у своєму житті.",
    "I find grounding, strength and peace in my life."
   ],
-  [
-   "Рубіновий колір пов’язують із життєвістю, рішучістю та відчуттям опори. У традиції Хав’єра червоний промінь нагадує про зв’язок із землею та повагу до власних меж.",
-   "Ruby red is associated with vitality, determination and groundedness. In Javier’s tradition the red ray evokes connection with the earth and respect for personal boundaries."
+  "analysis": [
+   "Рубіновий колір пов’язують із життєвістю, силою та заземленням. У духовній символіці червоний промінь уособлює зв’язок із землею, стійкість і відчуття опори.",
+   "Ruby red is associated with vitality, strength and grounding. In spiritual symbolism, the red ray represents connection with the earth, stability and rootedness."
   ],
-  [
-   "Медитація із відчуттям опори стоп, спокійна прогулянка, усвідомлене виконання однієї простої справи.",
-   "Meditate with attention to the support under your feet, take a gentle walk and mindfully complete one simple task."
+  "practices": [
+   {
+    "title": [
+     "Червона яшма, чорний турмалін і гематит",
+     "Red jasper, black tourmaline and hematite"
+    ],
+    "description": [
+     "Використовуйте ці кристали як символи заземлення під час споглядання.",
+     "Use these crystals as grounding symbols during contemplation."
+    ]
+   },
+   {
+    "title": [
+     "Рейкі та духовні практики Муладхари",
+     "Reiki and Muladhara spiritual practices"
+    ],
+    "description": [
+     "Практика рейкі або традиція, відома як квантове зцілення, із духовним зосередженням на кореневій чакрі.",
+     "Explore Reiki or the spiritual tradition known as quantum healing, focusing on the root chakra."
+    ]
+   },
+   {
+    "title": [
+     "Медитація заземлення",
+     "Grounding meditation"
+    ],
+    "description": [
+     "Уявіть коріння, яке простягається від основи хребта до центру Землі.",
+     "Visualize roots extending from the base of the spine toward the center of the Earth."
+    ]
+   },
+   {
+    "title": [
+     "Кедр, розмарин або пало санто",
+     "Cedar, rosemary or palo santo"
+    ],
+    "description": [
+     "Використовуйте ці пахощі як частину ритуалу заземлення в провітрюваному приміщенні.",
+     "Use these aromas as part of a grounding ritual in a ventilated room."
+    ]
+   }
   ]
- ],
- [
-  "#451a03",
-  [
+ },
+ {
+  "color": "#451a03",
+  "source": "marron.json",
+  "name": [
    "Коричневий земний",
    "Earth copper"
   ],
-  [
+  "chakra": [
    "Нижні центри — символ заземлення",
    "Lower centers — grounding symbolism"
   ],
-  [
+  "ray": [
    "Земна символіка — сповільнення, очищення та опора",
    "Earth symbolism — slowing down, purification and grounding"
   ],
-  [
+  "guides": [
    "Гея, стихійні духи землі та архангел Задкіїл",
    "Gaia, earth elementals and Archangel Zadkiel"
   ],
-  [
-   "Чорний турмалін, онікс",
-   "Black tourmaline, onyx"
-  ],
-  [
+  "mantra": [
    "Я відпускаю напруження та повертаюся до спокою.",
    "I release tension and return to stillness."
   ],
-  [
-   "Земний промінь у трактуваннях Хав’єра є образом сповільнення, заземлення та звільнення від надлишку вражень. Це запрошення зробити паузу й відновити зв’язок із повсякденністю, а не негативна оцінка людини.",
-   "In Javier’s interpretation, the earth ray represents slowing down, grounding and releasing excess stimulation. It invites a pause and a return to everyday life, not a negative judgment."
+  "analysis": [
+   "Земні відтінки аури символізують заземлення, сповільнення та очищення. Їхня духовна тема — відпочинок, відновлення зв’язку з природою та звільнення від накопиченої напруги.",
+   "Earth tones symbolize grounding, slowing down and purification. Their spiritual themes are rest, reconnection with nature and release of accumulated tension."
   ],
-  [
-   "Побудьте на природі, упорядкуйте простір, виконайте коротку медитацію на заземлення або влаштуйте спокійний вечір.",
-   "Spend time in nature, tidy your surroundings, try a short grounding meditation or enjoy a quiet evening."
+  "practices": [
+   {
+    "title": [
+     "Ванна з морською сіллю",
+     "Sea salt bath"
+    ],
+    "description": [
+     "Влаштуйте ванну або ванночку для ніг із морською сіллю; у духовній традиції також використовують розмарин.",
+     "Enjoy a sea salt bath or foot bath; rosemary is also used in this spiritual tradition."
+    ]
+   },
+   {
+    "title": [
+     "Чорний турмалін та онікс",
+     "Black tourmaline and onyx"
+    ],
+    "description": [
+     "Покладіть чорний турмалін біля стоп під час 15-хвилинного розслаблення.",
+     "Place black tourmaline near your feet during fifteen minutes of relaxation."
+    ]
+   },
+   {
+    "title": [
+     "Рейкі та ритуал очищення",
+     "Reiki and cleansing ritual"
+    ],
+    "description": [
+     "Духовна практика рейкі або традиційний ритуал очищення з пахощами.",
+     "Explore Reiki as a spiritual practice or a traditional incense cleansing ritual."
+    ]
+   },
+   {
+    "title": [
+     "Пахощі семи чакр або архангелів",
+     "Seven Chakras or Seven Archangels incense"
+    ],
+    "description": [
+     "Використовуйте пахощі для домашнього духовного ритуалу у провітрюваному приміщенні.",
+     "Use incense for a home spiritual ritual in a ventilated room."
+    ]
+   }
   ]
- ]
+ }
 ];
 export function auraReport(color:AuraColor,locale:'uk'|'en'){
- const row=entries.find(e=>e[0]===color);if(!row)throw Error('Unknown aura color');
+ const row=entries.find(e=>e.color===color);if(!row)throw Error('Unknown aura color');
  const i=locale==='uk'?0:1;
- return {name:row[1][i],chakra:row[2][i],ray:row[3][i],guides:row[4][i],stones:row[5][i],mantra:row[6][i],analysis:row[7][i],practice:row[8][i]};
+ return {name:row.name[i],chakra:row.chakra[i],ray:row.ray[i],guides:row.guides[i],mantra:row.mantra[i],analysis:row.analysis[i],source:row.source,practices:row.practices.map(p=>({title:p.title[i],description:p.description[i]}))};
 }
