@@ -1,6 +1,6 @@
 // Source-compatible port of frontend/app.js:149–168, 571–674.
 // Retains original interval, ordered palette and 12s breathing schedule.
-// Deliberate deviations: no overlapping inferences, no late writes, no random final color.
+// Deliberate deviations: no overlapping inferences or late writes; fallback handled by the session resolver.
 import {selectObservedAura,type AuraColor,type Frame} from '../../../lib/aura/core';
 import type {loadEngines,createRenderer} from './engine';
 type Engines=Awaited<ReturnType<typeof loadEngines>>;

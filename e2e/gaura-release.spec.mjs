@@ -44,3 +44,5 @@ test('GAURA English and retired routes',async({page,request})=>{
  for(const p of ['/uk/biorhythm','/embed/v1/aura','/embed/v1/biorhythm'])expect((await request.get(p)).status()).toBe(404);
  const h=await request.get('/en/partners');expect(h.headers()['permissions-policy']).toContain('camera=()');
 });
+
+test('GAURA real locally served model initialization',async({page})=>{test.setTimeout(90000);await page.route('**/api/v1/personal/profile',r=>r.fulfill({status:401,json:{}}));await page.goto('/en/aura');await expect(page.getByText('● Models ready',{exact:true})).toBeVisible({timeout:60000});});

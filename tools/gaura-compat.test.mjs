@@ -54,3 +54,8 @@ test('neutral fallback is stable within the session and all seven colors are ava
 test('single public Aura page and no separate biorhythm or embed routes',()=>{for(const path of ['apps/web/app/[locale]/biorhythm/page.tsx','apps/web/app/embed/v1/aura/page.tsx','apps/web/app/embed/v1/biorhythm/page.tsx'])assert.throws(()=>readFileSync(path,'utf8'),{code:'ENOENT'});assert.doesNotMatch(readFileSync('apps/web/app/components/aura/PartnerMenu.tsx','utf8'),/biorhythm/);});
 
 test('partner chevron is a centered vector and retired links stay absent',()=>{const p=readFileSync('apps/web/app/components/aura/PartnerMenu.tsx','utf8');assert.match(p,/<svg className=\{styles.chevron\}/);assert.doesNotMatch(p,/⌄|biorhythm/);const report=readFileSync('apps/web/app/components/aura/AuraReport.tsx','utf8');assert.doesNotMatch(report,/r\.(guides|elements|invocation|ray|mantra|metaphysics)/);});
+
+import {fingerprint} from './gaura-verify-models.mjs';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+test('only published MediaPipe empty data stub is accepted and hashed',()=>{const root=mkdtempSync(join(tmpdir(),'gaura-stub-'));try{mkdirSync(join(root,'mediapipe'));const stub='mediapipe/selfie_segmentation_solution_simd_wasm_bin.data';writeFileSync(join(root,stub),'');assert.deepEqual(fingerprint(root)[stub],{bytes:0,sha256:'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'});writeFileSync(join(root,'mediapipe','broken.wasm'),'');assert.throws(()=>fingerprint(root),/Empty model asset/);}finally{rmSync(root,{recursive:true,force:true});}});
