@@ -11,9 +11,9 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  const requestHeaders=new Headers(request.headers);
  // Trust the route, not an incoming client-supplied locale header.
  requestHeaders.set('x-galaxiora-locale',/^\/uk(?:\/|$)/.test(request.nextUrl.pathname)?'uk':'en');
- const auraPreview=process.env.GAURA_PREVIEW_ENABLED==='1'&&(/^\/(?:uk|en)\/(?:aura|biorhythm)\/?$/.test(request.nextUrl.pathname)||/^\/embed\/v1\/(?:aura|biorhythm)\/?$/.test(request.nextUrl.pathname));
+ const auraPreview=process.env.GAURA_PREVIEW_ENABLED==='1'&&/^\/(?:uk|en)\/aura\/?$/.test(request.nextUrl.pathname);
  requestHeaders.delete('x-gaura-preview');
- if(auraPreview){requestHeaders.set('x-gaura-preview','1');if(request.nextUrl.pathname.startsWith('/embed/')&&request.nextUrl.searchParams.get('lang')==='uk')requestHeaders.set('x-galaxiora-locale','uk');}
+ if(auraPreview)requestHeaders.set('x-gaura-preview','1');
  const response=NextResponse.next({request:{headers:requestHeaders}});
  // Count eligible HTTP document requests at the server edge, irrespective of GA4 consent.
  // Do not transmit source IP, cookies, raw URL, query or any visitor identifier.
@@ -47,12 +47,10 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
   response.headers.set('X-Galaxiora-News-Revision','world-v1.8');
  }
  response.headers.set('X-Content-Type-Options','nosniff');
- const embed=auraPreview&&/^\/embed\/v1\/(?:aura|biorhythm)\/?$/.test(path);
- const origins=(process.env.GAURA_EMBED_ORIGINS||'').split(/\s+/).filter(s=>/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(s)||(process.env.NODE_ENV==='development'&&/^http:\/\/localhost:\d+$/.test(s)));
- if(embed&&origins.length){response.headers.set('Content-Security-Policy','frame-ancestors '+origins.join(' '));}else{response.headers.set('X-Frame-Options','DENY');}
+ response.headers.set('X-Frame-Options','DENY');
  if(auraPreview){response.headers.set('Cache-Control','no-store');response.headers.set('X-Robots-Tag','noindex, nofollow');}
  response.headers.set('Referrer-Policy','strict-origin-when-cross-origin');
- response.headers.set('Permissions-Policy',auraPreview&&!/(?:^|\/)biorhythm\/?$/.test(path)?'camera=(self), microphone=(), geolocation=()':'camera=(), microphone=(), geolocation=()');
+ response.headers.set('Permissions-Policy',auraPreview?'camera=(self), microphone=(), geolocation=()':'camera=(), microphone=(), geolocation=()');
  if(process.env.SITE_NOINDEX==='1')response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }

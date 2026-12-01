@@ -1,13 +1,12 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {selectObservedAura,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type AuraColor} from '../../../lib/aura/core';
+import {resolveAuraReading,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type AuraColor,type AuraReading} from '../../../lib/aura/core';
 import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEngines} from './engine';
 import styles from './Aura.module.css';
 import BiorhythmChart from './BiorhythmChart';
 import AuraReport from './AuraReport';
 import {createBreathAudio,hasBreathVoice} from './breath-audio';
 import {beginOriginalScan} from './original-scan';
-import BiorhythmOnly from './BiorhythmOnly';
 import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
 type Locale='uk'|'en';
 const meanings:Record<AuraColor,[string,string,string,string]>={
@@ -20,27 +19,23 @@ const meanings:Record<AuraColor,[string,string,string,string]>={
  '#451a03':['Коричневий','Brown','Символ стабільності та заземлення.','A symbol of stability and grounding.']
 };
 const attribution='Based on the original Aura Reader concept by Javier Scavino · El Holístico, Argentina';
-export default function AuraExperience(props:{locale:Locale;embedded?:boolean;initialMode?:'aura'|'biorhythm'}){
- const [mode,setMode]=useState<'aura'|'biorhythm'>(props.initialMode||'aura');const uk=props.locale==='uk';
- if(props.embedded)return mode==='aura'?<AuraScanner locale={props.locale} embedded/>:<BiorhythmOnly locale={props.locale} embedded/>;
- return <div><div className={styles.modeSwitch}><button aria-pressed={mode==='aura'} onClick={()=>setMode('aura')}>{uk?'Сканування аури':'Aura scan'}</button><button aria-pressed={mode==='biorhythm'} onClick={()=>setMode('biorhythm')}>{uk?'Калькулятор біоритмів':'Biorhythm calculator'}</button></div>{mode==='aura'?<AuraScanner locale={props.locale} embedded={props.embedded}/>:<BiorhythmOnly locale={props.locale} embedded={props.embedded}/>}</div>;
-}
-function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
+export default function AuraExperience({locale}:{locale:Locale}){
  const uk=locale==='uk',t=(u:string,e:string)=>uk?u:e;
  const [today,setToday]=useState(''),[birthSource,setBirthSource]=useState(''),[videoReady,setVideoReady]=useState(false),[segReady,setSegReady]=useState(false),[modelState,setModelState]=useState<'loading'|'ready'|'error'>('loading');
  const birthEdited=useRef(false);
+ const previousReading=useRef<{birth:string;day:string;color:AuraColor}|null>(null);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
  const [reportBirth,setReportBirth]=useState('');
  const [scanBio,setScanBio]=useState<number[]|null>(null),[audioEnabled,setAudioEnabled]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
  useEffect(()=>{if(!('speechSynthesis' in window))return;const update=()=>setVoiceAvailable(hasBreathVoice(locale));update();window.speechSynthesis.addEventListener('voiceschanged',update);return()=>window.speechSynthesis.removeEventListener('voiceschanged',update);},[locale]);
- const [result,setResult]=useState<ReturnType<typeof selectObservedAura>['reading']>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
+ const [result,setResult]=useState<AuraReading|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
   let active=true;setToday(localDay());
   void prepareEngines().then(()=>{if(active)setModelState('ready');}).catch(()=>{if(active)setModelState('error');});
   let abort:AbortController|undefined;
   const refreshBirth=()=>{
-   if(embedded||birthEdited.current)return;
+   if(birthEdited.current)return;
    abort?.abort();const request=new AbortController();abort=request;
    void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:request.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
     if(!active||request.signal.aborted||birthEdited.current)return;
@@ -48,9 +43,9 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
    }).catch(()=>{});
   };
   refreshBirth();
-  if(!embedded)window.addEventListener('galaxiora:auth-changed',refreshBirth);
+  window.addEventListener('galaxiora:auth-changed',refreshBirth);
   return()=>{active=false;abort?.abort();window.removeEventListener('galaxiora:auth-changed',refreshBirth);disposePreparedEngines();};
- },[embedded]);
+ },[]);
  const clearPhoto=()=>{if(urlRef.current)URL.revokeObjectURL(urlRef.current);urlRef.current='';setPortrait('');};
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
  useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setVideoReady(false);setSegReady(false);setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
@@ -81,12 +76,14 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
    scanStop=beginOriginalScan({video:v,engines,renderer,onFrame:()=>{if(live())setSegReady(true);},onProgress:seconds=>{if(live())setElapsed(seconds);},onSegIdle:closeSeg,onFinish:(observed,frameCount,ms)=>{
     if(!live())return;
     setScanStats({frames:frameCount,durationMs:ms,cameraMs,modelsMs,totals:observed.totals});
-    const selected=observed.reading;
+    const prior=previousReading.current;
+    const selected=resolveAuraReading(observed,frameCount,prior?.birth===birth&&prior.day===today?prior.color:null);
     if(!selected||!renderer.ready){
      cleanup();setVideoReady(false);setSegReady(false);stop.current=null;
      setError(t('Потрібен ще один сеанс: розташуйте обличчя в центрі кадру при рівномірному освітленні та повторіть сканування.','Another scan is needed: center your face in even lighting and try again.'));
      setPhase('error');return;
     }
+    previousReading.current={birth,day:today,color:selected.color};
     renderer.draw(selected.color);cleanup();
     c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
     stop.current=null;setResult(selected);setBio(values);setDays(d);setReadingDay(today);setReportBirth(birth);setPhase('result');
@@ -94,7 +91,7 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
 
   }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
  }
- function reset(){cancel();clearPhoto();setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
+ function reset(){cancel();previousReading.current=null;clearPhoto();setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
  const dateValid=!!today&&validBirthDate(birth,today);
  const running=phase==='loading'||phase==='scan';
  const color=result?.color,meaning=color?meanings[color]:null;
@@ -105,7 +102,7 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
     <h2>{t('Ваш сеанс','Your session')}</h2>
     <form className={styles.form} onSubmit={e=>{e.preventDefault();if(dateValid&&!running)void start();}}>
      <label htmlFor="gaura-birth">{t('Дата народження','Date of birth')}</label>
-     <input id="gaura-birth" type="date" required value={birth} max={today||undefined} disabled={running} onChange={e=>{birthEdited.current=true;setBirthSource('');setBirth(e.target.value);}}/>
+     <input id="gaura-birth" type="date" required value={birth} max={today||undefined} disabled={running} onChange={e=>{birthEdited.current=true;previousReading.current=null;setBirthSource('');setBirth(e.target.value);}}/>
      {birthSource&&<p className={styles.source}>{birthSource==='primary'?t('✓ Підставлено з основної натальної карти','✓ Filled from your primary natal chart'):t('✓ Підставлено з єдиної збереженої карти','✓ Filled from your only saved chart')}</p>}
      <p className={styles.note}>{t('Дата потрібна для розрахунку біоритмів.','Birth date is required for biorhythms.')}</p>{voiceAvailable&&<label className={styles.audioOption}><input type="checkbox" checked={audioEnabled} disabled={running} onChange={e=>setAudioEnabled(e.target.checked)}/>{t('Голосовий супровід дихання','Guided breathing audio')}</label>}
      {running?<button type="button" className={styles.secondary} onClick={reset}>{t('Скасувати','Cancel')}</button>:<button type="submit" className={styles.primary} disabled={!dateValid}>{t(result?'Новий сеанс':'Почати сканування',result?'New session':'Start scan')}</button>}
@@ -125,11 +122,11 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
     {error&&<p className={styles.error} role="alert">{error}</p>}{phase==='error'&&scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{scanStats.frames} {t('кадрів','frames')} · {Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}
    </div>
   </div>
-  {result&&<div className={styles.printMeta}><h2>{t('Персональний звіт GalaxiAura','Personal GalaxiAura report')}</h2><p>{t('Дата народження','Birth date')}: {reportBirth} · {t('Дата сеансу','Session date')}: {readingDay}</p></div>}
-  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш колір аури','Your aura color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
+  {result&&<div className={styles.printMeta}><h2>{t('Персональний звіт GalaxiAura','Personal GalaxiAura report')}</h2><p>{t('Дата народження','Birth date')}: {reportBirth} · {t('Дата сеансу','Session date')}: {readingDay}</p><p>{result.method==='symbolic-random'?t('Метод вибору: випадковий резервний колір для споглядання.','Selection: random fallback contemplation color.'):result.method==='session-reuse'?t('Метод вибору: повтор попереднього кольору сеансу.','Selection: previous session color reused.'):t('Метод вибору: аналіз міміки.','Selection: facial-expression analysis.')}</p></div>}
+  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{result.method==='expression'?t('Ваш колір аури','Your aura color'):t('Колір для споглядання','Color for contemplation')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method==='symbolic-random'?t('Випадковий резервний вибір','Random fallback'):result.method==='session-reuse'?t('Повтор попереднього кольору сеансу','Previous session color reused'):t('Аналіз міміки','Expression analysis')}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
   {result&&bio&&<AuraReport locale={locale} color={result.color} values={bio} days={days}/>}
   {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
-  <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{t('Методика: інтерпретація кольору за оцінками міміки; біоритми — календарні цикли. Призначення — духовне самопізнання.','Method: color interpretation based on facial-expression scores; biorhythms use calendar cycles. Intended for spiritual reflection.')}</small><small>{ALGORITHM_VERSION}</small></footer>
+  <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{t('Методика: візуалізація аури за оцінками міміки; для нейтрального сеансу — резервний колір для споглядання. Біоритми — календарні цикли.','Method: aura visualization from facial-expression scores; neutral sessions use a fallback contemplation color. Biorhythms are calendar cycles.')}</small><small>{ALGORITHM_VERSION}</small></footer>
  </section>;
 }

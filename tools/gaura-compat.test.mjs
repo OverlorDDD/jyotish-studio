@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectObservedAura,PALETTE,EXPRESSIONS,dayCount,cycle,biorhythms} from '../apps/web/lib/aura/core.ts';
+import {resolveAuraReading,selectObservedAura,PALETTE,EXPRESSIONS,dayCount,cycle,biorhythms} from '../apps/web/lib/aura/core.ts';
 const reference=(frames,r)=>{
  const totals=Object.fromEntries(EXPRESSIONS.map(k=>[k,0]));
  for(const f of frames)for(const k in totals)if(f[k]&&f[k]>0.25)totals[k]+=f[k];
@@ -31,7 +31,7 @@ import ts from 'typescript';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 test('Aura TS/TSX source parses before starting Next.js',()=>{
- const dirs=['apps/web/app/components/aura','apps/web/lib/aura','apps/web/app/[locale]/aura','apps/web/app/embed/v1/aura','apps/web/app/embed/v1/biorhythm','apps/web/app/[locale]/biorhythm'];
+ const dirs=['apps/web/app/components/aura','apps/web/lib/aura','apps/web/app/[locale]/aura'];
  const paths=dirs.flatMap(dir=>readdirSync(dir).filter(n=>/\.tsx?$/.test(n)).map(n=>join(dir,n)));
  for(const path of paths){
   const source=ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest,true,path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
@@ -47,6 +47,8 @@ test('report source and ordered practice count are locale-independent',()=>{cons
 test('observed scan never creates a random color',()=>{for(const frames of [[],[{neutral:1}],[{happy:.25}],[{happy:.35}]])assert.equal(selectObservedAura(frames).reading,null);for(const [key,color] of [['happy','#ec4899'],['angry','#ef4444'],['sad','#451a03'],['surprised','#fef08a'],['fearful','#a855f7'],['disgusted','#34d399']])assert.deepEqual(selectObservedAura([{[key]:.36}]).reading,{color,method:'expression'});});
 test('original winning color preserved for all qualifying traces',()=>{for(let i=1;i<=1000;i++){const frames=Array.from({length:i%24},(_,j)=>Object.fromEntries(EXPRESSIONS.map((k,n)=>[k,((i*17+j*31+n*13)%101)/100])));const got=selectObservedAura(frames).reading;assert.equal(got?.color??null,reference(frames,0));}});
 
-test('expanded source sections exist in both languages',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);for(const field of ['analysis','metaphysics','elements','invocation','mantra'])assert.ok(r[field].trim().length>0);}});
+test('expanded source sections exist in both languages',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);for(const field of ['analysis','chakra','name'])assert.ok(r[field].trim().length>0);}});
 
-test('live scanner and production core contain no randomized fallback',()=>{for(const path of ['apps/web/lib/aura/core.ts','apps/web/app/components/aura/original-scan.ts','apps/web/app/components/aura/AuraExperience.tsx'])assert.doesNotMatch(readFileSync(path,'utf8'),/Math\.random\s*\(|symbolic-random/);});
+
+test('neutral fallback is stable within the session and all seven colors are available',()=>{const neutral=selectObservedAura([{neutral:1}]);for(let i=0;i<7;i++){const first=resolveAuraReading(neutral,1,null,()=> (i+.5)/7);assert.deepEqual(first,{color:PALETTE[i],method:'symbolic-random'});assert.deepEqual(resolveAuraReading(neutral,1,first.color,()=>{throw Error('random must not run again');}),{color:PALETTE[i],method:'session-reuse'});}assert.equal(resolveAuraReading(neutral,0,null,()=>{throw Error('no face');}),null);assert.deepEqual(resolveAuraReading(selectObservedAura([{happy:.9}]),1,PALETTE[0],()=>{throw Error('observed color');}),{color:'#ec4899',method:'expression'});});
+test('single public Aura page and no separate biorhythm or embed routes',()=>{for(const path of ['apps/web/app/[locale]/biorhythm/page.tsx','apps/web/app/embed/v1/aura/page.tsx','apps/web/app/embed/v1/biorhythm/page.tsx'])assert.throws(()=>readFileSync(path,'utf8'),{code:'ENOENT'});assert.doesNotMatch(readFileSync('apps/web/app/components/aura/PartnerMenu.tsx','utf8'),/biorhythm/);});
