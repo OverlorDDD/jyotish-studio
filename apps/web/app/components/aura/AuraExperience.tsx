@@ -5,6 +5,7 @@ import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEn
 import styles from './Aura.module.css';
 import BiorhythmChart from './BiorhythmChart';
 import AuraReport from './AuraReport';
+import {createBreathAudio} from './breath-audio';
 import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
 type Locale='uk'|'en';
 const meanings:Record<AuraColor,[string,string,string,string]>={
@@ -25,7 +26,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const birthEdited=useRef(false);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
  const [reportBirth,setReportBirth]=useState('');
- const [scanBio,setScanBio]=useState<number[]|null>(null);
+ const [scanBio,setScanBio]=useState<number[]|null>(null),[audioEnabled,setAudioEnabled]=useState(false);
  const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
@@ -54,10 +55,11 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
   try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);setScanBio(values);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError(t('Камера недоступна. Потрібен HTTPS або localhost.','Camera unavailable. HTTPS or localhost required.'));setPhase('error');return;}
   setPhase('loading');
+  const audio=audioEnabled?createBreathAudio():null;
   let stream:MediaStream|undefined,engines:Awaited<ReturnType<typeof loadEngines>>|undefined,raf=0,busy=false,closing=false,segBusy=false;
   const closeSeg=()=>{if(engines&&!closing&&!segBusy){closing=true;void engines.seg.close().catch(()=>{});}};
   let abandoned=false;
-  const cleanup=()=>{abandoned=true;cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());if(stream&&video.current?.srcObject===stream)video.current.srcObject=null;closeSeg();};
+  const cleanup=()=>{abandoned=true;audio?.close();cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());if(stream&&video.current?.srcObject===stream)video.current.srcObject=null;closeSeg();};
   stop.current=cleanup;
   const pending=claimEngines();void pending.then(e=>{engines=e;if(!live()||abandoned)closeSeg();}).catch(()=>{});
   try{
@@ -71,7 +73,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
    const {face,seg}=engines,renderer=createRenderer(c),frames:Frame[]=[];
    let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false,shown=false;
    seg.onResults(r=>{if(live()&&!finished){renderer.update(r);if(!shown){shown=true;setSegReady(true);}renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
-   setPhase('scan');
+   audio?.start();setPhase('scan');
    const loop=()=>{
     if(!live()||finished)return;
     const now=performance.now(),ms=now-startAt;setElapsed(Math.min(12,Math.floor(ms/100)/10));
@@ -101,7 +103,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      <label htmlFor="gaura-birth">{t('Дата народження','Date of birth')}</label>
      <input id="gaura-birth" type="date" required value={birth} max={today||undefined} disabled={running} onChange={e=>{birthEdited.current=true;setBirthSource('');setBirth(e.target.value);}}/>
      {birthSource&&<p className={styles.source}>{birthSource==='primary'?t('✓ Підставлено з основної натальної карти','✓ Filled from your primary natal chart'):t('✓ Підставлено з єдиної збереженої карти','✓ Filled from your only saved chart')}</p>}
-     <p className={styles.note}>{t('Дата потрібна для розрахунку біоритмів.','Birth date is required for biorhythms.')}</p>
+     <p className={styles.note}>{t('Дата потрібна для розрахунку біоритмів.','Birth date is required for biorhythms.')}</p><label className={styles.audioOption}><input type="checkbox" checked={audioEnabled} disabled={running} onChange={e=>setAudioEnabled(e.target.checked)}/>{t('Звукові підказки дихання','Breathing sound cues')}</label>
      {running?<button type="button" className={styles.secondary} onClick={reset}>{t('Скасувати','Cancel')}</button>:<button type="submit" className={styles.primary} disabled={!dateValid}>{t(result?'Новий сеанс':'Почати сканування',result?'New session':'Start scan')}</button>}
     </form>
     <p className={styles.modelStatus} role="status">{modelState==='ready'?t('● Моделі готові','● Models ready'):modelState==='error'?t('Моделі буде повторно завантажено під час запуску','Models will be retried on start'):t('Підготовка моделей…','Preparing models…')}</p>

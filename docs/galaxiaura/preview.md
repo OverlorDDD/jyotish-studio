@@ -21,3 +21,5 @@ Print selectors are scoped to the Aura shell. Auth changes refresh unedited save
 Report expansion: source archive seven JSON files + backend/pdf_generator.py sections 167–390. New independently written UK/EN adaptations preserve color associations, chakra, metaphysical ray, spiritual guides, mantra, crystals, practices and four-cycle dynamics. No medical claims or invented HUD readings, no commercial page/contact export. Browser print includes both upcoming 7/30-day charts, session dates, portrait and full report, regardless of interactive selection. Original full private template import and direct scanner port are still separate work; no original files redistributed. No change to color or biorhythm formulas.
 
 Seven-center diagram highlights symbolic correspondence only. Live scan includes a paced breathing indicator and four date-based values, no synthetic sensors. Both are adapted from the original HUD concept; no camera-independent fake vitals.
+
+Optional breathing sound cues are generated locally with Web Audio; no copied MP3 assets. Audio follows the existing scan clock and is disposed with camera cleanup. No source scan or biometric formula changes.
