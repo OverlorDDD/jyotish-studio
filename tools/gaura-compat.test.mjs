@@ -22,3 +22,7 @@ test('calendar and four backend cycles',()=>{assert.equal(dayCount('2024-02-28',
 test('three identical expression traces yield the same color without calling random',()=>{const frames=Array.from({length:20},()=>({neutral:.60,happy:.30,sad:.05}));for(let i=0;i<3;i++){const reading=chooseAura(frames,()=>{throw Error('Unexpected fallback');});assert.deepEqual(reading,{color:'#ec4899',method:'expression'});}});
 
 // Profile selection tests run independently from the browser.
+
+import {selectBirthDate,validBirthDate} from '../apps/web/lib/aura/birth-profile.ts';
+test('birth date required and validated',()=>{assert.equal(validBirthDate('','2026-12-01'),false);assert.equal(validBirthDate('2026-12-02','2026-12-01'),false);assert.equal(validBirthDate('1992-05-18','2026-12-01'),true);});
+test('only primary or sole owned natal chart can prefill',()=>{const a={id:'a',date:'1992-05-18'},b={id:'b',date:'1990-07-21'},day='2026-12-01';assert.deepEqual(selectBirthDate({profile:{primaryChartId:'b'},charts:[a,b]},day),{date:b.date,source:'primary'});assert.deepEqual(selectBirthDate({charts:[a]},day),{date:a.date,source:'single'});for(const p of [null,{charts:[]},{charts:[a,b]},{profile:{primaryChartId:'other'},charts:[a]},{charts:[a],staleSelectedChart:true},{charts:[{date:'2027-01-01'}]}])assert.equal(selectBirthDate(p,day),null);});

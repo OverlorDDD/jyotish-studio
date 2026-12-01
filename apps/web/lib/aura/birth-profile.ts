@@ -1,4 +1,4 @@
-import {dayCount} from './core';
+import {dayCount} from './core.ts';
 export function validBirthDate(date:string,today:string){try{return dayCount(date,today)>=0;}catch{return false;}}
 export function selectBirthDate(value:unknown,today:string):{date:string;source:'primary'|'single'}|null{
  if(!value||typeof value!=='object')return null;

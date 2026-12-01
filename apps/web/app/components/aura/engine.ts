@@ -39,3 +39,12 @@ export function createRenderer(output:HTMLCanvasElement){
   get ready(){return ready;}
  };
 }
+
+type PreparedEngines=Awaited<ReturnType<typeof loadEngines>>;
+let warm:Promise<PreparedEngines>|undefined;
+export function prepareEngines(){
+ if(!warm){const pending=loadEngines();warm=pending;void pending.catch(()=>{if(warm===pending)warm=undefined;});}
+ return warm;
+}
+export function claimEngines(){const pending=prepareEngines();warm=undefined;return pending;}
+export function disposePreparedEngines(){const pending=warm;warm=undefined;if(pending)void pending.then(e=>e.seg.close()).catch(()=>{});}

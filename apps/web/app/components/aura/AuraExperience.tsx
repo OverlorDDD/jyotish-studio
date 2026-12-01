@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {chooseAura,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,type AuraColor} from '../../../lib/aura/core';
-import {createRenderer,loadEngines,preloadEngines} from './engine';
+import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEngines} from './engine';
 import styles from './Aura.module.css';
 import BiorhythmChart from './BiorhythmChart';
 import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
@@ -23,20 +23,20 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const [today,setToday]=useState(''),[birthSource,setBirthSource]=useState(''),[videoReady,setVideoReady]=useState(false),[segReady,setSegReady]=useState(false),[modelState,setModelState]=useState<'loading'|'ready'|'error'>('loading');
  const birthEdited=useRef(false);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
- const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number}|null>(null),[portrait,setPortrait]=useState('');
+ const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
   let active=true;setToday(localDay());
-  void preloadEngines().then(()=>{if(active)setModelState('ready');}).catch(()=>{if(active)setModelState('error');});
+  void prepareEngines().then(()=>{if(active)setModelState('ready');}).catch(()=>{if(active)setModelState('error');});
   const abort=new AbortController();
   if(!embedded)void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:abort.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
    if(!active||birthEdited.current)return;const selected=selectBirthDate(profile,localDay());if(selected){setBirth(selected.date);setBirthSource(selected.source);}
   }).catch(()=>{});
-  return()=>{active=false;abort.abort();};
+  return()=>{active=false;abort.abort();disposePreparedEngines();};
  },[embedded]);
  const clearPhoto=()=>{if(urlRef.current)URL.revokeObjectURL(urlRef.current);urlRef.current='';setPortrait('');};
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
- useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
+ useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setVideoReady(false);setSegReady(false);setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
   cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);
   const id=generation.current;const live=()=>id===generation.current;
@@ -46,8 +46,10 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
   setPhase('loading');
   let stream:MediaStream|undefined,engines:Awaited<ReturnType<typeof loadEngines>>|undefined,raf=0,busy=false,closing=false,segBusy=false;
   const closeSeg=()=>{if(engines&&!closing&&!segBusy){closing=true;void engines.seg.close().catch(()=>{});}};
-  const cleanup=()=>{cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());if(video.current)video.current.srcObject=null;closeSeg();};
+  let abandoned=false;
+  const cleanup=()=>{abandoned=true;cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());if(stream&&video.current?.srcObject===stream)video.current.srcObject=null;closeSeg();};
   stop.current=cleanup;
+  const pending=claimEngines();void pending.then(e=>{engines=e;if(!live()||abandoned)closeSeg();}).catch(()=>{});
   try{
    // Start the permission request from the user's click; never start a camera implicitly.
    try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});}catch(err){if(!live())return;if(err instanceof DOMException&&['NotAllowedError','SecurityError'].includes(err.name))throw err;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
@@ -55,7 +57,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
    const v=video.current!,c=canvas.current!;v.srcObject=stream;await v.play();
    if(!live())return;setVideoReady(true);
    c.width=Math.min(v.videoWidth||640,960);c.height=Math.max(1,Math.round(c.width*(v.videoHeight||360)/(v.videoWidth||640)));
-   engines=await loadEngines();if(live())setModelState('ready');if(!live()){closeSeg();return;}
+   engines=await pending;if(live())setModelState('ready');if(!live()){closeSeg();return;}
    const {face,seg}=engines,renderer=createRenderer(c),frames:Frame[]=[];
    let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false,shown=false;
    seg.onResults(r=>{if(live()&&!finished){renderer.update(r);if(!shown){shown=true;setSegReady(true);}renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
@@ -68,7 +70,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      if(!frames.length||!renderer.ready){cleanup();setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
      const a=chooseAura(frames);renderer.draw(a.color);cleanup();
      c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms)});setPhase('result');return;
+     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms),totals:Object.fromEntries(['happy','neutral','angry','sad','fearful','disgusted','surprised'].map(k=>[k,frames.reduce((sum,frame)=>{const v=frame[k as keyof Frame]||0;return sum+(v>.25?v:0);},0)]))});setPhase('result');return;
     }
     if(ms<12000&&now-lastFace>=500&&!busy){lastFace=startAt+Math.floor(ms/500)*500;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
     if(ms<12000&&now-lastSeg>=100&&!segBusy){lastSeg=now;segBusy=true;void seg.send({image:v}).catch(()=>{}).finally(()=>{segBusy=false;if(!live()||finished)closeSeg();});}
@@ -107,7 +109,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
     {error&&<p className={styles.error} role="alert">{error}</p>}
    </div>
   </div>
-  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p></details>}</div></article>}
+  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
   {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
   <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{ALGORITHM_VERSION}</small></footer>
