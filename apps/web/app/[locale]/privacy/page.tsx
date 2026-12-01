@@ -13,7 +13,7 @@ export default async function PrivacyPage({params}:{params:Promise<{locale:strin
  const contact=process.env.NEXT_PUBLIC_SITE_CONTACT_EMAIL?.trim()||'';
  return <PortalShell locale={locale}><article className="as-subpage" style={{maxWidth:850,margin:'0 auto'}}>
  <h1>{uk?'Конфіденційність Galaxiora':'Galaxiora Privacy Notice'}</h1>
- <p>{uk?'Оновлено: 1 листопада 2026 року':'Updated: November 1, 2026'}</p>
+ <p>{uk?'Оновлено: 1 грудня 2026 року':'Updated: December 1, 2026'}</p>
  <h2>{uk?'Про сервіс та зворотний зв’язок':'Service and contact'}</h2>
  <p>{uk?'Galaxiora — назва цього онлайн-сервісу. Для запитань щодо конфіденційності, доступу до даних або їх видалення звертайтеся:':'Galaxiora is the name of this online service. For privacy questions and requests to access or erase your data, contact:'}
  {' '}<a href={'mailto:'+(contact||'support@galaxiora.com')}>{contact||'support@galaxiora.com'}</a></p>
@@ -21,6 +21,8 @@ export default async function PrivacyPage({params}:{params:Promise<{locale:strin
  <p>{uk?'Для акаунта: email, захищений хеш пароля і сесійний cookie. Якщо ви користуєтеся персональними інструментами: дані народження й натальні карти, збережені результати, нотатки та реакції на новини. У форумі: ваші повідомлення, скарги й налаштування профілю.':'For accounts: email, a secure password hash and a session cookie. If you use personal features: birth details and charts, saved readings, notes and news reactions. In the forum: messages, reports and profile settings.'}</p>
  <h2>{uk?'Мета обробки':'Why we process it'}</h2>
  <p>{uk?'Щоб надати обрані функції, захистити акаунти, модерувати спільноту та підтримувати працездатність сервісу. Дані натальної карти є особистими: не публікуйте їх у відкритому форумі.':'To provide requested features, secure accounts, moderate the community and keep the service functioning. Birth-chart data is personal: do not post it in the public forum.'}</p>
+ <h2>GalaxiAura</h2>
+ <p>{uk?'За вашим дозволом GalaxiAura використовує камеру для обробки силуету та оцінок міміки у браузері. Відеокадри, портрет і оцінки міміки залишаються на пристрої, а результати зберігаються у пам’яті відкритої сторінки до очищення або її закриття. Дату народження можна підставити з вашої збереженої натальної карти. Експорт PNG та PDF виконується локально за вашою дією.':'With your permission, GalaxiAura uses the camera to process silhouettes and facial-expression scores in the browser. Video frames, portraits and expression scores remain on the device; results stay in the open page memory until cleared or closed. Your date of birth may be filled from your saved natal chart. PNG and PDF exports are initiated locally by you.'}</p>
  <h2>{uk?'Сторонні сервіси':'Third-party services'}</h2>
  <p>{uk?'Хостинг — Oracle Cloud; перевірка від ботів — Cloudflare Turnstile; листи підтвердження — Resend (після налаштування). Публічні заголовки новин можуть надсилатися Azure Translator для перекладу. Для окремих AI-функцій використовуються обрані постачальники моделей відповідно до доступних можливостей.':'Hosting uses Oracle Cloud; bot verification uses Cloudflare Turnstile; verification emails use Resend once configured. Public news headlines may be sent to Azure Translator. Some AI features use the configured model providers for requested operations.'}</p>
  <h2>{uk?'Необов’язкова аналітика':'Optional growth analytics'}</h2>

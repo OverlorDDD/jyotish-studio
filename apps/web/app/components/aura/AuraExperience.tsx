@@ -39,7 +39,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
    abort?.abort();const request=new AbortController();abort=request;
    void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:request.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
     if(!active||request.signal.aborted||birthEdited.current)return;
-    const selected=selectBirthDate(profile,localDay());setBirth(selected?.date||'');setBirthSource(selected?.source||'');
+    const selected=selectBirthDate(profile,localDay());if(previousReading.current&&previousReading.current.birth!==selected?.date)previousReading.current=null;setBirth(selected?.date||'');setBirthSource(selected?.source||'');
    }).catch(()=>{});
   };
   refreshBirth();
@@ -50,7 +50,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
  useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setVideoReady(false);setSegReady(false);setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
-  cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);setScanBio(null);
+  cancel();clearPhoto();const oldCanvas=canvas.current;oldCanvas?.getContext('2d')?.clearRect(0,0,oldCanvas.width,oldCanvas.height);setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);setScanBio(null);
   const id=generation.current;const live=()=>id===generation.current;const requestAt=performance.now();let cameraMs=0,modelsMs=0;
   const today=localDay();let values:number[]|null=null,d=0;
   try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);setScanBio(values);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
@@ -91,7 +91,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
 
   }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
  }
- function reset(){cancel();previousReading.current=null;clearPhoto();setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
+ function reset(){cancel();previousReading.current=null;clearPhoto();setError('');setScanStats(null);setScanBio(null);setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
  const dateValid=!!today&&validBirthDate(birth,today);
  const running=phase==='loading'||phase==='scan';
  const color=result?.color,meaning=color?meanings[color]:null;
