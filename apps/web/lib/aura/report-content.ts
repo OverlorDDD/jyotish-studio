@@ -3,7 +3,7 @@
 // Spiritual framing and safe-use edits; not verbatim translations or clinical claims.
 import type {AuraColor} from './core.ts';
 type Pair=[string,string];
-type Entry={color:AuraColor;source:string;name:Pair;chakra:Pair;ray:Pair;guides:Pair;mantra:Pair;analysis:Pair;practices:{title:Pair;description:Pair}[]};
+type Entry={color:AuraColor;source:string;name:Pair;chakra:Pair;ray:Pair;guides:Pair;mantra:Pair;analysis:Pair;metaphysics:Pair;elements:Pair;invocation:Pair;practices:{title:Pair;description:Pair}[]};
 const entries:Entry[]=[
  {
   "color": "#a855f7",
@@ -25,12 +25,12 @@ const entries:Entry[]=[
    "Saint Germain, Archangel Zadkiel and Holy Amethyst"
   ],
   "mantra": [
-   "Я відкриваюся перетворенню, прощенню та свободі.",
-   "I welcome transformation, forgiveness and freedom."
+   "Я є фіолетове полум’я перетворення.",
+   "I am the transforming Violet Flame."
   ],
   "analysis": [
-   "Фіолетовий промінь у духовній символіці пов’язаний із перетворенням, інтуїцією та свободою душі. Його теми — прощення, внутрішнє оновлення та звільнення від старих прив’язаностей.",
-   "In spiritual symbolism, the violet ray represents transformation, intuition and freedom of the soul. Its themes are forgiveness, inner renewal and release from old attachments."
+   "Фіолетова аура в езотеричній символіці — образ алхіміка, який перетворює труднощі на досвід. Теми третього ока й коронного центру запрошують до інтуїтивного споглядання, прощення та звільнення від матеріальних прив’язаностей. Духовний шлях цього кольору пов’язаний з внутрішньою свободою та усвідомленим ставленням до минулого.",
+   "Violet aura symbolism evokes the alchemist who transforms difficulties into experience. The third-eye and crown centers invite intuitive contemplation, forgiveness and release of material attachments. This color's spiritual path emphasizes inner freedom and a reflective relationship with the past."
   ],
   "practices": [
    {
@@ -73,6 +73,18 @@ const entries:Entry[]=[
      "Lavender or Seven Rays incense as part of a spiritual ritual in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "Сьомий промінь уособлює перетворення, прощення, свободу та космічний ритм. Образ фіолетового полум’я в езотеричній традиції нагадує про можливість відпускати старі образи й спрямовувати думки до внутрішньої ясності. Це символічний зв’язок Аджни та Сахасрари з духовним пошуком.",
+   "The Seventh Ray represents transformation, forgiveness, freedom and cosmic rhythm. The Violet Flame is a traditional image for releasing old grievances and directing thought toward inner clarity. Ajna and Sahasrara symbolize the spiritual search."
+  ],
+  "elements": [
+   "Саламандри фіолетового вогню — образи свободи та перетворення. У традиції Сен-Жермен, Задкіїл та Свята Аметист пов’язані з цим променем.",
+   "The salamanders of the violet flame symbolize freedom and transformation. Saint Germain, Zadkiel and Holy Amethyst are traditionally associated with this ray."
+  ],
+  "invocation": [
+   "Уявіть фіолетове полум’я, яке піднімається від землі й огортає вас. Звернення: «Фіолетове полум’я, нехай твій образ нагадає мені про свободу, прощення та оновлення».",
+   "Imagine a violet flame rising from the earth around you. Invocation: ‘Violet Flame, may your image remind me of freedom, forgiveness and renewal.’"
   ]
  },
  {
@@ -95,12 +107,12 @@ const entries:Entry[]=[
    "Archangel Chamuel, Charity and Lady Rowena"
   ],
   "mantra": [
-   "Я відкриваю серце любові та співчуттю.",
-   "I open my heart to love and compassion."
+   "Я є безумовна любов, що розкриває моє єство.",
+   "I am unconditional love that opens my being."
   ],
   "analysis": [
-   "Рожевий промінь символізує безумовну любов, ніжність і здатність приймати та дарувати турботу. У цій традиції він є нагадуванням про примирення і повагу до себе та інших.",
-   "The pink ray symbolizes unconditional love, tenderness and giving and receiving care. In this tradition it invites reconciliation and respect for oneself and others."
+   "Рожева аура символізує безумовну любов, співчуття, ніжність та емпатію. Анахата пов’язує ці теми з умінням давати й приймати турботу. Образ рожевого світла запрошує до прощення, примирення та гармонії у взаєминах, до поваги до себе й інших.",
+   "Pink aura symbolism expresses unconditional love, compassion, tenderness and empathy. Anahata connects these themes to giving and receiving care. Pink light invites forgiveness, reconciliation and harmony in relationships, with respect for yourself and others."
   ],
   "practices": [
    {
@@ -143,6 +155,18 @@ const entries:Entry[]=[
      "Include incense in a ritual of calm contemplation in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "Третій промінь — божественна любов та активний розум. Його образ об’єднує серцеву відкритість із розумінням, вдячністю та делікатністю. У метафізичній традиції це шлях поєднання почуттів і свідомих рішень.",
+   "The Third Ray represents divine love and active intelligence. Its imagery joins openness of the heart with understanding, gratitude and gentleness. Metaphysical tradition associates it with bringing feelings and conscious choices together."
+  ],
+  "elements": [
+   "Саламандри вогню співчуття та сильфіди лагідних вітрів символізують тепло й радість. Хамуїл, Карітас і Леді Ровена — традиційні образи любові та духовної дипломатії.",
+   "Salamanders of compassionate fire and sylphs of gentle winds symbolize warmth and joy. Chamuel, Charity and Lady Rowena are traditional figures of love and spiritual diplomacy."
+  ],
+  "invocation": [
+   "Уявіть сферу рожевого світла навколо себе. «Хамуїле та Леді Ровено, нехай любов і мир спрямовують мої слова та вчинки».",
+   "Imagine a sphere of pink light surrounding you. ‘Chamuel and Lady Rowena, may love and peace guide my words and actions.’"
   ]
  },
  {
@@ -165,12 +189,12 @@ const entries:Entry[]=[
    "Archangel Raphael, Mother Mary and Hilarion"
   ],
   "mantra": [
-   "Я обираю гармонію, правду та оновлення.",
-   "I choose harmony, truth and renewal."
+   "Я є гармонія та божественний порядок.",
+   "I am harmony and divine order."
   ],
   "analysis": [
-   "Смарагдовий промінь у метафізичній традиції уособлює оновлення, істину та рівновагу. Його символіка поєднує зосередженість, внутрішній спокій та природні цикли відродження.",
-   "In metaphysical tradition, the emerald ray represents renewal, truth and balance. Its symbolism brings together concentration, inner peace and the natural cycles of renewal."
+   "Смарагдова аура уособлює оновлення, істину та рівновагу. Її образ нагадує про весняне відродження природи, спокій і можливість залишати минулі образи позаду. Серцевий центр пов’язують із гармонією, зосередженням та уважністю до життєвого ритму.",
+   "Emerald aura symbolism represents renewal, truth and balance. It recalls springtime in nature, peace and leaving old grievances behind. The heart center is associated with harmony, concentration and attention to life's rhythms."
   ],
   "practices": [
    {
@@ -213,6 +237,18 @@ const entries:Entry[]=[
      "Use incense as part of a spiritual ritual in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "П’ятий промінь — істина, божественне знання, оновлення й зосередженість. Смарагдове світло в духовній традиції є образом ясності, розпізнавання ілюзій і гармонійного руху життєвої енергії.",
+   "The Fifth Ray represents truth, divine knowledge, renewal and concentration. Emerald light is a spiritual image of clarity, discerning illusions and the harmonious flow of vital energy."
+  ],
+  "elements": [
+   "Деви рослинного світу, феї та духи природи — символи відродження. Рафаїл, Марія й Іларіон традиційно пов’язані із зеленим променем.",
+   "Plant devas, fairies and nature spirits symbolize renewal. Raphael, Mary and Hilarion are traditionally associated with the green ray."
+  ],
+  "invocation": [
+   "Уявіть каскад смарагдового світла. «Рафаїле й Маріє, нехай зелений промінь нагадує мені про мир, ясність і гармонію».",
+   "Imagine a cascade of emerald light. ‘Raphael and Mary, may the green ray remind me of peace, clarity and harmony.’"
   ]
  },
  {
@@ -235,12 +271,12 @@ const entries:Entry[]=[
    "Archangel Jophiel, Christine, Lord Lanto and Kuthumi"
   ],
   "mantra": [
-   "Я відкриваюся мудрості, що освітлює мій шлях.",
-   "I welcome wisdom that illuminates my path."
+   "Я є сонячне світло мудрості, що освітлює мій шлях.",
+   "I am the solar light of wisdom that illuminates my path."
   ],
   "analysis": [
-   "Золотий промінь асоціюється з ясністю думки, мудрістю, оптимізмом і творчою радістю. У метафізичній традиції це Другий промінь, символ просвітлення та здатності розрізняти важливе.",
-   "The golden ray is associated with clarity of thought, wisdom, optimism and creative joy. In metaphysical tradition, it is the Second Ray, a symbol of illumination and discernment."
+   "Золотий промінь символізує мудрість, ясність думки, оптимізм та творчу радість. Маніпура й ментальний рівень у цій традиції пов’язані з навчанням, осмисленням і особистою волею. Образ сонячного світла запрошує довіряти внутрішній мудрості та перетворювати досвід на знання.",
+   "The golden ray symbolizes wisdom, clarity of thought, optimism and creative joy. Manipura and the mental plane are associated with learning, reflection and personal will. Solar imagery invites trust in inner wisdom and turning experience into understanding."
   ],
   "practices": [
    {
@@ -283,6 +319,18 @@ const entries:Entry[]=[
      "Use incense during a contemplative ritual in a ventilated space."
     ]
    }
+  ],
+  "metaphysics": [
+   "Другий промінь — мудрість, просвітлення та розрізнення. Золоте світло в метафізичній традиції символізує зв’язок між досвідом і вищим розумінням, ясність у виборі та здатність бачити суттєве.",
+   "The Second Ray represents wisdom, illumination and discernment. Golden light symbolizes the link between experience and higher understanding, clarity in choices and recognizing what matters."
+  ],
+  "elements": [
+   "Сильфи й сильфіди повітря символізують легкість та ясність думки. Йофіїл, Крістіна, Ланто й Кутхумі пов’язані з променем мудрості.",
+   "Sylphs of the air symbolize lightness and clarity of thought. Jophiel, Christine, Lanto and Kuthumi are associated with the ray of wisdom."
+  ],
+  "invocation": [
+   "Уявіть дощ сонячного світла над головою та сонячним сплетінням. «Йофіїле та Ланто, нехай золоте світло мудрості освітлює мої думки».",
+   "Imagine sunlight pouring over your head and solar plexus. ‘Jophiel and Lanto, may the golden light of wisdom illuminate my thoughts.’"
   ]
  },
  {
@@ -305,12 +353,12 @@ const entries:Entry[]=[
    "Archangel Michael, Faith and El Morya"
   ],
   "mantra": [
-   "Я говорю правду спокійно та з повагою.",
-   "I speak truth calmly and respectfully."
+   "Я є непохитна віра й божественна істина, що спрямовує мої слова.",
+   "I am unwavering faith and divine truth guiding my words."
   ],
   "analysis": [
-   "Синій промінь уособлює внутрішню тишу, віру, щирість і силу слова. Він пропонує звернути увагу на ясне та доброзичливе спілкування.",
-   "The blue ray symbolizes inner stillness, faith, sincerity and the power of speech. It invites clear and considerate communication."
+   "Сапфірова аура в духовній символіці пов’язана з вірою, волею, захистом та силою слова. Вішуддха нагадує про щирість, спокій і здатність виражати власну правду з повагою до інших. Образ синього світла поєднує рішучість із врівноваженістю.",
+   "Sapphire aura symbolism connects faith, will, protection and the power of speech. Vishuddha recalls sincerity, calm and expressing one's truth with respect for others. Blue light combines determination with composure."
   ],
   "practices": [
    {
@@ -353,6 +401,18 @@ const entries:Entry[]=[
      "Include incense in a home spiritual ritual in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "Перший промінь — божественна воля, віра та захист. Образ сапфірового світла або духовного обладунку символізує внутрішню опору, щирість і відповідальне використання слова.",
+   "The First Ray represents divine will, faith and protection. Sapphire light or spiritual armor symbolizes inner support, sincerity and responsible use of speech."
+  ],
+  "elements": [
+   "Стихійні образи синього вогню істини та ангелів захисту пов’язані з Михаїлом, Вірою й Ель Морією.",
+   "Images of the blue fire of truth and angels of protection are associated with Michael, Faith and El Morya."
+  ],
+  "invocation": [
+   "Уявіть сапфірове світло навколо себе. «Михаїле, нехай твій образ нагадує мені про віру, мужність і правдиве слово».",
+   "Imagine sapphire light surrounding you. ‘Michael, may your image remind me of faith, courage and truthful speech.’"
   ]
  },
  {
@@ -375,12 +435,12 @@ const entries:Entry[]=[
    "Archangel Michael and the image of Gaia"
   ],
   "mantra": [
-   "Я знаходжу опору, силу та мир у своєму житті.",
-   "I find grounding, strength and peace in my life."
+   "Я є сила, що заземлює моє єство в гармонії та мирі.",
+   "I am the strength grounding my being in harmony and peace."
   ],
   "analysis": [
-   "Рубіновий колір пов’язують із життєвістю, силою та заземленням. У духовній символіці червоний промінь уособлює зв’язок із землею, стійкість і відчуття опори.",
-   "Ruby red is associated with vitality, strength and grounding. In spiritual symbolism, the red ray represents connection with the earth, stability and rootedness."
+   "Рубіновий колір символізує життєву силу, пристрасть, рішучість та зв’язок із землею. Муладхара — образ опори, безпеки й матеріального світу. Червоний промінь запрошує спрямовувати рішучість у творчу дію, уважно ставитися до власних потреб і меж.",
+   "Ruby red symbolizes vitality, passion, determination and connection with the earth. Muladhara represents grounding, security and the material world. The red ray invites directing determination into creative action and attending to personal needs and boundaries."
   ],
   "practices": [
    {
@@ -423,6 +483,18 @@ const entries:Entry[]=[
      "Use these aromas as part of a grounding ritual in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "Червона енергія в метафізичній традиції пов’язана з первісною силою творення, праною та образом Геї. Муладхара символізує основу, Свадхіштхана — творчість, а Маніпура — волю. Гармонія цих тем нагадує про присутність у повсякденному житті.",
+   "Red energy is associated in metaphysical tradition with primordial creation, prana and Gaia. Muladhara symbolizes foundation, Svadhisthana creativity and Manipura will. Their harmony evokes presence in everyday life."
+  ],
+  "elements": [
+   "Гея, гноми та лісові феї — стихійні образи землі. Архангел Михаїл у цій символіці уособлює мужність і захист власного простору.",
+   "Gaia, gnomes and forest fairies are elemental images of the earth. Archangel Michael symbolizes courage and honoring personal space."
+  ],
+  "invocation": [
+   "Уявіть тепле рубінове світло. «Михаїле, нехай твій образ нагадає мені про мужність. Матінко Земле, нехай я знаходжу опору та силу у зв’язку з природою».",
+   "Imagine warm ruby light. ‘Michael, may your image remind me of courage. Mother Earth, may I find grounding and strength in connection with nature.’"
   ]
  },
  {
@@ -445,12 +517,12 @@ const entries:Entry[]=[
    "Gaia, earth elementals and Archangel Zadkiel"
   ],
   "mantra": [
-   "Я відпускаю напруження та повертаюся до спокою.",
-   "I release tension and return to stillness."
+   "Я є чисте світло, що віддає напруження Матері-Землі.",
+   "I am pure light releasing tension to Mother Earth."
   ],
   "analysis": [
-   "Земні відтінки аури символізують заземлення, сповільнення та очищення. Їхня духовна тема — відпочинок, відновлення зв’язку з природою та звільнення від накопиченої напруги.",
-   "Earth tones symbolize grounding, slowing down and purification. Their spiritual themes are rest, reconnection with nature and release of accumulated tension."
+   "Земні відтінки символізують сповільнення, заземлення та відновлення внутрішньої опори. Їхні теми — пауза після напружених періодів, звільнення від зайвих зобов’язань і повернення до простих повсякденних ритмів. Це образ відпочинку та зв’язку з природою.",
+   "Earth tones symbolize slowing down, grounding and restoring inner support. Their themes include a pause after demanding periods, releasing unnecessary obligations and returning to simple daily rhythms. They evoke rest and connection with nature."
   ],
   "practices": [
    {
@@ -493,11 +565,23 @@ const entries:Entry[]=[
      "Use incense for a home spiritual ritual in a ventilated room."
     ]
    }
+  ],
+  "metaphysics": [
+   "У езотеричній символіці коричневий пов’язаний із нижніми центрами, ефірним тілом та заземленням. Гея уособлює землю як місце опори. Образ очищення запрошує спростити повсякденність, відпочити й відновити зв’язок із природними циклами.",
+   "In esoteric symbolism, brown is associated with the lower centers, the etheric body and grounding. Gaia embodies earth as a place of support. Purification imagery invites simplifying daily life, resting and reconnecting with natural cycles."
+  ],
+  "elements": [
+   "Гноми й феї коріння — образи стихії землі; Задкіїл та фіолетове полум’я — образи перетворення.",
+   "Gnomes and root fairies symbolize the earth element; Zadkiel and the Violet Flame symbolize transformation."
+  ],
+  "invocation": [
+   "Уявіть, як напруження символічно опускається до землі. «Матінко Земле й Задкіїле, нехай я знаходжу спокій, ясність і світло».",
+   "Imagine tension symbolically descending into the earth. ‘Mother Earth and Zadkiel, may I find stillness, clarity and light.’"
   ]
  }
 ];
 export function auraReport(color:AuraColor,locale:'uk'|'en'){
  const row=entries.find(e=>e.color===color);if(!row)throw Error('Unknown aura color');
  const i=locale==='uk'?0:1;
- return {name:row.name[i],chakra:row.chakra[i],ray:row.ray[i],guides:row.guides[i],mantra:row.mantra[i],analysis:row.analysis[i],source:row.source,practices:row.practices.map(p=>({title:p.title[i],description:p.description[i]}))};
+ return {name:row.name[i],chakra:row.chakra[i],ray:row.ray[i],guides:row.guides[i],mantra:row.mantra[i],analysis:row.analysis[i],metaphysics:row.metaphysics[i],elements:row.elements[i],invocation:row.invocation[i],source:row.source,practices:row.practices.map(p=>({title:p.title[i],description:p.description[i]}))};
 }

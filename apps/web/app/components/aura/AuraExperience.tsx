@@ -21,7 +21,8 @@ const meanings:Record<AuraColor,[string,string,string,string]>={
 };
 const attribution='Based on the original Aura Reader concept by Javier Scavino · El Holístico, Argentina';
 export default function AuraExperience(props:{locale:Locale;embedded?:boolean;initialMode?:'aura'|'biorhythm'}){
- const [mode,setMode]=useState(props.initialMode||'aura');const uk=props.locale==='uk';
+ const [mode,setMode]=useState<'aura'|'biorhythm'>(props.initialMode||'aura');const uk=props.locale==='uk';
+ if(props.embedded)return mode==='aura'?<AuraScanner locale={props.locale} embedded/>:<BiorhythmOnly locale={props.locale} embedded/>;
  return <div><div className={styles.modeSwitch}><button aria-pressed={mode==='aura'} onClick={()=>setMode('aura')}>{uk?'Сканування аури':'Aura scan'}</button><button aria-pressed={mode==='biorhythm'} onClick={()=>setMode('biorhythm')}>{uk?'Калькулятор біоритмів':'Biorhythm calculator'}</button></div>{mode==='aura'?<AuraScanner locale={props.locale} embedded={props.embedded}/>:<BiorhythmOnly locale={props.locale} embedded={props.embedded}/>}</div>;
 }
 function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
@@ -76,7 +77,6 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
    c.width=Math.min(v.videoWidth||640,1280);c.height=Math.max(1,Math.round(c.width*(v.videoHeight||360)/(v.videoWidth||640)));
    engines=await pending;modelsMs=Math.round(performance.now()-requestAt);if(live())setModelState('ready');if(!live()){closeSeg();return;}
    const renderer=createRenderer(c);
-   scanOwnsSeg=true;
    audio?.start();setPhase('scan');
    scanStop=beginOriginalScan({video:v,engines,renderer,onFrame:()=>{if(live())setSegReady(true);},onProgress:seconds=>{if(live())setElapsed(seconds);},onSegIdle:closeSeg,onFinish:(observed,frameCount,ms)=>{
     if(!live())return;
@@ -90,7 +90,7 @@ function AuraScanner({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
     renderer.draw(selected.color);cleanup();
     c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
     stop.current=null;setResult(selected);setBio(values);setDays(d);setReadingDay(today);setReportBirth(birth);setPhase('result');
-   }});
+   }});scanOwnsSeg=true;
 
   }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
  }

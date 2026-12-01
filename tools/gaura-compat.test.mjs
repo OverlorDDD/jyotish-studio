@@ -31,7 +31,7 @@ import ts from 'typescript';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 test('Aura TS/TSX source parses before starting Next.js',()=>{
- const dirs=['apps/web/app/components/aura','apps/web/lib/aura','apps/web/app/[locale]/aura','apps/web/app/embed/v1/aura'];
+ const dirs=['apps/web/app/components/aura','apps/web/lib/aura','apps/web/app/[locale]/aura','apps/web/app/embed/v1/aura','apps/web/app/embed/v1/biorhythm','apps/web/app/[locale]/biorhythm'];
  const paths=dirs.flatMap(dir=>readdirSync(dir).filter(n=>/\.tsx?$/.test(n)).map(n=>join(dir,n)));
  for(const path of paths){
   const source=ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest,true,path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
@@ -47,3 +47,5 @@ test('report source and ordered practice count are locale-independent',()=>{cons
 import {selectObservedAura} from '../apps/web/lib/aura/core.ts';
 test('observed scan never creates a random color',()=>{for(const frames of [[],[{neutral:1}],[{happy:.25}],[{happy:.35}]])assert.equal(selectObservedAura(frames).reading,null);for(const [key,color] of [['happy','#ec4899'],['angry','#ef4444'],['sad','#451a03'],['surprised','#fef08a'],['fearful','#a855f7'],['disgusted','#34d399']])assert.deepEqual(selectObservedAura([{[key]:.36}]).reading,{color,method:'expression'});});
 test('original winning color preserved for all qualifying traces',()=>{for(let i=1;i<=1000;i++){const frames=Array.from({length:i%24},(_,j)=>Object.fromEntries(EXPRESSIONS.map((k,n)=>[k,((i*17+j*31+n*13)%101)/100])));const got=selectObservedAura(frames).reading;if(got)assert.equal(got.color,chooseAura(frames,()=>{throw Error('unexpected fallback')}).color);}});
+
+test('expanded source sections exist in both languages',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);for(const field of ['analysis','metaphysics','elements','invocation','mantra'])assert.ok(r[field].trim().length>0);}});
