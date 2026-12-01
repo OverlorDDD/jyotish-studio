@@ -1,10 +1,15 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import styles from './PartnerMenu.module.css';
 export default function PartnerMenu({locale}:{locale:'uk'|'en'}){
- const [open,setOpen]=useState(false);const button=useRef<HTMLButtonElement>(null);const uk=locale==='uk';
- return <div className={styles.wrap} onPointerEnter={e=>{if(e.pointerType==='mouse')setOpen(true);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setOpen(false);}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false);}} onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);button.current?.focus();}}}>
- <button ref={button} type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{uk?'Партнери':'Partners'} ▾</button>
- {open&&<div className={styles.panel}><a href={'/'+locale+'/aura'}>GalaxiAura <small>Javier Scavino · El Holístico</small></a><a href={'/'+locale+'/partners'}>{uk?'Усі партнери':'All partners'}</a><a href={'/'+locale+'/partners#contact'}>{uk?'Стати партнером':'Become a partner'}</a></div>}
+ const [open,setOpen]=useState(false),[position,setPosition]=useState({left:12,top:80});const button=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);const uk=locale==='uk';
+ const clear=()=>{if(timer.current){clearTimeout(timer.current);timer.current=null;}};
+ const place=()=>{const r=button.current?.getBoundingClientRect();if(r)setPosition({left:Math.max(12,Math.min(r.left,window.innerWidth-292)),top:r.bottom+5});};
+ const show=()=>{clear();place();setOpen(true);};const defer=()=>{clear();timer.current=setTimeout(()=>setOpen(false),180);};
+ useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
+ useEffect(()=>{if(!open)return;const outside=(e:PointerEvent)=>{const n=e.target as Node;if(!button.current?.contains(n)&&!panel.current?.contains(n))setOpen(false);};const keys=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);button.current?.focus();}};window.addEventListener('pointerdown',outside);window.addEventListener('keydown',keys);window.addEventListener('resize',place);window.addEventListener('scroll',place,true);return()=>{window.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',keys);window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);};},[open]);
+ return <div className={styles.wrap}><button ref={button} type="button" className={styles.trigger} aria-expanded={open} aria-controls="gaura-partner-menu" onPointerEnter={e=>{if(e.pointerType==='mouse')show();}} onPointerLeave={e=>{if(e.pointerType==='mouse')defer();}} onClick={()=>{if(open){clear();setOpen(false);}else show();}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();show();requestAnimationFrame(()=>panel.current?.querySelector('a')?.focus());}}>{uk?'Партнери':'Partners'} <span aria-hidden="true">⌄</span></button>
+ {open&&createPortal(<div id="gaura-partner-menu" ref={panel} className={styles.panel} style={position} onPointerEnter={clear} onPointerLeave={e=>{if(e.pointerType==='mouse')defer();}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)&&e.relatedTarget!==button.current)setOpen(false);}}><a href={'/'+locale+'/aura'}>GalaxiAura <small>Javier Scavino · El Holístico</small></a><a href={'/'+locale+'/partners'}>{uk?'Усі партнери':'All partners'}</a><a href={'/'+locale+'/partners#contact'}>{uk?'Стати партнером':'Become a partner'}</a></div>,document.body)}
  </div>;
 }

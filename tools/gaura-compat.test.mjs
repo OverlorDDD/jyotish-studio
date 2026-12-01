@@ -20,3 +20,5 @@ test('1000 seeded synthetic frame fixtures against original behavior',()=>{let s
 test('calendar and four backend cycles',()=>{assert.equal(dayCount('2024-02-28','2024-03-01'),2);assert.deepEqual(biorhythms('2000-01-01','2000-01-01'),[50,50,50,50]);assert.equal(cycle(7,28),100);assert.equal(cycle(21,28),0);for(const v of ['2026-02-30','2026-13-01','abc','2027-01-01'])assert.throws(()=>dayCount(v,'2026-12-01'));});
 
 test('three identical expression traces yield the same color without calling random',()=>{const frames=Array.from({length:20},()=>({neutral:.60,happy:.30,sad:.05}));for(let i=0;i<3;i++){const reading=chooseAura(frames,()=>{throw Error('Unexpected fallback');});assert.deepEqual(reading,{color:'#ec4899',method:'expression'});}});
+
+// Profile selection tests run independently from the browser.

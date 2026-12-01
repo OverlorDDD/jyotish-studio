@@ -6,7 +6,28 @@ type Globals=Window&{SelfieSegmentation?:new(o:{locateFile:(s:string)=>string})=
 const ROOT='/aura/vendor';
 const scripts=new Map<string,Promise<void>>();
 function load(src:string){const old=scripts.get(src);if(old)return old;const p=new Promise<void>((ok,no)=>{const el=document.createElement('script');el.src=src;const timer=setTimeout(()=>{el.remove();no(Error('Model script timeout'));},20000);el.onload=()=>{clearTimeout(timer);ok();};el.onerror=()=>{clearTimeout(timer);el.remove();no(Error('Model files missing'));};document.head.appendChild(el);});scripts.set(src,p);void p.catch(()=>scripts.delete(src));return p;}
-export async function loadEngines(){await Promise.all([load(ROOT+'/mediapipe/selfie_segmentation.js'),load(ROOT+'/face/face-api.js')]);const g=window as Globals;if(!g.SelfieSegmentation||!g.faceapi)throw Error('Model initialization failed');const face=g.faceapi;await Promise.all([face.nets.tinyFaceDetector.loadFromUri(ROOT+'/face/model'),face.nets.faceExpressionNet.loadFromUri(ROOT+'/face/model')]);const seg=new g.SelfieSegmentation({locateFile:s=>ROOT+'/mediapipe/'+s});seg.setOptions({modelSelection:1});try{await seg.initialize();}catch(e){void seg.close().catch(()=>{});throw e;}return {face,seg};}
+let faceReady:Promise<Face>|undefined;
+export function preloadEngines(){
+ if(!faceReady){
+  const work=Promise.all([load(ROOT+'/mediapipe/selfie_segmentation.js'),load(ROOT+'/face/face-api.js')]).then(async()=>{
+   const g=window as Globals;if(!g.SelfieSegmentation||!g.faceapi)throw Error('Model initialization failed');
+   const face=g.faceapi;await Promise.all([face.nets.tinyFaceDetector.loadFromUri(ROOT+'/face/model'),face.nets.faceExpressionNet.loadFromUri(ROOT+'/face/model')]);return face;
+  });
+  faceReady=work;void work.catch(()=>{if(faceReady===work)faceReady=undefined;});
+ }
+ return faceReady;
+}
+export async function loadEngines(){
+ const facePromise=preloadEngines();
+ const segPromise=load(ROOT+'/mediapipe/selfie_segmentation.js').then(async()=>{
+  const g=window as Globals;if(!g.SelfieSegmentation)throw Error('Segmentation unavailable');
+  const seg=new g.SelfieSegmentation({locateFile:s=>ROOT+'/mediapipe/'+s});seg.setOptions({modelSelection:1});
+  try{await seg.initialize();return seg;}catch(e){void seg.close().catch(()=>{});throw e;}
+ });
+ const [face,seg]=await Promise.allSettled([facePromise,segPromise]);
+ if(face.status!=='fulfilled'||seg.status!=='fulfilled'){if(seg.status==='fulfilled')void seg.value.close().catch(()=>{});throw Error('Model initialization failed');}
+ return {face:face.value,seg:seg.value};
+}
 export function createRenderer(output:HTMLCanvasElement){
  const make=()=>{const c=document.createElement('canvas');c.width=output.width;c.height=output.height;return c;};
  const mask=make(),person=make(),halo=make();const m=mask.getContext('2d')!,p=person.getContext('2d')!,h=halo.getContext('2d')!,o=output.getContext('2d')!;

@@ -1,8 +1,10 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {chooseAura,PERIODS,cycle,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,type AuraColor} from '../../../lib/aura/core';
-import {createRenderer,loadEngines} from './engine';
+import {chooseAura,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,type AuraColor} from '../../../lib/aura/core';
+import {createRenderer,loadEngines,preloadEngines} from './engine';
 import styles from './Aura.module.css';
+import BiorhythmChart from './BiorhythmChart';
+import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
 type Locale='uk'|'en';
 const meanings:Record<AuraColor,[string,string,string,string]>={
  '#a855f7':['Фіолетовий','Violet','Символ інтуїції, споглядання та духовного пошуку.','A symbol of intuition, contemplation and spiritual exploration.'],
@@ -15,21 +17,31 @@ const meanings:Record<AuraColor,[string,string,string,string]>={
 };
 // Original live animation order differs from the final fallback order.
 const livePalette=['#a855f7','#34d399','#fef08a','#3b82f6','#ec4899','#ef4444','#451a03'] as const;
-const chartColors=['#f87171','#38bdf8','#facc15','#c084fc'];
 const attribution='Based on the original Aura Reader concept by Javier Scavino · El Holístico, Argentina';
-export default function AuraExperience({locale}:{locale:Locale}){
+export default function AuraExperience({locale,embedded=false}:{locale:Locale;embedded?:boolean}){
  const uk=locale==='uk',t=(u:string,e:string)=>uk?u:e;
- const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0),[range,setRange]=useState(7);
- const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[portrait,setPortrait]=useState('');
+ const [today,setToday]=useState(''),[birthSource,setBirthSource]=useState(''),[videoReady,setVideoReady]=useState(false),[segReady,setSegReady]=useState(false),[modelState,setModelState]=useState<'loading'|'ready'|'error'>('loading');
+ const birthEdited=useRef(false);
+ const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
+ const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
+ useEffect(()=>{
+  let active=true;setToday(localDay());
+  void preloadEngines().then(()=>{if(active)setModelState('ready');}).catch(()=>{if(active)setModelState('error');});
+  const abort=new AbortController();
+  if(!embedded)void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:abort.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
+   if(!active||birthEdited.current)return;const selected=selectBirthDate(profile,localDay());if(selected){setBirth(selected.date);setBirthSource(selected.source);}
+  }).catch(()=>{});
+  return()=>{active=false;abort.abort();};
+ },[embedded]);
  const clearPhoto=()=>{if(urlRef.current)URL.revokeObjectURL(urlRef.current);urlRef.current='';setPortrait('');};
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
  useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
-  cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);
+  cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);
   const id=generation.current;const live=()=>id===generation.current;
   const today=localDay();let values:number[]|null=null,d=0;
-  try{if(birth){d=dayCount(birth,today);values=biorhythms(birth,today);}}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
+  try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError(t('Камера недоступна. Потрібен HTTPS або localhost.','Camera unavailable. HTTPS or localhost required.'));setPhase('error');return;}
   setPhase('loading');
   let stream:MediaStream|undefined,engines:Awaited<ReturnType<typeof loadEngines>>|undefined,raf=0,busy=false,closing=false,segBusy=false;
@@ -38,50 +50,66 @@ export default function AuraExperience({locale}:{locale:Locale}){
   stop.current=cleanup;
   try{
    // Start the permission request from the user's click; never start a camera implicitly.
-   stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});}catch(err){if(!live())return;if(err instanceof DOMException&&['NotAllowedError','SecurityError'].includes(err.name))throw err;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
    if(!live()){stream.getTracks().forEach(x=>x.stop());return;}
    const v=video.current!,c=canvas.current!;v.srcObject=stream;await v.play();
-   if(!live())return;
+   if(!live())return;setVideoReady(true);
    c.width=Math.min(v.videoWidth||640,960);c.height=Math.max(1,Math.round(c.width*(v.videoHeight||360)/(v.videoWidth||640)));
-   engines=await loadEngines();if(!live()){closeSeg();return;}
+   engines=await loadEngines();if(live())setModelState('ready');if(!live()){closeSeg();return;}
    const {face,seg}=engines,renderer=createRenderer(c),frames:Frame[]=[];
-   let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false;
-   seg.onResults(r=>{if(live()&&!finished){renderer.update(r);renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
+   let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false,shown=false;
+   seg.onResults(r=>{if(live()&&!finished){renderer.update(r);if(!shown){shown=true;setSegReady(true);}renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
    setPhase('scan');
    const loop=()=>{
     if(!live()||finished)return;
     const now=performance.now(),ms=now-startAt;setElapsed(Math.min(12,Math.floor(ms/1000)));
-    if(ms>=12000&&!busy&&!segBusy||ms>=18000){
+    if(ms>=12000){
      finished=true;
-     if(!frames.length||!renderer.ready){cleanup();stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
+     if(!frames.length||!renderer.ready){cleanup();setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
      const a=chooseAura(frames);renderer.draw(a.color);cleanup();
      c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-     stop.current=null;setResult(a);setBio(values);setDays(d);setPhase('result');return;
+     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms)});setPhase('result');return;
     }
-    if(ms<12000&&now-lastFace>=500&&!busy){lastFace=now;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
+    if(ms<12000&&now-lastFace>=500&&!busy){lastFace=startAt+Math.floor(ms/500)*500;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
     if(ms<12000&&now-lastSeg>=100&&!segBusy){lastSeg=now;segBusy=true;void seg.send({image:v}).catch(()=>{}).finally(()=>{segBusy=false;if(!live()||finished)closeSeg();});}
     raf=requestAnimationFrame(loop);
    };raf=requestAnimationFrame(loop);
-  }catch{cleanup();if(live()){stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
+  }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
  }
- function reset(){cancel();clearPhoto();setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
+ function reset(){cancel();clearPhoto();setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
+ const dateValid=!!today&&validBirthDate(birth,today);
  const running=phase==='loading'||phase==='scan';
  const color=result?.color,meaning=color?meanings[color]:null;
  return <section className={styles.root} aria-label="GalaxiAura">
-  <header><small>GALAXIORA / EL HOLÍSTICO</small><h1>GalaxiAura</h1><p>{t('Символічна візуалізація аури та біоритми','Symbolic aura visualization and biorhythms')}</p></header>
-  <p className={styles.note}>{t('Камера використовується для силуету та класифікації міміки. Це символічна практика, не вимірювання енергетичного поля чи стану здоров’я. Фото не надсилається на сервер.','The camera is used for silhouette segmentation and facial-expression classification. This is a symbolic practice, not a measurement of an energy field or health. Your photo is not uploaded.')}</p>
-  <div className={styles.controls}><label>{t('Дата народження для біоритмів (необов’язково)','Birth date for biorhythms (optional)')}<input type="date" value={birth} max={localDay()} disabled={running} onChange={e=>setBirth(e.target.value)}/></label>{running?<button onClick={reset}>{t('Скасувати','Cancel')}</button>:<button onClick={()=>void start()}>{t(result?'Новий сеанс':'Почати сканування',result?'New session':'Start scan')}</button>}</div>
-  <video ref={video} muted playsInline className={styles.hiddenVideo}/>
-  <div className={styles.stage} style={{'--aura':color||'#a855f7'} as React.CSSProperties}>
-   <canvas ref={canvas} aria-label={t('Кольоровий портрет','Color portrait')}/>
-   {portrait&&phase==='result'&&<img src={portrait} alt={t('Символічний портрет аури','Symbolic aura portrait')}/>}
-   {phase==='idle'&&<span className={styles.orb} aria-hidden="true">✧</span>}
-   {running&&<span className={styles.status} role="status">{phase==='loading'?t('Підготовка камери та моделей…','Preparing camera and models…'):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+elapsed+'/12'}</span>}
+  <header className={styles.hero}><small>GALAXIORA · EL HOLÍSTICO</small><h1>GalaxiAura</h1><p>{t('Аура та біоритми','Aura & biorhythms')}</p><p className={styles.intro}>{t('Зробіть коротке сканування з дихальною практикою, отримайте кольоровий портрет і дослідіть свої чотири математичні цикли.','Take a short guided scan, receive a color portrait and explore your four mathematical cycles.')}</p></header>
+  <div className={styles.workspace}>
+   <div className={styles.formPanel}>
+    <h2>{t('Ваш сеанс','Your session')}</h2>
+    <form className={styles.form} onSubmit={e=>{e.preventDefault();if(dateValid&&!running)void start();}}>
+     <label htmlFor="gaura-birth">{t('Дата народження','Date of birth')}</label>
+     <input id="gaura-birth" type="date" required value={birth} max={today||undefined} disabled={running} onChange={e=>{birthEdited.current=true;setBirthSource('');setBirth(e.target.value);}}/>
+     {birthSource&&<p className={styles.source}>{birthSource==='primary'?t('✓ Підставлено з основної натальної карти','✓ Filled from your primary natal chart'):t('✓ Підставлено з єдиної збереженої карти','✓ Filled from your only saved chart')}</p>}
+     <p className={styles.note}>{t('Дата потрібна для розрахунку біоритмів.','Birth date is required for biorhythms.')}</p>
+     {running?<button type="button" className={styles.secondary} onClick={reset}>{t('Скасувати','Cancel')}</button>:<button type="submit" className={styles.primary} disabled={!dateValid}>{t(result?'Новий сеанс':'Почати сканування',result?'New session':'Start scan')}</button>}
+    </form>
+    <p className={styles.modelStatus} role="status">{modelState==='ready'?t('● Моделі готові','● Models ready'):modelState==='error'?t('Моделі буде повторно завантажено під час запуску','Models will be retried on start'):t('Підготовка моделей…','Preparing models…')}</p>
+    <div className={styles.privacy}><strong>{t('Локальна обробка','Local processing')}</strong><p>{t('Камера використовується для силуету та міміки. Фото не надсилається на сервер. Це символічна практика, не вимірювання фізичної аури або здоров’я.','The camera processes silhouette and facial expressions. Photos stay on your device. This is a symbolic practice, not measurement of a physical aura or health.')}</p></div>
+   </div>
+   <div className={styles.scanner}>
+    <div className={styles.stage} style={{'--aura':color||'#a855f7'} as React.CSSProperties}>
+     <video ref={video} muted playsInline className={videoReady&&!segReady&&running?styles.liveVideo:styles.hiddenVideo}/>
+     <canvas ref={canvas} className={segReady?styles.visibleCanvas:styles.hiddenCanvas} aria-label={t('Кольоровий портрет','Color portrait')}/>
+     {portrait&&phase==='result'&&<img src={portrait} alt={t('Символічний портрет аури','Symbolic aura portrait')}/>}
+     {!videoReady&&!result&&<div className={styles.orb} aria-hidden="true"><span>✧</span></div>}
+     {running&&<span className={styles.status} role="status">{phase==='loading'?(videoReady?t('Камера готова · завантажуємо моделі','Camera ready · loading models'):t('Підключаємо камеру…','Connecting camera…')):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+elapsed+'/12'}</span>}
+    </div>
+    {phase==='scan'&&<progress className={styles.progress} value={elapsed} max={12} aria-label={t('Прогрес сканування','Scan progress')}/>}
+    {error&&<p className={styles.error} role="alert">{error}</p>}
+   </div>
   </div>
-  {error&&<p role="alert">{error}</p>}
-  {meaning&&result&&<article className={styles.reading}><h2 style={{color:result.color==='#451a03'?'#caa17a':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Колір обрано випадково за оригінальною символічною методикою: вираженої категорії не визначено.','The original symbolic fallback chose a random color: no sufficiently strong category was selected.'):t('Колір обрано за авторською відповідністю оцінок міміки.','Color selected using the original facial-expression mapping.')}</p></article>}
-  {bio&&<section><h2>{t('Біоритми','Biorhythms')}</h2><div className={styles.cycles}>{bio.map((v,i)=><div key={i}><strong style={{color:chartColors[i]}}>{v}%</strong><span>{(uk?['Фізичний','Емоційний','Інтелектуальний','Духовний']:['Physical','Emotional','Intellectual','Spiritual'])[i]}</span></div>)}</div><p className={styles.note}>{t('Математичні цикли, не прогноз здоров’я.','Mathematical cycles, not health predictions.')}</p><div className={styles.controls}><button aria-pressed={range===7} onClick={()=>setRange(7)}>7 {t('днів','days')}</button><button aria-pressed={range===30} onClick={()=>setRange(30)}>30 {t('днів','days')}</button></div><svg viewBox="0 0 330 120" role="img" aria-label={t('Графік чотирьох циклів','Four cycle chart')}>{[10,60,110].map(y=><line key={y} x1="5" x2="325" y1={y} y2={y} stroke="#525267"/>)}{PERIODS.map((p,i)=><polyline key={p} fill="none" stroke={chartColors[i]} strokeWidth="2" points={Array.from({length:range},(_,n)=>[5+n*320/(range-1),110-cycle(days+n,p)]).map(x=>x.join(',')).join(' ')}/>)}</svg></section>}
-  {result&&<div className={styles.controls}>{portrait&&<a href={portrait} download="galaxiaura.png">{t('Зберегти PNG','Save PNG')}</a>}<button onClick={()=>window.print()}>{t('Друк / зберегти PDF','Print / save PDF')}</button><button onClick={reset}>{t('Очистити','Clear')}</button></div>}
-  <footer><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{attribution}</a><small>{ALGORITHM_VERSION}</small></footer>
+  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p></details>}</div></article>}
+  {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
+  {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
+  <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{ALGORITHM_VERSION}</small></footer>
  </section>;
 }
