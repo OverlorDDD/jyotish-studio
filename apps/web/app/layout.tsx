@@ -32,7 +32,9 @@ export const metadata:Metadata={
  ...(siteUrl&&/^https:\/\//.test(siteUrl)?{metadataBase:new URL(siteUrl)}:{})
 };
 export default async function RootLayout({children}:{children:React.ReactNode}){
- const locale=(await headers()).get('x-galaxiora-locale')==='uk'?'uk':'en';
+ const requestHeaders=await headers();
+ const locale=requestHeaders.get('x-galaxiora-locale')==='uk'?'uk':'en';
+ const auraPreview=requestHeaders.get('x-gaura-preview')==='1';
  const structured=siteUrl&&/^https:\/\//.test(siteUrl)?JSON.stringify({
   '@context':'https://schema.org',
   '@graph':[
@@ -46,9 +48,9 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
     logo:{'@type':'ImageObject',url:siteUrl+'/galaxiora-logo-128.png',width:128,height:128}}
   ]
  }).replace(/</g,'\\u003c'):null;
- return <html lang={locale}><body>
+ return <html lang={locale}><body suppressHydrationWarning={auraPreview&&process.env.NODE_ENV==='development'}>
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   {children}
-  <Suspense fallback={null}><GrowthConsent/></Suspense>
+  {!auraPreview&&<Suspense fallback={null}><GrowthConsent/></Suspense>}
  </body></html>;
 }

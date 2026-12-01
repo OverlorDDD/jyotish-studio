@@ -11,6 +11,9 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  const requestHeaders=new Headers(request.headers);
  // Trust the route, not an incoming client-supplied locale header.
  requestHeaders.set('x-galaxiora-locale',/^\/uk(?:\/|$)/.test(request.nextUrl.pathname)?'uk':'en');
+ const auraPreview=process.env.GAURA_PREVIEW_ENABLED==='1'&&/^\/(?:uk|en)\/aura\/?$/.test(request.nextUrl.pathname);
+ requestHeaders.delete('x-gaura-preview');
+ if(auraPreview)requestHeaders.set('x-gaura-preview','1');
  const response=NextResponse.next({request:{headers:requestHeaders}});
  // Count eligible HTTP document requests at the server edge, irrespective of GA4 consent.
  // Do not transmit source IP, cookies, raw URL, query or any visitor identifier.
@@ -45,8 +48,9 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  }
  response.headers.set('X-Content-Type-Options','nosniff');
  response.headers.set('X-Frame-Options','DENY');
+ if(auraPreview){response.headers.set('Cache-Control','no-store');if(process.env.GAURA_PUBLIC_INDEXING!=='1'||process.env.SITE_NOINDEX!=='0')response.headers.set('X-Robots-Tag','noindex, nofollow');}
  response.headers.set('Referrer-Policy','strict-origin-when-cross-origin');
- response.headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+ response.headers.set('Permissions-Policy',auraPreview?'camera=(self), microphone=(), geolocation=()':'camera=(), microphone=(), geolocation=()');
  if(process.env.SITE_NOINDEX==='1')response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }

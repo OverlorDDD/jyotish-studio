@@ -1,0 +1,44 @@
+name: GalaxiAura release candidate
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'tools/gaura-*'
+      - 'e2e/gaura-release.spec.mjs'
+      - '.github/workflows/gaura-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GAURA_PREVIEW_ENABLED: '1'
+      SITE_NOINDEX: '1'
+      WEB_PORT: '3000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:gaura
+      - run: node tools/gaura-install-models.mjs
+      - run: node tools/gaura-verify-models.mjs
+      - run: npm run build -w @jyotish/web
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated preview and verify served model files
+        run: |
+          (cd apps/web && node ../../node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000) > /tmp/gaura-web.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/uk/aura >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/uk/aura >/dev/null
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";const m=JSON.parse(readFileSync("apps/web/public/aura/vendor/integrity.json"));for(const [p,v] of Object.entries(m.files)){const r=await fetch("http://127.0.0.1:3000/aura/vendor/"+p);if(!r.ok)throw Error(p+" "+r.status);const b=Buffer.from(await r.arrayBuffer());if(b.length!==v.bytes||createHash("sha256").update(b).digest("hex")!==v.sha256)throw Error(p+" hash");}console.log("GAURA_SERVED_MODELS_PASS");'
+      - name: Browser regression using synthetic frames and mock inference
+        run: npx playwright test e2e/gaura-release.spec.mjs --project=desktop-chromium
+      - name: Logs on failure
+        if: failure()
+        run: tail -100 /tmp/gaura-web.log || true

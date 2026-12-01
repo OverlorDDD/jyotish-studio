@@ -4,6 +4,8 @@ import Image from 'next/image';
 import {BRAND,moduleTitle,portalPath,type PortalLocale} from '../../lib/brand';
 import GlobalAccount from './GlobalAccount';
 import StarSky from './StarSky';
+import PartnerMenu from './aura/PartnerMenu';
+import SkipToContent from './SkipToContent';
 
 type Props={locale:PortalLocale;children:React.ReactNode;active?:string;languagePath?:string};
 const LABELS={
@@ -16,7 +18,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
  const publicContact=process.env.NEXT_PUBLIC_SITE_CONTACT_EMAIL?.trim()||'';
  return <div className="as-shell">
   <StarSky/>
-  <a href="#main-content" className="as-skip-link">{locale==='uk'?'Перейти до вмісту':'Skip to main content'}</a>
+  <SkipToContent className="as-skip-link">{locale==='uk'?'Перейти до вмісту':'Skip to main content'}</SkipToContent>
   <header className="as-header">
    <div className="as-header-inner">
     <Link href={portalPath(locale,'astrology/jyotish')} className="as-brand" aria-label={BRAND.name+' — '+moduleTitle('jyotish')}>
@@ -24,7 +26,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
      <span><strong>{BRAND.name}</strong><small>ASTROLOGY · TAROT · COSMIC WISDOM</small></span>
     </Link>
     <nav className="as-main-nav" aria-label={locale==='uk'?'Основна навігація':'Main navigation'}>
-     <Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>
+     {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
      <Link href={portalPath(locale,'horoscope')} aria-current={active==='horoscope'?'page':undefined}>{t.horoscope}</Link>
      <Link href={portalPath(locale,'panchanga')} aria-current={active==='panchanga'?'page':undefined}>{t.panchanga}</Link>
      {SECTIONS.map(s=><Link key={s} href={portalPath(locale,s)} aria-current={active===s?'page':undefined}>{t[s]}</Link>)}
@@ -41,6 +43,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
   <footer className="as-footer">
     <div><Link className="as-footer-brand" href={portalPath(locale,'astrology/jyotish')}>{BRAND.name}</Link><p>{t.caption}</p></div>
     <p className="as-footer-note">{t.disclaimer}</p>
+    {process.env.GAURA_PREVIEW_ENABLED==='1'&&<Link href={portalPath(locale,'about-me')}>{t.aboutMe}</Link>}
     <Link href={'/'+locale+'/about'}>{locale==='uk'?'Про Galaxiora':'About Galaxiora'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/methodology'}>{locale==='uk'?'Методологія й точність':'Methods and accuracy'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/partners'}>{locale==='uk'?'Співпраця':'Partnerships'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
