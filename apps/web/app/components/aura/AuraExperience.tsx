@@ -22,7 +22,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  const clearPhoto=()=>{if(urlRef.current)URL.revokeObjectURL(urlRef.current);urlRef.current='';setPortrait('');};
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
- useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};window.addEventListener('pagehide',end);return()=>{window.removeEventListener('pagehide',end);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
+ useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
   cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);
   const id=generation.current;const live=()=>id===generation.current;
@@ -51,16 +51,16 @@ export default function AuraExperience({locale}:{locale:Locale}){
     const now=performance.now(),ms=now-startAt;setElapsed(Math.min(12,Math.floor(ms/1000)));
     if(ms>=12000&&!busy&&!segBusy||ms>=18000){
      finished=true;
-     if(!frames.length||!renderer.ready){cleanup();setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
+     if(!frames.length||!renderer.ready){cleanup();stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
      const a=chooseAura(frames);renderer.draw(a.color);cleanup();
      c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-     setResult(a);setBio(values);setDays(d);setPhase('result');return;
+     stop.current=null;setResult(a);setBio(values);setDays(d);setPhase('result');return;
     }
     if(ms<12000&&now-lastFace>=500&&!busy){lastFace=now;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
     if(ms<12000&&now-lastSeg>=100&&!segBusy){lastSeg=now;segBusy=true;void seg.send({image:v}).catch(()=>{}).finally(()=>{segBusy=false;if(!live()||finished)closeSeg();});}
     raf=requestAnimationFrame(loop);
    };raf=requestAnimationFrame(loop);
-  }catch{cleanup();if(live()){setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
+  }catch{cleanup();if(live()){stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
  }
  function reset(){cancel();clearPhoto();setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
  const running=phase==='loading'||phase==='scan';

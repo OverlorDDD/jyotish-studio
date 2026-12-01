@@ -13,7 +13,7 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  requestHeaders.set('x-galaxiora-locale',/^\/uk(?:\/|$)/.test(request.nextUrl.pathname)?'uk':'en');
  const auraPreview=process.env.GAURA_PREVIEW_ENABLED==='1'&&(/^\/(?:uk|en)\/aura\/?$/.test(request.nextUrl.pathname)||/^\/embed\/v1\/aura\/?$/.test(request.nextUrl.pathname));
  requestHeaders.delete('x-gaura-preview');
- if(auraPreview)requestHeaders.set('x-gaura-preview','1');
+ if(auraPreview){requestHeaders.set('x-gaura-preview','1');if(request.nextUrl.pathname.startsWith('/embed/')&&request.nextUrl.searchParams.get('lang')==='uk')requestHeaders.set('x-galaxiora-locale','uk');}
  const response=NextResponse.next({request:{headers:requestHeaders}});
  // Count eligible HTTP document requests at the server edge, irrespective of GA4 consent.
  // Do not transmit source IP, cookies, raw URL, query or any visitor identifier.
