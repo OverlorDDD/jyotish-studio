@@ -116,3 +116,42 @@ test('Diwali is shown as five days around the calculated Kartika Amavasya',async
  assert.equal(kinds['11-12'],'');
  assert.equal(days[0].observances.length,0,'input is not mutated');
 });
+
+const november29=JSON.parse(read('tools/fixtures/panchanga-day-kyiv-2026-11-29.json'));
+test('Kyiv Nov 29: a 144 ms mismatch inside a closed period cannot erase the activity schedule',async()=>{
+ const {evaluateP38}=await import('../apps/web/lib/panchanga-p38-decision.ts');
+ const {dailyActivityPlans}=await import('../apps/web/lib/panchanga-today.ts');
+ const day=november29, plan=hourPlan(day), from=Date.parse('2026-11-29T09:00:00Z');
+ const karana=Date.parse(day.periods.karana.find(p=>p.value.slot===43).startUtc);
+ const tithi=Date.parse(day.periods.tithi.find(p=>p.value.number===22).startUtc);
+ assert.equal(tithi-karana,144);
+ assert.throws(()=>evaluateP38(day,new Date(karana).toISOString(),'major_purchase'),/Tithi\/Karana/);
+ const money=activityPlan(day,plan,'money',from);
+ assert.notEqual(money.status,'unavailable');
+ const cards=dailyActivityPlans(day,plan,from);
+ assert.deepEqual(cards.map(c=>c.id),TODAY_ACTIVITIES.map(a=>a.id));
+ for(const card of cards){
+  assert.notEqual(card.status,'unavailable',card.id);
+  assert.ok(card.windows.every(([a,b])=>b<=karana||a>=tithi),card.id);
+ }
+});
+
+test('an unverified open interval has a neutral state, independent activity cards still render',async()=>{
+ const {dailyActivityPlans}=await import('../apps/web/lib/panchanga-today.ts');
+ const day=structuredClone(november29),plan=hourPlan(day);
+ const t=plan.find(p=>p.q==='good').startMs;
+ const slice=day.periods.karana.find(p=>Date.parse(p.startUtc)<=t&&t<Date.parse(p.endUtc));
+ slice.value.slot=slice.value.slot>30?1:59;
+ assert.throws(()=>activityPlan(day,plan,'work',t));
+ const cards=dailyActivityPlans(day,plan,t);
+ assert.equal(cards.length,TODAY_ACTIVITIES.length);
+ for(const card of cards){
+  if(card.id==='hair'||card.id==='spirit'){
+   assert.deepEqual(card,activityPlan(day,plan,card.id,t));
+  }else{
+   assert.equal(card.status,'unavailable',card.id);
+   assert.deepEqual(card.windows,[]);
+   assert.equal(card.goodFromMs,null);
+  }
+ }
+});

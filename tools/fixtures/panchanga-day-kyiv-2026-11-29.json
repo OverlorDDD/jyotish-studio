@@ -1,0 +1,219 @@
+{
+  "version": "panchanga-five-anga-v1",
+  "date": "2026-11-29",
+  "sunriseUtc": "2026-11-29T05:33:36.052Z",
+  "nextSunriseUtc": "2026-11-30T05:34:59.445Z",
+  "observation": "GEOCENTRIC_SIDEREAL_SUN_MOON_AT_LOCAL_SUNRISE",
+  "sunrise": {
+    "tithi": {
+      "number": 21,
+      "paksha": "Krishna",
+      "numberWithinPaksha": 6
+    },
+    "moonSign": 4,
+    "nakshatra": {
+      "number": 9,
+      "name": "Ashlesha",
+      "pada": 1
+    },
+    "vara": {
+      "number": 1,
+      "name": "Ravivara"
+    },
+    "yoga": {
+      "number": 25,
+      "name": "Brahma"
+    },
+    "karana": {
+      "slot": 41,
+      "name": "Garaja"
+    },
+    "elongationDegrees": 243.9398266901111,
+    "phase": "waning"
+  },
+  "boundaries": {
+    "tithi": {
+      "startUtc": "2026-11-28T22:27:28.449Z",
+      "endUtc": "2026-11-29T20:16:51.626Z"
+    },
+    "nakshatra": {
+      "startUtc": "2026-11-29T05:29:43.360Z",
+      "endUtc": "2026-11-30T04:12:18.780Z"
+    },
+    "yoga": {
+      "startUtc": "2026-11-28T14:47:55.457Z",
+      "endUtc": "2026-11-29T11:38:44.217Z"
+    },
+    "karana": {
+      "startUtc": "2026-11-28T22:27:28.449Z",
+      "endUtc": "2026-11-29T09:17:52.545Z"
+    }
+  },
+  "changes": [
+    {
+      "kind": "karana",
+      "atUtc": "2026-11-29T09:17:52.545Z",
+      "nextIndex": 42
+    },
+    {
+      "kind": "yoga",
+      "atUtc": "2026-11-29T11:38:44.217Z",
+      "nextIndex": 26
+    },
+    {
+      "kind": "karana",
+      "atUtc": "2026-11-29T20:16:51.482Z",
+      "nextIndex": 43
+    },
+    {
+      "kind": "tithi",
+      "atUtc": "2026-11-29T20:16:51.626Z",
+      "nextIndex": 22
+    },
+    {
+      "kind": "nakshatra",
+      "atUtc": "2026-11-30T04:12:18.780Z",
+      "nextIndex": 10
+    }
+  ],
+  "periods": {
+    "tithi": [
+      {
+        "index": 21,
+        "startUtc": "2026-11-28T22:27:28.449Z",
+        "endUtc": "2026-11-29T20:16:51.626Z",
+        "value": {
+          "number": 21,
+          "paksha": "Krishna",
+          "numberWithinPaksha": 6
+        }
+      },
+      {
+        "index": 22,
+        "startUtc": "2026-11-29T20:16:51.626Z",
+        "endUtc": "2026-11-30T18:41:59.631Z",
+        "value": {
+          "number": 22,
+          "paksha": "Krishna",
+          "numberWithinPaksha": 7
+        }
+      }
+    ],
+    "nakshatra": [
+      {
+        "index": 9,
+        "startUtc": "2026-11-29T05:29:43.360Z",
+        "endUtc": "2026-11-30T04:12:18.780Z",
+        "value": {
+          "number": 9,
+          "name": "Ashlesha",
+          "pada": 1
+        }
+      },
+      {
+        "index": 10,
+        "startUtc": "2026-11-30T04:12:18.780Z",
+        "endUtc": "2026-12-01T03:30:44.465Z",
+        "value": {
+          "number": 10,
+          "name": "Magha",
+          "pada": 1
+        }
+      }
+    ],
+    "yoga": [
+      {
+        "index": 25,
+        "startUtc": "2026-11-28T14:47:55.457Z",
+        "endUtc": "2026-11-29T11:38:44.217Z",
+        "value": {
+          "number": 25,
+          "name": "Brahma"
+        }
+      },
+      {
+        "index": 26,
+        "startUtc": "2026-11-29T11:38:44.217Z",
+        "endUtc": "2026-11-30T08:57:16.933Z",
+        "value": {
+          "number": 26,
+          "name": "Indra"
+        }
+      }
+    ],
+    "karana": [
+      {
+        "index": 41,
+        "startUtc": "2026-11-28T22:27:28.449Z",
+        "endUtc": "2026-11-29T09:17:52.545Z",
+        "value": {
+          "slot": 41,
+          "name": "Garaja"
+        }
+      },
+      {
+        "index": 42,
+        "startUtc": "2026-11-29T09:17:52.545Z",
+        "endUtc": "2026-11-29T20:16:51.482Z",
+        "value": {
+          "slot": 42,
+          "name": "Vanija"
+        }
+      },
+      {
+        "index": 43,
+        "startUtc": "2026-11-29T20:16:51.482Z",
+        "endUtc": "2026-11-30T07:24:48.970Z",
+        "value": {
+          "slot": 43,
+          "name": "Vishti"
+        }
+      }
+    ]
+  },
+  "astronomicalEvents": [
+    {
+      "type": "sunrise",
+      "atUtc": "2026-11-29T05:33:36.052Z"
+    },
+    {
+      "type": "sunset",
+      "atUtc": "2026-11-29T13:58:20.552Z"
+    }
+  ],
+  "daytimeKalas": {
+    "version": "daylight-octants-south-indian-common-v1",
+    "method": "local Swiss apparent upper-limb sunrise/sunset, 8 equal daytime octants",
+    "rahuKalam": {
+      "part": 8,
+      "fromUtc": "2026-11-29T12:55:14.990Z",
+      "untilUtc": "2026-11-29T13:58:20.552Z"
+    },
+    "yamaganda": {
+      "part": 5,
+      "fromUtc": "2026-11-29T09:45:58.302Z",
+      "untilUtc": "2026-11-29T10:49:03.865Z"
+    },
+    "gulikaKalam": {
+      "part": 7,
+      "fromUtc": "2026-11-29T11:52:09.427Z",
+      "untilUtc": "2026-11-29T12:55:14.990Z"
+    },
+    "convention": "common weekday tables; ritual-school and local elevation variants not certified"
+  },
+  "location": {
+    "timeZone": "Europe/Kyiv",
+    "latitude": 50.4501,
+    "longitude": 30.5234
+  },
+  "sunsetUtc": "2026-11-29T13:58:20.552Z",
+  "astronomyProfile": "JHora8-20201-mean-Lahiri / jhora8-swiss20201-vs-21003-monthly-1900-2200-v1 / verified SWIEPH",
+  "sunriseMethod": "Swiss Ephemeris swe_rise_trans / apparent upper limb / refraction / sea level",
+  "methodology": {
+    "referenceFrame": "Lahiri sidereal, apparent geocentric Sun & Moon",
+    "boundaryResolutionSeconds": 1,
+    "observations": "Five angas at local sunrise; subsequent transitions independently located",
+    "historicalCompatibility": "JHora 8 Swiss 2.02.01 Delta-T/Lahiri profile",
+    "referenceCertification": "Panchanga times require separate independent Drik comparison; JQA-3 natal certificate does not certify them"
+  }
+}

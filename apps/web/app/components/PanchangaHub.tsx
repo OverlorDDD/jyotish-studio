@@ -6,7 +6,7 @@ import type {PortalLocale} from '../../lib/brand';
 import {chooseInitialDay} from '../../lib/panchanga-integration';
 import type {LivePanchangaDay} from '../../lib/panchanga-live';
 import type {OpportunityDay} from '../../lib/panchanga-opportunities';
-import {activityPlan,dayObservances,dayTier,haircutFriendly,hourPlan,isNewStartFriendly,TODAY_ACTIVITIES,withFestivalSeries,
+import {dailyActivityPlans,dayObservances,dayTier,haircutFriendly,hourPlan,isNewStartFriendly,withFestivalSeries,
  type ActivityPlan,type DayTier,type HourPeriod,type SunriseAngas} from '../../lib/panchanga-today';
 import CitySearch from './CitySearch';
 import PanchangaLiveDay from './PanchangaLiveDay';
@@ -201,10 +201,10 @@ export default function PanchangaHub({locale}:{locale:PortalLocale}){
  const nextPlan=useMemo(()=>nextDay?safe(()=>hourPlan(nextDay as unknown as OpportunityDay),null):null,[nextDay]);
  const from=isToday&&now!==null?now:plan?.[0]?.startMs??0;
  const nowBucket=isToday&&now!==null?Math.floor(now/300000):0;
- const activities=useMemo<ActivityPlan[]|null>(()=>day&&plan?safe(()=>TODAY_ACTIVITIES.map(a=>
-  activityPlan(day as unknown as OpportunityDay,plan,a.id,from)),null):null,[day,plan,nowBucket]);
- const nextActivities=useMemo<ActivityPlan[]|null>(()=>nextDay&&nextPlan?safe(()=>TODAY_ACTIVITIES.map(a=>
-  activityPlan(nextDay as unknown as OpportunityDay,nextPlan,a.id,nextPlan[0].startMs)),null):null,[nextDay,nextPlan]);
+ const activities=useMemo<ActivityPlan[]|null>(()=>day&&plan?
+  dailyActivityPlans(day as unknown as OpportunityDay,plan,from):null,[day,plan,nowBucket]);
+ const nextActivities=useMemo<ActivityPlan[]|null>(()=>nextDay&&nextPlan?
+  dailyActivityPlans(nextDay as unknown as OpportunityDay,nextPlan,nextPlan[0].startMs):null,[nextDay,nextPlan]);
  const tier=useMemo<DayTier|null>(()=>day?safe(()=>dayTier({date:day.date,timeZone:day.location.timeZone,
   sunriseUtc:day.sunriseUtc,sunsetUtc:day.sunsetUtc,nextSunriseUtc:day.nextSunriseUtc,sunrise:day.sunrise as SunriseAngas,
   rahuKalam:day.daytimeKalas.rahuKalam}),null):null,[day]);
