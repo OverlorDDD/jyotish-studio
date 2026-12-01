@@ -83,9 +83,11 @@ test('Without human quality sign-off no Azure reservation is created',async()=>{
  }finally{keys.forEach((k,i)=>previous[i]===undefined?delete process.env[k]:process.env[k]=previous[i]);}
 });
 
-test('Approved Azure batch reserves the actual headline length, then stores its Ukrainian translation',async()=>{
+test('Approved Azure batch reserves the actual headline length, then stores its Ukrainian translation',async(t)=>{
+ // Reproduce the 2026-12-01 Oracle release failure; never depend on the wall clock.
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T10:10:00Z')});
  const keys=['NEWS_TRANSLATION_ENABLED','NEWS_TRANSLATION_PROVIDER','NEWS_TRANSLATION_QUALITY_APPROVED',
-  'AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION','NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_TRANSLATION_CONTENT_SCOPE'];
+  'AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION','NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_TRANSLATION_CONTENT_SCOPE','NEWS_AZURE_PACING_ENABLED','NEWS_TRANSLATION_TOPIC_BALANCE'];
  const previous=keys.map(k=>process.env[k]);
  const headline='Mercury enters Scorpio in 2026';
  const row={id:'azure-one',title:headline,titleUk:null,summaryUk:null,
@@ -109,7 +111,15 @@ test('Approved Azure batch reserves the actual headline length, then stores its 
  try{
   Object.assign(process.env,{NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_PROVIDER:'azure',
    NEWS_TRANSLATION_QUALITY_APPROVED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'full',AZURE_TRANSLATOR_KEY:'fake-test-key',
-   AZURE_TRANSLATOR_REGION:'westeurope',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'1000'});
+   AZURE_TRANSLATOR_REGION:'westeurope',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'1000',NEWS_AZURE_PACING_ENABLED:'1',NEWS_TRANSLATION_TOPIC_BALANCE:'0'});
+  assert.ok(utcNewsAccruedCharCeiling(new Date(),1000)<headline.length);
+  const deferred=await enrichPendingNews(db,fetcher);
+  assert.equal(deferred.processed,0);
+  assert.equal(deferred.reason,'azure_budget_paced_until_later_utc');
+  assert.equal(calls,0);assert.equal(writes.length,0);
+  assert.equal(meter.rows.size,0);
+  // Advance the test clock only. Production pacing remains enabled.
+  t.mock.timers.setTime(Date.parse('2026-12-02T10:10:00Z'));
   const out=await enrichPendingNews(db,fetcher);
   assert.equal(out.processed,1);
   assert.equal(out.engine,'azure_nmt_only');
@@ -150,7 +160,8 @@ test('UTC pacing handles calendar length and operator opt-out while hard monthly
  await assert.rejects(()=>reserveAzureNewsCharacters(db,1,now,env),NewsTranslationBudgetExceeded);
 });
 
-test('Pacing rejects a whole translation batch before any network or article writes',async()=>{
+test('Pacing rejects a whole translation batch before any network or article writes',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T10:10:00Z')});
  const keys=['NEWS_TRANSLATION_ENABLED','NEWS_TRANSLATION_PROVIDER','NEWS_TRANSLATION_HEADLINES_APPROVED',
   'AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION','NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_TRANSLATION_CONTENT_SCOPE','NEWS_AZURE_PACING_ENABLED'];
  const previous=keys.map(k=>process.env[k]);
@@ -208,13 +219,17 @@ test('Balanced Azure queue rotates eight topics, uses older eligible rows, fills
  assert.deepEqual(sparse.map(x=>x.id),['y1','y2']);
 });
 
-test('Balanced Azure rollout falls back to a smaller batch without spending over accrued quota',async()=>{
+test('Balanced Azure rollout falls back to a smaller batch without spending over accrued quota',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T12:00:00Z')});
  const {TOPICS}=await import('../apps/api/src/news-domain.ts');
  const keys=['NEWS_TRANSLATION_ENABLED','NEWS_TRANSLATION_PROVIDER','NEWS_TRANSLATION_HEADLINES_APPROVED',
  'NEWS_TRANSLATION_CONTENT_SCOPE','NEWS_TRANSLATION_TOPIC_BALANCE','NEWS_AZURE_PACING_ENABLED',
  'NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_TRANSLATION_BATCH_LIMIT','AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION'];
  const prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
- const meter=mockMeter(),writes=[],title='A new astrology headline';
+ const title='A new astrology headline';
+ // Cover both the hard monthly limit and the accrued first-day allowance.
+ for(const paced of ['0','1']){
+ const meter=mockMeter(),writes=[];
  const db={...meter,newsArticle:{
   findMany:async({where})=>[{id:where.topic,topic:where.topic,publishedAt:new Date(),title,titleUk:null,titleEn:null,
    summaryUk:null,summaryEn:null,feedDescription:null,summary:null,summaryKind:'no_context',editorialAttempts:0,language:'en'}],
@@ -223,8 +238,8 @@ test('Balanced Azure rollout falls back to a smaller batch without spending over
  try{
   Object.assign(process.env,{NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_PROVIDER:'azure',
    NEWS_TRANSLATION_HEADLINES_APPROVED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'headlines',
-   NEWS_TRANSLATION_TOPIC_BALANCE:'1',NEWS_AZURE_PACING_ENABLED:'0',
-   NEWS_AZURE_MONTHLY_CHAR_LIMIT:String(title.length*2),NEWS_TRANSLATION_BATCH_LIMIT:'8',
+   NEWS_TRANSLATION_TOPIC_BALANCE:'1',NEWS_AZURE_PACING_ENABLED:paced,
+   NEWS_AZURE_MONTHLY_CHAR_LIMIT:String(title.length*2*(paced==='1'?62:1)),NEWS_TRANSLATION_BATCH_LIMIT:'8',
    AZURE_TRANSLATOR_KEY:'fixture',AZURE_TRANSLATOR_REGION:'eastus'});
   let calls=0;
   const out=await enrichPendingNews(db,async()=>{
@@ -234,4 +249,5 @@ test('Balanced Azure rollout falls back to a smaller batch without spending over
   assert.ok(writes.every(w=>TOPICS.includes(w.where.id)));
   assert.equal(meter.rows.get(utcTranslationPeriod()).characters,title.length*2);
  }finally{for(const k of keys)if(prior[k]===undefined)delete process.env[k];else process.env[k]=prior[k];}
+ }
 });
