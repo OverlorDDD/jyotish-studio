@@ -17,7 +17,7 @@ export const EXTRA_INTEREST_LABELS:Record<typeof EXTRA_INTEREST_TAGS[number],{uk
  pranayama:{uk:'Пранаяма',en:'Pranayama'}
 };
 export type Candidate={url:string;title:string;publishedAt:Date;source:string;language:string;
- description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean;allowEvergreenArchive?:boolean};
+ description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean;allowEvergreenArchive?:boolean;smartDiscovery?:boolean;archiveOnly?:boolean;curatedSource?:boolean};
 const terms:Record<Topic,RegExp>={
  jyotish:/jyotish|vedic astrolog|nakshatra|vimshottari|navamsha|dasha|сидерич|джйотіш|накшатр/i,
  astrology:/astrolog|horoscope|zodiac|birth chart|natal chart|retrograde|гороскоп|астролог|зодіак|натальн/i,
@@ -82,14 +82,55 @@ export function eligibleEvergreenArchive(c:Candidate,now=Date.now()):boolean{
  if(/\b(?:today|tomorrow|yesterday|this week|next week|weekly|monthly|daily|forecast|horoscope|rashifal|webinar|workshop|retreat|training|sale|offer|registration|announce|20\d{2})\b|сьогодні|завтра|гороскоп|прогноз/iu.test(text))return false;
  return /\b(?:how to|guide|meaning|symbolism|practice|technique|principles|understand|learn|learning|habits?|boundaries|self.compassion|self.discovery|let(?:ting)? go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra)\b/iu.test(text);
 }
+/** Deterministic topic evidence: title beats an incidental description term.
+ * No source-name-only classification for global index hits. Curated source
+ * hints break ties only when actual topical evidence is present. */
+const smartTerms:Record<Topic,RegExp>={
+ jyotish:/\b(?:jyotish[a]?|vedic astrolog\w*|sidereal zodiac|nakshatras?|vimshottari|navam[sh]+a|navamsa|dashas?|grahas?|bhavas?|lagna|ayanamsh?a|kundal[il]i?|gochar[a]?|panchang[a]?|rahu|ketu|ashtakavarga|divisional charts?)\b|джйотіш|накшатр/i,
+ astrology:/\b(?:astrolog\w*|horoscopes?|zodiac|birth charts?|natal charts?|retrograde|rising sign|planetary transits?)\b|астролог|гороскоп|натальн/i,
+ tarot:/\b(?:tarot|rider.waite|major arcana|minor arcana|court cards?|tarot spreads?|(?:ace|two|three|four|five|six|seven|eight|nine|ten|page|knight|queen|king) of (?:cups|swords|wands|pentacles))\b|таро|аркан/i,
+ yoga:/\b(?:yoga|yogic|asanas?|pranayama|hatha|ashtanga|vinyasa|yoga nidra|sun salutation)\b|йог|пранаям/i,
+ meditation:/\b(?:meditat\w*|mindfulness|mindful breathing|mantras?|zazen|vipassana|loving.kindness|mindful awareness)\b|медитац|мантр/i,
+ vedic:/\b(?:vedic|vedanta|upanishads?|bhagavad.gita|hinduism|hindu tradition|sanatana dharma|sanskrit|advaita|atman|brahman|satsang|bhakti)\b|ведичн|ведант|упанішад|індуїзм/i,
+ 'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
+ astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox)\b|астроном|телескоп|затемнен|метеорн/i
+};
+export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null{
+ const title=cleanDescription(c.title),desc=cleanDescription(c.description||'').slice(0,600);
+ // Ads, course launches and commercial/medical promises are not educational
+ // stories. No AI or broad source-only fallback.
+ if(/\b(?:discount|coupon|buy now|sale ends|book (?:your|a) (?:reading|consultation)|register now|enroll now|limited.time offer|cures? cancer|guaranteed cure)\b/i.test(title))return null;
+ const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
+ const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
+ const matched=[...new Set([...inTitle,...inDesc])];
+ const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];
+ // Explicit discipline beats generic benefits: yoga for confidence stays yoga;
+ // a title about personal boundaries is growth even if description says mindfulness.
+ const titlePriority=priority.filter(t=>inTitle.includes(t));
+ const primary=(c.curatedSource&&c.hint&&inTitle.includes(c.hint)?c.hint:null)
+  ||(inTitle.includes('jyotish')?'jyotish':null)
+  ||(c.curatedSource&&c.hint==='astronomy'&&inTitle.includes('astronomy')?'astronomy':null)
+  ||titlePriority[0]||(c.curatedSource&&c.hint&&inDesc.includes(c.hint)?c.hint:null)
+  ||priority.find(t=>inDesc.includes(t));
+ return primary?{primary,matched}:null;
+}
+export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
+ if(!c.curatedSource||c.publishedAccuracy==='observed'||!smartNewsTopic(c))return false;
+ const age=(now-c.publishedAt.getTime())/86400000;
+ if(!Number.isFinite(age)||age<0||age>365)return false;
+ const title=cleanDescription(c.title);
+ if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
+ return /\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons)\b/iu.test(title);
+}
 export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
+ if(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:'archive_not_evergreen'};
  const a=classify(c);
  if(a)return {article:a,reason:'accepted'};
  if(editorialDecision(c.title,c.description)==='REJECT')return {article:null,reason:'editorial_exclusion'};
  if(editorialDecision(c.title,c.description)==='REVIEW')return {article:null,reason:'editorial_review'};
  if(!canonicalUrl(c.url))return {article:null,reason:'invalid_url'};
  if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>Date.now()+86400000||
-  (c.publishedAt.getTime()<Date.now()-1000*60*60*24*90&&!eligibleEvergreenArchive(c)))return {article:null,reason:'date_out_of_range'};
+  (c.publishedAt.getTime()<Date.now()-1000*60*60*24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c))))return {article:null,reason:'date_out_of_range'};
  if(c.title.length<15||c.title.length>240)return {article:null,reason:'invalid_title'};
  if(/astrology is fake|astrology is a pseudoscience|debunk.{0,20}astrology|casino|coupon code/i.test(c.title))return {article:null,reason:'editorial_exclusion'};
  return {article:null,reason:'off_topic'};
@@ -147,8 +188,10 @@ export function classify(c:Candidate){
  if(!url||title.length<15||title.length>240||!Number.isFinite(c.publishedAt.getTime())||
   editorialDecision(title,c.description)!=='ACCEPT'||/casino|coupon code/i.test(title))return null;
  const age=(Date.now()-c.publishedAt.getTime())/3600000;
- if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)))return null;
- const matched=TOPICS.filter(t=>terms[t].test(title+' '+cleanDescription(c.description||'').slice(0,600)));
+ if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c)))return null;
+ const smart=c.smartDiscovery?smartNewsTopic(c):null;
+ if(c.smartDiscovery&&!smart)return null;
+ const matched=smart?.matched||TOPICS.filter(t=>terms[t].test(title+' '+cleanDescription(c.description||'').slice(0,600)));
  if(!matched.length&&!(c.hint&&cleanDescription(c.description||'').length>60))return null;
  const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];
  // A curated astronomy feed may file its own sky stories under Astronomy (never
@@ -158,7 +201,7 @@ export function classify(c:Candidate){
  // about boundaries or habits. Prefer its actual headline topic, not a stray
  // word in the description. No broad reclassification of existing publishers.
  const growthTitle=c.allowEvergreenArchive&&c.hint==='self-development'&&/\b(?:habits?|boundaries|self.compassion|self.worth|self.discovery|letting go|personal growth|overthinking|procrastination|confidence|resilience|people.pleasing|perfectionism)\b/i.test(title);
- const primary=(growthTitle?'self-development':priority.find(t=>matched.includes(t)))||(c.hint&&c.hint!=='astronomy'?c.hint:skyStory?'astronomy':null);
+ const primary=smart?.primary||(growthTitle?'self-development':priority.find(t=>matched.includes(t)))||(c.hint&&c.hint!=='astronomy'?c.hint:skyStory?'astronomy':null);
  if(!primary)return null;
  // Astronomy is opt-in topic: no escalation to astrology, unless explicitly in text.
  const tagContent=title+' '+cleanDescription(c.description||'').slice(0,600);
@@ -196,7 +239,8 @@ export function parseXml(xml:string,source:string):Candidate[]{
   const url=kind.toLowerCase()==='entry'
    ?node.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1]||field(node,'link'):field(node,'link');
   const title=cleanDescription(field(node,'title'));
-  const when=cleanDescription(field(node,'pubDate')||field(node,'published')||field(node,'updated'));
+  const originalDate=field(node,'pubDate')||field(node,'published');
+  const when=cleanDescription(originalDate||field(node,'updated'));
   const publishedAt=new Date(when);
   if(!title||!url||!when||!Number.isFinite(publishedAt.getTime()))return [];
   // Parse only metadata, not content:encoded or full HTML bodies.
@@ -216,6 +260,6 @@ export function parseXml(xml:string,source:string):Candidate[]{
   const imageUrl=found?attr(found[0],'url'):imageInFeed;
   const imageCredit=cleanDescription(field(node,'media:credit')||source).slice(0,150);
   return [{url:cleanDescription(url),title,publishedAt,source,description,
-   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:'en',publishedAccuracy:'published' as const}];
+   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:'en',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
  });
 }
