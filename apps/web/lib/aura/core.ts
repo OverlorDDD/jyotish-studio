@@ -1,19 +1,24 @@
 /** Independently implemented behavioral compatibility with Javier Scavino's Aura Reader.
  * Source behavior: archive af28917f2537a36800c3c8b8cc4129dd5cb4b722, frontend/app.js and backend/n8n_bridge.py.
  * Not a measurement of a physical aura or a psychological diagnosis. */
-export const ALGORITHM_VERSION='gaura-legacy-1';
+export const ALGORITHM_VERSION='gaura-original-2';
 export const EXPRESSIONS=['happy','neutral','angry','sad','fearful','disgusted','surprised'] as const;
 export type Expression=typeof EXPRESSIONS[number];
 export type Frame=Partial<Record<Expression,number>>;
 export const PALETTE=['#a855f7','#ec4899','#34d399','#fef08a','#3b82f6','#ef4444','#451a03'] as const;
 export type AuraColor=typeof PALETTE[number];
 const mapping:Record<Exclude<Expression,'neutral'>,AuraColor>={happy:'#ec4899',angry:'#ef4444',sad:'#451a03',surprised:'#fef08a',fearful:'#a855f7',disgusted:'#34d399'};
-export function chooseAura(frames:readonly Frame[],random:()=>number=Math.random){
+// Original app.js:571–674: same ordered accumulation, thresholds and color map.
+export function selectObservedAura(frames:readonly Frame[]){
  const totals=Object.fromEntries(EXPRESSIONS.map(e=>[e,0])) as Record<Expression,number>;
  for(const frame of frames)for(const e of EXPRESSIONS){const v=frame[e];if(typeof v==='number'&&Number.isFinite(v)&&v>0.25)totals[e]+=v;}
  let best:Expression='neutral',max=0;
  for(const e of EXPRESSIONS)if(e!=='neutral'&&totals[e]>max){best=e;max=totals[e];}
- if(best!=='neutral'&&max>0.35)return {color:mapping[best as Exclude<Expression,'neutral'>],method:'expression' as const};
+ return {totals,reading:best!=='neutral'&&max>0.35?{color:mapping[best as Exclude<Expression,'neutral'>],method:'expression' as const}:null};
+}
+// Reference only for comparison tests: original randomized fallback. Never used by the UI.
+export function chooseAura(frames:readonly Frame[],random:()=>number=Math.random){
+ const {reading}=selectObservedAura(frames);if(reading)return reading;
  const n=random();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError('Invalid random sample');
  return {color:PALETTE[Math.floor(n*PALETTE.length)]!,method:'symbolic-random' as const};
 }

@@ -32,9 +32,10 @@ export function createRenderer(output:HTMLCanvasElement){
  const make=()=>{const c=document.createElement('canvas');c.width=output.width;c.height=output.height;return c;};
  const mask=make(),person=make(),halo=make();const m=mask.getContext('2d')!,p=person.getContext('2d')!,h=halo.getContext('2d')!,o=output.getContext('2d')!;
  const w=output.width,ht=output.height;let ready=false;
+ for(const ctx of [m,p,h]){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
  return {
   update(r:SegResult){m.clearRect(0,0,w,ht);m.filter='blur(2px)';m.drawImage(r.segmentationMask,0,0,w,ht);m.filter='none';p.clearRect(0,0,w,ht);p.drawImage(r.segmentationMask,0,0,w,ht);p.globalCompositeOperation='source-in';p.drawImage(r.image,0,0,w,ht);p.globalCompositeOperation='source-over';ready=true;},
-  draw(color:AuraColor){o.fillStyle='#080b16';o.fillRect(0,0,w,ht);if(!ready)return;h.clearRect(0,0,w,ht);const radius=34*w/1280;for(let k=0;k<24;k++){const a=k*Math.PI/12;h.drawImage(mask,Math.cos(a)*radius,Math.sin(a)*radius);}h.globalCompositeOperation='source-in';h.fillStyle=color;h.fillRect(0,0,w,ht);h.globalCompositeOperation='source-over';o.save();o.globalCompositeOperation='screen';for(const [blur,alpha] of [[34,.6],[16,.85],[6,.95]]){o.filter='blur('+blur*w/1280+'px)';o.globalAlpha=alpha;o.drawImage(halo,0,0);}o.restore();o.drawImage(person,0,0);},
+  draw(color:AuraColor){o.fillStyle='#000000';o.fillRect(0,0,w,ht);if(!ready)return;h.clearRect(0,0,w,ht);const radius=34;for(let k=0;k<24;k++){const a=k*Math.PI/12;h.drawImage(mask,Math.cos(a)*radius,Math.sin(a)*radius);}h.globalCompositeOperation='source-in';h.fillStyle=color;h.fillRect(0,0,w,ht);h.globalCompositeOperation='source-over';o.save();o.globalCompositeOperation='screen';for(const [blur,alpha] of [[34,.6],[16,.85],[6,.95]]){o.filter='blur('+blur+'px)';o.globalAlpha=alpha;o.drawImage(halo,0,0);}o.restore();o.drawImage(person,0,0);},
   clear(){for(const c of [mask,person,halo])c.getContext('2d')?.clearRect(0,0,w,ht);ready=false;},
   get ready(){return ready;}
  };
