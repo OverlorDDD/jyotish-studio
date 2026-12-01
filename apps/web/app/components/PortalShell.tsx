@@ -18,7 +18,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
  const publicContact=process.env.NEXT_PUBLIC_SITE_CONTACT_EMAIL?.trim()||'';
  return <div className="as-shell">
   <StarSky/>
-  <SkipToContent>{locale==='uk'?'Перейти до вмісту':'Skip to main content'}</SkipToContent>
+  <SkipToContent className="as-skip-link">{locale==='uk'?'Перейти до вмісту':'Skip to main content'}</SkipToContent>
   <header className="as-header">
    <div className="as-header-inner">
     <Link href={portalPath(locale,'astrology/jyotish')} className="as-brand" aria-label={BRAND.name+' — '+moduleTitle('jyotish')}>

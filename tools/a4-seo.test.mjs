@@ -54,6 +54,10 @@ test('A4 accessible navigation, locale and non-indexable private screens remain 
  assert.ok(root.includes('lang={locale}'));
  assert.ok(mw.includes('x-galaxiora-locale'));
  assert.ok(shell.includes('as-skip-link'));
+ const skip=read('apps/web/app/components/SkipToContent.tsx');
+ assert.ok(skip.includes('href="#main-content"'));
+ assert.ok(skip.includes('main.focus('));
+ assert.ok(shell.includes('<SkipToContent className="as-skip-link">'));
  assert.ok(shell.includes('id="main-content"'));
  for(const p of ['account','admin'])
   assert.ok(read('apps/web/app/[locale]/'+p+'/page.tsx').includes('index:false'));

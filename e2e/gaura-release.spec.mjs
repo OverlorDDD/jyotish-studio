@@ -24,11 +24,11 @@ test('GAURA single page, stable neutral result, cleanup, combined report',async(
  await expect(page.getByRole('heading',{name:'Ваші біоритми сьогодні'})).toBeVisible();
  await expect(page.getByRole('img',{name:'Портрет аури'})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.gauraTracks.every(t=>t.readyState==='ended'))).toBe(true);
- await page.getByText('Технічні дані сеансу',{exact:true}).click();await expect(page.getByText(/Випадковий резервний вибір/)).toBeVisible();
+ await page.getByText('Технічні дані сеансу',{exact:true}).click();await expect(page.locator('details[open]').getByText(/Випадковий резервний вибір/)).toBeVisible();
  await page.getByRole('button',{name:'Новий сеанс',exact:true}).click();
  await expect(page.getByText('Колір для споглядання',{exact:true})).toBeVisible({timeout:30000});
  await expect(reading).toHaveText(color);
- await page.getByText('Технічні дані сеансу',{exact:true}).click();await expect(page.getByText(/Повтор попереднього кольору сеансу/)).toBeVisible();
+ await page.getByText('Технічні дані сеансу',{exact:true}).click();await expect(page.locator('details[open]').getByText(/Повтор попереднього кольору сеансу/)).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.gauraTracks.every(t=>t.readyState==='ended'))).toBe(true);
  await page.emulateMedia({media:'print'});await expect(page.getByRole('heading',{name:'Наступні 7 днів'})).toBeVisible();await expect(page.getByRole('heading',{name:'Наступні 30 днів'})).toBeVisible();
  const pdf=await page.pdf({format:'A4',printBackground:true});expect(pdf.subarray(0,4).toString()).toBe('%PDF');

@@ -1,6 +1,6 @@
 'use client';
 import type {MouseEvent} from 'react';
-export default function SkipToContent({children}:{children:React.ReactNode}){
+export default function SkipToContent({children,className}:{children:React.ReactNode;className:string}){
  function skip(event:MouseEvent<HTMLAnchorElement>){
   const main=document.getElementById('main-content');if(!main)return;
   // Keep the native href for no-JS; explicitly focus once interactive without
@@ -8,5 +8,5 @@ export default function SkipToContent({children}:{children:React.ReactNode}){
   event.preventDefault();
   main.focus({preventScroll:true});main.scrollIntoView({block:'start',behavior:'instant'});
  }
- return <a href="#main-content" className="as-skip-link" onClick={skip}>{children}</a>;
+ return <a href="#main-content" className={className} onClick={skip}>{children}</a>;
 }
