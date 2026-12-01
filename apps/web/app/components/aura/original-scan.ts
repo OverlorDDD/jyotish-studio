@@ -11,7 +11,7 @@ export function beginOriginalScan({video,engines,renderer,onFrame,onProgress,onF
  let running=true,busy=false,processing=false,raf=0,idx=0;
  let color:AuraColor='#34d399';const started=performance.now();
  let interval:ReturnType<typeof setInterval>,finish:ReturnType<typeof setTimeout>,progress:ReturnType<typeof setInterval>;
- const stop=()=>{running=false;clearInterval(interval);clearInterval(progress);clearTimeout(finish);cancelAnimationFrame(raf);if(!processing)onSegIdle();};
+ const stop=()=>{if(!running)return;running=false;clearInterval(interval);clearInterval(progress);clearTimeout(finish);cancelAnimationFrame(raf);if(!processing)onSegIdle();};
  seg.onResults(r=>{if(running){renderer.update(r);renderer.draw(color);onFrame();}});
  async function processFrame(){
   if(!running)return;

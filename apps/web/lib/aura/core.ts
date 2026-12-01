@@ -16,12 +16,6 @@ export function selectObservedAura(frames:readonly Frame[]){
  for(const e of EXPRESSIONS)if(e!=='neutral'&&totals[e]>max){best=e;max=totals[e];}
  return {totals,reading:best!=='neutral'&&max>0.35?{color:mapping[best as Exclude<Expression,'neutral'>],method:'expression' as const}:null};
 }
-// Reference only for comparison tests: original randomized fallback. Never used by the UI.
-export function chooseAura(frames:readonly Frame[],random:()=>number=Math.random){
- const {reading}=selectObservedAura(frames);if(reading)return reading;
- const n=random();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError('Invalid random sample');
- return {color:PALETTE[Math.floor(n*PALETTE.length)]!,method:'symbolic-random' as const};
-}
 function civil(date:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new RangeError('Invalid calendar date');const ms=Date.parse(date+'T00:00:00Z');if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date)throw new RangeError('Invalid calendar date');return ms/86400000;}
 export function dayCount(birth:string,day:string){const d=civil(day)-civil(birth);if(d<0)throw new RangeError('Future birth date');return d;}
 export const PERIODS=[23,28,33,53] as const;

@@ -1,25 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseAura,PALETTE,EXPRESSIONS,dayCount,cycle,biorhythms} from '../apps/web/lib/aura/core.ts';
+import {selectObservedAura,PALETTE,EXPRESSIONS,dayCount,cycle,biorhythms} from '../apps/web/lib/aura/core.ts';
 const reference=(frames,r)=>{
  const totals=Object.fromEntries(EXPRESSIONS.map(k=>[k,0]));
  for(const f of frames)for(const k in totals)if(f[k]&&f[k]>0.25)totals[k]+=f[k];
  let dominant='neutral',max=0;
  for(const [k,v] of Object.entries(totals))if(k!=='neutral'&&v>max){dominant=k;max=v;}
  const colors={happy:'#ec4899',angry:'#ef4444',sad:'#451a03',surprised:'#fef08a',fearful:'#a855f7',disgusted:'#34d399'};
- return max>0.35&&colors[dominant]?colors[dominant]:PALETTE[Math.floor(r*7)];
+ return max>0.35&&colors[dominant]?colors[dominant]:null;
 };
 test('legacy expression mapping, threshold and tie order',()=>{
  for(const e of EXPRESSIONS)for(const v of [0,.25,.25001,.35,.35001,1])for(const r of [0,.2,.99]){
- const f=[{[e]:v,neutral:.9}];assert.equal(chooseAura(f,()=>r).color,reference(f,r));}
- assert.equal(chooseAura([{happy:.26},{happy:.26}],()=>0).color,'#ec4899');
- assert.equal(chooseAura([{happy:.5,angry:.5}],()=>0).color,'#ec4899');
+ const f=[{[e]:v,neutral:.9}];assert.equal(selectObservedAura(f).reading?.color??null,reference(f,r));}
+ assert.equal(selectObservedAura([{happy:.26},{happy:.26}]).reading.color,'#ec4899');
+ assert.equal(selectObservedAura([{happy:.5,angry:.5}]).reading.color,'#ec4899');
 });
-test('seven legacy fallback colors, never forced blue',()=>{PALETTE.forEach((c,i)=>{const a=chooseAura([{neutral:1}],()=> (i+.5)/7);assert.equal(a.color,c);assert.equal(a.method,'symbolic-random');});});
-test('1000 seeded synthetic frame fixtures against original behavior',()=>{let seed=17;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<1000;i++){const frames=Array.from({length:i%25},()=>Object.fromEntries(EXPRESSIONS.map(k=>[k,rng()])));const r=rng();assert.equal(chooseAura(frames,()=>r).color,reference(frames,r));}});
+test('neutral-only trace is not assigned a color',()=>{assert.equal(selectObservedAura([{neutral:1}]).reading,null);});
+test('1000 seeded synthetic frame fixtures against original behavior',()=>{let seed=17;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<1000;i++){const frames=Array.from({length:i%25},()=>Object.fromEntries(EXPRESSIONS.map(k=>[k,rng()])));const r=rng();assert.equal(selectObservedAura(frames).reading?.color??null,reference(frames,r));}});
 test('calendar and four backend cycles',()=>{assert.equal(dayCount('2024-02-28','2024-03-01'),2);assert.deepEqual(biorhythms('2000-01-01','2000-01-01'),[50,50,50,50]);assert.equal(cycle(7,28),100);assert.equal(cycle(21,28),0);for(const v of ['2026-02-30','2026-13-01','abc','2027-01-01'])assert.throws(()=>dayCount(v,'2026-12-01'));});
 
-test('three identical expression traces yield the same color without calling random',()=>{const frames=Array.from({length:20},()=>({neutral:.60,happy:.30,sad:.05}));for(let i=0;i<3;i++){const reading=chooseAura(frames,()=>{throw Error('Unexpected fallback');});assert.deepEqual(reading,{color:'#ec4899',method:'expression'});}});
+test('three identical expression traces yield the same color without calling random',()=>{const frames=Array.from({length:20},()=>({neutral:.60,happy:.30,sad:.05}));for(let i=0;i<3;i++){const reading=selectObservedAura(frames).reading;assert.deepEqual(reading,{color:'#ec4899',method:'expression'});}});
 
 // Profile selection tests run independently from the browser.
 
@@ -44,8 +44,9 @@ test('all seven colors have complete UK/EN report sections',()=>{for(const color
 
 test('report source and ordered practice count are locale-independent',()=>{const files=['violeta.json','rosa.json','verde.json','amarillo.json','azul.json','rojo.json','marron.json'];PALETTE.forEach((color,i)=>{const uk=auraReport(color,'uk'),en=auraReport(color,'en');assert.equal(uk.source,files[i]);assert.equal(en.source,uk.source);assert.equal(uk.practices.length,4);assert.equal(en.practices.length,4);});});
 
-import {selectObservedAura} from '../apps/web/lib/aura/core.ts';
 test('observed scan never creates a random color',()=>{for(const frames of [[],[{neutral:1}],[{happy:.25}],[{happy:.35}]])assert.equal(selectObservedAura(frames).reading,null);for(const [key,color] of [['happy','#ec4899'],['angry','#ef4444'],['sad','#451a03'],['surprised','#fef08a'],['fearful','#a855f7'],['disgusted','#34d399']])assert.deepEqual(selectObservedAura([{[key]:.36}]).reading,{color,method:'expression'});});
-test('original winning color preserved for all qualifying traces',()=>{for(let i=1;i<=1000;i++){const frames=Array.from({length:i%24},(_,j)=>Object.fromEntries(EXPRESSIONS.map((k,n)=>[k,((i*17+j*31+n*13)%101)/100])));const got=selectObservedAura(frames).reading;if(got)assert.equal(got.color,chooseAura(frames,()=>{throw Error('unexpected fallback')}).color);}});
+test('original winning color preserved for all qualifying traces',()=>{for(let i=1;i<=1000;i++){const frames=Array.from({length:i%24},(_,j)=>Object.fromEntries(EXPRESSIONS.map((k,n)=>[k,((i*17+j*31+n*13)%101)/100])));const got=selectObservedAura(frames).reading;assert.equal(got?.color??null,reference(frames,0));}});
 
 test('expanded source sections exist in both languages',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);for(const field of ['analysis','metaphysics','elements','invocation','mantra'])assert.ok(r[field].trim().length>0);}});
+
+test('live scanner and production core contain no randomized fallback',()=>{for(const path of ['apps/web/lib/aura/core.ts','apps/web/app/components/aura/original-scan.ts','apps/web/app/components/aura/AuraExperience.tsx'])assert.doesNotMatch(readFileSync(path,'utf8'),/Math\.random\s*\(|symbolic-random/);});
