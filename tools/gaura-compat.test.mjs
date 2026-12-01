@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chooseAura,PALETTE,EXPRESSIONS,dayCount,cycle,biorhythms} from '../apps/web/lib/aura/core.ts';
+const reference=(frames,r)=>{
+ const totals=Object.fromEntries(EXPRESSIONS.map(k=>[k,0]));
+ for(const f of frames)for(const k in totals)if(f[k]&&f[k]>0.25)totals[k]+=f[k];
+ let dominant='neutral',max=0;
+ for(const [k,v] of Object.entries(totals))if(k!=='neutral'&&v>max){dominant=k;max=v;}
+ const colors={happy:'#ec4899',angry:'#ef4444',sad:'#451a03',surprised:'#fef08a',fearful:'#a855f7',disgusted:'#34d399'};
+ return max>0.35&&colors[dominant]?colors[dominant]:PALETTE[Math.floor(r*7)];
+};
+test('legacy expression mapping, threshold and tie order',()=>{
+ for(const e of EXPRESSIONS)for(const v of [0,.25,.25001,.35,.35001,1])for(const r of [0,.2,.99]){
+ const f=[{[e]:v,neutral:.9}];assert.equal(chooseAura(f,()=>r).color,reference(f,r));}
+ assert.equal(chooseAura([{happy:.26},{happy:.26}],()=>0).color,'#ec4899');
+ assert.equal(chooseAura([{happy:.5,angry:.5}],()=>0).color,'#ec4899');
+});
+test('seven legacy fallback colors, never forced blue',()=>{PALETTE.forEach((c,i)=>{const a=chooseAura([{neutral:1}],()=> (i+.5)/7);assert.equal(a.color,c);assert.equal(a.method,'symbolic-random');});});
+test('1000 seeded synthetic frame fixtures against original behavior',()=>{let seed=17;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<1000;i++){const frames=Array.from({length:i%25},()=>Object.fromEntries(EXPRESSIONS.map(k=>[k,rng()])));const r=rng();assert.equal(chooseAura(frames,()=>r).color,reference(frames,r));}});
+test('calendar and four backend cycles',()=>{assert.equal(dayCount('2024-02-28','2024-03-01'),2);assert.deepEqual(biorhythms('2000-01-01','2000-01-01'),[50,50,50,50]);assert.equal(cycle(7,28),100);assert.equal(cycle(21,28),0);for(const v of ['2026-02-30','2026-13-01','abc','2027-01-01'])assert.throws(()=>dayCount(v,'2026-12-01'));});

@@ -132,6 +132,7 @@ export default async function PartnersPage({params}:Props){
   ]}
  ]).replace(/</g,'\\u003c'):null;
  return <PortalShell locale={loc} languagePath="partners">
+  {process.env.GAURA_PREVIEW_ENABLED==='1'&&<section className={styles.section}><h2>{loc==='uk'?'Партнерські інтеграції':'Partner integrations'}</h2><p>GalaxiAura · Javier Scavino · El Holístico, Argentina</p><a href={'/'+loc+'/aura'}>{loc==='uk'?'Відкрити попередню версію':'Open preview'}</a></section>}
   {jsonLd&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd}}/>}
   <article className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label={loc==='uk'?'Навігація':'Breadcrumb'}>

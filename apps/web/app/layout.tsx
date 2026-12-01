@@ -32,7 +32,9 @@ export const metadata:Metadata={
  ...(siteUrl&&/^https:\/\//.test(siteUrl)?{metadataBase:new URL(siteUrl)}:{})
 };
 export default async function RootLayout({children}:{children:React.ReactNode}){
- const locale=(await headers()).get('x-galaxiora-locale')==='uk'?'uk':'en';
+ const requestHeaders=await headers();
+ const locale=requestHeaders.get('x-galaxiora-locale')==='uk'?'uk':'en';
+ const auraPreview=requestHeaders.get('x-gaura-preview')==='1';
  const structured=siteUrl&&/^https:\/\//.test(siteUrl)?JSON.stringify({
   '@context':'https://schema.org',
   '@graph':[
@@ -49,6 +51,6 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
  return <html lang={locale}><body>
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   {children}
-  <Suspense fallback={null}><GrowthConsent/></Suspense>
+  {!auraPreview&&<Suspense fallback={null}><GrowthConsent/></Suspense>}
  </body></html>;
 }
