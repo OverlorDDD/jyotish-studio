@@ -23,23 +23,30 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const [today,setToday]=useState(''),[birthSource,setBirthSource]=useState(''),[videoReady,setVideoReady]=useState(false),[segReady,setSegReady]=useState(false),[modelState,setModelState]=useState<'loading'|'ready'|'error'>('loading');
  const birthEdited=useRef(false);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
- const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
+ const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
   let active=true;setToday(localDay());
   void prepareEngines().then(()=>{if(active)setModelState('ready');}).catch(()=>{if(active)setModelState('error');});
-  const abort=new AbortController();
-  if(!embedded)void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:abort.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
-   if(!active||birthEdited.current)return;const selected=selectBirthDate(profile,localDay());if(selected){setBirth(selected.date);setBirthSource(selected.source);}
-  }).catch(()=>{});
-  return()=>{active=false;abort.abort();disposePreparedEngines();};
+  let abort:AbortController|undefined;
+  const refreshBirth=()=>{
+   if(embedded||birthEdited.current)return;
+   abort?.abort();const request=new AbortController();abort=request;
+   void fetch('/api/v1/personal/profile',{credentials:'same-origin',cache:'no-store',signal:request.signal}).then(async r=>r.ok?await r.json():null).then(profile=>{
+    if(!active||request.signal.aborted||birthEdited.current)return;
+    const selected=selectBirthDate(profile,localDay());setBirth(selected?.date||'');setBirthSource(selected?.source||'');
+   }).catch(()=>{});
+  };
+  refreshBirth();
+  if(!embedded)window.addEventListener('galaxiora:auth-changed',refreshBirth);
+  return()=>{active=false;abort?.abort();window.removeEventListener('galaxiora:auth-changed',refreshBirth);disposePreparedEngines();};
  },[embedded]);
  const clearPhoto=()=>{if(urlRef.current)URL.revokeObjectURL(urlRef.current);urlRef.current='';setPortrait('');};
  const cancel=()=>{generation.current++;stop.current?.();stop.current=null;};
  useEffect(()=>{const end=()=>{generation.current++;stop.current?.();stop.current=null;};const hidden=()=>{if(document.hidden&&stop.current){end();setVideoReady(false);setSegReady(false);setPhase('idle');}};window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',hidden);return()=>{window.removeEventListener('pagehide',end);document.removeEventListener('visibilitychange',hidden);end();if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
  async function start(){
   cancel();clearPhoto();setResult(null);setBio(null);setError('');setElapsed(0);setVideoReady(false);setSegReady(false);setScanStats(null);
-  const id=generation.current;const live=()=>id===generation.current;
+  const id=generation.current;const live=()=>id===generation.current;const requestAt=performance.now();let cameraMs=0,modelsMs=0;
   const today=localDay();let values:number[]|null=null,d=0;
   try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError(t('Камера недоступна. Потрібен HTTPS або localhost.','Camera unavailable. HTTPS or localhost required.'));setPhase('error');return;}
@@ -55,22 +62,22 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
    try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});}catch(err){if(!live())return;if(err instanceof DOMException&&['NotAllowedError','SecurityError'].includes(err.name))throw err;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
    if(!live()){stream.getTracks().forEach(x=>x.stop());return;}
    const v=video.current!,c=canvas.current!;v.srcObject=stream;await v.play();
-   if(!live())return;setVideoReady(true);
+   if(!live())return;setVideoReady(true);cameraMs=Math.round(performance.now()-requestAt);
    c.width=Math.min(v.videoWidth||640,960);c.height=Math.max(1,Math.round(c.width*(v.videoHeight||360)/(v.videoWidth||640)));
-   engines=await pending;if(live())setModelState('ready');if(!live()){closeSeg();return;}
+   engines=await pending;modelsMs=Math.round(performance.now()-requestAt);if(live())setModelState('ready');if(!live()){closeSeg();return;}
    const {face,seg}=engines,renderer=createRenderer(c),frames:Frame[]=[];
    let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false,shown=false;
    seg.onResults(r=>{if(live()&&!finished){renderer.update(r);if(!shown){shown=true;setSegReady(true);}renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
    setPhase('scan');
    const loop=()=>{
     if(!live()||finished)return;
-    const now=performance.now(),ms=now-startAt;setElapsed(Math.min(12,Math.floor(ms/1000)));
+    const now=performance.now(),ms=now-startAt;setElapsed(Math.min(12,Math.floor(ms/100)/10));
     if(ms>=12000){
      finished=true;
      if(!frames.length||!renderer.ready){cleanup();setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
      const a=chooseAura(frames);renderer.draw(a.color);cleanup();
      c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms),totals:Object.fromEntries(['happy','neutral','angry','sad','fearful','disgusted','surprised'].map(k=>[k,frames.reduce((sum,frame)=>{const v=frame[k as keyof Frame]||0;return sum+(v>.25?v:0);},0)]))});setPhase('result');return;
+     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms),cameraMs,modelsMs,totals:Object.fromEntries(['happy','neutral','angry','sad','fearful','disgusted','surprised'].map(k=>[k,frames.reduce((sum,frame)=>{const v=frame[k as keyof Frame]||0;return sum+(v>.25?v:0);},0)]))});setPhase('result');return;
     }
     if(ms<12000&&now-lastFace>=500&&!busy){lastFace=startAt+Math.floor(ms/500)*500;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
     if(ms<12000&&now-lastSeg>=100&&!segBusy){lastSeg=now;segBusy=true;void seg.send({image:v}).catch(()=>{}).finally(()=>{segBusy=false;if(!live()||finished)closeSeg();});}
@@ -103,13 +110,13 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      <canvas ref={canvas} className={segReady?styles.visibleCanvas:styles.hiddenCanvas} aria-label={t('Кольоровий портрет','Color portrait')}/>
      {portrait&&phase==='result'&&<img src={portrait} alt={t('Символічний портрет аури','Symbolic aura portrait')}/>}
      {!videoReady&&!result&&<div className={styles.orb} aria-hidden="true"><span>✧</span></div>}
-     {running&&<span className={styles.status} role="status">{phase==='loading'?(videoReady?t('Камера готова · завантажуємо моделі','Camera ready · loading models'):t('Підключаємо камеру…','Connecting camera…')):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+elapsed+'/12'}</span>}
+     {running&&<span className={styles.status} role="status">{phase==='loading'?(videoReady?t('Камера готова · завантажуємо моделі','Camera ready · loading models'):t('Підключаємо камеру…','Connecting camera…')):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+Math.floor(elapsed)+'/12'}</span>}
     </div>
     {phase==='scan'&&<progress className={styles.progress} value={elapsed} max={12} aria-label={t('Прогрес сканування','Scan progress')}/>}
     {error&&<p className={styles.error} role="alert">{error}</p>}
    </div>
   </div>
-  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
+  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
   {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
   <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{ALGORITHM_VERSION}</small></footer>
