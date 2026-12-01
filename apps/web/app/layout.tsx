@@ -48,7 +48,7 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
     logo:{'@type':'ImageObject',url:siteUrl+'/galaxiora-logo-128.png',width:128,height:128}}
   ]
  }).replace(/</g,'\\u003c'):null;
- return <html lang={locale}><body>
+ return <html lang={locale}><body suppressHydrationWarning={auraPreview&&process.env.NODE_ENV==='development'}>
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   {children}
   {!auraPreview&&<Suspense fallback={null}><GrowthConsent/></Suspense>}

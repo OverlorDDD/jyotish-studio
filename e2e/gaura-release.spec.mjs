@@ -16,7 +16,8 @@ test('GAURA single page, stable neutral result, cleanup, combined report',async(
  await expect(page.getByRole('heading',{name:'GalaxiAura',exact:true})).toBeVisible();
  await expect(page.locator('#gaura-birth')).toHaveValue('1992-05-18');
  await expect.poll(()=>page.evaluate(()=>window.gauraCameraCalls)).toBe(0);
- expect(new Set(modelRequests)).toEqual(new Set(['face','seg']));
+ await expect.poll(()=>Array.from(new Set(modelRequests)).sort()).toEqual(['face','seg']);
+ const nav=page.getByRole('button',{name:'Партнери',exact:true});await expect(nav).toBeVisible();const delta=await nav.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.querySelector('svg').getBoundingClientRect();return Math.abs((a.top+a.height/2)-(b.top+b.height/2));});expect(delta).toBeLessThanOrEqual(1);
  const start=page.getByRole('button',{name:'Почати сканування',exact:true});await start.click();
  await expect(page.getByText('Колір для споглядання',{exact:true})).toBeVisible({timeout:30000});
  const reading=page.getByText('Колір для споглядання',{exact:true}).locator('..').getByRole('heading');const color=await reading.innerText();

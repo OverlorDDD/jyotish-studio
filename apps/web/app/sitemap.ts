@@ -19,7 +19,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const [yoga,academy,ownUk,ownEn]=await Promise.all([publishedList('YOGA'),publishedList('ACADEMY'),
   fetchNewsFeed({locale:'uk',scope:'own',limit:48,sort:'latest'}),fetchNewsFeed({locale:'en',scope:'own',limit:48,sort:'latest'})]);
  // Horoscopes v3: every sign × period in both systems, the hubs, Star Passport and the 78 compatibility pairs.
- const allPages=[...new Set([...SEO_PATHS,'horoscope/vedic','horoscope/my-sign',
+ const allPages=[...new Set([...SEO_PATHS,...(process.env.GAURA_PREVIEW_ENABLED==='1'&&process.env.GAURA_PUBLIC_INDEXING==='1'?['aura']:[]),'horoscope/vedic','horoscope/my-sign',
   ...MOON_SIGN_GUIDES.flatMap(s=>['','/tomorrow','/week','/month','/'+HORO_YEAR].flatMap(p=>['horoscope/'+s.slug+p,'horoscope/vedic/'+s.slug+p])),
   'horoscope/compatibility',...ALL_PAIRS.map(p=>'horoscope/compatibility/'+p.slug),
   ...YOGA_PRACTICES.map(p=>'yoga/'+p.slug),...ACADEMY_LESSONS.map(l=>'pedia/'+l.slug),...PEDIA_ARTICLES.map(a=>'pedia/'+a.slug),
