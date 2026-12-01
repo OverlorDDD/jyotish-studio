@@ -4,6 +4,7 @@ import {chooseAura,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,typ
 import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEngines} from './engine';
 import styles from './Aura.module.css';
 import BiorhythmChart from './BiorhythmChart';
+import AuraReport from './AuraReport';
 import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
 type Locale='uk'|'en';
 const meanings:Record<AuraColor,[string,string,string,string]>={
@@ -23,6 +24,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
  const [today,setToday]=useState(''),[birthSource,setBirthSource]=useState(''),[videoReady,setVideoReady]=useState(false),[segReady,setSegReady]=useState(false),[modelState,setModelState]=useState<'loading'|'ready'|'error'>('loading');
  const birthEdited=useRef(false);
  const [birth,setBirth]=useState(''),[phase,setPhase]=useState<'idle'|'loading'|'scan'|'result'|'error'>('idle'),[error,setError]=useState(''),[elapsed,setElapsed]=useState(0);
+ const [reportBirth,setReportBirth]=useState('');
  const [result,setResult]=useState<ReturnType<typeof chooseAura>|null>(null),[bio,setBio]=useState<number[]|null>(null),[days,setDays]=useState(0),[readingDay,setReadingDay]=useState(''),[scanStats,setScanStats]=useState<{frames:number;durationMs:number;cameraMs:number;modelsMs:number;totals:Record<string,number>}|null>(null),[portrait,setPortrait]=useState('');
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null),stop=useRef<(()=>void)|null>(null),generation=useRef(0),urlRef=useRef('');
  useEffect(()=>{
@@ -77,7 +79,7 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      if(!frames.length||!renderer.ready){cleanup();setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Не отримано придатних кадрів. Спробуйте ще раз.','No usable frames. Please try again.'));setPhase('error');return;}
      const a=chooseAura(frames);renderer.draw(a.color);cleanup();
      c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setScanStats({frames:frames.length,durationMs:Math.round(ms),cameraMs,modelsMs,totals:Object.fromEntries(['happy','neutral','angry','sad','fearful','disgusted','surprised'].map(k=>[k,frames.reduce((sum,frame)=>{const v=frame[k as keyof Frame]||0;return sum+(v>.25?v:0);},0)]))});setPhase('result');return;
+     stop.current=null;setResult(a);setBio(values);setDays(d);setReadingDay(today);setReportBirth(birth);setScanStats({frames:frames.length,durationMs:Math.round(ms),cameraMs,modelsMs,totals:Object.fromEntries(['happy','neutral','angry','sad','fearful','disgusted','surprised'].map(k=>[k,frames.reduce((sum,frame)=>{const v=frame[k as keyof Frame]||0;return sum+(v>.25?v:0);},0)]))});setPhase('result');return;
     }
     if(ms<12000&&now-lastFace>=500&&!busy){lastFace=startAt+Math.floor(ms/500)*500;busy=true;void face.detectSingleFace(v,new face.TinyFaceDetectorOptions()).withFaceExpressions().then(x=>{if(live()&&!finished&&x?.expressions)frames.push({...x.expressions});}).catch(()=>{}).finally(()=>{busy=false;});}
     if(ms<12000&&now-lastSeg>=100&&!segBusy){lastSeg=now;segBusy=true;void seg.send({image:v}).catch(()=>{}).finally(()=>{segBusy=false;if(!live()||finished)closeSeg();});}
@@ -102,13 +104,13 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
      {running?<button type="button" className={styles.secondary} onClick={reset}>{t('Скасувати','Cancel')}</button>:<button type="submit" className={styles.primary} disabled={!dateValid}>{t(result?'Новий сеанс':'Почати сканування',result?'New session':'Start scan')}</button>}
     </form>
     <p className={styles.modelStatus} role="status">{modelState==='ready'?t('● Моделі готові','● Models ready'):modelState==='error'?t('Моделі буде повторно завантажено під час запуску','Models will be retried on start'):t('Підготовка моделей…','Preparing models…')}</p>
-    <div className={styles.privacy}><strong>{t('Локальна обробка','Local processing')}</strong><p>{t('Камера використовується для силуету та міміки. Фото не надсилається на сервер. Це символічна практика, не вимірювання фізичної аури або здоров’я.','The camera processes silhouette and facial expressions. Photos stay on your device. This is a symbolic practice, not measurement of a physical aura or health.')}</p></div>
+    <div className={styles.privacy}><strong>{t('Локальна обробка','Local processing')}</strong><p>{t('GalaxiAura поєднує комп’ютерний аналіз міміки, візуалізацію аури та біоритми за авторською методикою. Обробка відбувається на вашому пристрої — фото залишається у вас.','GalaxiAura combines facial-expression analysis, aura visualization and biorhythms using the original method. Processing takes place on your device — your photo stays with you.')}</p></div>
    </div>
    <div className={styles.scanner}>
     <div className={styles.stage} style={{'--aura':color||'#a855f7'} as React.CSSProperties}>
      <video ref={video} muted playsInline className={videoReady&&!segReady&&running?styles.liveVideo:styles.hiddenVideo}/>
      <canvas ref={canvas} className={segReady?styles.visibleCanvas:styles.hiddenCanvas} aria-label={t('Кольоровий портрет','Color portrait')}/>
-     {portrait&&phase==='result'&&<img src={portrait} alt={t('Символічний портрет аури','Symbolic aura portrait')}/>}
+     {portrait&&phase==='result'&&<img src={portrait} alt={t('Портрет аури','Aura portrait')}/>}
      {!videoReady&&!result&&<div className={styles.orb} aria-hidden="true"><span>✧</span></div>}
      {running&&<span className={styles.status} role="status">{phase==='loading'?(videoReady?t('Камера готова · завантажуємо моделі','Camera ready · loading models'):t('Підключаємо камеру…','Connecting camera…')):elapsed<2?t('Підготуйтесь','Get ready'):(Math.floor((elapsed-2)/2.5)%2===0?t('Вдих','Inhale'):t('Видих','Exhale'))+' · '+Math.floor(elapsed)+'/12'}</span>}
     </div>
@@ -116,9 +118,11 @@ export default function AuraExperience({locale,embedded=false}:{locale:Locale;em
     {error&&<p className={styles.error} role="alert">{error}</p>}
    </div>
   </div>
-  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш символічний колір','Your symbolic color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
+  {result&&<div className={styles.printMeta}><h2>{t('Персональний звіт GalaxiAura','Personal GalaxiAura report')}</h2><p>{t('Дата народження','Birth date')}: {reportBirth} · {t('Дата сеансу','Session date')}: {readingDay}</p></div>}
+  {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{t('Ваш колір аури','Your aura color')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p><p className={styles.note}>{result.method==='symbolic-random'?t('Резервний символічний вибір: вираженої категорії не визначено.','Symbolic random fallback: no strong expression category was selected.'):t('Авторська відповідність оцінок міміки.','Original facial-expression mapping.')}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
+  {result&&bio&&<AuraReport locale={locale} color={result.color} values={bio} days={days}/>}
   {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
-  <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{ALGORITHM_VERSION}</small></footer>
+  <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{t('Методика: кольорова інтерпретація за оцінками міміки; біоритми — календарні цикли. Звіт призначений для духовного самопізнання, а не медичних рішень.','Method: color interpretation based on facial-expression scores; biorhythms use calendar cycles. The report supports spiritual reflection, not medical decisions.')}</small><small>{ALGORITHM_VERSION}</small></footer>
  </section>;
 }

@@ -38,3 +38,6 @@ test('Aura TS/TSX source parses before starting Next.js',()=>{
   assert.equal(source.parseDiagnostics.length,0,path+': '+source.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,'\n')).join('; '));
  }
 });
+
+import {auraReport} from '../apps/web/lib/aura/report-content.ts';
+test('all seven colors have complete UK/EN report sections',()=>{for(const color of PALETTE)for(const locale of ['uk','en']){const r=auraReport(color,locale);assert.equal(Object.keys(r).length,8);assert.ok(Object.values(r).every(x=>typeof x==='string'&&x.trim().length>0));}});
