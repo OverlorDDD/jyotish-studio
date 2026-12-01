@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {headlineScriptSegments,headlineEditorialWarnings,hasDevanagari,isLocalizedNewsTitle,publicTitleForLocale} from '../apps/api/src/news-localization.ts';
 import {translateLocalizedHeadline} from '../apps/api/src/news-translation.ts';
 import {enrichPendingNews} from '../apps/api/src/news-editorial.ts';
+// Fixtures use a fixed UTC date; successful translations must not depend on
+// the real month boundary or inherited deployment settings.
+test.beforeEach(t=>{t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});});
 const source='Kal Ka Rashifal 26 अक्टूबर: कल इन 5 राशियों के दिन रहेंगे रोमांचक';
 
 test('mixed English/Hindi headline is never considered localized in either feed',()=>{
@@ -63,7 +66,7 @@ test('publication guard rejects partial Devanagari even when Azure says successf
 });
 test('mixed-language old title is reprocessed and does not overwrite existing source',async()=>{
  const keys=['NEWS_TRANSLATION_ENABLED','NEWS_TRANSLATION_CONTENT_SCOPE','NEWS_TRANSLATION_HEADLINES_APPROVED',
- 'NEWS_TRANSLATION_PROVIDER','AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION'];
+ 'NEWS_TRANSLATION_PROVIDER','AZURE_TRANSLATOR_KEY','AZURE_TRANSLATOR_REGION','NEWS_AZURE_MONTHLY_CHAR_LIMIT','NEWS_AZURE_PACING_ENABLED','NEWS_TRANSLATION_TOPIC_BALANCE'];
  const prev=keys.map(k=>process.env[k]);
  const record={id:'hindi-1',title:'कल राशिफल',titleUk:'Гороскоп कल',
   titleEn:null,language:'hi',feedDescription:null,summary:null,summaryUk:null,
@@ -74,7 +77,7 @@ test('mixed-language old title is reprocessed and does not overwrite existing so
  try{
   Object.assign(process.env,{NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'headlines',
    NEWS_TRANSLATION_HEADLINES_APPROVED:'1',NEWS_TRANSLATION_PROVIDER:'azure',
-   AZURE_TRANSLATOR_KEY:'not-real',AZURE_TRANSLATOR_REGION:'eastus'});
+   AZURE_TRANSLATOR_KEY:'not-real',AZURE_TRANSLATOR_REGION:'eastus',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'100000',NEWS_AZURE_PACING_ENABLED:'1',NEWS_TRANSLATION_TOPIC_BALANCE:'0'});
   const fake=async (url,opts)=>{
    const lang=new URL(url).searchParams.get('to');
    return new Response(JSON.stringify([{translations:[{to:lang,

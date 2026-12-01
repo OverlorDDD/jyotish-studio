@@ -40,9 +40,24 @@ const data:[string,string,string,Topic,boolean][]=[
 const KIND:Record<string,SourceKind>={
  'hindu-press':'news','hinduism-today':'magazine','tricycle':'magazine','lions-roar':'magazine',
  'mindful':'magazine','astrology-podcast':'magazine',
- 'earthsky':'news','nasa-science':'news','universe-today':'news'
+ 'earthsky':'news','nasa-science':'news','universe-today':'news','tiny-buddha':'magazine','integral-yoga':'magazine','good-stars-jyotish':'magazine'
 };
-export const RSS_SOURCES:readonly RssSource[]=data.map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand'}));
+// Public publisher feed candidates for deficient categories. Metadata only
+// pending explicit excerpt reuse permission; no full-text archive scraping.
+const BALANCED_FEEDS:[string,string,string,Topic,boolean][]=[
+ ['tiny-buddha','Tiny Buddha','https://tinybuddha.com/feed/','self-development',false],
+ ['daily-tarot-girl','Daily Tarot Girl','https://daily-tarot-girl.com/feed/','tarot',false],
+ ['integral-yoga','Integral Yoga Magazine','https://integralyogamagazine.org/feed/','yoga',false],
+ ['good-stars-jyotish','Good Stars Jyotish','https://goodstarsjyotish.substack.com/feed','jyotish',false],
+ ['vedic-wisdom','Vedic Wisdom','https://astrologyayurveda.com/blog/feed/','jyotish',false],
+];
+const expansionKeys=new Set(BALANCED_FEEDS.map(x=>x[0]));
+export function isBalancedFeed(key:string){return expansionKeys.has(key);}
+export function headlineOnlyNewsSource(url:string,source=''){
+ const host=hostOf(url);
+ return BALANCED_FEEDS.some(s=>s[1]===source||host===hostOf(s[2]));
+}
+export const RSS_SOURCES:readonly RssSource[]=[...data,...BALANCED_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand'}));
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
 /** Kind for a stored article. Own Galaxiora items are 'own'; GDELT-indexed
  * outlets (mainstream press) count as 'news'; curated RSS uses KIND. */
@@ -73,7 +88,7 @@ export function disabledNewsSourceKeys(env=process.env):Set<string>{
 }
 export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
- return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)),
+ return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:GDELT_QUERIES.filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }

@@ -17,7 +17,7 @@ export const EXTRA_INTEREST_LABELS:Record<typeof EXTRA_INTEREST_TAGS[number],{uk
  pranayama:{uk:'Пранаяма',en:'Pranayama'}
 };
 export type Candidate={url:string;title:string;publishedAt:Date;source:string;language:string;
- description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean};
+ description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean;allowEvergreenArchive?:boolean};
 const terms:Record<Topic,RegExp>={
  jyotish:/jyotish|vedic astrolog|nakshatra|vimshottari|navamsha|dasha|сидерич|джйотіш|накшатр/i,
  astrology:/astrolog|horoscope|zodiac|birth chart|natal chart|retrograde|гороскоп|астролог|зодіак|натальн/i,
@@ -72,6 +72,16 @@ export function publisherDomain(raw:string):string|null {
  const host=new URL(u).hostname.toLowerCase();
  return host.startsWith('www.')?host.slice(4):host;
 }
+/** Older curated tutorials can remain relevant; never extend a daily forecast,
+ * dated event, offer or announcement. Keep the true publication timestamp. */
+export function eligibleEvergreenArchive(c:Candidate,now=Date.now()):boolean{
+ if(!c.allowEvergreenArchive||!c.hint||!['jyotish','tarot','yoga','meditation','vedic','self-development'].includes(c.hint))return false;
+ const age=(now-c.publishedAt.getTime())/86400000;
+ const text=cleanDescription(c.title);
+ if(!Number.isFinite(age)||age<0||age>365)return false;
+ if(/\b(?:today|tomorrow|yesterday|this week|next week|weekly|monthly|daily|forecast|horoscope|rashifal|webinar|workshop|retreat|training|sale|offer|registration|announce|20\d{2})\b|сьогодні|завтра|гороскоп|прогноз/iu.test(text))return false;
+ return /\b(?:how to|guide|meaning|symbolism|practice|technique|principles|understand|learn|learning|habits?|boundaries|self.compassion|self.discovery|let(?:ting)? go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra)\b/iu.test(text);
+}
 export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
  const a=classify(c);
  if(a)return {article:a,reason:'accepted'};
@@ -79,7 +89,7 @@ export function classifyWithReason(c:Candidate):{article:ReturnType<typeof class
  if(editorialDecision(c.title,c.description)==='REVIEW')return {article:null,reason:'editorial_review'};
  if(!canonicalUrl(c.url))return {article:null,reason:'invalid_url'};
  if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>Date.now()+86400000||
-  c.publishedAt.getTime()<Date.now()-1000*60*60*24*90)return {article:null,reason:'date_out_of_range'};
+  (c.publishedAt.getTime()<Date.now()-1000*60*60*24*90&&!eligibleEvergreenArchive(c)))return {article:null,reason:'date_out_of_range'};
  if(c.title.length<15||c.title.length>240)return {article:null,reason:'invalid_title'};
  if(/astrology is fake|astrology is a pseudoscience|debunk.{0,20}astrology|casino|coupon code/i.test(c.title))return {article:null,reason:'editorial_exclusion'};
  return {article:null,reason:'off_topic'};
@@ -137,14 +147,18 @@ export function classify(c:Candidate){
  if(!url||title.length<15||title.length>240||!Number.isFinite(c.publishedAt.getTime())||
   editorialDecision(title,c.description)!=='ACCEPT'||/casino|coupon code/i.test(title))return null;
  const age=(Date.now()-c.publishedAt.getTime())/3600000;
- if(age < -24||age>24*90)return null;
+ if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)))return null;
  const matched=TOPICS.filter(t=>terms[t].test(title+' '+cleanDescription(c.description||'').slice(0,600)));
  if(!matched.length&&!(c.hint&&cleanDescription(c.description||'').length>60))return null;
  const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];
  // A curated astronomy feed may file its own sky stories under Astronomy (never
  // Astrology), but only real sky/space science — not conferences or budgets.
  const skyStory=c.hint==='astronomy'&&SKY_SCIENCE.test(title+' '+cleanDescription(c.description||'').slice(0,600));
- const primary=priority.find(t=>matched.includes(t))||(c.hint&&c.hint!=='astronomy'?c.hint:skyStory?'astronomy':null);
+ // A dedicated curated growth feed may mention mindfulness in an article
+ // about boundaries or habits. Prefer its actual headline topic, not a stray
+ // word in the description. No broad reclassification of existing publishers.
+ const growthTitle=c.allowEvergreenArchive&&c.hint==='self-development'&&/\b(?:habits?|boundaries|self.compassion|self.worth|self.discovery|letting go|personal growth|overthinking|procrastination|confidence|resilience|people.pleasing|perfectionism)\b/i.test(title);
+ const primary=(growthTitle?'self-development':priority.find(t=>matched.includes(t)))||(c.hint&&c.hint!=='astronomy'?c.hint:skyStory?'astronomy':null);
  if(!primary)return null;
  // Astronomy is opt-in topic: no escalation to astrology, unless explicitly in text.
  const tagContent=title+' '+cleanDescription(c.description||'').slice(0,600);

@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newsTranslationScope,newsScopeApproved,translateNewsText} from '../apps/api/src/news-translation.ts';
 import {enrichPendingNews} from '../apps/api/src/news-editorial.ts';
+// Fixtures use a fixed UTC date; successful translations must not depend on
+// the real month boundary or inherited deployment settings.
+test.beforeEach(t=>{t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});});
 
 function envSet(next,fn){
  const prev=Object.fromEntries(Object.keys(next).map(k=>[k,process.env[k]]));
@@ -42,7 +45,7 @@ test('explicit headline approval publishes only title, charges title characters,
   NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'headlines',
   NEWS_TRANSLATION_HEADLINES_APPROVED:'1',NEWS_TRANSLATION_QUALITY_APPROVED:'0',
   NEWS_TRANSLATION_PROVIDER:'azure',AZURE_TRANSLATOR_KEY:'fake-ci-key',
-  AZURE_TRANSLATOR_REGION:'eastus',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'1000'
+  AZURE_TRANSLATOR_REGION:'eastus',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'1000',NEWS_AZURE_PACING_ENABLED:'1',NEWS_TRANSLATION_TOPIC_BALANCE:'0'
  },async()=>{
   const title='Mercury entered Scorpio in 2026';
   const row={id:'a',title,titleUk:null,summaryUk:null,

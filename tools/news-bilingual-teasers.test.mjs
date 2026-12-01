@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {translateLocalizedTeaser,teaserNmtCharacterCost,validNewsTeaser,
  excerptSource,teaserNeedsWork,sourceTeaserForLocale,teaserLocaleReady} from '../apps/api/src/news-teaser-nmt.ts';
 import {enrichPendingNews} from '../apps/api/src/news-editorial.ts';
+// Fixtures use a fixed UTC date; successful translations must not depend on
+// the real month boundary or inherited deployment settings.
+test.beforeEach(t=>{t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});});
 const en='This source explains three Tarot spreads for thoughtful reflection, daily journaling and careful questions about personal decisions.';
 const hi='कल इन 5 राशियों के दिन रहेंगे रोमांचक: ग्रहों की स्थिति और जीवन के छोटे निर्णयों पर विचार करने के तरीके बताए गए हैं।';
 const env={NEWS_TRANSLATION_PROVIDER:'azure',AZURE_TRANSLATOR_KEY:'fake-not-secret',AZURE_TRANSLATOR_REGION:'eastus'};
@@ -30,7 +33,7 @@ function dbOf(rows){
 }
 const config={NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'full',NEWS_TRANSLATION_QUALITY_APPROVED:'1',
  NEWS_TRANSLATION_PROVIDER:'azure',AZURE_TRANSLATOR_KEY:env.AZURE_TRANSLATOR_KEY,
- AZURE_TRANSLATOR_REGION:'eastus',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'100000'};
+ AZURE_TRANSLATOR_REGION:'eastus',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'100000',NEWS_AZURE_PACING_ENABLED:'1',NEWS_TRANSLATION_TOPIC_BALANCE:'0'};
 const row=(title,description,lang)=>({id:'r1',title,titleUk:'Джерело повідомляє про астрологічні події',
  titleEn:null,feedDescription:description,summary:null,summaryUk:null,summaryEn:null,
  summaryKind:'needs_editorial',language:lang,editorialAttempts:0});

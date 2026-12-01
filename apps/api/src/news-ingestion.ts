@@ -3,7 +3,7 @@ import {newsIngestionEnabled} from './news-operational.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
 import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,type Candidate,type Topic} from './news-domain.ts';
-import {selectedNewsSources} from './news-sources.ts';
+import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
@@ -186,7 +186,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       const items=await job.run();candidates=items.length;
       if(!items.length)status='empty';
       for(const item of items){
-       const {article:c,reason}=classifyWithReason({...item,hint:job.hint,allowSnippet:job.allowSnippet});
+       const {article:c,reason}=classifyWithReason({...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.key)});
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;continue;}
        const domain=publisherDomain(c.url);
        if(!domain){rejected++;reasonCounts.invalid_publisher=(reasonCounts.invalid_publisher||0)+1;continue;}
@@ -201,7 +201,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
         const inserted=await this.prisma.newsArticle.createMany({data:[{
          urlHash,url:c.url,title:c.title,source:c.source,language:c.language,topic:c.topic,
          tags:c.tags,score:c.score,summary:c.summary||null,
-         feedDescription:item.description?.slice(0,1200)||null,
+         feedDescription:headlineOnlyNewsSource(c.url,c.source)?null:item.description?.slice(0,1200)||null,
          imageUrl:c.imageUrl||null,imageCredit:c.imageCredit||null,
          imageLicense:c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
          summaryUk:null,summaryEn:null,
@@ -219,7 +219,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          // New publisher metadata can enhance existing legacy rows and trigger translation.
          const prior=await this.prisma.newsArticle.findUnique({where:{urlHash},
           select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true}});
-         const received=item.description?.slice(0,1200)||'';
+         const received=headlineOnlyNewsSource(c.url,c.source)?'':item.description?.slice(0,1200)||'';
          const isNewContext=received.length>45&&received!==prior?.feedDescription;
          await this.prisma.newsArticle.updateMany({where:{urlHash},data:{
           lastSeenAt:new Date(),
@@ -302,7 +302,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const externalImage=publisherThumbUrl(meta.imageUrl);
    await this.prisma.newsArticle.updateMany({where:{id:row.id,status:'PUBLISHED'},data:{
     metadataCheckedAt:new Date(),
-    ...(!row.feedDescription&&meta.description?{feedDescription:meta.description,summaryKind:'needs_editorial',editorialNextAttemptAt:null,editorialAttempts:0}:{}),
+    ...(!headlineOnlyNewsSource(row.url)&&!row.feedDescription&&meta.description?{feedDescription:meta.description,summaryKind:'needs_editorial',editorialNextAttemptAt:null,editorialAttempts:0}:{}),
     ...(!row.imageUrl&&externalImage?{imageUrl:externalImage,imageCredit:meta.imageCredit||domain}:{})
    }});
    if(meta.description||externalImage)filled++;
