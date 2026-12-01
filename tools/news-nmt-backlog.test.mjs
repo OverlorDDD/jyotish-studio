@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {headlineNeedsWork,headlineDebtState,headlineDebtSummary} from '../apps/api/src/news-headline-backlog.ts';
 import {enrichPendingNews} from '../apps/api/src/news-editorial.ts';
+// Fixtures use a fixed UTC date; successful translations must not depend on
+// the real month boundary or inherited deployment settings.
+test.beforeEach(t=>{t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});});
 import {sourceRetryStateFromHistory} from '../apps/api/src/news-source-health.ts';
 const now=new Date('2026-11-01T12:00:00Z');
 const original='How to read a natal chart';
@@ -15,7 +18,7 @@ function scopedEnv(values,fn){
 }
 const env={NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_CONTENT_SCOPE:'headlines',
  NEWS_TRANSLATION_HEADLINES_APPROVED:'1',NEWS_TRANSLATION_QUALITY_APPROVED:'0',
- NEWS_TRANSLATION_PROVIDER:'azure',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'10000',
+ NEWS_TRANSLATION_PROVIDER:'azure',NEWS_AZURE_MONTHLY_CHAR_LIMIT:'10000',NEWS_AZURE_PACING_ENABLED:'1',NEWS_TRANSLATION_TOPIC_BALANCE:'0',
  AZURE_TRANSLATOR_KEY:'test-key',AZURE_TRANSLATOR_REGION:'eastus'};
 test('Safe native English with ready Ukrainian is complete even if titleEn is NULL',()=>{
  const ready={title:original,titleUk:validUk,titleEn:null,editorialAttempts:6,
