@@ -9,7 +9,7 @@ import PanchangaQuickLinks from '../../components/PanchangaQuickLinks';
 import PanchangaFaq from '../../components/PanchangaFaq';
 import {BRAND,isPortalLocale,type PortalLocale} from '../../../lib/brand';
 import {indexRobots} from '../../../lib/site-indexing';
-const SEO_COPY={"uk":{"title":"Панчанга сьогодні — Тітхі та Накшатра","description":"Панчанга сьогодні для вашого міста: місцевий час тітхі, накшатри, сходу Сонця, йоги та карани. Обирайте дату й місто для ведичного календаря."},"en":{"title":"Panchang Today by City — Tithi & Nakshatra","description":"Check today's Panchanga for your city: exact local tithi, nakshatra, sunrise, yoga, karana and traditional Vedic timing. Select your location and date."}} as const;
+const SEO_COPY={"uk":{"title":"Панчанга сьогодні — Тітхі та Накшатра","description":"Тітхі, накшатра й схід Сонця для вашого міста. Перегляньте п’ять складників Панчанги та сприятливі години для починань за правилами мухурти."},"en":{"title":"Panchang Today by City — Tithi & Nakshatra","description":"Find tithi, nakshatra and sunrise for your city. See the five limbs of Panchanga and favourable times for new starts based on traditional Muhurta rules."}} as const;
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{
  const {locale}=await params;
  if(!isPortalLocale(locale))return {};

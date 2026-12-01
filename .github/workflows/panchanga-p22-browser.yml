@@ -106,6 +106,7 @@ jobs:
             # duplicated controls. Validate its actual bilingual, mobile, accessibility
             # and protected guest flows; keep legacy P2 specs for historical P2 branches.
             npx playwright test e2e/panchanga-p386.spec.mjs e2e/panchanga-p389.spec.mjs e2e/panchanga-daily-opportunities.spec.mjs --config=playwright.config.mjs --project=desktop-chromium --workers=2
+            npx playwright test e2e/panchanga-summary.spec.mjs --config=playwright.config.mjs --project=desktop-chromium --project=mobile-chromium
           else
             npx playwright test e2e/panchanga.spec.mjs e2e/panchanga-v2.spec.mjs e2e/panchanga-p22.spec.mjs e2e/panchanga-p23.spec.mjs e2e/panchanga-p24.spec.mjs e2e/panchanga-p25.spec.mjs e2e/panchanga-p31.spec.mjs e2e/panchanga-p32.spec.mjs e2e/panchanga-p33.spec.mjs e2e/panchanga-p34.spec.mjs e2e/panchanga-p35.spec.mjs --config=playwright.config.mjs --project=desktop-chromium --project=mobile-chromium
           fi

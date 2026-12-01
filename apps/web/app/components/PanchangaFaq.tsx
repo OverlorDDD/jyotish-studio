@@ -4,14 +4,14 @@ import styles from './PanchangaFaq.module.css';
 type QA={q:string;a:string};
 export const PANCHANGA_FAQ:Record<PortalLocale,QA[]>={
  uk:[
-  {q:'Чому для кожного міста Панчанга своя?',a:'День у ведичній традиції починається зі сходу Сонця, а схід у Києві й у Делі настає в різний час. Тому всі години, Раху-кала й переходи тітхі на цій сторінці рахуються для вашого міста.'},
+  {q:'Що в Панчанзі залежить від міста?',a:'Тітхі змінюється в одну мить у всьому світі. Часовий пояс визначає, що покаже годинник, а місцевий схід Сонця — яке тітхі відкриває ведичний день. Години Раху-кали залежать від місцевого сходу й заходу Сонця та дня тижня.'},
   {q:'Що таке Раху-кала?',a:'Восьма частина світлового дня, яку традиція вважає невдалою для важливих починань. Щодня вона припадає на інший час, тож її рахують окремо для кожної дати й місця.'},
   {q:'Що таке Бхадра (Вішті-карана)?',a:'Половина місячного дня, яку традиція залишає для звичних справ, прибирання й завершення розпочатого. Нові важливі справи в цей час не починають.'},
   {q:'Що таке Екадаші?',a:'11-й день кожної половини місячного циклу, день посту й духовної практики. Буває двічі на місяць.'},
   {q:'Чи можна покладатися на ці поради?',a:'Схід Сонця, фази Місяця й переходи ми рахуємо астрономічно точно за Swiss Ephemeris. Поради щодо справ — це правила ведичної традиції, а не наукові прогнози: вони допомагають обрати час, але рішення лишається за вами.'}
  ],
  en:[
-  {q:'Why is the Panchanga different for every city?',a:'In the Vedic tradition the day begins at sunrise, and sunrise in Delhi and in London comes at different times. That is why every hour, Rahu Kalam and tithi transition on this page is calculated for your city.'},
+  {q:'Which parts of Panchanga depend on the city?',a:'A tithi changes at the same instant worldwide. The time zone determines the clock reading. Local sunrise determines which tithi opens the Vedic day. Rahu Kalam depends on local sunrise, sunset and the weekday.'},
   {q:'What is Rahu Kalam?',a:'One eighth of the daylight hours that tradition treats as unlucky for important beginnings. It falls at a different time each day, so it is calculated for every date and place.'},
   {q:'What is Bhadra (Vishti karana)?',a:'A half of a lunar day that tradition keeps for routine work, tidying up and finishing what you began. Important new things are not started during it.'},
   {q:'What is Ekadashi?',a:'The 11th day of each half of the lunar cycle, a day of fasting and spiritual practice. It comes twice a month.'},
