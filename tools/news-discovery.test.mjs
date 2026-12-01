@@ -31,3 +31,94 @@ test('unlicensed RSS previews are kept only as thumbnails, never as licensed ima
  assert.equal(stored?.imageUrl,'https://cdn.magazine.example.com/images/yoga.webp');
  assert.equal(safeImageUrl(stored.imageUrl,''),null,'not licensed: served only as a thumbnail');
 });
+
+
+// SCD deterministic acceptance: independent from wall clock, database and Azure.
+import {smartNewsTopic,smartEvergreen,TOPICS as SCD_TOPICS} from '../apps/api/src/news-domain.ts';
+import {archiveFeedUrl,selectedNewsSources as scdSources,headlineOnlyNewsSource} from '../apps/api/src/news-sources.ts';
+import {buildDiscoveryPlan,discoveryTarget,estimatedArticleChars,probeGrowthSources} from '../apps/api/src/news-smart-discovery.ts';
+test('SCD headline evidence keeps growth separate from meditation and rejects unrelated content',()=>{
+ const now=new Date('2026-12-01T12:00:00Z');
+ const item=(title,description='',hint)=>({url:'https://example.org/story',title,description,hint,source:'Fixture',language:'en',publishedAt:now,smartDiscovery:true,curatedSource:Boolean(hint),publishedAccuracy:'published'});
+ const cases=[
+  ['How to set healthy boundaries','Mindfulness meditation can help.','self-development','self-development'],
+  ['How to build habits that last','Yoga and mindfulness in everyday life.','self-development','self-development'],
+  ['A guide to meditation for concentration','Personal growth and habits.','meditation','meditation'],
+  ['Understanding the Navamsa chart','Astrology and relationships.','jyotish','jyotish'],
+  ['Meaning of the Queen of Cups','Symbolism and reflection.','tarot','tarot'],
+  ['Yoga asana practice for beginners','Confidence and personal growth.','yoga','yoga'],
+  ['The Bhagavad Gita and self-awareness','Meditation and practice.','vedic','vedic'],
+  ['Understanding a natal chart','Planets and houses.','astrology','astrology'],
+  ['A telescope discovers new exoplanets','Astronomy and stars.','astronomy','astronomy'],
+  ['Understanding the Vimshottari dasha','Natal chart interpretation.',undefined,'jyotish'],
+  ['Football league transfers announced','Personal growth and mindfulness.',undefined,null],
+  ['A meditation practice for emotional resilience','Mindfulness exercises.','self-development','meditation'],
+  ['Vedic astrology: understanding the lagna','Birth chart meanings.','astrology','jyotish'],
+  ['Book your tarot reading now','Special limited offer.','tarot',null]
+ ];
+ for(const [title,desc,hint,expected] of cases)assert.equal(smartNewsTopic(item(title,desc,hint))?.primary??null,expected,title);
+ const evergreen={...item('How to build healthy boundaries','Personal growth.','self-development'),publishedAt:new Date('2026-05-01T12:00:00Z')};
+ assert.ok(smartEvergreen(evergreen,now.getTime()));
+ assert.equal(smartEvergreen({...evergreen,title:'Weekly horoscope forecast'},now.getTime()),false);
+ assert.equal(smartEvergreen({...evergreen,publishedAccuracy:'observed'},now.getTime()),false);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),false);
+});
+test('SCD plans bounded deficit-first scans, fair rotation, cooldown and durable archive pages',()=>{
+ const now=new Date('2026-12-01T12:00:00Z'),ms=now.getTime();
+ const sources=scdSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'});
+ assert.ok(sources.rss.length>21);
+ assert.ok(sources.rss.filter(s=>s.hint==='self-development').length>=5);
+ assert.ok(sources.gdelt.some(x=>x[2]==='self-development'));
+ assert.equal(scdSources({}).rss.some(s=>s.key==='positivity-blog'),false);
+ assert.equal(scdSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SOURCE_DISABLED_KEYS:'positivity-blog'}).rss.some(s=>s.key==='positivity-blog'),false);
+ const coverage=SCD_TOPICS.map(topic=>({topic,total:topic==='self-development'?0:20,deficit:topic==='self-development'?15:2}));
+ const hist=sources.rss.map(s=>({sourceKey:s.key,createdAt:new Date(ms-45*60000),status:'ok',accepted:1,candidates:8,duplicates:7}));
+ const plan=buildDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),0,now,5000);
+ assert.equal(plan[0].topic,'self-development');
+ assert.ok(plan.filter(x=>!x.isGdelt&&!x.page).length<=12);
+ assert.ok(plan.filter(x=>x.isGdelt).length<=1);
+ assert.ok(plan.filter(x=>x.page).length<=2);
+ const archive=plan.find(x=>x.page);
+ assert.ok(archive&&new URL(archive.url).searchParams.get('paged')==='2');
+ const persisted=new Map([[archive.key,ms-3*3600000]]);
+ const next=buildDiscoveryPlan(sources,coverage,hist,persisted,new Map(),0,now,5000);
+ assert.ok(!next.some(x=>x.key===archive.key));
+ assert.ok(next.some(x=>x.source?.key===archive.source.key&&x.page===3));
+ const blocked=buildDiscoveryPlan(sources,coverage,hist,new Map(),new Map([[archive.source.key,ms+3600000]]),ms+3600000,now,5000);
+ assert.ok(!blocked.some(x=>x.source?.key===archive.source.key||x.isGdelt));
+ const due=hist.map(x=>x.sourceKey==='earthsky'?{...x,createdAt:new Date(ms-4*3600000)}:x);
+ assert.equal(buildDiscoveryPlan(sources,coverage,due,new Map(),new Map(),0,now,0)[0].key,'earthsky');
+ assert.equal(buildDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),0,now,0).some(x=>x.page),false);
+ const src=sources.rss.find(x=>x.key==='positivity-blog');
+ assert.ok(headlineOnlyNewsSource(src.url,src.name));
+ assert.equal(archiveFeedUrl({...src,url:'https://example.org/feed'},2),null);
+ assert.equal(archiveFeedUrl(src,100),null);
+});
+test('SCD budget sizing is bounded across all month lengths; cost is source-based',()=>{
+ for(const [year,month,days] of [[2027,1,28],[2028,1,29],[2026,3,30],[2026,11,31]]){
+  const now=new Date(Date.UTC(year,month,1));
+  assert.equal(discoveryTarget(1800000,now,400),Math.min(80,Math.floor(1800000/days/400/8)));
+  assert.ok(discoveryTarget(1800000,now,100000)<=80);
+  assert.ok(discoveryTarget(1800000,now,100)>20);
+ }
+ const row={title:'How to build healthy boundaries',language:'en',feedDescription:null,summary:null,summaryKind:'no_context'};
+ assert.equal(estimatedArticleChars(row),row.title.length);
+});
+
+
+test('SCD growth preflight accepts only real eligible RSS records and never follows cross-site redirects',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T12:00:00Z')});
+ const calls=[];
+ const xml='<rss><channel><item><title>How to set healthy boundaries</title><link>https://example.org/growth</link><pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate><description>Personal growth through reflection.</description></item></channel></rss>';
+ const fetcher=async(url,options)=>{
+  calls.push(String(url));assert.equal(options.redirect,'manual');
+  if(calls.length===1)return new Response('',{status:302,headers:{location:'https://unexpected.example/feed'}});
+  return new Response(xml,{status:200,headers:{'content-type':'application/rss+xml'}});
+ };
+ const probe=await probeGrowthSources(fetcher,{NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'});
+ assert.equal(probe.provenEligibleFeeds,2);
+ assert.equal(calls.length,3);
+ assert.ok(!calls.some(x=>x.includes('unexpected.example')));
+ assert.ok(probe.results[0].status.includes('redirect refused'));
+ assert.ok(probe.results.slice(1).every(x=>x.eligible===1));
+});

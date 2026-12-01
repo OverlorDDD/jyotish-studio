@@ -40,7 +40,7 @@ const data:[string,string,string,Topic,boolean][]=[
 const KIND:Record<string,SourceKind>={
  'hindu-press':'news','hinduism-today':'magazine','tricycle':'magazine','lions-roar':'magazine',
  'mindful':'magazine','astrology-podcast':'magazine',
- 'earthsky':'news','nasa-science':'news','universe-today':'news','tiny-buddha':'magazine','integral-yoga':'magazine','good-stars-jyotish':'magazine'
+ 'earthsky':'news','nasa-science':'news','universe-today':'news','tiny-buddha':'magazine','integral-yoga':'magazine','good-stars-jyotish':'magazine','positivity-blog':'magazine','mark-manson':'magazine','develop-good-habits':'magazine','farnam-street':'magazine','steve-pavlina':'magazine','mary-greer':'magazine','tarotically-speaking':'magazine','yes-vedanta':'magazine','param-vedanta':'magazine'
 };
 // Public publisher feed candidates for deficient categories. Metadata only
 // pending explicit excerpt reuse permission; no full-text archive scraping.
@@ -51,13 +51,43 @@ const BALANCED_FEEDS:[string,string,string,Topic,boolean][]=[
  ['good-stars-jyotish','Good Stars Jyotish','https://goodstarsjyotish.substack.com/feed','jyotish',false],
  ['vedic-wisdom','Vedic Wisdom','https://astrologyayurveda.com/blog/feed/','jyotish',false],
 ];
-const expansionKeys=new Set(BALANCED_FEEDS.map(x=>x[0]));
+// SCD-A candidates: public RSS endpoints from publisher directories, not a
+// claim of live Oracle availability or republication rights.
+const SMART_FEEDS:[string,string,string,Topic,boolean][]=[
+ ['positivity-blog','The Positivity Blog','https://www.positivityblog.com/feed/','self-development',false],
+ ['mark-manson','Mark Manson','https://markmanson.net/feed','self-development',false],
+ ['steve-pavlina','Steve Pavlina','https://stevepavlina.com/feed/','self-development',false],
+ ['develop-good-habits','Develop Good Habits','https://www.developgoodhabits.com/feed/','self-development',false],
+ ['farnam-street','Farnam Street','https://fs.blog/feed/','self-development',false],
+ ['tarot-lady','The Tarot Lady','https://www.thetarotlady.com/blog/feed/','tarot',false],
+ ['tarotically-speaking','Tarot-ically Speaking','https://taroticallyspeaking.com/feed/','tarot',false],
+ ['mary-greer','Mary K. Greer','https://marykgreer.com/feed/','tarot',false],
+ ['renaissance-yoga','Renaissance Yoga','https://renyoga.com/feed/','yoga',false],
+ ['yoga-calm','Yoga Calm','https://www.yogacalm.org/feed/','yoga',false],
+ ['anahita-rao','Anahita Rao','https://www.anahitarao.com/feed/','jyotish',false],
+ ['shubham-alock','Shubham Alock','https://shubhamalock.com/feed/','jyotish',false],
+ ['yes-vedanta','Yes Vedanta','https://www.yesvedanta.com/feed/','vedic',false],
+ ['param-vedanta','Param Vedanta','https://www.paramvedanta.org/blog-feed.xml','vedic',false],
+];
+const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
+export const smartDiscoveryEnabled=(env=process.env)=>env.NEWS_SMART_DISCOVERY_ENABLED==='1';
+const expansionKeys=new Set([...BALANCED_FEEDS,...SMART_FEEDS].map(x=>x[0]));
+// Probe only explicitly listed WordPress-style public RSS endpoints; pagination
+// may be unsupported. No arbitrary URLs or content scraping.
+const ARCHIVE_KEYS=new Set(['tiny-buddha','daily-tarot-girl','integral-yoga','positivity-blog',
+ 'steve-pavlina','develop-good-habits','farnam-street','tarot-lady','tarotically-speaking','mary-greer',
+ 'renaissance-yoga','yoga-calm','anahita-rao','shubham-alock','yes-vedanta','yoga-basics']);
+export function archiveFeedUrl(source:RssSource,page:number):string|null{
+ if(!ARCHIVE_KEYS.has(source.key)||!Number.isInteger(page)||page<2||page>5||
+  !RSS_SOURCES.some(s=>s.key===source.key&&s.url===source.url))return null;
+ const url=new URL(source.url);url.searchParams.set('paged',String(page));return url.toString();
+}
 export function isBalancedFeed(key:string){return expansionKeys.has(key);}
 export function headlineOnlyNewsSource(url:string,source=''){
  const host=hostOf(url);
- return BALANCED_FEEDS.some(s=>s[1]===source||host===hostOf(s[2]));
+ return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]));
 }
-export const RSS_SOURCES:readonly RssSource[]=[...data,...BALANCED_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand'}));
+export const RSS_SOURCES:readonly RssSource[]=[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand'}));
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
 /** Kind for a stored article. Own Galaxiora items are 'own'; GDELT-indexed
  * outlets (mainstream press) count as 'news'; curated RSS uses KIND. */
@@ -86,9 +116,10 @@ export const GDELT_QUERIES=[
 export function disabledNewsSourceKeys(env=process.env):Set<string>{
  return new Set((env.NEWS_SOURCE_DISABLED_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
 }
+const SMART_GDELT_QUERIES=[['self-development','"personal growth" OR "self compassion" OR "healthy boundaries" OR "self awareness"','self-development'],['astronomy','"night sky" OR "meteor shower" OR "lunar eclipse" OR "solar eclipse"','astronomy']] as const;
 export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
- return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
-  gdelt:GDELT_QUERIES.filter(([key])=>!disabled.has('gdelt-'+key)),
+ return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
+  gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }

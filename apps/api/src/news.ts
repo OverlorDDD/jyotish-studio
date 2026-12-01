@@ -17,7 +17,8 @@ import {publicTitleForLocale} from './news-localization.ts';
 import {rankPersonalNews} from './news-relevance.ts';
 import {collapseNewsEvents,newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
-import {RSS_SOURCES,GDELT_QUERIES,sourceKindFor} from './news-sources.ts';
+import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
+import {discoverySnapshot} from './news-smart-discovery.ts';
 const PUBLIC_SELECT={
  id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,
  publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
@@ -362,7 +363,9 @@ export class NewsController {
    missingUk:sourceBacked.filter(r=>!teaserLocaleReady(r,'uk')).length,
    missingEn:sourceBacked.filter(r=>!teaserLocaleReady(r,'en')).length,
    titleOnly:qualitySample.length-sourceBacked.length};
-  return {enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
+  const smartDiscovery=smartDiscoveryEnabled()?await discoverySnapshot(this.prisma):null;
+  const configured=selectedNewsSources();
+  return {smartDiscovery,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
     recentErrors:last?.errors??0}),
@@ -371,7 +374,7 @@ export class NewsController {
     scope:translationScope,qualityApproved:translationApproved,
     configError:translationConfigError,pending,quarantined,
     headlineBacklog,teaserDebt},
-   registeredSources:RSS_SOURCES.length+GDELT_QUERIES.length,
+   registeredSources:configured.rss.length+configured.gdelt.length,
    // Legacy field retained for older dashboards; news translation never uses LLM.
    editorialAiConfigured:false,
    articleCount,publishers:byPublisher.length,untranslated,unsummarized,unillustrated,discoveredSources:publishers,
