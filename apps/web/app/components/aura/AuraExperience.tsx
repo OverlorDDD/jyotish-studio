@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {chooseAura,PALETTE,PERIODS,cycle,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,type AuraColor} from '../../../lib/aura/core';
+import {chooseAura,PERIODS,cycle,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type Frame,type AuraColor} from '../../../lib/aura/core';
 import {createRenderer,loadEngines} from './engine';
 import styles from './Aura.module.css';
 type Locale='uk'|'en';
@@ -13,6 +13,8 @@ const meanings:Record<AuraColor,[string,string,string,string]>={
  '#ef4444':['Червоний','Red','Символ сили, життєвості та рішучості.','A symbol of strength, vitality and determination.'],
  '#451a03':['Коричневий','Brown','Символ стабільності та заземлення.','A symbol of stability and grounding.']
 };
+// Original live animation order differs from the final fallback order.
+const livePalette=['#a855f7','#34d399','#fef08a','#3b82f6','#ec4899','#ef4444','#451a03'] as const;
 const chartColors=['#f87171','#38bdf8','#facc15','#c084fc'];
 const attribution='Based on the original Aura Reader concept by Javier Scavino · El Holístico, Argentina';
 export default function AuraExperience({locale}:{locale:Locale}){
@@ -44,7 +46,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
    engines=await loadEngines();if(!live()){closeSeg();return;}
    const {face,seg}=engines,renderer=createRenderer(c),frames:Frame[]=[];
    let startAt=performance.now(),lastFace=startAt,lastSeg=-Infinity,finished=false;
-   seg.onResults(r=>{if(live()&&!finished){renderer.update(r);renderer.draw(PALETTE[Math.floor((performance.now()-startAt)/500)%7]!);}});
+   seg.onResults(r=>{if(live()&&!finished){renderer.update(r);renderer.draw(livePalette[Math.floor((performance.now()-startAt)/500)%7]!);}});
    setPhase('scan');
    const loop=()=>{
     if(!live()||finished)return;

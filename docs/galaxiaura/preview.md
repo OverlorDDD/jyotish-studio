@@ -9,3 +9,5 @@ Local preview on existing checkout (root): node tools/gaura-install-models.mjs ;
 Embed /embed/v1/aura?lang=uk uses same component; preview only. GAURA_EMBED_ORIGINS is a space-separated list of exact HTTPS origins (local HTTP localhost allowed only in development). Host iframe must delegate camera. No cross-window messages or user data. Test on controlled origins. No production switch or automatic deployment.
 
 Remaining release gates: model package install/verification, full UK/EN editorial translations after rights, graphical report and export QA, real browser camera + cross-origin permission tests, mobile performance, dependencies/licenses, privacy review, complete CI/SEO, partner catalog and approved deployment. No original partner repository modifications.
+
+Fresh clone: the dev launcher skips the missing root .env only when GAURA_PREVIEW_ENABLED=1 and command=dev. No production config or secrets are required. Original live animation palette restored (independent of final selection). Final color is locked once; late inference cannot overwrite it. A valid but neutral trace still uses original labeled random fallback.
