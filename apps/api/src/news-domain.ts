@@ -144,6 +144,27 @@ export function kyivNewsDayStart(now:Date):Date{
  return new Date(hi);
 }
 const MONTHS='january february march april may june july august september october november december'.split(' ');
+/** Explicit weekly forecast range: infer the year only from its original publication,
+ * never from the current clock. Keep the original source date and bound duration. */
+export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
+ if(!/\b(?:weekly|week|horoscopes?|forecast)\b/i.test(title)||!Number.isFinite(publishedAt.getTime()))return null;
+ const m=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\s*[-–—]\s*(?:(january|february|march|april|may|june|july|august|september|october|november|december)\s+)?(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?\b/i);
+ const reverse=title.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s*[-–—]\s*(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:,?\s+(20\d{2}))?\b/i);
+ if(!m&&!reverse)return null;
+ const first=MONTHS.indexOf((m?m[1]:reverse![2]).toLowerCase());
+ const last=MONTHS.indexOf((m?(m[3]||m[1]):reverse![4]).toLowerCase());
+ const d1=+(m?m[2]:reverse![1]),d2=+(m?m[4]:reverse![3]);
+ const year=m?m[5]:reverse![5];
+ const sourceYear=publishedAt.getUTCFullYear(),day=86400000;
+ for(const y of year?[+year]:[sourceYear,sourceYear+1,sourceYear-1]){
+  const start=new Date(Date.UTC(y-(last<first?1:0),first,d1)),end=new Date(Date.UTC(y,last,d2));
+  if(start.getUTCMonth()!==first||start.getUTCDate()!==d1||end.getUTCMonth()!==last||end.getUTCDate()!==d2)continue;
+  const duration=(end.getTime()-start.getTime())/day;
+  if(duration<0||duration>8||Math.abs(start.getTime()-publishedAt.getTime())>14*day)continue;
+  return end.toISOString().slice(0,10);
+ }
+ return null;
+}
 export function expiredDatedEvent(title:string,now=Date.now()):boolean{
  if(!timeSensitiveTitle(title))return false;
  // Only explicit, valid event dates; avoid guessing a missing year.
@@ -167,7 +188,10 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
  if(kind==='evergreen')return true;
  if(c.archiveOnly)return false;
  if(kind==='time-sensitive'){
-  if(c.publishedAccuracy==='observed'||expiredDatedEvent(c.title,now))return false;
+  if(c.publishedAccuracy==='observed')return false;
+  const rangeEnd=forecastRangeEnd(c.title,c.publishedAt);
+  if(rangeEnd)return rangeEnd>=kyivNewsDay(now)&&age<=14*86400000;
+  if(expiredDatedEvent(c.title,now))return false;
   if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(c.title)){
    return kyivNewsDay(now)===kyivNewsDay(c.publishedAt.getTime());
   }
