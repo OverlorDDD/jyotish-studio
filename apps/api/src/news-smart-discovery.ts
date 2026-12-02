@@ -1,7 +1,7 @@
 /** SCD: deterministic discovery planning. No LLM, scraping, schema change or
  * new external billing. Counts are DB facts; cost is a planning estimate. */
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,parseXml,classifyWithReason,SCD_EVERGREEN_TAG,SCD_MAX_ARCHIVE_DAYS,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,parseXml,classifyWithReason,SCD_EVERGREEN_TAG,SCD_MAX_ARCHIVE_DAYS,kyivNewsDayStart,type Topic} from './news-domain.ts';
 import {archiveFeedUrl,selectedNewsSources,smartDiscoveryEnabled,type RssSource} from './news-sources.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from './news-translation-budget.ts';
 import {publicTitleForLocale} from './news-localization.ts';
@@ -9,7 +9,7 @@ import {headlineNmtBudgetCharacters} from './news-headline-nmt-plan.ts';
 import {excerptSource,teaserNmtCharacterCost,sourceTeaserForLocale,teaserNeedsWork} from './news-teaser-nmt.ts';
 import {headlineNeedsWork} from './news-headline-backlog.ts';
 const HOUR=3600000,DAY=24*HOUR;
-export type Coverage={topic:Topic;total:number;new24h:number;fresh24h:number;readyUk:number;readyEn:number;headlinePending:number;teaserPending:number;sampled:number;truncated:boolean;target:number;deficit:number;freshTarget:number;evergreen24h:number;archiveDeficit:number};
+export type Coverage={topic:Topic;total:number;new24h:number;fresh24h:number;readyUk:number;readyEn:number;headlinePending:number;teaserPending:number;sampled:number;truncated:boolean;target:number;deficit:number;freshTarget:number;freshTodayKyiv:number;observed24h:number;evergreen24h:number;archiveDeficit:number};
 type Scan={sourceKey:string;createdAt:Date;status:string;accepted:number;candidates:number;duplicates:number};
 export type DiscoveryJob={key:string;topic:Topic;isGdelt:boolean;source?:RssSource;page?:number;query?:string;url?:string};
 export function discoveryTarget(limit:number,now:Date,avgChars:number){
@@ -17,7 +17,7 @@ export function discoveryTarget(limit:number,now:Date,avgChars:number){
  return Math.max(1,Math.min(80,Math.floor(limit/days/Math.max(1,avgChars)/TOPICS.length)));
 }
 export function buildDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources>,coverage:readonly (Pick<Coverage,'topic'|'total'|'deficit'>&Partial<Pick<Coverage,'archiveDeficit'>>)[],
- history:readonly Scan[],archiveHistory:ReadonlyMap<string,number>,retry:ReadonlyMap<string,number>,gdeltRetry:number,now:Date,available:number){
+ history:readonly Scan[],archiveHistory:ReadonlyMap<string,number>,retry:ReadonlyMap<string,number>,gdeltRetry:number,now:Date,available:number,sourceFresh7d:ReadonlyMap<string,number>=new Map()){
  const ms=now.getTime(),latest=new Map<string,Scan>();
  for(const x of history){if(x.status==='cooldown')continue;const old=latest.get(x.sourceKey);if(!old||x.createdAt>old.createdAt)latest.set(x.sourceKey,x);}
  const info=new Map(coverage.map(c=>[c.topic,c]));
@@ -30,7 +30,7 @@ export function buildDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources
   const overdueA=age(a.key)>=3*HOUR,overdueB=age(b.key)>=3*HOUR;
   if(overdueA!==overdueB)return overdueA?-1:1;
   if(overdueA&&overdueB&&age(a.key)!==age(b.key))return age(b.key)-age(a.key);
-  return rank(b.topic)-rank(a.topic)||age(b.key)-age(a.key)||((latest.get(b.key)?.accepted??0)-(latest.get(a.key)?.accepted??0))||a.key.localeCompare(b.key);
+  return rank(b.topic)-rank(a.topic)||(sourceFresh7d.get(b.key)||0)-(sourceFresh7d.get(a.key)||0)||age(b.key)-age(a.key)||a.key.localeCompare(b.key);
  };
  const rss:DiscoveryJob[]=sources.rss.map(s=>({key:s.key,topic:s.hint,isGdelt:false,source:s,url:s.url}))
   .filter(s=>due(s.key,deficit(s.topic)>0?15*60000:60*60000)).sort(order).slice(0,12);
@@ -68,15 +68,19 @@ export function estimatedArticleChars(row:CostRow){
 export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
  const since=new Date(now.getTime()-DAY),week=new Date(now.getTime()-7*DAY);
  const where={status:'PUBLISHED'} as const;
- const [total,new24h,fresh24h,evergreen24h,sample,usage,completedRecent,sourceRows]=await Promise.all([
+ const [total,new24h,fresh24h,freshTodayKyiv,observed24h,evergreen24h,sample,usage,completedRecent,sourceRows,sourceFresh,sourceFreshToday]=await Promise.all([
   prisma.newsArticle.groupBy({by:['topic'],where,_count:{_all:true}}),
   prisma.newsArticle.groupBy({by:['topic'],where:{...where,discoveredAt:{gte:since}},_count:{_all:true}}),
   prisma.newsArticle.groupBy({by:['topic'],where:{...where,publishedAt:{gte:since,lte:now},publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}},_count:{_all:true}}),
-  prisma.newsArticle.groupBy({by:['topic'],where:{...where,discoveredAt:{gte:since,lte:now},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}}),
+  prisma.newsArticle.groupBy({by:['topic'],where:{...where,publishedAt:{gte:kyivNewsDayStart(now),lte:now},publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}},_count:{_all:true}}),
+  prisma.newsArticle.groupBy({by:['topic'],where:{...where,publishedAt:{gte:since,lte:now},publishedAccuracy:'observed',NOT:{source:{startsWith:'Galaxiora'}}},_count:{_all:true}}),
+  prisma.newsArticle.groupBy({by:['topic'],where:{...where,discoveredAt:{gte:since,lte:now},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}}),
   prisma.newsArticle.findMany({where:{...where,discoveredAt:{gte:week},NOT:{source:{startsWith:'Galaxiora'}}},take:240,orderBy:{discoveredAt:'desc'},select:{title:true,language:true,feedDescription:true,summary:true,summaryKind:true}}),
   prisma.newsTranslationUsage.findUnique({where:{period:utcTranslationPeriod(now)}}),
   prisma.newsArticle.count({where:{...where,editorialAttemptedAt:{gte:since},editorialNextAttemptAt:null,titleUk:{not:null}}}),
-  prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{createdAt:{gte:week},accepted:{gt:0}},_sum:{accepted:true}})
+  prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{createdAt:{gte:week},accepted:{gt:0}},_sum:{accepted:true}}),
+  prisma.newsArticle.groupBy({by:['source'],where:{...where,publishedAt:{gte:week,lte:now},publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}},_count:{_all:true},_max:{publishedAt:true}}),
+  prisma.newsArticle.groupBy({by:['source'],where:{...where,publishedAt:{gte:since,lte:now},publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}},_count:{_all:true}})
  ]);
  // A malformed historic title must not prevent all discovery or admin reports.
  let unplannable=0;
@@ -91,7 +95,7 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
   const n=count(total,topic),added=count(new24h,topic),fresh=count(fresh24h,topic),evergreen=count(evergreen24h,topic);
   // Search freshness regardless of archive volume or remaining translation quota.
   const freshTarget=5;
-  return {topic,total:n,new24h:added,fresh24h:fresh,evergreen24h:evergreen,sampled:rows.length,truncated:n>rows.length,target,freshTarget,deficit:Math.max(0,freshTarget-fresh),archiveDeficit:Math.max(0,Math.min(3-evergreen,8-fresh-evergreen)),
+  return {topic,total:n,new24h:added,fresh24h:fresh,freshTodayKyiv:count(freshTodayKyiv,topic),observed24h:count(observed24h,topic),evergreen24h:evergreen,sampled:rows.length,truncated:n>rows.length,target,freshTarget,deficit:Math.max(0,freshTarget-fresh),archiveDeficit:Math.max(0,Math.min(3-evergreen,8-fresh-evergreen)),
    readyUk:rows.filter(r=>Boolean(publicTitleForLocale(r,'uk'))).length,
    readyEn:rows.filter(r=>Boolean(publicTitleForLocale(r,'en'))).length,
    headlinePending:rows.filter(headlineNeedsWork).length,teaserPending:rows.filter(teaserNeedsWork).length};
@@ -99,8 +103,9 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
  const configured=selectedNewsSources();
  const proven=coverage.map(c=>({topic:c.topic,configured:configured.rss.filter(s=>s.hint===c.topic).length,
   acceptedIn7d:configured.rss.filter(s=>s.hint===c.topic&&sourceRows.some(r=>r.sourceKey===s.key)).map(s=>s.key)}));
- return {enabled:smartDiscoveryEnabled(),generatedAt:now.toISOString(),coverage,sourceEvidence:proven,nonemptyCategories:coverage.filter(c=>c.total>0).length,
-  new24h:coverage.reduce((n,c)=>n+c.new24h,0),recentSuccessfulEditorialRows:completedRecent,
+ const sourcePerformance=configured.rss.map(s=>({key:s.key,topic:s.hint,source:s.name,fresh7d:sourceFresh.find(x=>x.source===s.name)?._count._all??0,fresh24h:sourceFreshToday.find(x=>x.source===s.name)?._count._all??0,latestConfirmedPublishedAt:sourceFresh.find(x=>x.source===s.name)?._max.publishedAt??null,acceptedIn7d:sourceRows.find(x=>x.sourceKey===s.key)?._sum.accepted??0}));
+ return {enabled:smartDiscoveryEnabled(),generatedAt:now.toISOString(),coverage,sourceEvidence:proven,sourcePerformance,kyivDayStart:kyivNewsDayStart(now).toISOString(),nonemptyCategories:coverage.filter(c=>c.total>0).length,
+  new24h:coverage.reduce((n,c)=>n+c.new24h,0),fresh24h:coverage.reduce((n,c)=>n+c.fresh24h,0),freshTodayKyiv:coverage.reduce((n,c)=>n+c.freshTodayKyiv,0),observed24h:coverage.reduce((n,c)=>n+c.observed24h,0),evergreen24h:coverage.reduce((n,c)=>n+c.evergreen24h,0),recentSuccessfulEditorialRows:completedRecent,
   quota:{period:utcTranslationPeriod(now),limit,spent,available,remaining:Math.max(0,limit-spent),accruedCeiling:ceiling,
    estimatedCharsPerArticle:avgChars,costSample:costs.length,unplannable,estimatedAvailableArticles:Math.floor(available/avgChars),
    note:'Internal reserved characters include failed attempts; estimated article cost is based on recent publisher metadata, not Azure billing.'},
