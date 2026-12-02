@@ -1,4 +1,5 @@
 'use client';
+import OwnGrowthDashboard,{type OwnGrowth} from './OwnGrowthDashboard';
 import AdminGrowthPerformance from './AdminGrowthPerformance';
 import styles from './AdminAnalyticsPanel.module.css';
 
@@ -11,6 +12,7 @@ export type VisitorTraffic={
  status:'ok';source:'server_aggregate';period:string;generatedAt:string;days?:number;
  totals:Record<string,number>;bySection:Record<string,number>;
  daily?:{date:string;count:number}[];bySource?:Record<string,number>;
+ observatory?:OwnGrowth;
  sourceAttributionCount?:number;unattributedHistoricCount?:number;caveat:string
 };
 type Props={
@@ -81,6 +83,7 @@ export default function AdminAnalyticsPanel({
     </button>)}
    </div>
   </div>
+  <OwnGrowthDashboard data={visitors?.observatory} locale={locale}/>
   <AdminGrowthPerformance locale={locale} days={days}/>
   <div className={styles.panelHeading}><h3>{uk?'Серверна активність (діагностика)':'Server activity (diagnostics)'}</h3><span>{visitors?.generatedAt?new Date(visitors.generatedAt).toLocaleString(uk?'uk-UA':'en-GB'):'—'}</span></div>
   <div className={styles.stats} data-testid="visitor-analytics-metrics">

@@ -1,4 +1,5 @@
 'use client';
+import {emitOwnTool} from '../../../lib/first-party-analytics';
 import {useEffect,useRef,useState} from 'react';
 import {resolveAuraReading,dayCount,localDay,biorhythms,ALGORITHM_VERSION,type AuraColor,type AuraReading} from '../../../lib/aura/core';
 import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEngines} from './engine';
@@ -56,7 +57,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
   const today=localDay();let values:number[]|null=null,d=0;
   try{if(!validBirthDate(birth,today))throw Error('Invalid date');d=dayCount(birth,today);values=biorhythms(birth,today);setScanBio(values);}catch{setError(t('Некоректна дата народження.','Invalid birth date.'));setPhase('error');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError(t('Камера недоступна. Потрібен HTTPS або localhost.','Camera unavailable. HTTPS or localhost required.'));setPhase('error');return;}
-  setPhase('loading');
+  emitOwnTool('tool_start','aura');setPhase('loading');
   const audio=audioEnabled?createBreathAudio(locale):null;
   let stream:MediaStream|undefined,engines:Awaited<ReturnType<typeof loadEngines>>|undefined,closing=false,scanStop:(()=>void)|undefined,scanOwnsSeg=false;
   const closeSeg=()=>{if(engines&&!closing){closing=true;void engines.seg.close().catch(()=>{});}};
@@ -82,15 +83,15 @@ export default function AuraExperience({locale}:{locale:Locale}){
     if(!selected||!renderer.ready){
      cleanup();setVideoReady(false);setSegReady(false);stop.current=null;
      setError(t('Потрібен ще один сеанс: розташуйте обличчя в центрі кадру при рівномірному освітленні та повторіть сканування.','Another scan is needed: center your face in even lighting and try again.'));
-     setPhase('error');return;
+     emitOwnTool('tool_failure','aura');setPhase('error');return;
     }
     previousReading.current={birth,day:today,color:selected.color};
     renderer.draw(selected.color);cleanup();
     c.toBlob(blob=>{if(!live())return;if(blob){const url=URL.createObjectURL(blob);urlRef.current=url;setPortrait(url);}renderer.clear();},'image/png');
-    stop.current=null;setResult(selected);setBio(values);setDays(d);setReadingDay(today);setReportBirth(birth);setPhase('result');
+    stop.current=null;setResult(selected);setBio(values);setDays(d);setReadingDay(today);setReportBirth(birth);setPhase('result');emitOwnTool('tool_success','aura');
    }});scanOwnsSeg=true;
 
-  }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));setPhase('error');}}
+  }catch{cleanup();if(live()){setVideoReady(false);setSegReady(false);stop.current=null;setError(t('Камера або моделі недоступні. Перевірте дозвіл та файли моделей.','Camera or models unavailable. Check permission and model files.'));emitOwnTool('tool_failure','aura');setPhase('error');}}
  }
  function reset(){cancel();previousReading.current=null;clearPhoto();setError('');setScanStats(null);setScanBio(null);setVideoReady(false);setSegReady(false);setResult(null);setBio(null);setPhase('idle');const c=canvas.current;c?.getContext('2d')?.clearRect(0,0,c.width,c.height);}
  const dateValid=!!today&&validBirthDate(birth,today);
@@ -127,7 +128,7 @@ export default function AuraExperience({locale}:{locale:Locale}){
   {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{result.method==='expression'?t('Ваш колір аури','Your aura color'):t('Колір для споглядання','Color for contemplation')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method==='symbolic-random'?t('Випадковий резервний вибір','Random fallback'):result.method==='session-reuse'?t('Повтор попереднього кольору сеансу','Previous session color reused'):t('Аналіз міміки','Expression analysis')}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
   {result&&bio&&<AuraReport locale={locale} color={result.color} values={bio} days={days}/>}
-  {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
+  {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>{emitOwnTool('tool_export_intent','aura');window.print();}}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
   {result&&bio&&meaning&&<AuraPrintDocument locale={locale} reading={result} portrait={portrait} birth={reportBirth} day={readingDay} days={days} values={bio} meaning={meaning[uk?2:3]}/>}
   <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{t('Методика: візуалізація аури за оцінками міміки; для нейтрального сеансу — випадково обраний або збережений попередній колір для споглядання. Біоритми — календарні цикли.','Method: aura visualization from facial-expression scores; neutral sessions use a randomly selected or previously retained contemplation color. Biorhythms are calendar cycles.')}</small><small>{ALGORITHM_VERSION}</small></footer>
  </section>;

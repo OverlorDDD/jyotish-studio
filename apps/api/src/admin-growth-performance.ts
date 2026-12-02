@@ -34,7 +34,10 @@ async function search(days:Days){
   const totals=await report(endpoint,bearer,{startDate:from,endDate:end,type:'web',dataState:'final'});
   const row=totals.rows?.[0];if(!row)return status(provider,'no_data','no_finalized_search_totals');
   const clicks=count(row.clicks),impressions=count(row.impressions),position=number(row.position);
-  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
+  const prevEnd=dateShift(from,-1),prevStart=dateShift(prevEnd,1-days);
+  let comparison:null|{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}=null;
+  try{const previous=await report(endpoint,bearer,{startDate:prevStart,endDate:prevEnd,type:'web',dataState:'final'});const p=previous.rows?.[0];if(p){const c=count(p.clicks),i=count(p.impressions);comparison={start:prevStart,end:prevEnd,clicks:c,impressions:i,ctr:i?c/i:null,position:i?number(p.position):null};}}catch{}
+  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
  }catch(e){return status(provider,'unavailable',e instanceof Error&&/^HTTP_\d+$/.test(e.message)?e.message:'verify_search_console_permissions');}
 }
 export function parseGaMetrics(row:GaRow|undefined){

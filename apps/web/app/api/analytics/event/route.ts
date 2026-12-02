@@ -1,0 +1,28 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {publicSection} from '../../../../lib/first-party-analytics';
+export const runtime='nodejs';
+const sections=new Set(['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra']);
+const metrics=new Set(['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click']);
+let minute=0,requests=0;
+const response=(status:number)=>new NextResponse(null,{status,headers:{'Cache-Control':'no-store'}});
+export async function POST(req:NextRequest){
+ const mode=process.env.NEXT_PUBLIC_FIRST_PARTY_MODE||'consent';
+ if(mode==='off'||!['consent','anonymous'].includes(mode))return response(403);
+ const origin=req.headers.get('origin'),site=req.headers.get('sec-fetch-site');
+ const configured=process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/,'')||'https://galaxiora.com';
+ const local=process.env.NODE_ENV!=='production'&&origin!==null&&/^http:\/\/(localhost|127\.0\.0\.1):\d{4,5}$/.test(origin);
+ if(!origin||(!local&&origin!==configured&&origin!=='https://galaxiora.com')||site!=='same-origin')return response(403);
+ if(req.headers.get('dnt')==='1'||req.headers.get('sec-gpc')==='1'||!publicSection('/',req.headers.get('user-agent')||''))return response(403);
+ if(!req.headers.get('content-type')?.startsWith('application/json'))return response(415);
+ const length=Number(req.headers.get('content-length'));if(!Number.isSafeInteger(length)||length<2||length>256)return response(413);
+ const now=Math.floor(Date.now()/60000);if(now!==minute){minute=now;requests=0;}if(++requests>600)return response(429);
+ let e:Record<string,unknown>;
+ try{const text=await req.text();if(text.length>256)return response(413);const parsed=JSON.parse(text);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return response(400);e=parsed;}catch{return response(400);}
+ if(Object.keys(e).length!==3||typeof e.section!=='string'||!sections.has(e.section)||typeof e.metric!=='string'||!metrics.has(e.metric)||typeof e.consented!=='boolean')return response(400);
+ if((mode==='consent'||e.metric.startsWith('browser_day_'))&&!e.consented)return response(403);
+ const secret=process.env.AUTH_SECRET;if(!secret||secret.length<24)return response(503);
+ try{
+  const upstream=await fetch((process.env.INTERNAL_API_ORIGIN||'http://127.0.0.1:4000')+'/api/v1/internal/visitor-analytics/browser',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(3000),headers:{'Content-Type':'application/json','x-galaxiora-internal-key':secret},body:JSON.stringify({section:e.section,metric:e.metric})});
+  return response(upstream.status===204?204:upstream.status===403?400:503);
+ }catch{return response(503);}
+}

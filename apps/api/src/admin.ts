@@ -5,6 +5,7 @@ import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {effectiveSubscription} from './account-policy.ts';
+import {growthSummary} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
 import {VISITOR_METRICS} from './visitor-aggregate.ts';
@@ -128,6 +129,10 @@ export class AdminController {
   const rows=await this.prisma.visitorAggregate.findMany({
    where:{day:{gte:since,lte:today}},select:{day:true,section:true,metric:true,count:true}
   });
+  const firstBrowser=await this.prisma.visitorAggregate.findFirst({where:{metric:'browser_view'},orderBy:{day:'asc'},select:{day:true}});
+  const comparisonStart=new Date(today);comparisonStart.setUTCDate(today.getUTCDate()-days*2);
+  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click']}},select:{day:true,section:true,metric:true,count:true}});
+  const observatory=growthSummary(browserRows,days,today,firstBrowser?.day??null);
   const totals=Object.fromEntries(VISITOR_METRICS.map(m=>[m,0])) as Record<string,number>;
   const sources=Object.fromEntries(
    ['google','other_search','social','partner_tag','other_referral','internal','unknown'].map(k=>[k,0])
@@ -155,7 +160,7 @@ export class AdminController {
   const attributed=Object.values(sources).reduce((a,b)=>a+b,0);
   const requests=totals.public_html_request||0;
   return {status:'ok',source:'server_aggregate',period:'last_'+days+'_utc_dates',
-   days,generatedAt:new Date().toISOString(),totals,bySection,
+   days,generatedAt:new Date().toISOString(),totals,bySection,observatory,
    daily:Array.from(daily,([date,count])=>({date,count})),
    bySource:sources,sourceAttributionCount:attributed,
    unattributedHistoricCount:Math.max(0,requests-attributed),

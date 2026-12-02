@@ -1,0 +1,72 @@
+import type {VisitorMetric} from './visitor-aggregate.ts';
+const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click'] as const;
+export type BrowserMetric=typeof metrics[number];
+const sections=['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra'];
+const tools=['jyotish','tarot','panchanga','aura','yoga'];
+export function validBrowserEvent(input:unknown):{section:string;metric:BrowserMetric}|null{
+ if(!input||typeof input!=='object'||Array.isArray(input))return null;
+ const e=input as Record<string,unknown>;
+ if(Object.keys(e).length!==2||typeof e.section!=='string'||!sections.includes(e.section)||typeof e.metric!=='string'||!(metrics as readonly string[]).includes(e.metric))return null;
+ if(e.metric.startsWith('tool_')&&!tools.includes(e.section))return null;
+ if(e.metric==='tool_export_intent'&&e.section!=='aura')return null;
+ if(e.metric.startsWith('browser_day_')&&e.section!=='home')return null;
+ return {section:e.section,metric:e.metric as BrowserMetric};
+}
+type Row={day:Date;section:string;metric:string;count:number};
+const iso=(d:Date)=>d.toISOString().slice(0,10);
+const shift=(d:Date,n:number)=>new Date(d.getTime()+n*86400000);
+const base=()=>({views:0,interactions:0,browserDays:0,nextDay:0,returning:0,starts:0,successes:0,failures:0,authRequired:0,exports:0,internalClicks:0});
+type Totals=ReturnType<typeof base>;
+export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Date|null){
+ const dayMap=new Map<string,Totals>();
+ const toolsMap:Record<string,{starts:number;successes:number;failures:number;authRequired:number;exports:number}>={};
+ const viewMap:Record<string,number>={};
+ const start=shift(today,-days),prevStart=shift(today,-days*2),todayKey=iso(today);
+ const first=firstObserved?iso(firstObserved):null;
+ for(let i=0;i<=days*2;i++)dayMap.set(iso(shift(prevStart,i)),base());
+ for(const r of rows){
+  const d=iso(r.day),v=dayMap.get(d);if(!v||!Number.isSafeInteger(r.count)||r.count<0)continue;
+  const n=r.count,inPeriod=d>=iso(start)&&d<todayKey;
+  switch(r.metric){
+   case 'browser_view':v.views+=n;if(inPeriod)viewMap[r.section]=(viewMap[r.section]||0)+n;break;
+   case 'browser_interaction':v.interactions+=n;break;
+   case 'browser_day_first':v.browserDays+=n;break;
+   case 'browser_day_next':v.browserDays+=n;v.nextDay+=n;v.returning+=n;break;
+   case 'browser_day_return':v.browserDays+=n;v.returning+=n;break;
+   case 'browser_internal_click':v.internalClicks+=n;break;
+   case 'tool_start':v.starts+=n;break;
+   case 'tool_success':v.successes+=n;break;
+   case 'tool_failure':v.failures+=n;break;
+   case 'tool_auth_required':v.authRequired+=n;break;
+   case 'tool_export_intent':v.exports+=n;break;
+  }
+  if(inPeriod&&tools.includes(r.section)&&r.metric.startsWith('tool_')){
+   const t=toolsMap[r.section]??={starts:0,successes:0,failures:0,authRequired:0,exports:0};
+   if(r.metric==='tool_start')t.starts+=n;
+   if(r.metric==='tool_success')t.successes+=n;
+   if(r.metric==='tool_failure')t.failures+=n;
+   if(r.metric==='tool_auth_required')t.authRequired+=n;
+   if(r.metric==='tool_export_intent')t.exports+=n;
+  }
+ }
+ const sum=(keys:string[])=>{const t=base();for(const k of keys){const v=dayMap.get(k)!;for(const m of Object.keys(t) as (keyof Totals)[])t[m]+=v[m];}return t;};
+ const keys=Array.from(dayMap.keys()),currentKeys=keys.slice(days,days*2),previousKeys=keys.slice(0,days);
+ const totals=sum(currentKeys),previous=sum(previousKeys),live=dayMap.get(todayKey)!;
+ // Earliest observed row is not proof of uninterrupted collection. Exclude the partial first day.
+ const complete=Boolean(first&&first<currentKeys[0]!),comparable=Boolean(first&&first<previousKeys[0]!);
+ const change=(a:number,b:number)=>comparable&&b>0?(a-b)/b:null;
+ const insights:{code:string;section?:string;observed?:number;denominator?:number}[]=[];
+ if(!complete||totals.views<50)insights.push({code:'collect_baseline',observed:totals.views,denominator:50});
+ if(comparable&&previous.views>=50&&totals.views<previous.views*.7)insights.push({code:'views_down',observed:totals.views,denominator:previous.views});
+ if(complete&&totals.views>=50&&totals.interactions<=totals.views&&totals.interactions/totals.views<.2)insights.push({code:'low_interaction',observed:totals.interactions,denominator:totals.views});
+ for(const [section,t] of Object.entries(toolsMap)){
+  if(t.starts>=20&&t.failures>=5&&t.failures/t.starts>=.2)insights.push({code:'tool_errors',section,observed:t.failures,denominator:t.starts});
+  if(t.starts>=20&&t.successes<=t.starts&&t.successes/t.starts<.5)insights.push({code:'tool_completion',section,observed:t.successes,denominator:t.starts});
+ }
+ // Browser-days are opt-in observations, not unique visitors or a linked cohort.
+ const returnRate=totals.browserDays>=20?totals.returning/totals.browserDays:null;
+ if(complete&&returnRate!==null&&returnRate<.2)insights.push({code:'low_return_share',observed:totals.returning,denominator:totals.browserDays});
+ if(totals.browserDays<20)insights.push({code:'return_sample_small',observed:totals.browserDays,denominator:20});
+ return {version:1,firstObserved:first,start:iso(start),end:iso(shift(today,-1)),complete,comparable,totals,previous,live,viewChange:change(totals.views,previous.views),returnRate,
+  daily:currentKeys.map(date=>({date,values:first&&date>first?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,insights};
+}

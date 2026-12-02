@@ -1,4 +1,5 @@
 'use client';
+import {emitOwnTool} from '../../lib/first-party-analytics';
 import {useEffect,useRef,useState} from 'react';
 import {Pause,Play,RotateCcw,Square,ShieldAlert} from 'lucide-react';
 import {BREATHING_PATTERNS,breathFrame,formatBreathTime,sessionMs,type BreathingPhase} from '../../lib/breathing-patterns';
@@ -71,7 +72,7 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
     const dt=Math.min(250,Math.max(0,stamp-lastTick.current));
     const next=Math.min(sessionMs(pattern),elapsedRef.current+dt);
     elapsedRef.current=next;setElapsed(next);
-    if(next>=sessionMs(pattern)){lastTick.current=null;setState('complete');return;}
+    if(next>=sessionMs(pattern)){lastTick.current=null;setState('complete');emitOwnTool('tool_success','yoga');return;}
    }
    lastTick.current=stamp;id=requestAnimationFrame(tick);
   };
@@ -81,6 +82,7 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
   return ()=>{cancelAnimationFrame(id);document.removeEventListener('visibilitychange',hidden);lastTick.current=null;};
  },[state,pattern]);
  const reset=(nextState:'ready'|'running'='ready')=>{
+  if(nextState==='running')emitOwnTool('tool_start','yoga');
   elapsedRef.current=0;setElapsed(0);setState(nextState);lastTick.current=null;
   completionToken.current=null;setCompletionSaved(false);setCompletionMessage('');
  };
