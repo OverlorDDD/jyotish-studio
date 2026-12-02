@@ -44,10 +44,26 @@ function portalEligible(row:PublicRow&{title:string;topic:string;language:string
  // Allow editorially relevant brand articles, not the publisher's entire shop.
  return kind!=='brand'||Boolean(smartNewsTopic(candidate));
 }
-export function publicNewsItem<T extends PublicRow>(row:T){
- const licensed=row.imageUrl?safeImageUrl(row.imageUrl,row.imageLicenseUrl||row.imageLicense||'',row.source,false):null;
+function previewKey(raw:string|null){
+ const url=publisherThumbUrl(raw);if(!url)return null;
+ const u=new URL(url);return u.hostname.toLowerCase()+u.pathname;
+}
+export function repeatedPublisherPreviews(rows:readonly PublicRow[]):Set<string>{
+ const counts=new Map<string,Set<string>>();
+ for(const row of rows){
+  if(!row.imageUrl||sourceKindFor(row)==='own')continue;
+  const key=previewKey(row.imageUrl);if(!key)continue;
+  const distinct=counts.get(key)||new Set<string>();distinct.add(row.url);counts.set(key,distinct);
+ }
+ return new Set([...counts].filter(([,urls])=>urls.size>=3).map(([key])=>key));
+}
+export function publicNewsItem<T extends PublicRow>(row:T,repeated:ReadonlySet<string>=new Set()){
+ const key=previewKey(row.imageUrl);
  const kind=sourceKindFor(row);
- const preview=!licensed&&kind!=='own'?publisherThumbUrl(row.imageUrl):null;
+ const licensed=row.imageUrl&&(key||kind==='own')?safeImageUrl(row.imageUrl,row.imageLicenseUrl||row.imageLicense||'',row.source,false):null;
+ // Generic path names and repeated unlicensed publisher previews fall back to
+ // original topic artwork. A repeated licensed editorial photo is not a logo.
+ const preview=!licensed&&kind!=='own'&&key&&!repeated.has(key)?publisherThumbUrl(row.imageUrl):null;
  return {...row,portalPublishedAt:row.tags.includes(SCD_EVERGREEN_TAG)?row.discoveredAt??null:null,
   contentKind:row.tags.includes(SCD_EVERGREEN_TAG)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
   tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
@@ -145,7 +161,8 @@ export class NewsController {
    this.prisma.newsArticle.count({where:{status:'PUBLISHED'}})
   ]);
   // Legacy RSS thumbnails are rechecked at serving time, not trusted from old DB rows.
-  return {items:ranked.slice(offset,offset+size).map(({score,...rest})=>publicNewsItem(rest)),
+  const repeated=repeatedPublisherPreviews(articles);
+  return {items:ranked.slice(offset,offset+size).map(({score,...rest})=>publicNewsItem(rest,repeated)),
    total:ranked.length,articleCount,page:Number(page),limit:size,lastScan,
    personalized:personalEnabled,sort};
  }
