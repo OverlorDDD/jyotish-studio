@@ -14,7 +14,7 @@ import NewsLive from './NewsLive';
 export {NewsTabs};
 import styles from './News.module.css';
 import {NEWS_TOPICS,TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
- kyivTime,newsTeaser,newsTitle,relativeAge,sourceLabel,storyPath,topicPath,
+ kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,topicPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
@@ -40,14 +40,14 @@ function OwnCard({item,locale,big}:{item:NewsItem;locale:NewsLocale;big?:boolean
  const topic=TOPIC_COPY[item.topic]||TOPIC_COPY.astronomy;
  const label=(locale==='uk'?'Ілюстрація Galaxiora: ':'Galaxiora illustration: ')+title;
  const meta=<span className={styles.meta}>{'Galaxiora · '+(item.event?formatKyiv(item.event.atUtc,locale,{day:'numeric',month:'long'}):relativeAge(item.publishedAt,locale))}</span>;
- if(big)return <Link href={storyPath(item,locale)} className={styles.leadMain} data-story-id={item.id} data-published={item.publishedAt}>
+ if(big)return <Link href={storyPath(item,locale)} className={styles.leadMain} data-story-id={item.id} data-published={newsFeedDate(item)}>
   {art?<NewsArt art={art.art} id={'lead-'+item.id.slice(0,8)} label={label}/>:<OwnThumb item={item} className={styles.sideThumb}/>}
   <div className={styles.leadBody}>
    <span className={styles.topicDot} style={{color:topic.color}}>{locale==='uk'?'Подія неба':'Sky event'}</span>
    <h2>{title}</h2>{lead&&<p>{lead}</p>}<div style={{marginTop:10}}>{meta}</div>
   </div>
  </Link>;
- return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={item.publishedAt}>
+ return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={newsFeedDate(item)}>
   {art?<span className={styles.sideArt}><NewsArt art={art.art} id={'side-'+item.id.slice(0,8)} label={label}/></span>:null}
   <div className={styles.sideBody}>
    <span className={styles.topicDot} style={{color:topic.color}}>{locale==='uk'?'Подія неба':'Sky event'}</span>
@@ -61,12 +61,12 @@ function WorldCard({item,locale,now}:{item:NewsItem;locale:NewsLocale;now:number
  const credit=item.imageKind==='publisher'?sourceLabel(item,locale):null;
  const text=<div className={styles.sideBody}>
    <span className={styles.topicDot} style={{color:topic.color}}>{locale==='uk'?topic.uk:topic.en}</span>
-   <h3>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+relativeAge(item.publishedAt,locale,now)}</span>
+   <h3>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+newsDateLabel(item,locale,now)}</span>
   </div>;
  // Only openly licensed photos may be shown large; a publisher preview stays a thumbnail.
- if(item.imageKind==='licensed')return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={item.publishedAt}>
+ if(item.imageKind==='licensed')return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={newsFeedDate(item)}>
   <NewsThumb src={item.imageUrl} topic={item.topic} seed={item.id} className={styles.sideThumb} locale={locale}/>{text}</Link>;
- return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={item.publishedAt}>
+ return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={newsFeedDate(item)}>
   {text}<NewsThumb src={item.thumbUrl} topic={item.topic} seed={item.id} locale={locale} credit={credit}/></Link>;
 }
 
@@ -84,7 +84,7 @@ function Rubrics({own,locale}:{own:NewsItem[];locale:NewsLocale}){
  if(!list.length)return null;
  return <section className={styles.rubrics} aria-labelledby="news-rubrics">
   <div className={styles.sectionHead}><h2 id="news-rubrics">{locale==='uk'?'Рубрики Galaxiora':'Galaxiora rubrics'}</h2></div>
-  <div className={styles.rubricGrid}>{list.map(i=><Link key={i.id} href={storyPath(i,locale)} className={styles.rubricCard} data-story-id={i.id} data-published={i.publishedAt}>
+  <div className={styles.rubricGrid}>{list.map(i=><Link key={i.id} href={storyPath(i,locale)} className={styles.rubricCard} data-story-id={i.id} data-published={newsFeedDate(i)}>
    <OwnThumb item={i}/>
    <div><span className={styles.topicDot} style={{color:'#E7BD72'}}>{i.rubric!.kind==='week'?(locale==='uk'?'Тиждень у небі':'Week in the sky'):(locale==='uk'?'Небо місяця':'Sky this month')}</span>
     <h3>{newsTitle(i,locale)?.replace(/^Тиждень у небі: |^The week in the sky: /,'').replace(/:.*$/,'')}</h3></div>
@@ -172,7 +172,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <div className={styles.status}>
      {scan&&<span className={styles.live}>{(locale==='uk'?'Оновлено ':'Updated ')+relativeAge(scan,locale,now)}</span>}
      <NewsFresh locale={locale}/>
-     <NewsLive locale={locale} topic={topic} newestAt={latest.items[0]?.publishedAt}/>
+     <NewsLive locale={locale} topic={topic} newestAt={latest.items[0]?newsFeedDate(latest.items[0]):undefined}/>
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
@@ -214,9 +214,9 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
    {bandItems.length>=2&&<section className={styles.band} aria-labelledby="news-vedic">
     <div className={styles.sectionHead}><h2 id="news-vedic">{locale==='uk'?'Ведична традиція':'Vedic tradition'}</h2>
      <Link href={topicPath('vedic',locale)}>{locale==='uk'?'Усі матеріали':'All stories'}</Link></div>
-    <div className={styles.cards}>{bandItems.map(i=><Link key={i.id} href={storyPath(i,locale)} className={styles.card} data-story-id={i.id} data-published={i.publishedAt}>
+    <div className={styles.cards}>{bandItems.map(i=><Link key={i.id} href={storyPath(i,locale)} className={styles.card} data-story-id={i.id} data-published={newsFeedDate(i)}>
      <span className={styles.meta}>{sourceLabel(i,locale)}</span><h3>{newsTitle(i,locale)}</h3>
-     <span className={styles.meta}>{relativeAge(i.publishedAt,locale,now)}</span></Link>)}</div>
+     <span className={styles.meta}>{newsDateLabel(i,locale,now)}</span></Link>)}</div>
    </section>}
   </div>
  </PortalShell>;
