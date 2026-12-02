@@ -18,7 +18,7 @@ const shift=(d:Date,n:number)=>new Date(d.getTime()+n*86400000);
 const base=()=>({views:0,interactions:0,browserDays:0,nextDay:0,returning:0,starts:0,successes:0,failures:0,authRequired:0,exports:0,internalClicks:0});
 type Totals=ReturnType<typeof base>;
 export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Date|null){
- const dayMap=new Map<string,Totals>();
+ const dayMap=new Map<string,Totals>(),observed=new Set<string>();
  const toolsMap:Record<string,{starts:number;successes:number;failures:number;authRequired:number;exports:number}>={};
  const viewMap:Record<string,number>={};
  const start=shift(today,-days),prevStart=shift(today,-days*2),todayKey=iso(today);
@@ -26,7 +26,7 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  for(let i=0;i<=days*2;i++)dayMap.set(iso(shift(prevStart,i)),base());
  for(const r of rows){
   const d=iso(r.day),v=dayMap.get(d);if(!v||!Number.isSafeInteger(r.count)||r.count<0)continue;
-  const n=r.count,inPeriod=d>=iso(start)&&d<todayKey;
+  const n=r.count;if(r.metric==='browser_view'&&n>0)observed.add(d);const inPeriod=d>=iso(start)&&d<todayKey;
   switch(r.metric){
    case 'browser_view':v.views+=n;if(inPeriod)viewMap[r.section]=(viewMap[r.section]||0)+n;break;
    case 'browser_interaction':v.interactions+=n;break;
@@ -53,7 +53,7 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  const keys=Array.from(dayMap.keys()),currentKeys=keys.slice(days,days*2),previousKeys=keys.slice(0,days);
  const totals=sum(currentKeys),previous=sum(previousKeys),live=dayMap.get(todayKey)!;
  // Earliest observed row is not proof of uninterrupted collection. Exclude the partial first day.
- const complete=Boolean(first&&first<currentKeys[0]!),comparable=Boolean(first&&first<previousKeys[0]!);
+ const complete=Boolean(first&&first<currentKeys[0]!&&currentKeys.every(d=>observed.has(d))),comparable=Boolean(complete&&first&&first<previousKeys[0]!&&previousKeys.every(d=>observed.has(d)));
  const change=(a:number,b:number)=>comparable&&b>0?(a-b)/b:null;
  const insights:{code:string;section?:string;observed?:number;denominator?:number}[]=[];
  if(!complete||totals.views<50)insights.push({code:'collect_baseline',observed:totals.views,denominator:50});
@@ -68,5 +68,5 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  if(complete&&returnRate!==null&&returnRate<.2)insights.push({code:'low_return_share',observed:totals.returning,denominator:totals.browserDays});
  if(totals.browserDays<20)insights.push({code:'return_sample_small',observed:totals.browserDays,denominator:20});
  return {version:1,firstObserved:first,start:iso(start),end:iso(shift(today,-1)),complete,comparable,totals,previous,live,viewChange:change(totals.views,previous.views),returnRate,
-  daily:currentKeys.map(date=>({date,values:first&&date>first?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,insights};
+  daily:currentKeys.map(date=>({date,values:first&&date>=first&&observed.has(date)?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,insights};
 }

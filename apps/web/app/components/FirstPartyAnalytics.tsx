@@ -31,14 +31,15 @@ export default function FirstPartyAnalytics({mode}:{mode:OwnMode}){
    if(last.current!==pathname){last.current=pathname;interaction.current=null;void send(section,'browser_view',mode);}
    void day();
   };
+  const pageShow=(e:PageTransitionEvent)=>{if(e.persisted){last.current=null;view();}};
   const touch=(e:Event)=>{if(!e.isTrusted||document.hidden||interaction.current===pathname||last.current!==pathname||!allowed(mode,ownChoice(),privacySignal()))return;interaction.current=pathname;void send(section,'browser_interaction',mode);};
   const growth=(e:Event)=>{const d=(e as CustomEvent).detail,m=eventMap[d?.name];if(m&&d?.tool===section&&['jyotish','panchanga','tarot'].includes(section))void send(section,m,mode);};
   const own=(e:Event)=>{const d=(e as CustomEvent).detail;if(d?.section===section&&['aura','yoga'].includes(section)&&['tool_start','tool_success','tool_failure','tool_export_intent'].includes(d?.metric))void send(section,d.metric,mode);};
   const click=(e:MouseEvent)=>{if(!e.isTrusted||document.hidden||!(e.target instanceof Element))return;const a=e.target.closest('a[href]');if(!(a instanceof HTMLAnchorElement)||a.origin!==location.origin||a.pathname===pathname)return;if(publicSection(a.pathname,navigator.userAgent))void send(section,'browser_internal_click',mode);};
-  view();document.addEventListener('visibilitychange',view);window.addEventListener(OWN_EVENT,view);window.addEventListener('storage',view);
+  view();window.addEventListener('pageshow',pageShow);document.addEventListener('visibilitychange',view);window.addEventListener(OWN_EVENT,view);window.addEventListener('storage',view);
   document.addEventListener('pointerdown',touch,{passive:true});document.addEventListener('keydown',touch);document.addEventListener('click',click);
   window.addEventListener('galaxiora:growth',growth);window.addEventListener('galaxiora:own-tool',own);
-  return()=>{live=false;document.removeEventListener('visibilitychange',view);window.removeEventListener(OWN_EVENT,view);window.removeEventListener('storage',view);document.removeEventListener('pointerdown',touch);document.removeEventListener('keydown',touch);document.removeEventListener('click',click);window.removeEventListener('galaxiora:growth',growth);window.removeEventListener('galaxiora:own-tool',own);};
+  return()=>{live=false;window.removeEventListener('pageshow',pageShow);document.removeEventListener('visibilitychange',view);window.removeEventListener(OWN_EVENT,view);window.removeEventListener('storage',view);document.removeEventListener('pointerdown',touch);document.removeEventListener('keydown',touch);document.removeEventListener('click',click);window.removeEventListener('galaxiora:growth',growth);window.removeEventListener('galaxiora:own-tool',own);};
  },[pathname,mode]);
  return null;
 }

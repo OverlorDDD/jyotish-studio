@@ -37,7 +37,13 @@ async function search(days:Days){
   const prevEnd=dateShift(from,-1),prevStart=dateShift(prevEnd,1-days);
   let comparison:null|{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}=null;
   try{const previous=await report(endpoint,bearer,{startDate:prevStart,endDate:prevEnd,type:'web',dataState:'final'});const p=previous.rows?.[0];if(p){const c=count(p.clicks),i=count(p.impressions);comparison={start:prevStart,end:prevEnd,clicks:c,impressions:i,ctr:i?c/i:null,position:i?number(p.position):null};}}catch{}
-  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
+  let topPages:null|{sampled:number;rows:{path:string;clicks:number;impressions:number;ctr:number;position:number}[];opportunities:{path:string;clicks:number;impressions:number;ctr:number;position:number}[]}=null;
+  try{
+   const raw=await report(endpoint,bearer,{startDate:from,endDate:end,type:'web',dataState:'final',dimensions:['page'],rowLimit:1000});
+   const pages=(raw.rows??[]).flatMap((p:MetricRow)=>{try{const u=new URL(p.keys?.[0]||'');if(u.origin!=='https://galaxiora.com'||u.search||u.hash||!/^\/(uk|en)\//.test(u.pathname)||/\/(account|admin|personal|editorial|privacy)(\/|$)/.test(u.pathname))return [];const c=count(p.clicks),i=count(p.impressions),position=number(p.position);if(!i||c>i)return [];return [{path:u.pathname,clicks:c,impressions:i,ctr:c/i,position}];}catch{return [];}});
+   topPages={sampled:pages.length,rows:pages.sort((a:{clicks:number},b:{clicks:number})=>b.clicks-a.clicks).slice(0,8),opportunities:pages.filter((p:{impressions:number;position:number;ctr:number})=>p.impressions>=50&&p.position>=4&&p.position<=20&&p.ctr<.02).sort((a:{impressions:number},b:{impressions:number})=>b.impressions-a.impressions).slice(0,5)};
+  }catch{}
+  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,topPages,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
  }catch(e){return status(provider,'unavailable',e instanceof Error&&/^HTTP_\d+$/.test(e.message)?e.message:'verify_search_console_permissions');}
 }
 export function parseGaMetrics(row:GaRow|undefined){

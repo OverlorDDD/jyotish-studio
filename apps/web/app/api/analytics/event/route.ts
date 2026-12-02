@@ -10,14 +10,14 @@ export async function POST(req:NextRequest){
  if(mode==='off'||!['consent','anonymous'].includes(mode))return response(403);
  const origin=req.headers.get('origin'),site=req.headers.get('sec-fetch-site');
  const configured=process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/,'')||'https://galaxiora.com';
- const local=process.env.NODE_ENV!=='production'&&origin!==null&&/^http:\/\/(localhost|127\.0\.0\.1):\d{4,5}$/.test(origin);
+ const local=(process.env.NODE_ENV!=='production'||process.env.GALAXIORA_E2E_TEST_AUTH==='1')&&origin!==null&&/^http:\/\/(localhost|127\.0\.0\.1):\d{4,5}$/.test(origin);
  if(!origin||(!local&&origin!==configured&&origin!=='https://galaxiora.com')||site!=='same-origin')return response(403);
  if(req.headers.get('dnt')==='1'||req.headers.get('sec-gpc')==='1'||!publicSection('/',req.headers.get('user-agent')||''))return response(403);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return response(415);
- const length=Number(req.headers.get('content-length'));if(!Number.isSafeInteger(length)||length<2||length>256)return response(413);
+ const length=req.headers.get('content-length');if(length!==null&&(!/^\d+$/.test(length)||Number(length)<2||Number(length)>256))return response(413);
  const now=Math.floor(Date.now()/60000);if(now!==minute){minute=now;requests=0;}if(++requests>600)return response(429);
  let e:Record<string,unknown>;
- try{const text=await req.text();if(text.length>256)return response(413);const parsed=JSON.parse(text);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return response(400);e=parsed;}catch{return response(400);}
+ try{const reader=req.body?.getReader();if(!reader)return response(400);let size=0;const decoder=new TextDecoder();let text='';while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>256){await reader.cancel();return response(413);}text+=decoder.decode(x.value,{stream:true});}text+=decoder.decode();const parsed=JSON.parse(text);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return response(400);e=parsed;}catch{return response(400);}
  if(Object.keys(e).length!==3||typeof e.section!=='string'||!sections.has(e.section)||typeof e.metric!=='string'||!metrics.has(e.metric)||typeof e.consented!=='boolean')return response(400);
  if((mode==='consent'||e.metric.startsWith('browser_day_'))&&!e.consented)return response(403);
  const secret=process.env.AUTH_SECRET;if(!secret||secret.length<24)return response(503);

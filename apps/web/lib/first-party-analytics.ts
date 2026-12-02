@@ -1,5 +1,5 @@
 /** No analytics identifier, raw path, referrer, camera, or account data in payload. */
-import {eligiblePublicHtmlSection} from './visitor-analytics-policy';
+import {eligiblePublicHtmlSection} from './visitor-analytics-policy.ts';
 export const OWN_CHOICE='galaxiora-first-party-choice-v1';
 export const OWN_DAY='galaxiora-first-party-day-v1';
 export const OWN_EVENT='galaxiora:first-party-choice';

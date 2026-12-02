@@ -25,6 +25,7 @@ jobs:
       TAROT_AI_ENABLED: 'false'
       NEXT_PUBLIC_SITE_URL: https://galaxiora.example
       NEXT_PUBLIC_GA4_MEASUREMENT_ID: G-TEST123456
+      NEXT_PUBLIC_FIRST_PARTY_MODE: consent
       SITE_NOINDEX: '0'
       WEB_PORT: '3000'
       PORT: '4000'

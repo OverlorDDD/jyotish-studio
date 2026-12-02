@@ -50,6 +50,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
     <Link href={portalPath(locale,'astrology/jyotish')}>{moduleTitle('jyotish')} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/panchanga#cities'}>{locale==='uk'?'Панчанга по містах':'Panchanga by city'}</Link>
     <Link href={'/'+locale+'/nakshatra'}>{locale==='uk'?'27 накшатр':'27 nakshatras'}</Link>
+    <Link href={'/'+locale+'/privacy#analytics-settings'}>{locale==='uk'?'Налаштування аналітики':'Analytics preferences'}</Link>
     <Link href={'/'+locale+'/privacy'}>{locale==='uk'?'Конфіденційність':'Privacy'}</Link>
     <Link href={'/'+locale+'/terms'}>{locale==='uk'?'Умови користування':'Terms of Use'}</Link>
     {publicContact&&<div className="as-footer-contact" aria-label={locale==='uk'?'Контактна інформація':'Contact information'}>
