@@ -243,7 +243,7 @@ const ACT:Record<TodayActivityId,{icon:LucideIcon;t:[string,string];hint:[string
  hair:{icon:Scissors,t:['Стрижка й догляд','Haircut & grooming'],hint:['Стрижка, гоління, манікюр.','Haircut, shaving, manicure.']},
  spirit:{icon:Flame,t:['Духовна практика','Spiritual practice'],hint:['Медитація, молитва, тиша.','Meditation, prayer, quiet.']}};
 const BADGE:Record<ActivityPlan['status'],[string,string]>={good:['Добре','Good'],later:['Пізніше','Later'],
- ok:['Можна','Possible'],okLater:['Пізніше','Later'],no:['Відкласти','Postpone']};
+ ok:['Можна','Possible'],okLater:['Пізніше','Later'],no:['Відкласти','Postpone'],unavailable:['Немає даних','Unavailable']};
 export function ActivityCards({locale,zone,plans,nextPlans,isToday,nextHaircut,spiritWindow}:{
  locale:L;zone:string;plans:ActivityPlan[];nextPlans:ActivityPlan[]|null;isToday:boolean;
  nextHaircut:string|null;spiritWindow:{when:string;from:number;until:number}|null}){
@@ -257,7 +257,10 @@ export function ActivityCards({locale,zone,plans,nextPlans,isToday,nextHaircut,s
    const best=next?bestDaytime(next.windows,zone):null;
    const tomorrow=best?pick(l,'Найкраще вікно: ','Best window: ')+(isToday?pick(l,'завтра ','tomorrow '):pick(l,'наступного дня ','next day '))+range(best[0],best[1],zone):null;
    let line:string,note:string;
-   if(p.id==='hair'){
+   if(p.status==='unavailable'){
+    line=pick(l,'Поки не вдалося підібрати час','Timing is currently unavailable');
+    note=tomorrow??pick(l,'Загальний розклад — у блоці «Години дня».','See Hours of the day for the general schedule.');
+   }else if(p.id==='hair'){
     line=p.status==='good'?pick(l,'Добрий день для стрижки','A good day for a haircut')
      :cap(day)+' '+pick(l,'краще не стригтися','is better skipped');
     note=p.status==='good'?pick(l,a.hint[0],a.hint[1]):nextHaircut?pick(l,'Наступний добрий день: ','Next good day: ')+nextHaircut:pick(l,a.hint[0],a.hint[1]);

@@ -15,7 +15,7 @@ export type HourQuality='best'|'good'|'ok'|'routine'|'avoid';
 export type HourReason='abhijit'|'any'|'gain'|'people'|'char'|'vishti'|'chog'|'rahu'|'yama'|'gulika';
 export type HourPeriod={q:HourQuality;why:HourReason;startMs:number;endMs:number};
 export type TodayActivityId='money'|'work'|'study'|'travel'|'love'|'arts'|'home'|'hair'|'spirit';
-export type ActivityStatus='good'|'later'|'ok'|'okLater'|'no';
+export type ActivityStatus='good'|'later'|'ok'|'okLater'|'no'|'unavailable';
 export type ActivityPlan={id:TodayActivityId;status:ActivityStatus;
  goodFromMs:number|null;goodUntilMs:number|null;okFromMs:number|null;windows:[number,number][]};
 export type DayTier='good'|'normal'|'quiet';
@@ -128,11 +128,15 @@ export function activityPlan(day:OpportunityDay,plan:HourPeriod[],id:TodayActivi
  const samples:{t:number;state:'good'|'ok'|'bad'}[]=[];
  for(const t of [...times].sort((x,y)=>x-y)){
   const period=periodAt(plan,t);if(!period)continue;
+  // A closed hour cannot yield a new-start window even if the event's other rules match.
+  if(period.q==='avoid'||period.q==='routine'){
+   samples.push({t,state:'bad'});
+   continue;
+  }
   const r=evaluateP38(day,new Date(t).toISOString(),activity.p38!);
   const excluded=r.observations.some(o=>o.polarity==='excludes');
-  const blocked=excluded||period.q==='avoid'||period.q==='routine';
   const fits=period.q==='best'||period.why==='any'||ACTIVITY_FIT[id].includes(period.why);
-  samples.push({t,state:blocked?'bad':fits?'good':'ok'});
+  samples.push({t,state:excluded?'bad':fits?'good':'ok'});
  }
  if(!samples.length)return {...empty,status:'no'};
  const windows:[number,number][]=[];
@@ -146,6 +150,15 @@ export function activityPlan(day:OpportunityDay,plan:HourPeriod[],id:TodayActivi
  const status:ActivityStatus=now==='good'?'good':windows.length?'later':now==='ok'?'ok':okAt?'okLater':'no';
  return {id,status,goodFromMs:windows[0]?.[0]??null,goodUntilMs:windows[0]?.[1]??null,
   okFromMs:okAt?.t??null,windows};
+}
+export function dailyActivityPlans(day:OpportunityDay,plan:HourPeriod[],fromMs:number):ActivityPlan[]{
+ return TODAY_ACTIVITIES.map(({id})=>{
+  try{
+   return activityPlan(day,plan,id,fromMs);
+  }catch{
+   return {id,status:'unavailable',goodFromMs:null,goodUntilMs:null,okFromMs:null,windows:[]};
+  }
+ });
 }
 /** Kshaura (haircut) traditions: favourable nakshatras; not Tuesday or Saturday;
  * not Rikta tithis (4, 9, 14 of each half), Purnima or Amavasya. */

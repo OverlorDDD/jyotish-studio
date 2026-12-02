@@ -72,7 +72,7 @@ test('P390 one Tara 5 description appears at most once in visible summary and ad
 });
 test('Panchanga Today keeps a Today reset and the classical five-limb panel, without .ics or preliminary Muhurta',()=>{
  const hub=readFileSync(new URL('../apps/web/app/components/PanchangaHub.tsx',import.meta.url),'utf8');
- for(const marker of ['resetToToday','localeDate(form.timeZone)','onClick={resetToToday}','p31-details','<PanchangaLiveDay','hourPlan(','activityPlan('])
+ for(const marker of ['resetToToday','localeDate(form.timeZone)','onClick={resetToToday}','p31-details','<PanchangaLiveDay','hourPlan(','dailyActivityPlans('])
   assert.ok(hub.includes(marker),marker);
  assert.ok(!hub.includes('PanchangaCleanDay'));
  assert.ok(!hub.includes('PanchangaDailyOpportunities'),'the .ics download block is retired from the public page');
