@@ -101,13 +101,14 @@ const smartTerms:Record<Topic,RegExp>={
  'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness|how to say no|stop comparing|being yourself|personal values|make better decisions|emotional health)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
  astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox|mars rover|planetary science|space telescope|spacecraft|supernova|neutron star|cosmic rays)\b|астроном|телескоп|затемнен|метеорн/i
 };
+export function isAstrologicalYogaTitle(title:string):boolean{return /\b(?:ravi\s+pushya|guru\s+pushya|shukla|shukra|siddha|sarvartha\s+siddhi|amrita\s+siddhi|raj[a]?|gaja\s+kesari|dhan[a]?|vyatipata|vaidhriti)\s+yoga\b/i.test(title);}
 export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null{
  const title=cleanDescription(c.title),desc=cleanDescription(c.description||'').slice(0,600);
  // Ads, course launches and commercial/medical promises are not educational
  // stories. No AI or broad source-only fallback.
  if(/\b(?:discount|coupon|buy now|sale ends|book (?:your|a) (?:(?:tarot|astrology|jyotish) )?(?:reading|consultation)|register now|enroll now|limited.time offer|cures? cancer|guaranteed cure)\b/i.test(title))return null;
  // Named astrological yogas are combinations, not exercise practices.
- const astroYoga=/\b(?:ravi\s+pushya|guru\s+pushya|shukla|shukra|siddha|sarvartha\s+siddhi|amrita\s+siddhi|raj[a]?|gaja\s+kesari|dhan[a]?|vyatipata|vaidhriti)\s+yoga\b/i.test(title);
+ const astroYoga=isAstrologicalYogaTitle(title);
  if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
  const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
