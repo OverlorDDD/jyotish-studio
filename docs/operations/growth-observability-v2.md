@@ -18,3 +18,5 @@ Extend the existing admin dashboard and VisitorAggregate table. No new infrastru
 
 ## Recurrent keyboard release gate
 Native skip-link markup plus fixed parser-time capture delegate (no React hydration dependency or hash mutations). Run early focus/history tests in CI including deferred hydration and JS-disabled fallback. Retain browser failure traces and screenshots as workflow artifacts. Do not bypass a failing check. Recheck complete exact-head CI before deploying.
+
+CI evidence confirmed the original skip-navigation and delayed hydration tests pass with the parser-time delegate. JavaScript-disabled Chromium exposes Next's streamed loading boundary, not the hidden calculator. The loader now gives an explicit no-JS fallback and a keyboard-accessible methodology link; native skip-link behavior is exercised on the rendered methodology page. Dependency installation retries only explicit transport errors, with a maximum of two retries; install success remains mandatory.

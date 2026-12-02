@@ -38,7 +38,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Node dependencies
-        run: npm install --no-audit --no-fund
+        run: |
+          for attempt in 1 2 3; do
+            set +e
+            npm install --no-audit --no-fund 2>&1 | tee /tmp/galaxiora-npm-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ]; then break; fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eqi 'ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENETUNREACH|ECONNREFUSED' /tmp/galaxiora-npm-install.log || grep -Eqi 'ERESOLVE|EINTEGRITY|AssertionError|error TS[0-9]+' /tmp/galaxiora-npm-install.log; then exit "$rc"; fi
+            echo "Transient npm download failure; bounded retry $attempt/2"
+            sleep $((attempt * 5))
+          done
       - name: Generate Prisma Client
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5433/ci
@@ -205,7 +215,7 @@ jobs:
       - name: Focused canonical metadata and keyboard smoke
         run: |
           npx playwright test e2e/a4-portal.spec.mjs e2e/r32-seo.spec.mjs e2e/natal-interactive-chart.spec.mjs \
-            --project=desktop-chromium --grep 'GP1 root is canonical|keyboard has visible skip link|keyboard skip navigation|skip link works before React hydration|native skip link remains usable'
+            --project=desktop-chromium --grep 'GP1 root is canonical|keyboard has visible skip link|keyboard skip navigation|skip link works before React hydration|JavaScript-disabled natal loading boundary'
       # The legacy all-stages E2E command is retained for historical audits,
       # but it asserts P2/P3 and Academy UI intentionally removed in P4.10.
       # Enforce positive current-product coverage instead, on BOTH viewports.
