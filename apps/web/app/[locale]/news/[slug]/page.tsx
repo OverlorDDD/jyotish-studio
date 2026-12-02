@@ -43,7 +43,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   robots:own?{...indexRobots(),'max-image-preview':'large'}:{index:false,follow:true},
   alternates:{canonical:path,languages},
   openGraph:{type:'article',siteName:'Galaxiora',title:h.title||'GalaxiNews',description:h.lead||undefined,url:path,
-   locale:uk?'uk_UA':'en_US',publishedTime:item.publishedAt,section:uk?TOPIC_COPY[item.topic]?.uk:TOPIC_COPY[item.topic]?.en}};
+   locale:uk?'uk_UA':'en_US',publishedTime:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),section:uk?TOPIC_COPY[item.topic]?.uk:TOPIC_COPY[item.topic]?.en}};
 }
 export default async function NewsSlugPage({params}:Props){
  const {locale:raw,slug}=await params;if(!isPortalLocale(raw))notFound();
@@ -63,7 +63,7 @@ export default async function NewsSlugPage({params}:Props){
  const base=publicSiteOrigin(),url=(base||'https://galaxiora.com')+'/'+locale+'/news/'+canonical;
  const jsonLd=own&&base&&publicIndexingEnabled()?JSON.stringify({
   '@context':'https://schema.org','@type':'NewsArticle',headline:h.title,description:h.lead||undefined,
-  datePublished:item.publishedAt,dateModified:item.publishedAt,inLanguage:locale==='uk'?'uk-UA':'en',
+  datePublished:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),dateModified:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),inLanguage:locale==='uk'?'uk-UA':'en',
   mainEntityOfPage:url,image:[(item.rubric&&rubricArt(item.rubric.kind,item.rubric.key)?base+rubricArt(item.rubric.kind,item.rubric.key)!.jpg:url+'/opengraph-image')],
   author:{'@type':'Organization',name:'Galaxiora',url:base},
   publisher:{'@type':'Organization',name:'Galaxiora',logo:{'@type':'ImageObject',url:base+'/galaxiora-favicon.png'}},
