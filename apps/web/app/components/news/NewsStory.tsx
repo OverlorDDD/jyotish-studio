@@ -7,7 +7,7 @@ import NewsArt from './NewsArt';
 import NewsThumb from './NewsThumb';
 import {NewsTabs,SkyStrip,TodayPanel} from './NewsPortal';
 import styles from './News.module.css';
-import {TOPIC_COPY,formatKyiv,isOwn,newsTeaser,newsTitle,relativeAge,sourceLabel,storyPath,topicPath,
+import {TOPIC_COPY,formatKyiv,isOwn,newsTeaser,newsTitle,newsDateLabel,sourceLabel,storyPath,topicPath,
  type NewsItem,type NewsLocale,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,nextEventFor} from '../../../lib/news-sky';
 import {composeRubric,type RubricData} from '../../../lib/news-rubric';
@@ -37,7 +37,7 @@ function Related({items,locale,now}:{items:NewsItem[];locale:NewsLocale;now:numb
  return <section className={styles.panel} aria-labelledby="story-related">
   <h2 id="story-related">{locale==='uk'?'Читайте також':'Read next'}</h2>
   <ul className={styles.mini}>{list.map(i=><li key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link>
-   <span>{sourceLabel(i,locale)+' · '+relativeAge(i.publishedAt,locale,now)}</span></li>)}</ul>
+   <span>{sourceLabel(i,locale)+' · '+newsDateLabel(i,locale,now)}</span></li>)}</ul>
  </section>;
 }
 
@@ -131,7 +131,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
       <p className={styles.method}><Link href={'/'+locale+'/panchanga'}>{locale==='uk'?'Відкрити календар Панчанги':'Open the Panchanga calendar'}</Link></p>
      </>:<>
       <div className={styles.sourceBox}>
-       <span><b>{sourceLabel(item,locale)}</b><br/>{formatKyiv(item.publishedAt,locale,{day:'numeric',month:'long',year:'numeric'})}{item.publishedAccuracy==='observed'?(locale==='uk'?' (дата індексації)':' (date indexed)'):''}</span>
+       <span><b>{sourceLabel(item,locale)}</b><br/>{item.portalPublishedAt?<><time dateTime={item.portalPublishedAt}>{locale==='uk'?'Додано на Galaxiora: ':'Added to Galaxiora: '}{formatKyiv(item.portalPublishedAt,locale,{day:'numeric',month:'long',year:'numeric'})}</time><br/>{locale==='uk'?'Дата першоджерела: ':'Source date: '}</>:null}<time dateTime={item.publishedAt}>{formatKyiv(item.publishedAt,locale,{day:'numeric',month:'long',year:'numeric'})}</time>{item.publishedAccuracy==='observed'?(locale==='uk'?' (дата індексації)':' (date indexed)'):''}</span>
        <span style={{marginLeft:'auto',maxWidth:340}}>{locale==='uk'?'Заголовок і короткий виклад переклала редакція Galaxiora. Повний текст — у першоджерелі.':'Headline and short summary translated by Galaxiora. The full text is at the original source.'}</span>
       </div>
       <div className={styles.summaryRow}>
