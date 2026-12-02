@@ -79,7 +79,10 @@ export const SCD2_CANDIDATE_FEEDS:readonly RssSource[]=[
  {key:'benebell-wen',name:'Benebell Wen',url:'https://benebellwen.com/blog/feed/',hint:'tarot',allowSnippet:false,kind:'brand'},
  {key:'mindworks',name:'Mindworks',url:'https://mindworks.org/feed/',hint:'meditation',allowSnippet:false,kind:'magazine'},
  {key:'yoga-journal-recheck',name:'Yoga Journal',url:'https://www.yogajournal.com/feed/',hint:'yoga',allowSnippet:false,kind:'magazine'},
- {key:'tea-house',name:'Tea House Buddhistdoor',url:'https://teahouse.buddhistdoor.net/feed/',hint:'meditation',allowSnippet:false,kind:'magazine'}
+ {key:'tea-house',name:'Tea House Buddhistdoor',url:'https://teahouse.buddhistdoor.net/feed/',hint:'meditation',allowSnippet:false,kind:'magazine'},
+ {key:'psyche',name:'Psyche',url:'https://psyche.co/feed.atom',hint:'self-development',allowSnippet:false,kind:'magazine'},
+ {key:'positive-provocations',name:'Positive Provocations',url:'https://positiveprovocations.com/feed/',hint:'self-development',allowSnippet:false,kind:'magazine'},
+ {key:'vedicfeed',name:'VedicFeed',url:'https://vedicfeed.com/feed/',hint:'vedic',allowSnippet:false,kind:'magazine'}
 ];
 const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
 const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
