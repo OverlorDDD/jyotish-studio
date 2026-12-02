@@ -69,6 +69,19 @@ const SMART_FEEDS:[string,string,string,Topic,boolean][]=[
  ['yes-vedanta','Yes Vedanta','https://www.yesvedanta.com/feed/','vedic',false],
  ['param-vedanta','Param Vedanta','https://www.paramvedanta.org/blog-feed.xml','vedic',false],
 ];
+// SCD2: publicly verified XML feeds (2026-12-02). Separate operator gate:
+ // Oracle must prove HTTP/XML compatibility before these sources are enabled.
+export const SCD2_CANDIDATE_FEEDS:readonly RssSource[]=[
+ {key:'saptarishis',name:'Saptarishis Astrology',url:'https://saptarishisshop.com/feed/',hint:'jyotish',allowSnippet:false,kind:'brand'},
+ {key:'anthony-louis',name:'Anthony Louis',url:'https://tonylouis.wordpress.com/feed/',hint:'astrology',allowSnippet:false,kind:'magazine'},
+ {key:'astrology-king',name:'Astrology King',url:'https://astrologyking.com/feed/',hint:'astrology',allowSnippet:false,kind:'brand'},
+ {key:'biddy-tarot',name:'Biddy Tarot',url:'https://biddytarot.com/feed/',hint:'tarot',allowSnippet:false,kind:'brand'},
+ {key:'benebell-wen',name:'Benebell Wen',url:'https://benebellwen.com/blog/feed/',hint:'tarot',allowSnippet:false,kind:'brand'},
+ {key:'mindworks',name:'Mindworks',url:'https://mindworks.org/feed/',hint:'meditation',allowSnippet:false,kind:'magazine'},
+ {key:'yoga-journal-recheck',name:'Yoga Journal',url:'https://www.yogajournal.com/feed/',hint:'yoga',allowSnippet:false,kind:'magazine'},
+ {key:'tea-house',name:'Tea House Buddhistdoor',url:'https://teahouse.buddhistdoor.net/feed/',hint:'meditation',allowSnippet:false,kind:'magazine'}
+];
+const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
 const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
 export const smartDiscoveryEnabled=(env=process.env)=>env.NEWS_SMART_DISCOVERY_ENABLED==='1';
 const expansionKeys=new Set([...BALANCED_FEEDS,...SMART_FEEDS].map(x=>x[0]));
@@ -85,9 +98,9 @@ export function archiveFeedUrl(source:RssSource,page:number):string|null{
 export function isBalancedFeed(key:string){return expansionKeys.has(key);}
 export function headlineOnlyNewsSource(url:string,source=''){
  const host=hostOf(url);
- return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]));
+ return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url));
 }
-export const RSS_SOURCES:readonly RssSource[]=[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand'}));
+export const RSS_SOURCES:readonly RssSource[]=[...[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand' as SourceKind})),...SCD2_CANDIDATE_FEEDS];
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
 /** Kind for a stored article. Own Galaxiora items are 'own'; GDELT-indexed
  * outlets (mainstream press) count as 'news'; curated RSS uses KIND. */
@@ -119,7 +132,8 @@ export function disabledNewsSourceKeys(env=process.env):Set<string>{
 const SMART_GDELT_QUERIES=[['self-development','"personal growth" OR "self compassion" OR "healthy boundaries" OR "self awareness"','self-development'],['astronomy','"night sky" OR "meteor shower" OR "lunar eclipse" OR "solar eclipse"','astronomy']] as const;
 export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
- return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
+ const scd2Approved=new Set((env.NEWS_SCD2_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
+ return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }
