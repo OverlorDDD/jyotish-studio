@@ -38,7 +38,7 @@ function Timeline({locale,days,today,values,range,offset=0,future=false}:{locale
   </svg>;
 }
 
-function Projection({locale,days,today,range}:{locale:'uk'|'en';days:number;today:string;range:7|30}){
+export function Projection({locale,days,today,range}:{locale:'uk'|'en';days:number;today:string;range:7|30}){
  const indices=range===7?[0,1,2,3,4,5,6]:[0,5,10,15,20,25],fmt=new Intl.DateTimeFormat(locale==='uk'?'uk-UA':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
  const group=490/indices.length,bar=group*.17;
  return <svg className={styles.graph} viewBox="0 0 560 231" role="img" aria-label={locale==='uk'?'Майбутні значення чотирьох біоритмів':'Upcoming four biorhythm values'}>

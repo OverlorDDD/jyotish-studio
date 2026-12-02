@@ -27,6 +27,7 @@ jobs:
       - run: node tools/gaura-install-models.mjs
       - run: node tools/gaura-verify-models.mjs
       - run: npm run build -w @jyotish/web
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps chromium
       - name: Start isolated preview and verify served model files
         run: |
