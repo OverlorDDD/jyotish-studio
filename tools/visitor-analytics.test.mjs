@@ -111,3 +111,5 @@ test('production release guard: Next.js-generated next-env.d.ts is safely recogn
   assert.notEqual(check(prefix+'const unexpected = true;\n').status,0,'unexpected code change');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('new public server-only categories are counted and accepted without private routes',()=>{for(const [p,s] of [['/uk/aura','aura'],['/en/partners','partners'],['/uk/pedia','learn'],['/en/pedia/glossary','learn'],['/uk/panchanga/kyiv','panchanga'],['/en/nakshatra/ashwini','nakshatra'],['/uk/astrology/divisional-charts','astrology']]){assert.equal(eligiblePublicHtmlSection(p,normal),s);assert.equal(validSection(s),true);}for(const p of ['/uk/personal','/en/horoscope/personal','/uk/admin','/en/aura?private=x'])assert.equal(eligiblePublicHtmlSection(p,normal),null);});

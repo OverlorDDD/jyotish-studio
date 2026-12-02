@@ -11,7 +11,19 @@ export function eligiblePublicHtmlSection(pathname:string,headers:{
  if(headers.purpose?.toLowerCase().includes('prefetch')||headers.routerPrefetch||
   headers.rsc||headers.fetchDest&&headers.fetchDest!=='document')return null;
  if(pathname==='/' )return 'home'; // Root serves a real public HTML page, not a redirect.
- if(pathname.endsWith('/')||pathname.includes('//'))return null;
+ if(pathname.endsWith('/')||pathname.includes('//')||/[?#%]/.test(pathname))return null;
+ // Keep server-only coarse categories separate from consented GA4 paths.
+ const sectionPath=pathname.replace(/^\/(uk|en)\//,'');
+ if(/^\/(uk|en)\//.test(pathname)){
+  if(sectionPath==='horoscope/personal')return null;
+  if(sectionPath==='aura'||sectionPath==='partners')return sectionPath;
+  if(sectionPath==='pedia'||/^pedia\/(?:[a-z0-9-]+|topic\/[a-z0-9-]+)$/.test(sectionPath))return 'learn';
+  if(/^panchanga\/[a-z0-9-]+$/.test(sectionPath))return 'panchanga';
+  if(/^nakshatra(?:\/[a-z0-9-]+)?$/.test(sectionPath))return 'nakshatra';
+  if(/^astrology\/(divisional-charts|moon-sign-vs-sun-sign)$/.test(sectionPath))return 'astrology';
+  if(sectionPath==='about-me')return 'about';
+  if(/^horoscope\/(?:vedic\/)?[a-z-]+\/20\d{2}$/.test(sectionPath))return 'horoscope';
+ }
  const safe=safeGrowthPath(pathname);
  if(!safe)return null;
  const section=safe.split('/').slice(2).join('/');

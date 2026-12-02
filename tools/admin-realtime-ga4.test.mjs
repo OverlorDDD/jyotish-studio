@@ -56,3 +56,6 @@ test('GA4 sessions are explicitly separate from realtime active users',()=>{
  assert.match(panel,/public_html_request/);
  assert.equal((panel.match(/data-testid="ga4-active30"/g)||[]).length,1);
 });
+
+import {parseSearchRows,parseGaMetrics} from '../apps/api/src/admin-growth-performance.ts';
+test('growth reports preserve missing days and validate counts',()=>{const x=parseSearchRows([{keys:['2026-11-30'],clicks:2,impressions:62,ctr:.0323,position:43.6}], '2026-11-24','2026-11-30');assert.equal(x.length,1);assert.equal(x[0].ctr,2/62);assert.throws(()=>parseSearchRows([{keys:['2026-11-30'],clicks:3,impressions:2,position:1}],'2026-11-24','2026-11-30'));assert.deepEqual(parseGaMetrics({metricValues:[{value:'27'},{value:'1'},{value:'42'}]}),{sessions:27,users:1,views:42});assert.throws(()=>parseGaMetrics(undefined));assert.match(read('apps/api/src/admin.ts'),/@Get\('traffic\/growth-performance'\)[\s\S]{0,250}await this\.requireAdmin\(req\)/);});

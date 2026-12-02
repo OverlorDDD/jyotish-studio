@@ -13,7 +13,7 @@ export function validReferralBucket(input:unknown):input is ReferralBucket{
 export function referralMetric(input:ReferralBucket):VisitorMetric{return ('ref_'+input) as VisitorMetric;}
 export const VISITOR_SECTIONS=[
  'home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses',
- 'horoscope','yoga','learn','news','community','methodology','tools'
+ 'horoscope','yoga','learn','news','community','methodology','tools','aura','partners','nakshatra'
 ] as const;
 export function validSection(x:unknown):x is typeof VISITOR_SECTIONS[number]{
  return typeof x==='string'&&(VISITOR_SECTIONS as readonly string[]).includes(x);

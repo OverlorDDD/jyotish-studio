@@ -16,7 +16,7 @@ export type Ga4Traffic={
  message?:string;
 };
 type ServiceKey={type?:string;client_email?:string;private_key?:string};
-let tokenCache:{token:string;until:number}|null=null;
+const tokenCache=new Map<string,{token:string;until:number}>();
 let cached:{data:Ga4Traffic;until:number}|null=null;
 const output=(status:Ga4Traffic['status'],activeUsers30m:number|null,message?:string,sessions7d:number|null=null):Ga4Traffic=>({
  status,activeUsers30m,sessions7d,sessionStatus:status==='not_configured'?'not_configured':sessions7d===null?'unavailable':'ok',
@@ -34,14 +34,15 @@ function config(){
 export function ga4RealtimeConfigStatus(): 'configured'|'not_configured'|'invalid'{
  try{return config()?'configured':'not_configured'}catch{return 'invalid'}
 }
-async function token(keyFile:string):Promise<string>{
- if(tokenCache&&tokenCache.until>Date.now()+120000)return tokenCache.token;
+export async function readGoogleReportingToken(keyFile:string,scope:'https://www.googleapis.com/auth/analytics.readonly'|'https://www.googleapis.com/auth/webmasters.readonly'='https://www.googleapis.com/auth/analytics.readonly'):Promise<string>{
+ const cacheKey=keyFile+'|'+scope,existing=tokenCache.get(cacheKey);
+ if(existing&&existing.until>Date.now()+120000)return existing.token;
  // Never interpolate a user-provided Google Cloud endpoint or external hostname.
  const key=JSON.parse(await readFile(keyFile,'utf8')) as ServiceKey;
  if(key.type!=='service_account'||!key.client_email?.endsWith('.gserviceaccount.com')||
   !key.private_key?.includes('BEGIN PRIVATE KEY'))throw Error('Invalid service account key');
  const now=Math.floor(Date.now()/1000);
- const payload=b64({iss:key.client_email,scope:'https://www.googleapis.com/auth/analytics.readonly',
+ const payload=b64({iss:key.client_email,scope,
   aud:'https://oauth2.googleapis.com/token',iat:now,exp:now+3300});
  const assertion=b64({alg:'RS256',typ:'JWT'})+'.'+payload;
  const signature=sign('RSA-SHA256',Buffer.from(assertion),key.private_key).toString('base64url');
@@ -53,7 +54,7 @@ async function token(keyFile:string):Promise<string>{
  if(!response.ok)throw Error('GA4 OAuth token unavailable');
  const data=await response.json() as {access_token?:string;expires_in?:number};
  if(!data.access_token||typeof data.expires_in!=='number')throw Error('GA4 OAuth token malformed');
- tokenCache={token:data.access_token,until:Date.now()+Math.min(data.expires_in,3300)*1000};
+ tokenCache.set(cacheKey,{token:data.access_token,until:Date.now()+Math.min(data.expires_in,3300)*1000});
  return data.access_token;
 }
 export function parseRealtimeActiveUsers(body:unknown):number{
@@ -76,7 +77,7 @@ export async function readGa4Realtime():Promise<Ga4Traffic>{
  if(!cfg)return output('not_configured',null,'connect_ga4_data_api');
  if(cached&&cached.until>Date.now())return cached.data;
  try{
-  const bearer=await token(cfg.keyFile);
+  const bearer=await readGoogleReportingToken(cfg.keyFile);
   const response=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+cfg.propertyId+':runRealtimeReport',{
    method:'POST',signal:AbortSignal.timeout(9000),
    headers:{Authorization:'Bearer '+bearer,'Content-Type':'application/json'},

@@ -5,6 +5,7 @@ import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {effectiveSubscription} from './account-policy.ts';
+import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
 import {VISITOR_METRICS} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
@@ -110,6 +111,13 @@ export class AdminController {
   await this.requireAdmin(req);
   return readGa4Realtime();
  }
+ @Get('traffic/growth-performance') @Header('Cache-Control','private,no-store')
+ async growthPerformance(@Req()req:IncomingMessage,@Query('days')rawDays?:string){
+  await this.requireAdmin(req);
+  const days=rawDays===undefined?7:Number(rawDays);
+  if(days!==7&&days!==30)throw new BadRequestException('days must be 7 or 30');
+  return readGrowthPerformance(days);
+ }
  @Get('traffic/visitor-analytics') @Header('Cache-Control','private,no-store')
  async visitorAnalytics(@Req()req:IncomingMessage,@Query('days')rawDays?:string){
   await this.requireAdmin(req);
@@ -118,7 +126,7 @@ export class AdminController {
   const today=new Date();today.setUTCHours(0,0,0,0);
   const since=new Date(today);since.setUTCDate(today.getUTCDate()-(days-1));
   const rows=await this.prisma.visitorAggregate.findMany({
-   where:{day:{gte:since}},select:{day:true,section:true,metric:true,count:true}
+   where:{day:{gte:since,lte:today}},select:{day:true,section:true,metric:true,count:true}
   });
   const totals=Object.fromEntries(VISITOR_METRICS.map(m=>[m,0])) as Record<string,number>;
   const sources=Object.fromEntries(
@@ -216,3 +224,5 @@ Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'e
 Reflect.defineMetadata('design:paramtypes',[String,Object],AdminController.prototype,'reviewExpertRequest');
 
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'visitorAnalytics');
+
+Reflect.defineMetadata('design:paramtypes',[Object,String],AdminController.prototype,'growthPerformance');
