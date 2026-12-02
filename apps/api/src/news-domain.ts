@@ -56,6 +56,12 @@ export function cleanDescription(input:string):string{
   }).replace(/&#(\d+);/g,(_,v)=>{const n=Number(v);return n>31&&n<1114112?String.fromCodePoint(n):'';})
   .replace(/\s+/g,' ').trim();
 }
+/** Strip RSS syndication footer without fabricating or rewriting source facts. */
+export function cleanPublisherExcerpt(input:string):string{
+ const text=cleanDescription(input);
+ const footer=text.search(/(?:^|\s)The post\s+.{1,300}?\s+(?:first appeared|appeared first)\s+on\b/iu);
+ return (footer<0?text:text.slice(0,footer)).trim();
+}
 /** The Galaxiora editorial newsdesk does not aggregate polemics or hostile debunking.
  * Flag clear critique headlines; ambiguous opinion pieces need human review.
  * Do not automatically exclude neutral reporting just because it mentions skepticism. */
@@ -231,7 +237,7 @@ export function publisherThumbUrl(raw:string|null|undefined):string|null{
 }
 /** No boilerplate, guessed article detail or fake one-paragraph summaries. */
 export function articlePreview(c:Candidate,topic:Topic){
- const desc=cleanDescription(c.description||'');
+ const desc=cleanPublisherExcerpt(c.description||'');
  if(c.allowSnippet&&desc.length>=45){
   const excerpt=desc.slice(0,285).replace(/\s+\S*$/,'').trim();
   return {summary:excerpt,summaryKind:'source_excerpt' as const};
@@ -303,7 +309,7 @@ export function parseXml(xml:string,source:string):Candidate[]{
   const publishedAt=new Date(when);
   if(!title||!url||!when||!Number.isFinite(publishedAt.getTime()))return [];
   // Parse only metadata, not content:encoded or full HTML bodies.
-  const description=cleanDescription(field(node,'description')||field(node,'summary')).slice(0,1100);
+  const description=cleanPublisherExcerpt(field(node,'description')||field(node,'summary')).slice(0,1100);
   const mediaTags=[...node.matchAll(/<(?:media:thumbnail|media:content|enclosure)\b[^>]*>/gi)];
   const attr=(tag:string,name:string)=>tag.match(new RegExp('\\b'+name+'=["\\x27]([^"\\x27]+)["\\x27]','i'))?.[1]||'';
   const found=mediaTags.find(t=>{
