@@ -270,7 +270,7 @@ export function classify(c:Candidate){
  // Astronomy is opt-in topic: no escalation to astrology, unless explicitly in text.
  const tagContent=title+' '+cleanDescription(c.description||'').slice(0,600);
  const detailTags=EXTRA_INTEREST_TAGS.filter(tag=>interestTerms[tag].test(tagContent));
- const tags=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
+ const tags:string[]=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
  if(c.smartDiscovery&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
