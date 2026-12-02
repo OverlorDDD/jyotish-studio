@@ -3,7 +3,8 @@
  */
 import type {PrismaService} from './prisma.ts';
 import {randomUUID} from 'node:crypto';
-import {cleanDescription,TOPICS} from './news-domain.ts';
+import {cleanDescription,TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate} from './news-domain.ts';
+import {smartDiscoveryEnabled} from './news-sources.ts';
 import {editorialSourceFacts,hasEditorialEvidence} from './news-editorial-coverage.ts';
 import {checkNewsTranslator,newsScopeApproved,newsTranslationScope,selectedNewsTranslationProvider,translateNewsText,translateLocalizedHeadline,type TranslationFetch} from './news-translation.ts';
 import {reserveAzureNewsCharacters,NewsTranslationBudgetExceeded,NewsTranslationPaceExceeded} from './news-translation-budget.ts';
@@ -192,16 +193,17 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
      {OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''},{summaryUk:null},{summaryUk:''},{summaryEn:null},{summaryEn:''}]}
    ]};
  const select={id:true,title:true,titleUk:true,titleEn:true,feedDescription:true,summary:true,summaryUk:true,summaryEn:true,summaryKind:true,
-   language:true,editorialAttempts:true,topic:true,publishedAt:true} as const;
+   language:true,editorialAttempts:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,tags:true,source:true,url:true} as const;
  const localLegacy=scope==='full'&&selectedNewsTranslationProvider()!=='azure';
  const needsWork=(x:Draft)=>scope==='headlines'?headlineNeedsWork(x):
   localLegacy?(!x.titleUk?.trim()||(!x.summaryUk?.trim()&&hasEditorialEvidence(x))):
   (headlineNeedsWork(x)||teaserNeedsWork(x));
  // Explicit opt-in for the balanced Azure rollout. No change to other providers.
- const balanced=process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1'&&selectedNewsTranslationProvider()==='azure';
+ const scd=smartDiscoveryEnabled();
+ const balanced=(scd||process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1')&&selectedNewsTranslationProvider()==='azure';
  const candidates=balanced?[]:await prisma.newsArticle.findMany({
   where,orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,select});
- type QueueRow=Draft&{topic:string;editorialAttempts:number;publishedAt:Date};
+ type QueueRow=Draft&{topic:string;editorialAttempts:number;publishedAt:Date;publishedAccuracy?:string;discoveredAt?:Date;tags?:string[];source?:string;url?:string};
  let rows:QueueRow[]=balanced?await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>{
   return prisma.newsArticle.findMany({
    where:{...where,topic},select,orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,
@@ -209,6 +211,24 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   });
  },row=>needsWork(row)&&(!row.publishedAt||now.getTime()-row.publishedAt.getTime()<=7*86400000||
   !/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|rashifal)\b|гороскоп на сьогодні|гороскоп на завтра|आज का राशिफल|कल का राशिफल/iu.test(row.title))):candidates.filter(needsWork).slice(0,limit);
+ if(scd&&balanced){
+  const since=new Date(now.getTime()-24*3600000),seen=new Set<string>();
+  const eligible=(row:QueueRow)=>needsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
+   url:row.url||'',source:row.source||'',language:row.language
+  },now.getTime()));
+  const first=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+   where:{AND:[where,{topic,publishedAt:{gte:since,lte:now},publishedAccuracy:'published'}]},select,
+   orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
+  }),row=>row.publishedAt>=since&&row.publishedAt<=now&&row.publishedAccuracy==='published'&&eligible(row));
+  first.forEach(row=>seen.add(row.id));
+  const second=first.length===limit?[]:await balancedNewsQueue<QueueRow>(limit-first.length,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+   where:{AND:[where,{topic,tags:{has:SCD_EVERGREEN_TAG}}]},select,
+   orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
+  }),row=>Boolean(row.tags?.includes(SCD_EVERGREEN_TAG))&&!seen.has(row.id)&&eligible(row));
+  second.forEach(row=>seen.add(row.id));
+  rows=[...first,...second,...rows.filter(row=>!seen.has(row.id)&&eligible(row))].slice(0,limit);
+ }
  if(!rows.length)return {processed:0,
   reason:scope==='headlines'?'queue_empty_headlines':'queue_empty_no_grounded_work',
   noEvidenceSkipped:scope==='full'?candidates.filter(x=>!x.summaryUk?.trim()&&!hasEditorialEvidence(x)).length:0};
