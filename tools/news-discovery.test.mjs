@@ -143,3 +143,13 @@ test('SCD2 rejects stale predictions; accepts educational archive without changi
  assert.equal(publisherThumbUrl('https://example.org/images/default-og.jpg'),null);
  assert.equal(cleanPublisherExcerpt('A factual source description. The post A factual headline first appeared on EarthSky.'),'A factual source description.');
 });
+
+test('SCD2 candidate sources require both smart discovery and explicit operator approval',async()=>{
+ const {SCD2_CANDIDATE_FEEDS,selectedNewsSources}=await import('../apps/api/src/news-sources.ts');
+ const keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
+ assert.ok(keys.size>=8);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1'}).rss.some(x=>keys.has(x.key)),false);
+ assert.ok(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'));
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'0',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis',NEWS_SOURCE_DISABLED_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
+});
