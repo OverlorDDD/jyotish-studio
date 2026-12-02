@@ -18,8 +18,8 @@ export default function NewsLive({locale,topic,newestAt}:{locale:'uk'|'en';topic
     if(topic)q.set('topic',topic);
     const r=await fetch('/api/v1/news/feed?'+q.toString(),{cache:'no-store'});
     if(!r.ok)return;
-    const data=await r.json() as {items?:{publishedAt:string}[]};
-    const n=(data.items||[]).filter(i=>Date.parse(i.publishedAt)>since).length;
+    const data=await r.json() as {items?:{publishedAt:string;portalPublishedAt?:string|null}[]};
+    const n=(data.items||[]).filter(i=>Date.parse(i.portalPublishedAt||i.publishedAt)>since).length;
     if(!stop)setFresh(n);
    }catch{/* offline: try again next time */}
   };
