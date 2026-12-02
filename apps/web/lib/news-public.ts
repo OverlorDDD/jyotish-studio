@@ -99,7 +99,9 @@ export function newsTeaser(item:NewsItem,locale:NewsLocale){
  if(locale==='uk'&&!CYR.test(c))return null;
  if(locale==='en'&&(!LAT.test(c)||CYR.test(c)))return null;
  if(/Це орієнтир за назвою|Публікація джерела|Матеріал джерела|Орієнтир за заголовком|Read the original article|This publication by|This article from|^Час події за Swiss|^Swiss Ephemeris (event time|calculates)/i.test(c))return null;
- return c.trim();
+ const footer=c.search(/(?:^|\s)(?:The post\s+.{1,300}?\s+(?:first appeared|appeared first)\s+on|Публікація\s+.{1,300}?\s+вперше\s+з[’'ʼ]явил[ао]ся\s+на)\b/iu);
+ const clean=(footer<0?c:c.slice(0,footer)).trim();
+ return clean.length>=12?clean:null;
 }
 export const isOwn=(item:NewsItem)=>item.sourceKind==='own'||/^Galaxiora\b/.test(item.source);
 export function sourceLabel(item:NewsItem,locale:NewsLocale){
