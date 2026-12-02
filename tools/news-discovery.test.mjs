@@ -153,3 +153,15 @@ test('SCD2 candidate sources require both smart discovery and explicit operator 
  assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'0',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
  assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis',NEWS_SOURCE_DISABLED_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
 });
+
+test('SCD2 weekly forecast uses original publication and explicit end date, never today as source date',()=>{
+ const now=Date.parse('2026-12-02T13:00:00Z');
+ const base={title:'Aquarius Weekly Horoscope | November 29th – December 6th',url:'https://example.org/forecast',source:'Fixture',language:'en',publishedAt:new Date('2026-11-29T02:53:48Z'),publishedAccuracy:'published',hint:'astrology',curatedSource:true};
+ assert.equal(scdEligibleDate(base,now),true);
+ assert.equal(scdEligibleDate({...base,archiveOnly:true},now),false);
+ assert.equal(scdEligibleDate(base,Date.parse('2026-12-07T13:00:00Z')),false);
+ assert.equal(scdEligibleDate({...base,publishedAt:new Date('2025-11-29T02:53:48Z')},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Numerology Weekly Horoscope 29 November-5 December 2026: Predictions For All Numbers'},now),true);
+ assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6'},now),true);
+ assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6',publishedAccuracy:'observed'},now),false);
+});
