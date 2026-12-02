@@ -56,7 +56,9 @@ test('A4 accessible navigation, locale and non-indexable private screens remain 
  assert.ok(shell.includes('as-skip-link'));
  const skip=read('apps/web/app/components/SkipToContent.tsx');
  assert.ok(skip.includes('href="#main-content"'));
- assert.ok(skip.includes('main.focus('));
+ assert.ok(read('apps/web/lib/skip-to-content.ts').includes('main.focus('));
+ assert.ok(read('apps/web/app/layout.tsx').includes('SKIP_TO_CONTENT_SCRIPT'));
+ assert.ok(read('apps/web/lib/skip-to-content.ts').includes("document.addEventListener('keydown',activate,true)"));
  assert.ok(shell.includes('<SkipToContent className="as-skip-link">'));
  assert.ok(shell.includes('id="main-content"'));
  for(const p of ['account','admin'])

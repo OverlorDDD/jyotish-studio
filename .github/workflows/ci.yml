@@ -204,8 +204,8 @@ jobs:
       # This keeps crawler-tag and focus defects actionable without a long retry.
       - name: Focused canonical metadata and keyboard smoke
         run: |
-          npx playwright test e2e/a4-portal.spec.mjs e2e/r32-seo.spec.mjs \
-            --project=desktop-chromium --grep 'GP1 root is canonical|keyboard has visible skip link'
+          npx playwright test e2e/a4-portal.spec.mjs e2e/r32-seo.spec.mjs e2e/natal-interactive-chart.spec.mjs \
+            --project=desktop-chromium --grep 'GP1 root is canonical|keyboard has visible skip link|keyboard skip navigation|skip link works before React hydration|native skip link remains usable'
       # The legacy all-stages E2E command is retained for historical audits,
       # but it asserts P2/P3 and Academy UI intentionally removed in P4.10.
       # Enforce positive current-product coverage instead, on BOTH viewports.
@@ -263,3 +263,14 @@ jobs:
             e2e/tarot-hub.spec.mjs \
             e2e/visitor-analytics.spec.mjs \
             --config=playwright.config.mjs --project=mobile-chromium
+
+      - name: Preserve browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-browser-failure-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
