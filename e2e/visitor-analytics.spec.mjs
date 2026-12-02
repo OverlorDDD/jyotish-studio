@@ -86,7 +86,7 @@ test('Rejection emits no real tracking and cannot be bypassed by tool event',asy
 });
 
 test('First-party browser aggregates are independent of Google and honor explicit choices',async({page})=>{
- await page.addInitScript(()=>{localStorage.setItem('galaxiora-first-party-choice-v1','accepted');localStorage.setItem('galaxiora-analytics-choice-v1','rejected');});
+ await page.addInitScript(()=>{if(!localStorage.getItem('galaxiora-first-party-choice-v1'))localStorage.setItem('galaxiora-first-party-choice-v1','accepted');localStorage.setItem('galaxiora-analytics-choice-v1','rejected');});
  const events=[],google=[];page.on('request',r=>{if(/googletagmanager\.com|google-analytics\.com/.test(r.url()))google.push(r.url());});
  await page.route('**/api/analytics/event',async route=>{events.push(route.request().postDataJSON());await route.continue();});
  const before=await total('browser_view');
