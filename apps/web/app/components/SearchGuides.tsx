@@ -44,11 +44,11 @@ const panchanga:Record<PortalLocale,Copy>={
  uk:{
   eyebrow:'GALAXIORA · ПАНЧАНГА',
   heading:'Панчанга: як читати ведичний календар для свого міста',
-  intro:'Панчанга описує ритм традиційного ведичного дня через п’ять анг — тітхі, накшатру, вару, нітя-йогу й карану. Вибери дату та місто в калькуляторі вище: час сходу Сонця й переходів залежить від місцевості.',
+  intro:'Панчанга описує ритм традиційного ведичного дня через п’ять анг — тітхі, накшатру, вару, нітья-йогу й карану. Вибери дату та місто. Початок ведичного дня визначає місцевий схід Сонця, а час переходів показано за обраним часовим поясом.',
   sections:[
    {heading:'Тітхі — місячна доба',body:'Тітхі визначається зміною кутової відстані між Місяцем і Сонцем на кожні 12°. Вона не дорівнює 24 календарним годинам: початок і закінчення можуть припадати на будь-який момент місцевої доби. Шукла-пакша відповідає зростанню Місяця, Крішна-пакша — спаданню.'},
    {heading:'Накшатра — ділянка місячного шляху',body:'Традиційний зодіак ділять на 27 накшатр по 13°20′. Положення Місяця серед них підказує, яка накшатра діє на обраний момент. Значення її образу та управителя застосовують у традиційному тлумаченні; точний момент переходу обчислюється окремо.'},
-   {heading:'Вара, йога й карана',body:'Вара — день тижня, що в Панчанзі пов’язаний із місцевим сходом Сонця. Нітя-йогу визначають за сумою сидеричних довгот Сонця і Місяця у відрізках 13°20′. Карана — половина тітхі, тобто кожен приріст кутової різниці на 6°. Ці елементи описують різні сторони одного дня.'},
+   {heading:'Вара, нітья-йога й карана',body:'Вара — день тижня, що в Панчанзі пов’язаний із місцевим сходом Сонця. Нітья-йогу визначають за сумою сидеричних довгот Сонця і Місяця у відрізках 13°20′. Карана — половина тітхі, тобто кожен приріст кутової різниці на 6°. Ці елементи описують різні сторони одного дня.'},
    {heading:'Чому важливі місто й часовий пояс?',body:'Один і той самий перехід має єдиний астрономічний момент, але відображається як різний місцевий час. Схід Сонця в Києві, Лондоні й Делі також відбувається в різний час, тому календарний запис дня змінюється залежно від обраних координат. Обирай місцевість, де плануєш подію чи практику.'}
   ],
   related:'Дослідити гороскопи',
@@ -60,7 +60,7 @@ const panchanga:Record<PortalLocale,Copy>={
  en:{
   eyebrow:'GALAXIORA · PANCHANGA',
   heading:'How to read Panchanga for your city',
-  intro:'Panchanga describes a traditional Vedic day through five limbs: Tithi, Nakshatra, Vara, Nitya Yoga and Karana. Choose a date and city in the calculator above. Sunrise and transition times depend on location.',
+  intro:'Panchanga describes a traditional Vedic day through five limbs: Tithi, Nakshatra, Vara, Nitya Yoga and Karana. Choose a date and city in the calculator above. Local sunrise sets the start of the Vedic day. Transition times are shown in the selected time zone.',
   sections:[
    {heading:'Tithi — the lunar day',body:'A Tithi covers each 12° change in the angular separation of the Moon and Sun. It is not a fixed 24-hour civil day: its start and end can occur at any local time. Shukla Paksha is the waxing half of the lunar cycle; Krishna Paksha is the waning half.'},
    {heading:'Nakshatra — a division of the lunar path',body:'The traditional zodiac is divided into 27 Nakshatras of 13°20′ each. The Moon’s sidereal position determines the Nakshatra for a given instant. Its symbolism and planetary ruler belong to traditional interpretation; the actual boundary time is calculated separately.'},

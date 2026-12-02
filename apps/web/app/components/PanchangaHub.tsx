@@ -10,6 +10,7 @@ import {dailyActivityPlans,dayObservances,dayTier,haircutFriendly,hourPlan,isNew
  type ActivityPlan,type DayTier,type HourPeriod,type SunriseAngas} from '../../lib/panchanga-today';
 import CitySearch from './CitySearch';
 import PanchangaLiveDay from './PanchangaLiveDay';
+import PanchangaInfoTip from './PanchangaInfoTip';
 import GlossaryText from './GlossaryText';
 import {ActivityCards,addDays,clock,dayLabel,HoursOfDay,MonthCalendar,observanceShort,Upcoming,Verdict,
  type MonthCell,type UpcomingDay} from './PanchangaTodayParts';
@@ -242,7 +243,12 @@ export default function PanchangaHub({locale}:{locale:PortalLocale}){
  return <section data-testid="panchanga-hub" className={styles.page}>
   <header className={styles.head}>
    <div>
-    <span className={styles.eyebrow}>{uk?'ВЕДИЧНИЙ КАЛЕНДАР ДНЯ':'VEDIC CALENDAR OF THE DAY'}</span>
+    <div className={styles.guidanceLabel}>
+     <span className={styles.eyebrow}>{uk?'ЩОДЕННІ ПОРАДИ ЗА ПРАВИЛАМИ МУХУРТИ':'DAILY GUIDANCE FROM MUHURTA RULES'}</span>
+     <PanchangaInfoTip locale={locale} label={uk?'Як обрано ці години?':'How are these hours chosen?'} text={uk
+      ?'Мухурта — традиційний вибір часу для певної справи. За місцевим сходом і заходом Сонця визначаємо періоди Чогхадії й звіряємо їх із календарними даними Панчанги. Наприклад, під час карани Вішті радимо завершувати розпочате. Порада спільна для всіх в обраному місті.'
+      :'Muhurta is the traditional practice of choosing a time for an activity. We use local sunrise and sunset to find the Choghadiya periods and check them against the Panchanga calendar. During Vishti Karana, for example, we suggest finishing work already under way. Everyone in the selected city sees the same guidance.'}/>
+    </div>
     <h1>{uk?'Панчанга на сьогодні':'Panchang today'}</h1>
    </div>
    <Link className={styles.eclipseShortcut} href={'/'+locale+'/eclipses/2027'}>
@@ -291,12 +297,12 @@ export default function PanchangaHub({locale}:{locale:PortalLocale}){
    <Upcoming locale={locale} from={requested.date} today={today} days={upcoming?.days??null}/>
   </div>}
   {day&&<details className={styles.details} data-testid="p31-details">
-   <summary>{uk?'Повна Панчанга дня: пʼять показників, точні переходи, Раху-кала':'Full Panchanga: five limbs, exact transitions, Rahu Kalam'}</summary>
+   <summary>{uk?'Класична Панчанга · п’ять складників і час переходів':'Classical Panchanga · five limbs and transition times'}</summary>
    <div className={styles.detailsBody}>
     <h2>{uk?'Класична Панчанга':'Classical Panchanga'}</h2>
     <PanchangaLiveDay day={day} locale={locale}/>
     <section className={styles.kalas}>
-     <h3>{uk?'Денні періоди':'Daytime periods'}</h3>
+     <h3>{uk?'Додаткові періоди дня':'Additional daytime periods'}</h3>
      {(['rahuKalam','yamaganda','gulikaKalam'] as const).map(key=><p key={key}>
       <strong><GlossaryText locale={locale} text={uk?{rahuKalam:'Раху-калам',yamaganda:'Ямаганда',gulikaKalam:'Гуліка-калам'}[key]
        :{rahuKalam:'Rahu Kalam',yamaganda:'Yamaganda',gulikaKalam:'Gulika Kalam'}[key]}/></strong>

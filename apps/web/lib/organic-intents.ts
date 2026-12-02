@@ -30,10 +30,10 @@ export const ORGANIC_INTENTS:readonly OrganicIntent[]=[
   id:'panchanga',toolPath:'panchanga',
   keywords:['panchang','panchanga','tithi','nakshatra','rahu kalam','sunrise','vedic calendar','панчанга','тітхі','накшатра','раху-калам','місячний календар'],
   heading:{en:'Find today’s Panchanga for your city — and read its timing',uk:'Дізнайся Панчангу для свого міста та зрозумій час подій'},
-  intro:{en:'Panchanga is the Vedic calendar of the day. It reads the day through the lunar cycle and the Moon’s position and, by traditional rules, shows when to begin new things and when to keep to routine. Sunrise and every transition depend on the place, so we calculate them for your city.',uk:'Панчанга — ведичний календар дня. Він описує день за місячним циклом і положенням Місяця та за давніми правилами підказує, коли краще починати нове, а коли зайнятися звичними справами. Час сходу Сонця й усі переходи залежать від міста, тому ми рахуємо їх для вашого.'},
+  intro:{en:'Tithi follows the lunar cycle. Local sunrise marks the start of the Vedic day. The timing guidance draws on Panchanga and traditional Muhurta rules.',uk:'Тітхі відображає місячний цикл. Місцевий схід Сонця визначає початок ведичного дня. Поради щодо часу спираються на Панчангу та традиційні правила мухурти.'},
   steps:[
    {en:'Choose your city, or take it from your birth chart.',uk:'Оберіть місто або візьміть його з натальної карти.'},
-   {en:'Read the verdict and the hours of the day: green is a good time, rose means do not start anything important.',uk:'Подивіться вердикт і години дня: зелене — добрий час, рожеве — не починайте важливого.'},
+   {en:'Choose an activity and compare its suggested hours with your plans. The colours show when tradition favours starting something new or continuing what you have already begun.',uk:'Оберіть справу й звірте її рекомендовані години зі своїми планами. Кольори позначають, коли за традицією краще починати нове або продовжувати розпочате.'},
    {en:'Plan ahead with the month calendar and the upcoming festivals.',uk:'Плануйте наперед за календарем місяця й найближчими святами.'}
   ],
   guides:[

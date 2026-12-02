@@ -25,7 +25,7 @@ test('GalaxiPedia: static lessons + guides, category filters, text search and no
  await expect(page.locator('[data-lesson]')).toHaveCount(0);
  await page.getByRole('searchbox',{name:'Search GalaxiPedia'}).fill('');
  await page.getByRole('button',{name:'Panchanga & Vedic Calendar'}).click();
- await expect(page.getByRole('heading',{name:'The Five Parts of Panchanga: Tithi, Vara, Nakshatra, Yoga and Karana'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'The Five Parts of Panchanga: Tithi, Vara, Nakshatra, Nitya Yoga and Karana'})).toBeVisible();
  await page.getByRole('button',{name:'All topics'}).click();
  await expect(page.locator('[data-lesson]')).toHaveCount(8);
 });

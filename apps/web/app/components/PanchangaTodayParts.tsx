@@ -85,6 +85,8 @@ export function Verdict({locale,zone,plan,nextPlan,now,tier,elongation,sunriseMs
  sunriseMs:number;sunsetMs:number;tithi:number;tithiEndMs:number|null;lunarMonth:string|null}){
  const l=locale,live=now!==null&&now>=plan[0].startMs&&now<plan.at(-1)!.endMs;
  const cur=live?periodAt(plan,now!):null;
+ const today=bestWindow(plan,now??plan[0].startMs);
+ const tomorrow=nextPlan?bestWindow(nextPlan,nextPlan[0].startMs):null;
  let head:string,body:string;
  if(cur&&isNewStartFriendly(cur.q)){
   const run=friendlyRun(plan,now!)!;
@@ -99,26 +101,23 @@ export function Verdict({locale,zone,plan,nextPlan,now,tier,elongation,sunriseMs
  }else if(cur&&cur.q==='avoid'){
   head=pick(l,'До '+clock(cur.endMs,zone)+' важливого не починайте','Hold important starts until '+clock(cur.endMs,zone));
   body=pick(l,WHY[cur.why][0],WHY[cur.why][1]);
- }else if(live){
-  const next=bestWindow(plan,now!);
-  head=next?pick(l,'Добрий час для нового: ','Good time for new things: ')+range(next.startMs,next.endMs,zone)
-   :pick(l,'До кінця дня — час для звичних справ','Routine tasks for the rest of the day');
-  body=cur?pick(l,WHY[cur.why][0],WHY[cur.why][1]):'';
+ }else if(cur){
+  head=cur.q==='routine'?pick(l,'Зараз — час для звичних справ','Now is a good time for routine tasks')
+   :pick(l,'Зараз — звичайний час','An ordinary period right now');
+  body=pick(l,WHY[cur.why][0],WHY[cur.why][1]);
+ }else if(now!==null&&now>=plan.at(-1)!.endMs){
+  head=pick(l,'Сьогоднішній розклад завершився','Today’s schedule has ended');
+  body='';
  }else{
-  const best=bestWindow(plan,plan[0].startMs);
-  head=best?pick(l,'Найкращий час дня: ','Best time of the day: ')+range(best.startMs,best.endMs,zone)
+  head=today?pick(l,'Є сприятливий час для починань','A favourable time for new starts')
    :pick(l,'День для звичних справ','A day for routine tasks');
-  body=best?pick(l,WHY[best.why][0],WHY[best.why][1]):pick(l,'Важливі починання краще перенести на інший день.',
+  body=today?pick(l,WHY[today.why][0],WHY[today.why][1]):pick(l,'Важливі починання краще перенести на інший день.',
    'Important beginnings are better moved to another day.');
  }
- if(live&&cur&&!isNewStartFriendly(cur.q)){
-  const later=bestWindow(plan,cur.endMs);
-  body+=' '+(later?pick(l,'Добрий час для нового сьогодні: ','A good window for new things today: ')+range(later.startMs,later.endMs,zone)+'.'
-   :pick(l,'Особливо сприятливих годин сьогодні більше немає.','No especially favourable hours remain today.'));
+ if(cur&&!isNewStartFriendly(cur.q)&&!today){
+  body+=' '+pick(l,'Особливо сприятливих годин сьогодні більше немає.','No especially favourable hours remain today.');
  }
- const from=live?now!:plan[0].startMs;
- const today=bestWindow(plan,from),tomorrow=nextPlan?bestWindow(nextPlan,nextPlan[0].startMs):null;
- const box=today?{w:today,when:live?pick(l,'сьогодні','today'):''}:tomorrow?{w:tomorrow,when:now!==null?pick(l,'завтра','tomorrow'):pick(l,'наступного дня','next day')}:null;
+ const box=today?{w:today,when:now!==null?pick(l,'сьогодні','today'):''}:tomorrow?{w:tomorrow,when:now!==null?pick(l,'завтра','tomorrow'):pick(l,'наступного дня','next day')}:null;
  const moon=moonLight(elongation),lenMin=Math.round((sunsetMs-sunriseMs)/60000);
  return <section className={styles.verdict} aria-labelledby="pt-verdict">
   <div className={styles.moonCol}>
@@ -130,7 +129,7 @@ export function Verdict({locale,zone,plan,nextPlan,now,tier,elongation,sunriseMs
    {tier&&<span className={styles.tier} data-tier={tier}>{pick(l,TIER[tier][0],TIER[tier][1])}</span>}
    <h2 id="pt-verdict">{head}</h2>
    {body&&<p>{body}</p>}
-   {box&&<p className={styles.bestBox}>{pick(l,'Найкраще вікно для важливих справ','Best window for important things')}:{' '}
+   {box&&<p className={styles.bestBox}>{pick(l,'Сприятливий час для починань','Favourable time for new starts')}:{' '}
     <b>{box.when?box.when+' ':''}{range(box.w.startMs,box.w.endMs,zone)}</b>
     {PURPOSE[box.w.why]&&<> ({pick(l,PURPOSE[box.w.why]![0],PURPOSE[box.w.why]![1])})</>}</p>}
    <ul className={styles.facts}>
@@ -251,7 +250,7 @@ export function ActivityCards({locale,zone,plans,nextPlans,isToday,nextHaircut,s
  return <section className={styles.card} aria-labelledby="pt-acts" data-testid="panchanga-activities">
   <div className={styles.secHead}><h2 id="pt-acts">{isToday?pick(l,'Що добре робити сьогодні','What is good to do today')
    :pick(l,'Що добре робити цього дня','What is good to do this day')}</h2>
-   <span>{pick(l,'оцінки для вашого міста','for your city')}</span></div>
+   <span>{pick(l,'Для всіх в обраному місті','For everyone in the selected city')}</span></div>
   <div className={styles.acts}>{plans.map(p=>{
    const a=ACT[p.id],next=nextPlans?.find(x=>x.id===p.id);
    const best=next?bestDaytime(next.windows,zone):null;
@@ -268,7 +267,7 @@ export function ActivityCards({locale,zone,plans,nextPlans,isToday,nextHaircut,s
     line=cap(day)+' — '+pick(l,'добре','good');
     note=spiritWindow?pick(l,'Особливо сприятливо: ','Especially favourable: ')+spiritWindow.when+' '+range(spiritWindow.from,spiritWindow.until,zone):pick(l,a.hint[0],a.hint[1]);
    }else if(p.status==='good'){
-    line=pick(l,'Зараз, до ','Now, until ')+clock(p.goodUntilMs!,zone);
+    line=isToday?pick(l,'Зараз, до ','Now, until ')+clock(p.goodUntilMs!,zone):range(p.goodFromMs!,p.goodUntilMs!,zone);
     note=p.windows[1]?pick(l,'Ще: ','Also: ')+range(p.windows[1][0],p.windows[1][1],zone):pick(l,a.hint[0],a.hint[1]);
    }else if(p.status==='later'){
     line=pick(l,'Найкраще: ','Best: ')+range(p.windows[0][0],p.windows[0][1],zone);
