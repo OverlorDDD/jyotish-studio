@@ -11,7 +11,7 @@ export default function LoadingJyotish(){
   <noscript>
    <style>{'.as-jyotish-loading .as-loading-emblem,.as-jyotish-loading .as-jyotish-loading-title,.as-jyotish-loading .as-loading-skeleton{display:none!important}'}</style>
    <section data-testid="natal-no-js" style={{maxWidth:520,padding:24,textAlign:'center'}}>
-    <h1>Натальна карта / Birth chart</h1>
+    <h2>Натальна карта / Birth chart</h2>
     <p>Для розрахунку карти потрібен JavaScript. Увімкніть його в налаштуваннях браузера та оновіть сторінку.</p>
     <p lang="en">The birth-chart calculator requires JavaScript. Enable it in your browser and reload the page.</p>
     <p><a href="/uk/methodology">Методологія розрахунків</a>{' · '}<a href="/en/methodology">Calculation methodology</a></p>
