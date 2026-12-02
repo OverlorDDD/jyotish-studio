@@ -4,7 +4,7 @@ import {ArrayMaxSize,IsArray,IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl} from './news-domain.ts';
+import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
 import {skyEventFromTags} from './news-astronomy.ts';
 import {rubricData,rubricFromTags,validRubricKey,type RubricKind} from './news-rubrics.ts';
 import {NEWS_STORY_SECTION} from './visitor-aggregate.ts';
@@ -20,21 +20,37 @@ import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
 const PUBLIC_SELECT={
- id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,
+ id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,discoveredAt:true,
  publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
  titleUk:true,titleEn:true,imageUrl:true,imageCredit:true,imageLicense:true,imageLicenseUrl:true,imagePageUrl:true
 } as const;
-type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null};
+type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
  * imageUrl: licensed image that may be shown large.
  * thumbUrl: what may be shown small — licensed image, else the publisher's
  *   own preview (credited, linked to the source, never enlarged).
  * Internal event tags are parsed into `event` and never leak as interests. */
+function portalDate(row:PublicRow):Date|undefined{
+ return row.tags.includes(SCD_EVERGREEN_TAG)&&row.discoveredAt?row.discoveredAt:row.publishedAt;
+}
+function portalEligible(row:PublicRow&{title:string;topic:string;language:string;publishedAt:Date;summary?:string|null}){
+ const kind=sourceKindFor(row);
+ if(kind==='own')return true;
+ if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;
+ const candidate={url:row.url,title:row.title,description:row.summary||'',source:row.source,language:row.language,
+  publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const,
+  hint:TOPICS.find(t=>t===row.topic),curatedSource:true};
+ if(timeSensitiveTitle(row.title)&&!scdEligibleDate(candidate))return false;
+ // Allow editorially relevant brand articles, not the publisher's entire shop.
+ return kind!=='brand'||Boolean(smartNewsTopic(candidate));
+}
 export function publicNewsItem<T extends PublicRow>(row:T){
  const licensed=row.imageUrl?safeImageUrl(row.imageUrl,row.imageLicenseUrl||row.imageLicense||'',row.source,false):null;
  const kind=sourceKindFor(row);
  const preview=!licensed&&kind!=='own'?publisherThumbUrl(row.imageUrl):null;
- return {...row,tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
+ return {...row,portalPublishedAt:row.tags.includes(SCD_EVERGREEN_TAG)?row.discoveredAt??null:null,
+  contentKind:row.tags.includes(SCD_EVERGREEN_TAG)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
+  tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
   imageUrl:licensed,thumbUrl:licensed||preview,imageKind:licensed?'licensed':preview?'publisher':null,
   sourceKind:kind,event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
 }
@@ -86,17 +102,20 @@ export class NewsController {
   ]}:{};
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
-  const articles=await this.prisma.newsArticle.findMany({
-   where:{status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})},
-   take:600,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT
-  });
+  const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
+  const [original,evergreen]=await Promise.all([
+   this.prisma.newsArticle.findMany({where,take:600,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT}),
+   this.prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:600,orderBy:{discoveredAt:'desc'},select:PUBLIC_SELECT})
+  ]);
+  const articles=[...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
-   const kind=sourceKindFor(a);return scope==='own'?kind==='own':kind!=='brand';
+   const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a);
   });
-  const ordered=scoped.map(a=>({...a,relevance:rank(a.score,a.publishedAt)}))
-   .sort((a,b)=>sort==='latest'?b.publishedAt.getTime()-a.publishedAt.getTime():
-    b.relevance-a.relevance||b.publishedAt.getTime()-a.publishedAt.getTime());
+  const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
+  const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
+   .sort((a,b)=>sort==='latest'?date(b)-date(a)||a.id.localeCompare(b.id):
+    b.relevance-a.relevance||date(b)-date(a)||a.id.localeCompare(b.id));
   let ranked=sort==='relevance'&&topic==='all'&&!tag?diversify(ordered,3):ordered;
   let personalEnabled=sort==='personal';
   if(sort==='personal'&&uid){
@@ -141,7 +160,7 @@ export class NewsController {
   const {score,...row}=rows[0];void score;
   const related=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',topic:row.topic,id:{not:row.id}},
    take:40,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT});
-  const items=related.filter(r=>sourceKindFor(r)!=='brand'&&publicTitleForLocale(r,'uk'))
+  const items=related.filter(r=>portalEligible(r)&&publicTitleForLocale(r,'uk'))
    .slice(0,6).map(({score:_s,...r})=>publicNewsItem(r));
   return {item:publicNewsItem(row),related:items};
  }
