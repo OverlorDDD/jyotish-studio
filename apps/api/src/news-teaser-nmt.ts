@@ -1,7 +1,7 @@
 /** Bounded, source-grounded UK/EN publisher teaser NMT (NOT full article copying).
  * Uses fixed Azure NMT v3 endpoint. No LLM and no user-provided URL endpoints.
  */
-import {cleanDescription} from './news-domain.ts';
+import {cleanDescription,cleanPublisherExcerpt} from './news-domain.ts';
 import {hasEditorialEvidence} from './news-editorial-coverage.ts';
 import {headlineNmtPlan,headlineNmtBudgetCharacters,unwrapAzureHeadline,
  validateTranslatedHeadline,correctKnownHindiIdiom,correctUkrainianDateCase} from './news-headline-nmt-plan.ts';
@@ -74,7 +74,7 @@ export function excerptSource(row:BilingualTeaserRow):string{
  if(!hasEditorialEvidence(row))return '';
  // Require real publisher-supplied evidence. No title-derived summary.
  // Split long existing RSS descriptions to short factual excerpt.
- const text=cleanDescription(row.feedDescription||
+ const text=cleanPublisherExcerpt(row.feedDescription||
   (row.summaryKind==='source_excerpt'?row.summary:'')||'');
  if(text.length<45)return '';
  const cut=text.slice(0,MAX_SOURCE_TEASER_CHARS);
