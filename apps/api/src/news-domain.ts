@@ -100,6 +100,9 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // Ads, course launches and commercial/medical promises are not educational
  // stories. No AI or broad source-only fallback.
  if(/\b(?:discount|coupon|buy now|sale ends|book (?:your|a) (?:(?:tarot|astrology|jyotish) )?(?:reading|consultation)|register now|enroll now|limited.time offer|cures? cancer|guaranteed cure)\b/i.test(title))return null;
+ // Named astrological yogas are combinations, not exercise practices.
+ const astroYoga=/\b(?:ravi\s+pushya|guru\s+pushya|shukla|shukra|siddha|sarvartha\s+siddhi|amrita\s+siddhi|raj[a]?|gaja\s+kesari|dhan[a]?|vyatipata|vaidhriti)\s+yoga\b/i.test(title);
+ if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
  const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
  const matched=[...new Set([...inTitle,...inDesc])];
@@ -116,16 +119,43 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // generic educational headline also needs topic evidence in its description.
  return primary?{primary,matched}:null;
 }
+export const SCD_EVERGREEN_TAG='scd:evergreen-v2';
+export const SCD_MAX_ARCHIVE_DAYS=1826;
+export function timeSensitiveTitle(title:string):boolean{
+ return /\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|daily|weekly|monthly|forecast|horoscopes?|rashifal|webinar|workshop|retreat|registration|announce\w*|breaking|just discovered|new discovery|20\d{2}|(?:full|new|super|blood) moon|(?:solar|lunar) eclipse|(?:planetary|mercury|venus|mars|jupiter|saturn|rahu|ketu) transit|transit of|enters? (?:the sign|[A-Z][a-z]+)|retrograde begins|retrograde ends)\b|сьогодні|завтра|вчора|гороскоп|прогноз|повня|молодик|транзит/iu.test(title);
+}
+export function scdContentKind(c:Candidate,now=Date.now()):'time-sensitive'|'evergreen'|'unknown'{
+ if(timeSensitiveTitle(cleanDescription(c.title)))return 'time-sensitive';
+ return smartEvergreen(c,now)?'evergreen':'unknown';
+}
+export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
+ const age=now-c.publishedAt.getTime();
+ if(!Number.isFinite(age)||age<0)return false;
+ const kind=scdContentKind(c,now);
+ if(kind==='evergreen')return true;
+ if(c.archiveOnly)return false;
+ if(kind==='time-sensitive'){
+  if(c.publishedAccuracy==='observed')return false;
+  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(c.title)){
+   const day=(ms:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
+   return day(now)===day(c.publishedAt.getTime());
+  }
+  return age<=48*3600000;
+ }
+ return age<=24*3600000;
+}
 export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  if(!c.curatedSource||c.publishedAccuracy==='observed'||!smartNewsTopic(c))return false;
  const age=(now-c.publishedAt.getTime())/86400000;
- if(!Number.isFinite(age)||age<0||age>365)return false;
+ if(!Number.isFinite(age)||age<0||age>SCD_MAX_ARCHIVE_DAYS)return false;
  const title=cleanDescription(c.title);
+ if(timeSensitiveTitle(title))return false;
  if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
  return /\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models)\b/iu.test(title);
 }
 export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
  if(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:'archive_not_evergreen'};
+ if(c.smartDiscovery&&!scdEligibleDate(c))return {article:null,reason:'scd_stale_or_unverified_date'};
  const a=classify(c);
  if(a)return {article:a,reason:'accepted'};
  if(editorialDecision(c.title,c.description)==='REJECT')return {article:null,reason:'editorial_exclusion'};
@@ -170,6 +200,7 @@ export function publisherThumbUrl(raw:string|null|undefined):string|null{
   const u=new URL(url);
   // Tracking pixels, avatars and generic site logos are not story previews.
   if(/(?:^|\/)(?:pixel|spacer|blank|logo|favicon|avatar|gravatar)[\w-]*\.(?:png|jpe?g|webp)/i.test(u.pathname)||
+    /(?:^|[-_/.])(?:logo|favicon|default[-_]?og|og[-_]?default|site[-_]?icon|site[-_]?logo|placeholder|cropped-dgh)(?:[-_./]|$)/i.test(u.pathname)||
    /(?:^|\.)(?:gravatar\.com|feedburner\.com|doubleclick\.net)$/i.test(u.hostname))return null;
   return url;
  }catch{return null;}
@@ -190,6 +221,7 @@ export function classify(c:Candidate){
  if(!url||title.length<15||title.length>240||!Number.isFinite(c.publishedAt.getTime())||
   editorialDecision(title,c.description)!=='ACCEPT'||/casino|coupon code/i.test(title))return null;
  const age=(Date.now()-c.publishedAt.getTime())/3600000;
+ if(c.smartDiscovery&&!scdEligibleDate(c))return null;
  if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c)))return null;
  const smart=c.smartDiscovery?smartNewsTopic(c):null;
  if(c.smartDiscovery&&!smart)return null;
@@ -209,6 +241,7 @@ export function classify(c:Candidate){
  const tagContent=title+' '+cleanDescription(c.description||'').slice(0,600);
  const detailTags=EXTRA_INTEREST_TAGS.filter(tag=>interestTerms[tag].test(tagContent));
  const tags=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
+ if(c.smartDiscovery&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
  const score=Math.round((35*Math.max(0,1-Math.max(age,0)/(24*30))+topicWeight+quality)*100)/100;
