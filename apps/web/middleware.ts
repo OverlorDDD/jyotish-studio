@@ -26,7 +26,7 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
    routerPrefetch:request.headers.get('next-router-prefetch'),rsc:request.headers.get('rsc'),
    fetchDest:request.headers.get('sec-fetch-dest')
   }):null;
- if(section){
+ if(section&&!(section==='aura'&&!auraPreview)){
   event.waitUntil(fetch((process.env.INTERNAL_API_ORIGIN||'http://127.0.0.1:4000')+'/api/v1/internal/visitor-analytics/hit',{
    method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','x-galaxiora-internal-key':secret!},
    // GalaxiNews «Найчитаніше»: the 8-hex story key from the public URL only.

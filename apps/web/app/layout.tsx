@@ -7,6 +7,9 @@ import './fonts.css';
 import './globals.css';
 import {Suspense} from 'react';
 import GrowthConsent from './components/GrowthConsent';
+import FirstPartyAnalytics from './components/FirstPartyAnalytics';
+import {currentMode} from '../lib/first-party-analytics';
+import {SKIP_TO_CONTENT_SCRIPT} from '../lib/skip-to-content';
 
 const siteUrl=publicSiteOrigin();
 export const metadata:Metadata={
@@ -48,9 +51,10 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
     logo:{'@type':'ImageObject',url:siteUrl+'/galaxiora-logo-128.png',width:128,height:128}}
   ]
  }).replace(/</g,'\\u003c'):null;
- return <html lang={locale}><body suppressHydrationWarning={auraPreview&&process.env.NODE_ENV==='development'}>
+ return <html lang={locale}><head><script dangerouslySetInnerHTML={{__html:SKIP_TO_CONTENT_SCRIPT}}/></head><body suppressHydrationWarning={auraPreview&&process.env.NODE_ENV==='development'}>
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   {children}
+  <Suspense fallback={null}><FirstPartyAnalytics mode={currentMode()}/></Suspense>
   {!auraPreview&&<Suspense fallback={null}><GrowthConsent/></Suspense>}
  </body></html>;
 }

@@ -5,6 +5,8 @@ import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {effectiveSubscription} from './account-policy.ts';
+import {growthSummary} from './growth-observatory.ts';
+import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
 import {VISITOR_METRICS} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
@@ -110,6 +112,13 @@ export class AdminController {
   await this.requireAdmin(req);
   return readGa4Realtime();
  }
+ @Get('traffic/growth-performance') @Header('Cache-Control','private,no-store')
+ async growthPerformance(@Req()req:IncomingMessage,@Query('days')rawDays?:string){
+  await this.requireAdmin(req);
+  const days=rawDays===undefined?7:Number(rawDays);
+  if(days!==7&&days!==30)throw new BadRequestException('days must be 7 or 30');
+  return readGrowthPerformance(days);
+ }
  @Get('traffic/visitor-analytics') @Header('Cache-Control','private,no-store')
  async visitorAnalytics(@Req()req:IncomingMessage,@Query('days')rawDays?:string){
   await this.requireAdmin(req);
@@ -118,8 +127,12 @@ export class AdminController {
   const today=new Date();today.setUTCHours(0,0,0,0);
   const since=new Date(today);since.setUTCDate(today.getUTCDate()-(days-1));
   const rows=await this.prisma.visitorAggregate.findMany({
-   where:{day:{gte:since}},select:{day:true,section:true,metric:true,count:true}
+   where:{day:{gte:since,lte:today}},select:{day:true,section:true,metric:true,count:true}
   });
+  const firstBrowser=await this.prisma.visitorAggregate.findFirst({where:{metric:'browser_view'},orderBy:{day:'asc'},select:{day:true}});
+  const comparisonStart=new Date(today);comparisonStart.setUTCDate(today.getUTCDate()-days*2);
+  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click']}},select:{day:true,section:true,metric:true,count:true}});
+  const observatory=growthSummary(browserRows,days,today,firstBrowser?.day??null);
   const totals=Object.fromEntries(VISITOR_METRICS.map(m=>[m,0])) as Record<string,number>;
   const sources=Object.fromEntries(
    ['google','other_search','social','partner_tag','other_referral','internal','unknown'].map(k=>[k,0])
@@ -147,7 +160,7 @@ export class AdminController {
   const attributed=Object.values(sources).reduce((a,b)=>a+b,0);
   const requests=totals.public_html_request||0;
   return {status:'ok',source:'server_aggregate',period:'last_'+days+'_utc_dates',
-   days,generatedAt:new Date().toISOString(),totals,bySection,
+   days,generatedAt:new Date().toISOString(),totals,bySection,observatory,
    daily:Array.from(daily,([date,count])=>({date,count})),
    bySource:sources,sourceAttributionCount:attributed,
    unattributedHistoricCount:Math.max(0,requests-attributed),
@@ -216,3 +229,5 @@ Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'e
 Reflect.defineMetadata('design:paramtypes',[String,Object],AdminController.prototype,'reviewExpertRequest');
 
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'visitorAnalytics');
+
+Reflect.defineMetadata('design:paramtypes',[Object,String],AdminController.prototype,'growthPerformance');

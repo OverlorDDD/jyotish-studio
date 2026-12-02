@@ -13,11 +13,11 @@ const normal={
 };
 test('Human-looking document requests classify only allowlisted coarse public sections',()=>{
  for(const [url,section] of [
-  ['/','home'],['/uk','home'],['/en/astrology/jyotish','jyotish'],
+  ['/','home'],['/en/astrology/jyotish','jyotish'],
   ['/uk/news','news'],['/en/learn/vedic-moon','learn'],
   ['/en/panchanga','panchanga'],['/en/tarot/cards/moon','tarot_cards']
  ])assert.equal(eligiblePublicHtmlSection(url,normal),section,url);
- for(const path of ['/en/','/en/admin','/uk/account','/uk/personal','/api/v1/health',
+ for(const path of ['/en/','/uk','/en','/uk/learn','/en/learn','/en/admin','/uk/account','/uk/personal','/api/v1/health',
   '/en/news/secret-article','/en/community/topic/private','/uk/astrology/jyotish?birth=private'])
   assert.equal(eligiblePublicHtmlSection(path,normal),null,path);
 });
@@ -111,3 +111,12 @@ test('production release guard: Next.js-generated next-env.d.ts is safely recogn
   assert.notEqual(check(prefix+'const unexpected = true;\n').status,0,'unexpected code change');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('new public server-only categories are counted and accepted without private routes',()=>{for(const [p,s] of [['/uk/aura','aura'],['/en/partners','partners'],['/uk/pedia','learn'],['/en/pedia/glossary','learn'],['/uk/panchanga/kyiv','panchanga'],['/en/nakshatra/ashwini','nakshatra'],['/uk/astrology/divisional-charts','astrology']]){assert.equal(eligiblePublicHtmlSection(p,normal),s);assert.equal(validSection(s),true);}for(const p of ['/uk/personal','/en/horoscope/personal','/uk/admin','/en/aura?private=x'])assert.equal(eligiblePublicHtmlSection(p,normal),null);});
+
+import {validBrowserEvent,growthSummary} from '../apps/api/src/growth-observatory.ts';
+import {allowed,returnMetric} from '../apps/web/lib/first-party-analytics.ts';
+test('browser aggregate payload is fixed and private data is rejected',()=>{assert.deepEqual(validBrowserEvent({section:'aura',metric:'tool_success'}),{section:'aura',metric:'tool_success'});for(const e of [{section:'aura',metric:'tool_success',birth:'private'},{section:'personal',metric:'browser_view'},{section:'news',metric:'tool_success'},{section:'aura',metric:'browser_day_next'}])assert.equal(validBrowserEvent(e),null);assert.equal(allowed('anonymous',null,false),true);assert.equal(allowed('anonymous','rejected',false),false);assert.equal(allowed('consent',null,false),false);assert.equal(allowed('consent','accepted',true),false);assert.equal(returnMetric('2026-12-01','2026-12-02'),'browser_day_next');assert.equal(returnMetric('2026-12-02','2026-12-02'),null);});
+test('growth summary excludes today, marks missing first day, and checks minimum samples',()=>{const day=new Date('2026-12-02T00:00:00Z');const r=(d,section,metric,count)=>({day:new Date(d+'T00:00:00Z'),section,metric,count});const x=growthSummary([r('2026-11-30','aura','browser_view',60),r('2026-12-02','aura','browser_view',5),r('2026-11-30','aura','tool_start',20),r('2026-11-30','aura','tool_failure',8),r('2026-11-30','home','browser_day_next',3)],7,day,new Date('2026-11-01T00:00:00Z'));assert.equal(x.totals.views,60);assert.equal(x.live.views,5);assert.equal(x.returnRate,null);assert.ok(x.insights.some(i=>i.code==='tool_errors'));assert.equal(x.viewChange,null);const y=growthSummary([],7,day,null);assert.ok(y.daily.every(d=>d.values===null));assert.equal(y.comparable,false);});
+
+test('Missing collection days cannot create a false period drop',()=>{const today=new Date('2026-12-02T00:00:00Z');const a=growthSummary([{day:new Date('2026-11-20T00:00:00Z'),section:'home',metric:'browser_view',count:100},{day:new Date('2026-11-30T00:00:00Z'),section:'home',metric:'browser_view',count:10}],7,today,new Date('2026-11-01T00:00:00Z'));assert.equal(a.comparable,false);assert.equal(a.viewChange,null);assert.equal(a.daily.filter(d=>d.values!==null).length,1);assert.ok(!a.insights.some(i=>i.code==='views_down'));});

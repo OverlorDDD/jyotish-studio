@@ -7,6 +7,7 @@ import type {IncomingMessage} from 'node:http';
 import {timingSafeEqual} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
 
+import {validBrowserEvent} from './growth-observatory.ts';
 import {countVisitorAggregate,countStoryRead,validSection,validReferralBucket,referralMetric} from './visitor-aggregate.ts';
 function loopbackAddress(address:string|undefined){
  return address==='127.0.0.1'||address==='::1'||address==='::ffff:127.0.0.1';
@@ -19,6 +20,13 @@ function secretEquals(actual:unknown,secret:string|undefined){
 @Controller('api/v1/internal/visitor-analytics')
 export class InternalVisitorAnalyticsController {
  constructor(@Inject(PrismaService)private readonly prisma:PrismaService){}
+ @Post('browser') @HttpCode(204)
+ async browser(@Req()req:IncomingMessage,@Body()body:unknown){
+  if(!loopbackAddress(req.socket.remoteAddress)||!secretEquals(req.headers['x-galaxiora-internal-key'],process.env.AUTH_SECRET))throw new ForbiddenException('Internal telemetry only');
+  const e=validBrowserEvent(body);
+  if(!e||!validSection(e.section))throw new ForbiddenException('Invalid browser aggregate');
+  await countVisitorAggregate(this.prisma,e.metric,e.section);
+ }
  @Post('hit') @HttpCode(204)
  async hit(@Req()req:IncomingMessage,@Body()body:unknown){
   // No publicly callable, client-generated visitor counting.
@@ -43,3 +51,5 @@ export class InternalVisitorAnalyticsController {
  }
 }
 Reflect.defineMetadata('design:paramtypes',[Object,Object],InternalVisitorAnalyticsController.prototype,'hit');
+
+Reflect.defineMetadata('design:paramtypes',[Object,Object],InternalVisitorAnalyticsController.prototype,'browser');

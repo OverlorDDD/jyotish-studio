@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 
+import {OWN_CHOICE,OWN_DAY,OWN_EVENT} from '../../lib/first-party-analytics';
 const CONSENT_KEY='galaxiora-analytics-choice-v1';
 type Choice='accepted'|'rejected'|null;
 
@@ -10,12 +11,13 @@ type Choice='accepted'|'rejected'|null;
 export default function AnalyticsPreferences({locale}:{locale:'en'|'uk'}){
  const uk=locale==='uk';
  const [choice,setChoice]=useState<Choice>(null);
+ const [own,setOwn]=useState<Choice>(null);
  const [loaded,setLoaded]=useState(false);
  const [error,setError]=useState(false);
  useEffect(()=>{
   const sync=()=>{
    try{
-    const stored=localStorage.getItem(CONSENT_KEY);
+    const stored=localStorage.getItem(CONSENT_KEY);const local=localStorage.getItem(OWN_CHOICE);setOwn(local==='accepted'||local==='rejected'?local:null);
     setChoice(stored==='accepted'||stored==='rejected'?stored:null);
    }catch{setChoice(null)}
   };
@@ -24,6 +26,7 @@ export default function AnalyticsPreferences({locale}:{locale:'en'|'uk'}){
   window.addEventListener('storage',sync);
   return()=>window.removeEventListener('storage',sync);
  },[]);
+ function decideOwn(value:'accepted'|'rejected'){try{localStorage.setItem(OWN_CHOICE,value);if(value==='rejected')localStorage.removeItem(OWN_DAY);setOwn(value);window.dispatchEvent(new Event(OWN_EVENT));}catch{setError(true);}}
  function decide(value:'accepted'|'rejected'){
   try{
    localStorage.setItem(CONSENT_KEY,value);
@@ -57,5 +60,9 @@ export default function AnalyticsPreferences({locale}:{locale:'en'|'uk'}){
     {choice==='accepted'?(uk?'Відкликати згоду':'Withdraw consent'):(uk?'Залишити вимкненою':'Keep analytics off')}
    </button>}
   </div>}
+  <h3>{uk?'Власна аналітика Galaxiora':'Galaxiora first-party analytics'}</h3>
+  <p>{uk?'Окремо від Google: за вашим дозволом браузер запам’ятовує лише дату останнього відвідування, щоб порахувати повернення. Немає ідентифікатора людини. Відмовитися можна тут.':'Separate from Google: with your permission the browser remembers only the last visit date to count return visits. No individual identifier. You can opt out here.'}</p>
+  <p role="status">{own==='accepted'?(uk?'Дозволено':'Allowed'):own==='rejected'?(uk?'Відхилено':'Declined'):(uk?'Не надано згоду на облік повернень':'Return measurement not enabled')}</p>
+  {loaded&&<div style={{display:'flex',gap:12,flexWrap:'wrap'}}><button type="button" disabled={own==='accepted'} onClick={()=>decideOwn('accepted')}>{uk?'Дозволити власну аналітику':'Allow first-party analytics'}</button><button type="button" disabled={own==='rejected'} onClick={()=>decideOwn('rejected')}>{uk?'Відмовитися від власної аналітики':'Decline first-party analytics'}</button></div>}
  </section>;
 }

@@ -2,6 +2,7 @@
 import type {PrismaService} from './prisma.ts';
 export const VISITOR_METRICS=[
  'public_html_request','jyotish_chart_completed','tarot_spread_completed','panchanga_calculation_completed',
+ 'browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click',
  'ref_google','ref_other_search','ref_social','ref_partner_tag','ref_other_referral','ref_internal','ref_unknown'
 ] as const;
 export type VisitorMetric=typeof VISITOR_METRICS[number];
@@ -13,7 +14,7 @@ export function validReferralBucket(input:unknown):input is ReferralBucket{
 export function referralMetric(input:ReferralBucket):VisitorMetric{return ('ref_'+input) as VisitorMetric;}
 export const VISITOR_SECTIONS=[
  'home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses',
- 'horoscope','yoga','learn','news','community','methodology','tools'
+ 'horoscope','yoga','learn','news','community','methodology','tools','aura','partners','nakshatra'
 ] as const;
 export function validSection(x:unknown):x is typeof VISITOR_SECTIONS[number]{
  return typeof x==='string'&&(VISITOR_SECTIONS as readonly string[]).includes(x);

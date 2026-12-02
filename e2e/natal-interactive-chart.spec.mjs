@@ -143,8 +143,10 @@ test('keyboard skip navigation preserves the entry form and the calculated resul
  await page.goto('/en/astrology/jyotish');
  const skip=page.locator('a.as-skip-link'),main=page.locator('main#main-content');
  async function skipNavigation(){
-  await skip.focus();await page.keyboard.press('Enter');
+  const before=await page.evaluate(()=>({hash:location.hash,length:history.length,natalChartResult:Boolean(history.state?.natalChartResult),natalChartEntry:Boolean(history.state?.natalChartEntry)}));
+  await skip.focus();await expect(skip).toBeFocused();await page.keyboard.press('Enter');
   await expect(main).toBeFocused();
+  expect(await page.evaluate(()=>({hash:location.hash,length:history.length,natalChartResult:Boolean(history.state?.natalChartResult),natalChartEntry:Boolean(history.state?.natalChartEntry)}))).toEqual(before);
  }
  await skipNavigation();
  await enterSyntheticBirthFields(page,birth);
@@ -153,4 +155,37 @@ test('keyboard skip navigation preserves the entry form and the calculated resul
  await expect(result.getByRole('heading',{level:1})).toBeFocused();
  await skipNavigation();
  await expect(result).toBeVisible();await expect(page.locator('#natal-birth-date')).toBeHidden();
+});
+
+test('skip link works before React hydration and does not rewrite natal history',async({page})=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});
+ await page.route('**/_next/static/**/*.js',async route=>{await gate;await route.continue().catch(()=>{});});
+ try{
+  await page.goto('/en/astrology/jyotish',{waitUntil:'commit'});
+  const skip=page.locator('a.as-skip-link'),main=page.locator('main#main-content');
+  await expect(main).toBeAttached();
+  await expect.poll(()=>page.evaluate(()=>window.__gxSkipReady===true)).toBe(true);
+  const before=await page.evaluate(()=>({hash:location.hash,length:history.length}));
+  await skip.focus();await expect(skip).toBeFocused();await page.keyboard.press('Enter');await expect(main).toBeFocused();
+  expect(await page.evaluate(()=>({hash:location.hash,length:history.length}))).toEqual(before);
+ }finally{release();}
+ await page.waitForLoadState('load');
+ await page.locator('#natal-birth-date').focus();
+ await expect(page.locator('#natal-birth-date')).toBeFocused();
+});
+test('JavaScript-disabled natal loading boundary offers a useful fallback',async({browser,baseURL})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,baseURL});
+ try{const page=await context.newPage();await page.goto('/en/astrology/jyotish');
+  const fallback=page.getByTestId('natal-no-js');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toContainText('The birth-chart calculator requires JavaScript.');
+  await expect(page.locator('.as-jyotish-loading-title')).toBeHidden();
+  const guide=fallback.getByRole('link',{name:'Calculation methodology'});
+  await expect(guide).toHaveAttribute('href','/en/methodology');
+  await guide.focus();await expect(guide).toBeFocused();
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/en\/methodology$/);
+  const skip=page.locator('a.as-skip-link'),main=page.locator('main#main-content');
+  await expect(main).toBeVisible();await expect(skip).toBeVisible();
+  await skip.focus();await page.keyboard.press('Enter');await expect(main).toBeFocused();
+ }finally{await context.close();}
 });

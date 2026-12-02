@@ -1,4 +1,6 @@
 'use client';
+import OwnGrowthDashboard,{type OwnGrowth} from './OwnGrowthDashboard';
+import AdminGrowthPerformance from './AdminGrowthPerformance';
 import styles from './AdminAnalyticsPanel.module.css';
 
 export type Traffic={
@@ -10,6 +12,7 @@ export type VisitorTraffic={
  status:'ok';source:'server_aggregate';period:string;generatedAt:string;days?:number;
  totals:Record<string,number>;bySection:Record<string,number>;
  daily?:{date:string;count:number}[];bySource?:Record<string,number>;
+ observatory?:OwnGrowth;
  sourceAttributionCount?:number;unattributedHistoricCount?:number;caveat:string
 };
 type Props={
@@ -21,7 +24,7 @@ const SECTIONS:Record<string,[string,string]>={
  tarot:['Таро','Tarot'],tarot_cards:['Карти Таро','Tarot cards'],panchanga:['Панчанга','Panchanga'],
  horoscope:['Гороскопи','Horoscopes'],yoga:['Йога','Yoga'],learn:['GalaxiPedia','GalaxiPedia'],
  news:['Новини','News'],community:['Спільнота','Community'],
- methodology:['Методологія','Methodology'],eclipses:['Затемнення','Eclipses'],about:['Про сайт','About']
+ aura:['GalaxiAura','GalaxiAura'],partners:['Партнери','Partners'],nakshatra:['Накшатри','Nakshatras'],methodology:['Методологія','Methodology'],eclipses:['Затемнення','Eclipses'],about:['Про сайт','About']
 };
 const SOURCES:Record<string,[string,string]>={
  google:['Google Search','Google Search'],
@@ -41,15 +44,15 @@ export default function AdminAnalyticsPanel({
  const uk=locale==='uk';
  const total=visitors?.totals.public_html_request??null;
  const items=[
-  {key:'public_html_request',label:uk?'HTML-звернення':'HTML requests',value:total,
-   note:uk?'Не унікальні люди':'Not unique visitors'},
-  {key:'jyotish_chart_completed',label:uk?'Джйотіш · API':'Jyotish · API',
+  {key:'public_html_request',label:uk?'HTML-запити до сервера':'Server HTML requests',value:total,
+   note:uk?'Оцінка завантажень, не відвідувачі':'Estimated loads, not visitors'},
+  {key:'jyotish_chart_completed',label:uk?'Розрахунки Джйотіш · HTTP 2xx':'Jyotish calculations · HTTP 2xx',
    value:visitors?.totals.jyotish_chart_completed??null,
-   note:uk?'Успішні розрахунки':'Successful calculations'},
-  {key:'tarot_spread_completed',label:uk?'Таро · API':'Tarot · API',
+   note:uk?'Успішні запити, не люди':'Successful requests, not people'},
+  {key:'tarot_spread_completed',label:uk?'Розклади Таро · HTTP 2xx':'Tarot readings · HTTP 2xx',
    value:visitors?.totals.tarot_spread_completed??null,
-   note:uk?'Успішні розклади':'Successful spreads'},
-  {key:'panchanga_calculation_completed',label:uk?'Панчанга · API':'Panchanga · API',
+   note:uk?'Успішні запити, не люди':'Successful requests, not people'},
+  {key:'panchanga_calculation_completed',label:uk?'Запити календаря Панчанги':'Panchanga calendar requests',
    value:visitors?.totals.panchanga_calculation_completed??null,
    note:uk?'Включно з автооновленнями':'Includes automatic loads'}
  ];
@@ -80,6 +83,9 @@ export default function AdminAnalyticsPanel({
     </button>)}
    </div>
   </div>
+  <OwnGrowthDashboard data={visitors?.observatory} locale={locale}/>
+  <AdminGrowthPerformance locale={locale} days={days}/>
+  <div className={styles.panelHeading}><h3>{uk?'Серверна активність (діагностика)':'Server activity (diagnostics)'}</h3><span>{visitors?.generatedAt?new Date(visitors.generatedAt).toLocaleString(uk?'uk-UA':'en-GB'):'—'}</span></div>
   <div className={styles.stats} data-testid="visitor-analytics-metrics">
    {items.map(item=><article className={styles.stat} key={item.key}>
     <div className={styles.statLabel}>{item.label}</div>
@@ -92,7 +98,7 @@ export default function AdminAnalyticsPanel({
    <section className={styles.panel} aria-label={uk?'Активність за днями':'Daily activity'}>
     <div className={styles.panelHeading}>
      <h3>{uk?'Динаміка звернень':'Request trend'}</h3>
-     <span>UTC · {days}{uk?' днів':' days'}</span>
+     <span>UTC · {days}{uk?' днів · сьогодні неповний':' days · today incomplete'}</span>
     </div>
     {series.length?<div className={styles.chartScroll}>
      <div className={styles.chart} role="img" aria-label={uk?'Графік HTTP-звернень за днями':'Daily public HTML requests'}>
@@ -105,8 +111,8 @@ export default function AdminAnalyticsPanel({
       </div>)}
      </div>
     </div>:<p className={styles.empty}>{uk?'Історія ще не завантажена':'Daily history not yet available'}</p>}
-    <p className={styles.caption}>{uk?'Це кількість придатних HTML-запитів, а не люди чи сесії. Кеш і боти впливають на точність.':
-     'Eligible HTML requests, not people or sessions. Cache and bot filtering affect accuracy.'}</p>
+    <p className={styles.caption}>{uk?'Це кількість придатних HTML-запитів, а не люди чи сесії. Переходи Next.js без повного завантаження пропускаються; невідомі боти, кеш та помилки впливають на точність.':
+     'Eligible HTML requests, not people or sessions. Next.js client navigation is omitted; unknown bots, cache and errors affect accuracy.'}</p>
    </section>
    <section className={styles.panel} aria-label={uk?'Популярні розділи':'Popular sections'}>
     <div className={styles.panelHeading}>
@@ -152,7 +158,7 @@ export default function AdminAnalyticsPanel({
    </section>
   </div>
   <p className={styles.footerNote}>{uk?
-   'Серверний облік: день UTC × публічний розділ × категорія. Без IP, cookie, особистих даних і повних URL. Джерела починають накопичуватися тільки після відповідного релізу.':
+   'Серверний облік: день UTC × публічний розділ × категорія. Без IP, cookie, особистих даних і повних URL. Історичне охоплення змінювалося; старі пропущені звернення відновити неможливо.':
    'Server counts: UTC day × public section × category. No IP, cookies, birth data or raw URLs. Source categorization starts only after the release.'}</p>
  </section>;
 }

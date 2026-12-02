@@ -16,9 +16,13 @@ type Health={generatedAt?:string;freshness?:{state:string;lastScanAt:string|null
   teaserDebt?:{sampled:number;sourceBacked:number;missingUk:number;missingEn:number;titleOnly:number}};
  enabled:boolean;registeredSources:number;articleCount:number;publishers:number;
  quality?:Quality;
+ sourceActivity24h?:{since:string;attempts:number;candidates:number;accepted:number;duplicates:number;rejected:number;errors:number;byStatus:Record<string,number>};
  untranslated:number;unsummarized:number;unillustrated:number;discoveredSources:Publisher[];editorialAiConfigured:boolean;
  last:{createdAt:string;sources:number;accepted:number;errors:number}|null;
  byTopic:{topic:string;count:number}[];sources:Scan[];history:Scan[]};
+const reasons:Record<string,string>={off_topic:'Не відповідає тематиці',editorial_exclusion:'Редакційне виключення',editorial_review:'Потребує редакційної перевірки (не прийнято)',invalid_url:'Некоректна адреса',invalid_publisher:'Некоректний видавець',date_out_of_range:'Дата поза допустимим діапазоном',invalid_title:'Некоректний заголовок',blocked_source:'Стаття заблокованого видавця',archive_not_evergreen:'Архівна стаття не є довготривало актуальною'};
+function reasonLabel(key:string,uk:boolean){return uk?(reasons[key]||key):key.replaceAll('_',' ');}
+function feedStatus(key:string,uk:boolean){return (uk?{ok:'Опрацьовано',empty:'Немає матеріалів',error:'Технічна помилка каналу',cooldown:'Пауза до повтору'}:{ok:'Processed',empty:'No items',error:'Feed error',cooldown:'Retry cooldown'})[key as 'ok'|'empty'|'error'|'cooldown']||key;}
 export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
  const uk=locale==='uk';
  const [data,setData]=useState<Health|null>(null),[loading,setLoading]=useState(true);
@@ -71,7 +75,7 @@ export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
   {loading?<p>{uk?'Завантаження…':'Loading…'}</p>:data&&<>
    <div role="status" data-testid="news-operational-health" style={{border:'1px solid #65819d',borderRadius:12,padding:16,margin:'14px 0',background:'#182b40'}}>
     <strong>{uk?'Стан оновлення новин: ':'News refresh health: '}{data.freshness?.state||'unknown'}</strong>
-    <p>{data.freshness?.state==='disabled'?(uk?'Автоматичний збір вимкнено. Перевір змінну NEWS_INGESTION_ENABLED на AWS.':'Automatic ingestion disabled. Check NEWS_INGESTION_ENABLED on AWS.'):
+    <p>{data.freshness?.state==='disabled'?(uk?'Автоматичний збір вимкнено. Перевір змінну NEWS_INGESTION_ENABLED на Oracle.':'Automatic ingestion disabled. Check NEWS_INGESTION_ENABLED on Oracle.'):
      data.freshness?.state==='never_scanned'?(uk?'Немає завершених сканувань. Перевір запуск API.':'No completed scans. Inspect API startup.'):
      data.freshness?.state==='scan_stale'?(uk?'Сканування прострочене: перевір таймер, базу даних і lease.':'Scan overdue: inspect timer, database and lease.'):
      data.freshness?.state==='feed_stale'?(uk?'Сканування є, але немає нових матеріалів: перевір джерела, фільтри та відхилення.':'Scans are running, but no new articles: inspect sources, filters and rejections.'):
@@ -144,15 +148,17 @@ export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
      {pub.status==='TRUSTED'?(uk?'Скасувати довіру':'Untrust'):(uk?'Перевірені метадані':'Trust metadata')}</button>}
     </td></tr>)}</tbody></table></div>
    <h3>{uk?'Діагностика каналів':'Feed diagnostics'}</h3>
+   {data.sourceActivity24h&&<div data-testid="news-source-activity24h"><strong>{uk?'Останні 24 години':'Last 24 hours'}</strong><div className="as-admin-grid">{[[uk?'Записи спроб':'Attempt records',data.sourceActivity24h.attempts],[uk?'Кандидати':'Candidates',data.sourceActivity24h.candidates],[uk?'Нові матеріали':'New items',data.sourceActivity24h.accepted],[uk?'Дублі':'Duplicates',data.sourceActivity24h.duplicates],[uk?'Відхилені статті':'Rejected articles',data.sourceActivity24h.rejected],[uk?'Технічні помилки':'Technical errors',data.sourceActivity24h.errors],[uk?'Невдалі канали (спроби)':'Failed feed attempts',data.sourceActivity24h.byStatus.error??0],[uk?'Пауза (записи)':'Cooldown records',data.sourceActivity24h.byStatus.cooldown??0]].map(([label,value])=><div className="as-admin-metric" key={String(label)}><span>{label}</span><strong>{Number(value).toLocaleString(uk?'uk-UA':'en-US')}</strong></div>)}</div></div>}
+   <p className="as-muted">{uk?'Остання зафіксована спроба кожного каналу (з останніх 120 записів), а не підсумок за весь день. Дублі та відхилення — матеріали; технічні помилки — невдалі операції. Канал може бути доступним навіть за відсутності нових статей.':'Latest recorded attempt per feed (within the latest 120 records), not a daily total. Duplicates and rejections are items; technical errors are failed operations. A feed can be healthy without new articles.'}</p>
    <div className="as-table-wrap"><table><thead><tr>
     <th>{uk?'Джерело':'Source'}</th><th>{uk?'Стан':'Status'}</th><th>{uk?'Отримано':'Received'}</th>
     <th>{uk?'Нових':'New'}</th><th>{uk?'Дублі':'Duplicates'}</th><th>{uk?'Відхилено':'Rejected'}</th>
-    <th>{uk?'Причини / помилки':'Reasons / errors'}</th>
+    <th>{uk?'Причини відхилення статей':'Article rejection reasons'}</th><th>{uk?'Технічні помилки / повтор':'Technical errors / retry'}</th>
    </tr></thead><tbody>{data.sources.length?data.sources.map(x=><tr key={x.sourceKey}>
     <td><strong>{x.sourceKey}</strong><small style={{display:'block'}}>{date(x.createdAt)}</small></td>
-    <td>{x.status}</td><td>{x.candidates}</td><td>{x.accepted}</td><td>{x.duplicates}</td><td>{x.rejected}</td>
-    <td><small>{x.failure||Object.entries(x.rejectionReasons||{}).map(([key,n])=>key+': '+n).join(', ')||'—'}</small></td>
-   </tr>):<tr><td colSpan={7}>{uk?'Немає записів. Запусти сканування.':'No source attempts yet.'}</td></tr>}</tbody></table></div>
+    <td>{feedStatus(x.status,uk)}</td><td>{x.candidates}</td><td>{x.accepted}</td><td>{x.duplicates}</td><td>{x.rejected}</td>
+    <td><small>{Object.entries(x.rejectionReasons||{}).map(([key,n])=>reasonLabel(key,uk)+': '+n).join('; ')||'—'}</small></td><td><strong>{x.errors}</strong>{x.failure&&<small style={{display:'block',overflowWrap:'anywhere'}}>{x.failure}</small>}{x.errors>0&&!x.failure&&<small style={{display:'block'}}>{uk?'Помилки обробки матеріалів':'Item processing errors'}</small>}</td>
+   </tr>):<tr><td colSpan={8}>{uk?'Немає записів. Запусти сканування.':'No source attempts yet.'}</td></tr>}</tbody></table></div>
   </>}
  </section>;
 }
