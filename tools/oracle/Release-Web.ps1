@@ -1,0 +1,67 @@
+﻿[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Commit,
+    [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,60}$')][string]$Release,
+    [ValidateSet('Deploy','Verify','Rollback')][string]$Mode = 'Deploy',
+    [string]$OracleHost = $env:GALAXIORA_ORACLE_SSH_HOST,
+    [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\galaxiora-oracle.key')
+)
+$ErrorActionPreference = 'Stop'
+function Confirm-MainCI([string]$Sha) {
+    $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
+    $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
+    $deadline = [DateTime]::UtcNow.AddMinutes(30)
+    do {
+        $runs = (Invoke-RestMethod -Uri $url -Headers $headers -TimeoutSec 30).workflow_runs
+        $pending = @()
+        foreach ($name in @('Jyotish Core CI','Canonical main integration — SEO, Privacy, Panchanga, Build')) {
+            $run = $runs | Where-Object { $_.head_sha -eq $Sha -and $_.head_branch -eq 'main' -and $_.name -eq $name } | Sort-Object id -Descending | Select-Object -First 1
+            if (-not $run -or $run.status -ne 'completed') { $pending += $name }
+            elseif ($run.conclusion -ne 'success') { throw "FAIL $name ($($run.conclusion)) $($run.html_url)" }
+        }
+        if ($pending.Count -eq 0) { Write-Host "PASS main CI $Sha"; return }
+        if ([DateTime]::UtcNow -ge $deadline) { throw "STOP main CI pending for $Sha. Oracle was not changed." }
+        Write-Host ("Waiting for " + ($pending -join ', ')); Start-Sleep -Seconds 20
+    } while ($true)
+}
+# Only this launcher's input and SSH functions differ between Windows and the Oracle worker.
+if (-not (Test-Path -LiteralPath $KeyFile -PathType Leaf)) { throw "FAIL Oracle SSH key not found: $KeyFile" }
+if (-not $OracleHost) {
+    $ips = @([Net.Dns]::GetHostAddresses('galaxiora.com') | Where-Object { $_.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetwork })
+    if ($ips.Count -ne 1) { throw 'Set -OracleHost to the existing Oracle SSH target.' }
+    $OracleHost = 'ubuntu@' + $ips[0].IPAddressToString
+}
+if ($OracleHost -cnotmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*(@[a-zA-Z0-9][a-zA-Z0-9.-]*)?$') { throw 'Invalid Oracle SSH host' }
+$ssh = (Get-Command ssh.exe -ErrorAction Stop).Source
+$sshArgs = @('-o','IdentitiesOnly=yes','-o','BatchMode=yes','-i',$KeyFile)
+if ($Mode -eq 'Rollback') {
+    # The exact reviewed worker was saved on the server; rollback also works during a GitHub outage.
+    $cmd = 'set -eu; b="$HOME/.galaxiora-release-backups"; r=$(cat "$b/web-RELEASE-TARGET.last"); case "$r" in "$b"/web-*) ;; *) exit 2;; esac; exec bash "$r/runtime/release-web.sh" rollback TARGET RELEASE'
+    & $ssh @sshArgs $OracleHost ($cmd.Replace('TARGET',$Commit).Replace('RELEASE',$Release))
+    if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle rollback ($LASTEXITCODE). See the release receipt." }; return
+}
+if ($Mode -eq 'Deploy') { Confirm-MainCI $Commit }
+$scp = (Get-Command scp.exe -ErrorAction Stop).Source
+$tag = [Guid]::NewGuid().ToString('N')
+$local = Join-Path ([IO.Path]::GetTempPath()) "galaxiora-web-$tag"
+$remote = "/tmp/galaxiora-web-$tag"
+$raw = "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$Commit"
+$created = $false
+try {
+    $null = New-Item -Path $local -ItemType Directory
+    foreach ($file in @('release-web.sh','web_release.py','manifest.json')) {
+        $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }
+        Invoke-WebRequest -UseBasicParsing -Uri "$raw/$source" -OutFile (Join-Path $local $file) -TimeoutSec 60
+    }
+    & $ssh @sshArgs $OracleHost "umask 077 && mkdir '$remote'"
+    if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle SSH or temporary directory' }; $created = $true
+    $files = @('release-web.sh','web_release.py','manifest.json') | ForEach-Object { Join-Path $local $_ }
+    & $scp @sshArgs -q @files ("${OracleHost}:" + $remote + '/')
+    if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle transfer' }
+    $operation = $Mode.ToLowerInvariant()
+    & $ssh @sshArgs -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release'"
+    if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle $Mode ($LASTEXITCODE). See the first FAIL, stage and rollback result above." }
+} finally {
+    if ($created) { & $ssh @sshArgs $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json'; rmdir '$remote'" }
+    if (Test-Path -LiteralPath $local) { Remove-Item -LiteralPath $local -Force -Recurse }
+}

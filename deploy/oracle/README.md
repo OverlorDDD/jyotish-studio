@@ -1,0 +1,22 @@
+# Oracle web releases
+
+The Windows entry point is [Release-Web.ps1](../../tools/oracle/Release-Web.ps1). Its Bash worker and manifest helper are fetched from the same immutable commit as the feature. Use the owner’s `E:\Downloads` directory from any working directory. For each release the engineer supplies the final full merge SHA and the profile name, runs the release tests, checks the exact main CI and provides the exact command. Add a profile in `releases/` for each independently deployable feature.
+
+```powershell
+$commit = '<full verified main merge SHA>'
+$release = '<reviewed profile name>'
+$file = 'E:\Downloads\Galaxiora_Release_Web.ps1'
+Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$commit/tools/oracle/Release-Web.ps1" -OutFile $file
+Unblock-File -LiteralPath $file
+& $file -Commit $commit -Release $release
+```
+
+`-Mode Verify` checks the active local website and public HTTPS by behavior, including when another release later carries the same feature. `-Mode Rollback` restores the recorded previous web service only when this particular deployment still owns the switch. Rollback uses the saved server-side worker. `-KeyFile` and `-OracleHost` override the existing owner SSH settings. Production runs Next.js, NestJS, Caddy and PostgreSQL on Oracle. This procedure switches only `galaxiora-web.service`.
+
+## Feature profile
+
+`version: 1` identifies the manifest format. `base` is the reviewed parent Git commit. Each `files` entry names a web, shared-core or workspace dependency path and its Git blob IDs `before`/`after` (`null` for an addition/removal). Check them with `git rev-parse <revision>:<path>` and `git hash-object <file>`. Only these paths are applied to a staged copy of the live sources. Clean three-way merges preserve independent live edits. A conflicting modification, creation or deletion stops before cutover. Dependency changes reinstall in the candidate; core changes rebuild core there. API, database changes and migrations have their own release process.
+
+`checks` accepts public paths, expected `status`, `text` for visible copy, `html` markers, `headers` (exact value, or null for absence), and `bundle` strings which must be in a loaded chunk with identical served and built bytes. `preserve` captures existing pages' status, H1, canonical and robots, including a 404 where a feature is disabled. Prefer stable headings for this baseline. Test each modified feature through its normal browser entry point as well. `python3 tools/oracle/web_release.py check-repo deploy/oracle/releases/NAME.json COMMIT .` checks pinned sources against Git. A full Git checkout is needed for this CI check; the live Oracle tree need not be a Git checkout.
+
+The runner uses a shared release lock, resolves the active systemd workspace, builds in an isolated directory, probes port 3114, then checks port 3000, Caddy and public HTTPS. The receipt records the previous working directory and owned override. A failed postcheck attempts guarded rollback. `PASS ORACLE_WEB_RELEASE_VERIFIED <profile> <sha>` proves a completed switch. `PASS ORACLE_WEB_FEATURE_VERIFIED` confirms current behavior without performing a switch. Logs and receipts stay under the SSH user's private `.galaxiora-release-backups` directory. The owner never has to send a key or configuration values to the engineer.

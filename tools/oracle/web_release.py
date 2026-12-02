@@ -1,0 +1,362 @@
+"""Validate a reviewed web release, overlay it on the active sources and verify the served build."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path, PurePosixPath
+from urllib.error import HTTPError
+from urllib.parse import quote, unquote, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+
+REPOSITORY = "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/"
+SHA = re.compile("[a-f0-9]{40}")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def blob(data):
+    if data is None:
+        return None
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def source_path(path):
+    parts = PurePosixPath(path).parts
+    return (
+        (
+            parts[:2] == ("apps", "web")
+            or parts[:2] == ("packages", "jyotish-core")
+            or path in ("package.json", "package-lock.json")
+        )
+        and all(
+            re.fullmatch(r"[\w\[\]().@+-]+", p)
+            and not p.startswith(".")
+            and p != "node_modules"
+            for p in parts
+        )
+        and str(PurePosixPath(path)) == path
+    )
+
+
+def route(path):
+    return (
+        isinstance(path, str)
+        and re.fullmatch(r"/[a-zA-Z0-9/_-]*", path)
+        and not path.startswith("//")
+    )
+
+
+def read_plan(path):
+    plan = json.loads(Path(path).read_text())
+    require(
+        plan["version"] == 1 and SHA.fullmatch(plan["base"]),
+        "Invalid release manifest version or base",
+    )
+    files = plan["files"]
+    require(
+        files and len({f["path"] for f in files}) == len(files),
+        "Empty or duplicate source paths",
+    )
+    for f in files:
+        require(
+            source_path(f["path"])
+            and f["before"] != f["after"]
+            and all(x is None or SHA.fullmatch(x) for x in (f["before"], f["after"])),
+            "Invalid source entry " + f["path"],
+        )
+    require(plan["checks"], "At least one release-specific public check is required")
+    for c in plan["checks"]:
+        require(
+            route(c["path"]) and isinstance(c.get("status", 200), int),
+            "Invalid smoke route",
+        )
+        require(
+            any(c.get(k) for k in ("text", "html", "bundle", "headers")),
+            "Provide a feature check for " + c["path"],
+        )
+    require(all(route(p) for p in plan.get("preserve", [])), "Invalid baseline route")
+    return plan
+
+
+def git_bytes(repo, rev, path):
+    spec = rev + ":" + path
+    obj = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--verify", spec],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if obj.returncode:
+        return None
+    return subprocess.check_output(["git", "-C", str(repo), "cat-file", "blob", spec])
+
+
+def check_repo(plan, repo, target):
+    subprocess.run(
+        ["git", "-C", repo, "merge-base", "--is-ancestor", plan["base"], target],
+        check=True,
+    )
+    for item in plan["files"]:
+        for rev, key in ((plan["base"], "before"), (target, "after")):
+            require(
+                blob(git_bytes(repo, rev, item["path"])) == item[key],
+                "Manifest differs from Git " + item["path"] + " " + key,
+            )
+    print("PASS manifest matches both Git revisions")
+
+
+def remote_bytes(ref, path):
+    with urlopen(
+        Request(
+            REPOSITORY + ref + "/" + quote(path, safe="/"),
+            headers={"User-Agent": "Galaxiora-Oracle-Release"},
+        ),
+        timeout=45,
+    ) as r:
+        return r.read()
+
+
+def overlay(plan, target, root, fetch=remote_bytes):
+    root = Path(root).resolve(strict=True)
+    updates = []
+    for item in plan["files"]:
+        name = item["path"]
+        before = item["before"]
+        after = item["after"]
+        dest = root / name
+        require(
+            dest.resolve() == dest
+            and dest.is_relative_to(root)
+            and (not dest.exists() or dest.is_file()),
+            "Unexpected candidate path " + name,
+        )
+        current = dest.read_bytes() if dest.exists() else None
+        actual = blob(current)
+        if actual == after:
+            continue
+
+        def load(rev, expected, path):
+            data = fetch(rev, path)
+            require(blob(data) == expected, "Git blob mismatch " + path)
+            return data
+
+        if actual != before and (current is None or before is None or after is None):
+            raise ValueError(
+                "Active source conflicts with a creation or removal: " + name
+            )
+        result = load(target, after, name) if after else None
+        if actual != before:
+            base = load(plan["base"], before, name)
+            require(
+                all(b"\0" not in v for v in (current, base, result)),
+                "Active binary differs: " + name,
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                inputs = [Path(tmp, n) for n in ("active", "base", "reviewed")]
+                for f, v in zip(inputs, (current, base, result)):
+                    f.write_bytes(v)
+                merge = subprocess.run(
+                    ["git", "merge-file", "-p", *inputs],
+                    capture_output=True,
+                    check=False,
+                )
+                require(
+                    merge.returncode == 0,
+                    "Active source conflicts with reviewed changes: " + name,
+                )
+                result = merge.stdout
+        if result != current:
+            updates.append((dest, result))
+    for dest, data in updates:
+        if data is None:
+            dest.unlink()
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        mode = stat.S_IMODE(dest.stat().st_mode) if dest.exists() else 0o644
+        with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as handle:
+            handle.write(data)
+            tmp = Path(handle.name)
+        try:
+            tmp.chmod(mode)
+            os.replace(tmp, dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+    print("PASS reviewed web overlay;", len(updates), "files updated")
+
+
+class Document(HTMLParser):
+    def __init__(self, data):
+        super().__init__()
+        self.chunks = []
+        self.text = []
+        self.title = []
+        self.hidden = False
+        self.h1 = False
+        self.canonical = ""
+        self.robots = ""
+        self.feed(data.decode("utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style"):
+            self.hidden = True
+        if tag == "h1":
+            self.h1 = True
+        if tag == "script" and a.get("src", "").startswith("/_next/static/chunks/"):
+            self.chunks.append(a["src"])
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href", "")
+        if tag == "meta" and a.get("name") == "robots":
+            self.robots = a.get("content", "")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.hidden = False
+        if tag == "h1":
+            self.h1 = False
+
+    def handle_data(self, text):
+        if not self.hidden:
+            self.text.append(text)
+        if self.h1:
+            self.title.append(text)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def get(origin, path):
+    require(
+        path.startswith("/")
+        and not path.startswith("//")
+        and not urlsplit(path).netloc,
+        "External request path",
+    )
+    request = Request(
+        origin + path,
+        headers={"User-Agent": "Galaxiora-Oracle-Release", "Cache-Control": "no-cache"},
+    )
+    try:
+        response = build_opener(NoRedirect).open(request, timeout=30)
+    except HTTPError as e:
+        response = e
+    with response:
+        return response.status, response.headers, response.read()
+
+
+def smoke(plan, origin, workspace):
+    root = Path(workspace, "apps/web/.next").resolve()
+    verified = {}
+    for check in plan["checks"]:
+        path = check["path"]
+        status, headers, body = get(origin, path)
+        require(status == check.get("status", 200), f"{origin}{path} HTTP {status}")
+        doc = Document(body)
+        text = " ".join(" ".join(doc.text).split())
+        html = body.decode()
+        for marker in check.get("text", []):
+            require(marker in text, "Missing visible text on " + path + ": " + marker)
+        for marker in check.get("html", []):
+            require(marker in html, "Missing feature marker on " + path + ": " + marker)
+        for key, value in check.get("headers", {}).items():
+            require(headers.get(key) == value, "Unexpected " + key + " on " + path)
+        for marker in check.get("bundle", []):
+            for chunk in doc.chunks:
+                local = root / unquote(urlsplit(chunk).path.removeprefix("/_next/"))
+                if not local.is_file() or not local.resolve().is_relative_to(root):
+                    continue
+                data = local.read_bytes()
+                if marker.encode() not in data:
+                    continue
+                if chunk not in verified:
+                    code, _, actual = get(origin, chunk)
+                    require(
+                        code == 200 and data == actual,
+                        "Served JavaScript differs from candidate " + path,
+                    )
+                    verified[chunk] = True
+                break
+            else:
+                raise ValueError(
+                    "Required browser code missing on " + path + ": " + marker
+                )
+        print("PASS", origin + path)
+
+
+def baseline(plan, origin):
+    values = {}
+    for path in plan.get("preserve", []):
+        status, _, body = get(origin, path)
+        require(status in (200, 404), "Unable to capture baseline " + path)
+        doc = Document(body)
+        values[path] = [
+            status,
+            doc.canonical,
+            doc.robots,
+            " ".join(" ".join(doc.title).split()),
+        ]
+    print(json.dumps(values, sort_keys=True))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "action",
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core"],
+    )
+    ap.add_argument("manifest")
+    ap.add_argument("arg", nargs="?")
+    ap.add_argument("arg2", nargs="?")
+    args = ap.parse_args()
+    try:
+        plan = read_plan(args.manifest)
+        if args.action in ("overlay", "check-repo"):
+            require(SHA.fullmatch(args.arg), "Expected an immutable Git revision")
+        if args.action == "check-repo":
+            check_repo(plan, args.arg2, args.arg)
+        elif args.action == "overlay":
+            overlay(plan, args.arg, args.arg2)
+        elif args.action == "smoke":
+            smoke(plan, args.arg, args.arg2)
+        elif args.action == "baseline":
+            baseline(plan, args.arg)
+        elif args.action == "core":
+            print(
+                "yes"
+                if any(
+                    f["path"].startswith("packages/jyotish-core/")
+                    for f in plan["files"]
+                )
+                else "no"
+            )
+        else:
+            print(
+                "yes"
+                if any(
+                    PurePosixPath(f["path"]).name
+                    in ("package.json", "package-lock.json")
+                    for f in plan["files"]
+                )
+                else "no"
+            )
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        subprocess.SubprocessError,
+    ) as exc:
+        sys.exit("FAIL " + str(exc))

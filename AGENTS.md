@@ -1,14 +1,13 @@
 # Galaxiora — agent operating guide
 
-> **Current handoff (2026-11-04):** Read [PROJECT_STATUS.md](PROJECT_STATUS.md) and [START_HERE_NEXT_CHAT_20261104.md](docs/operations/START_HERE_NEXT_CHAT_20261104.md) before all new work. Work from refreshed `main`; never infer EC2 deploy from GitHub. Draft GalaxiPedia PR sequence #111 → #112 → #114 remains separate. Search intent destinations are localized `/tarot`, `/astrology/jyotish`, `/panchanga`, not generic redirects from Google referrer.
+## Start every Galaxiora task here
 
-> **2026-11-04 repository consolidation note — READ FIRST:** Also read [PROJECT_STATUS.md](PROJECT_STATUS.md) before writing code or giving deploy instructions. After the consolidation PR merges, `main` is the ONLY canonical integration base; all old `release/*`, numbered Panchanga, GROWTH and `fix/jqa3*` lines are historical references, not deployment targets. EC2 HEAD must be verified separately. Open short-lived PRs against `main`. Draft GalaxiPedia PR #111 and GP-SEO #112 remain NOT deployed; G3.0 funnel needs production acceptance. Approved production galaxy spiral #6 and privacy-safe GA4 must not regress. User search intent: Tarot directly to `/en/tarot` or `/uk/tarot`, natal chart/Kundli to `/en/astrology/jyotish` or `/uk/astrology/jyotish`, with canonical/sitemap/hreflang rather than forced Google referrer redirects. Track launch state in `PROJECT_STATUS.md`. Never call a CI-green commit already deployed without AWS verification.
+In every new or resumed chat, including analysis and documentation tasks, read the current [project rules](docs/operations/project-rules.md) and [root-cause journal](docs/operations/incident-journal.md) from refreshed `main` before planning or writing code. Read the relevant entries again before handing over a runnable command. When an owner-run command fails, reproduce and investigate, update the journal on GitHub, add a regression for the underlying class of failure, and report what was verified.
 
-
-Read `PROJECT_MAP.yaml` first, then only the files and docs relevant to the requested module. This is the public **Galaxiora** product in repository `jyotish-studio`; do not rename packages/routes solely to match the brand.
+Use [PROJECT_MAP.yaml](PROJECT_MAP.yaml) to find the owning module. The November 4 handoff and its EC2 release procedures are historical. Production is Oracle. Use the [versioned Oracle web release](deploy/oracle/README.md). The Windows owner's Downloads directory is `E:\Downloads`. Galaxiora computes **16 Shodashavarga charts including D60**. See the project rules for the complete set and the distinct interpretation contract.
 
 ## Mission and boundaries
-- One bilingual (UK/EN) web platform: Jyotish, Tarot, shared accounts/admin; Experts is pre-checkout only; Yoga and Academy are implemented bilingual public content modules; News/Community are planned.
+- One bilingual (UK/EN) web platform: Jyotish, Tarot, shared accounts/admin; Experts is pre-checkout only; Yoga and Academy are implemented bilingual public content modules; News and Community have public routes.
 - Target: **modular monolith with pragmatic DDD boundaries and ports/adapters**. See `docs/adr/0001-modular-monolith.md` and `docs/architecture-target.md`.
 - Preserve working features, calculations, DB records, bilingual labels, public URLs and test fixtures. Do not rewrite the application or add microservices speculatively.
 - `packages/jyotish-core`: deterministic domain calculations, no framework, DB or AI dependencies. Never use LLM output as an astronomical fact.
