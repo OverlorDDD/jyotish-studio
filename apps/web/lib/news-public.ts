@@ -5,7 +5,7 @@ export type NewsLocale='uk'|'en';
 export type NewsTopic='jyotish'|'astrology'|'tarot'|'yoga'|'meditation'|'vedic'|'self-development'|'astronomy';
 export type SkyEvent={kind:string;body?:string;atUtc:string;sign?:number;longitude?:number;fromSign?:number;toSign?:number;eclipseKind?:string;visibleHere?:boolean};
 export type NewsItem={id:string;url:string;title:string;source:string;language:string;topic:NewsTopic;tags:string[];
- publishedAt:string;publishedAccuracy?:'published'|'observed';summary?:string|null;summaryKind?:string;
+ publishedAt:string;portalPublishedAt?:string|null;contentKind?:'time-sensitive'|'evergreen'|'unknown';publishedAccuracy?:'published'|'observed';summary?:string|null;summaryKind?:string;
  summaryUk?:string|null;summaryEn?:string|null;titleUk?:string|null;titleEn?:string|null;
  imageUrl?:string|null;thumbUrl?:string|null;imageKind?:'licensed'|'publisher'|null;imageCredit?:string|null;
  imageLicense?:string|null;imageLicenseUrl?:string|null;imagePageUrl?:string|null;
@@ -80,6 +80,13 @@ export function relativeAge(iso:string,locale:NewsLocale,now=Date.now()){
  return formatKyiv(iso,locale,{day:'numeric',month:'long'});
 }
 
+export const newsFeedDate=(item:Pick<NewsItem,'publishedAt'|'portalPublishedAt'>)=>item.portalPublishedAt||item.publishedAt;
+export function newsDateLabel(item:NewsItem,locale:NewsLocale,now=Date.now()){
+ const age=relativeAge(newsFeedDate(item),locale,now);
+ if(item.portalPublishedAt)return (locale==='uk'?'Додано на Galaxiora: ':'Added to Galaxiora: ')+age;
+ if(item.publishedAccuracy==='observed'&&!isOwn(item))return (locale==='uk'?'Виявлено: ':'Observed: ')+age;
+ return age;
+}
 const HINDI=/[ऀ-ॿ]/u,CYR=/[Ѐ-ԯ]/u,LAT=/[A-Za-z]/;
 export function newsTitle(item:NewsItem,locale:NewsLocale){
  const t=locale==='uk'?item.titleUk:item.titleEn||(LAT.test(item.title)&&!CYR.test(item.title)?item.title:null);
