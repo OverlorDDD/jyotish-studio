@@ -61,7 +61,8 @@ test('SCD headline evidence keeps growth separate from meditation and rejects un
  assert.ok(smartEvergreen(evergreen,now.getTime()));
  assert.equal(smartEvergreen({...evergreen,title:'Weekly horoscope forecast'},now.getTime()),false);
  assert.equal(smartEvergreen({...evergreen,publishedAccuracy:'observed'},now.getTime()),false);
- assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),false);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),true);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2018-05-01T12:00:00Z')},now.getTime()),false);
 });
 test('SCD plans bounded deficit-first scans, fair rotation, cooldown and durable archive pages',()=>{
  const now=new Date('2026-12-01T12:00:00Z'),ms=now.getTime();
@@ -121,4 +122,24 @@ test('SCD growth preflight accepts only real eligible RSS records and never foll
  assert.ok(!calls.some(x=>x.includes('unexpected.example')));
  assert.ok(probe.results[0].status.includes('redirect refused'));
  assert.ok(probe.results.slice(1).every(x=>x.eligible===1));
+});
+
+import {scdEligibleDate,scdContentKind,kyivNewsDayStart,publisherThumbUrl,cleanPublisherExcerpt,expiredDatedEvent} from '../apps/api/src/news-domain.ts';
+test('SCD2 rejects stale predictions; accepts educational archive without changing source date',()=>{
+ const now=Date.parse('2026-12-02T13:00:00Z');
+ const base={url:'https://example.org/story',title:'What is Panchanga and how to use it?',publishedAt:new Date('2024-06-15T08:00:00Z'),source:'Fixture',language:'en',hint:'jyotish',curatedSource:true,publishedAccuracy:'published',archiveOnly:true,smartDiscovery:true};
+ assert.equal(scdContentKind(base,now),'evergreen');
+ assert.equal(scdEligibleDate(base,now),true);
+ assert.equal(base.publishedAt.toISOString(),'2024-06-15T08:00:00.000Z');
+ assert.equal(scdEligibleDate({...base,title:'Full Moon in December 2024: What it means'},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Daily horoscope for December 1, 2026',archiveOnly:false,publishedAt:new Date('2026-12-01T23:00:00Z')},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Mercury transit in Scorpio',archiveOnly:false,publishedAccuracy:'observed',publishedAt:new Date(now-3600000)},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Unknown article about tarot',archiveOnly:true},now),false);
+ assert.equal(expiredDatedEvent('Mercury transit on December 1, 2026',now),true);
+ assert.equal(kyivNewsDayStart(new Date(now)).toISOString(),'2026-12-01T22:00:00.000Z');
+ assert.equal(kyivNewsDayStart(new Date('2026-07-01T13:00:00Z')).toISOString(),'2026-06-30T21:00:00.000Z');
+ assert.equal(smartNewsTopic({...base,title:'Ravi Pushya Yoga and its benefits',hint:'yoga'})?.primary,'jyotish');
+ assert.equal(publisherThumbUrl('https://example.org/images/cropped-DGH-v1.6.png'),null);
+ assert.equal(publisherThumbUrl('https://example.org/images/default-og.jpg'),null);
+ assert.equal(cleanPublisherExcerpt('A factual source description. The post A factual headline first appeared on EarthSky.'),'A factual source description.');
 });
