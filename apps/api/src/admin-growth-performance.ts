@@ -3,7 +3,7 @@ type Days=7|30;
 type MetricRow={keys?:string[];clicks?:number;impressions?:number;ctr?:number;position?:number};
 type GaRow={dimensionValues?:{value?:string}[];metricValues?:{value?:string}[]};
 const dateShift=(day:string,n:number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-const dateIn=(zone:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dateIn=(zone:string)=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const value=(kind:string)=>parts.find(p=>p.type===kind)?.value;return value('year')+'-'+value('month')+'-'+value('day');};
 const dateValid=(d:unknown):d is string=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'));
 const number=(v:unknown)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error('Invalid report metric');return v;};
 const count=(v:unknown)=>{const n=number(v);if(!Number.isSafeInteger(n))throw Error('Invalid count');return n;};

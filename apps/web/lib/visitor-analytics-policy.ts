@@ -10,7 +10,8 @@ export function eligiblePublicHtmlSection(pathname:string,headers:{
  if(!headers.agent||ROBOT.test(headers.agent))return null;
  if(headers.purpose?.toLowerCase().includes('prefetch')||headers.routerPrefetch||
   headers.rsc||headers.fetchDest&&headers.fetchDest!=='document')return null;
- if(pathname==='/' )return 'home'; // Root serves a real public HTML page, not a redirect.
+ if(pathname==='/' )return 'home';
+ if(/^\/(uk|en)(?:\/learn)?$/.test(pathname))return null; // Known permanent aliases; count the final document only. // Root serves a real public HTML page, not a redirect.
  if(pathname.endsWith('/')||pathname.includes('//')||/[?#%]/.test(pathname))return null;
  // Keep server-only coarse categories separate from consented GA4 paths.
  const sectionPath=pathname.replace(/^\/(uk|en)\//,'');

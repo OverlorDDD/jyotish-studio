@@ -16,6 +16,7 @@ type Health={generatedAt?:string;freshness?:{state:string;lastScanAt:string|null
   teaserDebt?:{sampled:number;sourceBacked:number;missingUk:number;missingEn:number;titleOnly:number}};
  enabled:boolean;registeredSources:number;articleCount:number;publishers:number;
  quality?:Quality;
+ sourceActivity24h?:{since:string;attempts:number;candidates:number;accepted:number;duplicates:number;rejected:number;errors:number;byStatus:Record<string,number>};
  untranslated:number;unsummarized:number;unillustrated:number;discoveredSources:Publisher[];editorialAiConfigured:boolean;
  last:{createdAt:string;sources:number;accepted:number;errors:number}|null;
  byTopic:{topic:string;count:number}[];sources:Scan[];history:Scan[]};
@@ -147,6 +148,7 @@ export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
      {pub.status==='TRUSTED'?(uk?'Скасувати довіру':'Untrust'):(uk?'Перевірені метадані':'Trust metadata')}</button>}
     </td></tr>)}</tbody></table></div>
    <h3>{uk?'Діагностика каналів':'Feed diagnostics'}</h3>
+   {data.sourceActivity24h&&<div data-testid="news-source-activity24h"><strong>{uk?'Останні 24 години':'Last 24 hours'}</strong><div className="as-admin-grid">{[[uk?'Записи спроб':'Attempt records',data.sourceActivity24h.attempts],[uk?'Кандидати':'Candidates',data.sourceActivity24h.candidates],[uk?'Нові матеріали':'New items',data.sourceActivity24h.accepted],[uk?'Дублі':'Duplicates',data.sourceActivity24h.duplicates],[uk?'Відхилені статті':'Rejected articles',data.sourceActivity24h.rejected],[uk?'Технічні помилки':'Technical errors',data.sourceActivity24h.errors],[uk?'Невдалі канали (спроби)':'Failed feed attempts',data.sourceActivity24h.byStatus.error??0],[uk?'Пауза (записи)':'Cooldown records',data.sourceActivity24h.byStatus.cooldown??0]].map(([label,value])=><div className="as-admin-metric" key={String(label)}><span>{label}</span><strong>{Number(value).toLocaleString(uk?'uk-UA':'en-US')}</strong></div>)}</div></div>}
    <p className="as-muted">{uk?'Остання зафіксована спроба кожного каналу (з останніх 120 записів), а не підсумок за весь день. Дублі та відхилення — матеріали; технічні помилки — невдалі операції. Канал може бути доступним навіть за відсутності нових статей.':'Latest recorded attempt per feed (within the latest 120 records), not a daily total. Duplicates and rejections are items; technical errors are failed operations. A feed can be healthy without new articles.'}</p>
    <div className="as-table-wrap"><table><thead><tr>
     <th>{uk?'Джерело':'Source'}</th><th>{uk?'Стан':'Status'}</th><th>{uk?'Отримано':'Received'}</th>

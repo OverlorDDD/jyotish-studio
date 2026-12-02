@@ -352,6 +352,12 @@ export class NewsController {
    this.prisma.newsArticle.count({where:{status:'PUBLISHED',editorialAttempts:{gte:6},
     editorialNextAttemptAt:{not:null}}})
   ]);
+  const activitySince=new Date(Date.now()-24*3600000);
+  const activityRows=await this.prisma.newsSourceScan.groupBy({by:['status'],where:{createdAt:{gte:activitySince}},_count:{_all:true},_sum:{candidates:true,accepted:true,duplicates:true,rejected:true,errors:true}});
+  const sourceActivity24h={since:activitySince.toISOString(),attempts:activityRows.reduce((n,r)=>n+r._count._all,0),
+   candidates:activityRows.reduce((n,r)=>n+(r._sum.candidates??0),0),accepted:activityRows.reduce((n,r)=>n+(r._sum.accepted??0),0),
+   duplicates:activityRows.reduce((n,r)=>n+(r._sum.duplicates??0),0),rejected:activityRows.reduce((n,r)=>n+(r._sum.rejected??0),0),
+   errors:activityRows.reduce((n,r)=>n+(r._sum.errors??0),0),byStatus:Object.fromEntries(activityRows.map(r=>[r.status,r._count._all]))};
   const seen=new Set<string>(),latest:typeof scans=[];
   for(const row of scans){if(!seen.has(row.sourceKey)){seen.add(row.sourceKey);latest.push(row);}}
   let translationScope='invalid',translationApproved=false,translationConfigError:string|null=null;
@@ -379,7 +385,7 @@ export class NewsController {
    editorialAiConfigured:false,
    articleCount,publishers:byPublisher.length,untranslated,unsummarized,unillustrated,discoveredSources:publishers,
    byTopic:byTopic.map(t=>({topic:t.topic,count:t._count._all})),
-   quality:newsQualitySnapshot(qualitySample),sources:latest,history:scans.slice(0,40)};
+   quality:newsQualitySnapshot(qualitySample),sourceActivity24h,sources:latest,history:scans.slice(0,40)};
  }
  @Patch('admin/sources/:domain') @Header('Cache-Control','private,no-store')
  async sourcePolicy(@Req()req:IncomingMessage,@Param('domain')domain:string,@Body()body:SourcePolicyDto){
