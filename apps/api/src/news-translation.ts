@@ -73,6 +73,11 @@ export function improveNewsTerminology(source:string,translated:string):string{
  if(/\bMercury\b/i.test(source)&&
    /\b(?:enter(?:s|ed|ing)?|retrograde|zodiac|planet|Scorpio|Pisces|Gemini|astrology|astrological)\b/i.test(source))
   result=result.replace(/\bMercury\b/g,'Меркурій');
+ if(/\bSaturn\s+(?:Direct|Retrograde)\b/i.test(source))
+  result=result.replace(/\bSaturn\s+Direct\b/gi,'Сатурн переходить до прямого руху')
+   .replace(/\bSaturn\s+Retrograde\b/gi,'ретроградний Сатурн');
+ if(/\bTarot\s+spreads?\b/i.test(source))
+  result=result.replace(/розкладка\s+таро/giu,'розклад Таро');
  if(/\bTithi\b/i.test(source))
   result=result.replace(/(?<![\p{L}])Тіті(?![\p{L}])/giu,'тітхі')
     .replace(/(?<![\p{L}])Тітхі(?![\p{L}])/gu,'тітхі');
