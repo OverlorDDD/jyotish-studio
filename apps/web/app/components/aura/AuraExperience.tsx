@@ -5,6 +5,7 @@ import {createRenderer,loadEngines,prepareEngines,claimEngines,disposePreparedEn
 import styles from './Aura.module.css';
 import BiorhythmChart from './BiorhythmChart';
 import AuraReport from './AuraReport';
+import AuraPrintDocument from './AuraPrintDocument';
 import {createBreathAudio,hasBreathVoice} from './breath-audio';
 import {beginOriginalScan} from './original-scan';
 import {selectBirthDate,validBirthDate} from '../../../lib/aura/birth-profile';
@@ -122,11 +123,12 @@ export default function AuraExperience({locale}:{locale:Locale}){
     {error&&<p className={styles.error} role="alert">{error}</p>}{phase==='error'&&scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{scanStats.frames} {t('кадрів','frames')} · {Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}
    </div>
   </div>
-  {result&&<div className={styles.printMeta}><h2>{t('Персональний звіт GalaxiAura','Personal GalaxiAura report')}</h2><p>{t('Дата народження','Birth date')}: {reportBirth} · {t('Дата сеансу','Session date')}: {readingDay}</p><p>{result.method==='symbolic-random'?t('Метод вибору: випадковий резервний колір для споглядання.','Selection: random fallback contemplation color.'):result.method==='session-reuse'?t('Метод вибору: повтор попереднього кольору сеансу.','Selection: previous session color reused.'):t('Метод вибору: аналіз міміки.','Selection: facial-expression analysis.')}</p></div>}
+
   {meaning&&result&&<article className={styles.reading} style={{'--aura':result.color} as React.CSSProperties}><span className={styles.colorOrb} aria-hidden="true"/><div><small>{result.method==='expression'?t('Ваш колір аури','Your aura color'):t('Колір для споглядання','Color for contemplation')}</small><h2 style={{color:result.color==='#451a03'?'#d0a279':result.color}}>{meaning[uk?0:1]}</h2><p>{meaning[uk?2:3]}</p>{scanStats&&<details className={styles.diagnostics}><summary>{t('Технічні дані сеансу','Session diagnostics')}</summary><p>{t('Придатні кадри','Valid frames')}: {scanStats.frames} · {(scanStats.durationMs/1000).toFixed(1)} s · {result.method==='symbolic-random'?t('Випадковий резервний вибір','Random fallback'):result.method==='session-reuse'?t('Повтор попереднього кольору сеансу','Previous session color reused'):t('Аналіз міміки','Expression analysis')}</p><p>{t('Підключення камери','Camera ready')}: {(scanStats.cameraMs/1000).toFixed(1)} s · {t('Готовність моделей і камери','Models and camera ready')}: {(scanStats.modelsMs/1000).toFixed(1)} s</p><p>{Object.entries(scanStats.totals).map(([k,v])=>k+': '+v.toFixed(2)).join(' · ')}</p></details>}</div></article>}
   {bio&&<BiorhythmChart locale={locale} values={bio} days={days} today={readingDay} />}
   {result&&bio&&<AuraReport locale={locale} color={result.color} values={bio} days={days}/>}
   {result&&<div className={styles.actions}>{portrait&&<a className={styles.secondary} href={portrait} download="galaxiaura.png">{t('Зберегти портрет','Save portrait')}</a>}<button className={styles.primary} onClick={()=>window.print()}>{t('Зберегти PDF','Save PDF')}</button><button className={styles.secondary} onClick={reset}>{t('Очистити','Clear')}</button></div>}
+  {result&&bio&&meaning&&<AuraPrintDocument locale={locale} reading={result} portrait={portrait} birth={reportBirth} day={readingDay} days={days} values={bio} meaning={meaning[uk?2:3]}/>}
   <footer className={styles.credit}><a href="https://aura.elholistico.com.ar/" target="_blank" rel="noreferrer">{uk?"За оригінальною концепцією Aura Reader — Javier Scavino · El Holístico, Аргентина":attribution}</a><small>{t('Методика: візуалізація аури за оцінками міміки; для нейтрального сеансу — випадково обраний або збережений попередній колір для споглядання. Біоритми — календарні цикли.','Method: aura visualization from facial-expression scores; neutral sessions use a randomly selected or previously retained contemplation color. Biorhythms are calendar cycles.')}</small><small>{ALGORITHM_VERSION}</small></footer>
  </section>;
 }

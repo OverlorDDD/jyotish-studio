@@ -1,4 +1,8 @@
 import {test,expect} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 const mockFace="window.faceapi={nets:{tinyFaceDetector:{loadFromUri:async()=>{}},faceExpressionNet:{loadFromUri:async()=>{}}},TinyFaceDetectorOptions:class{},detectSingleFace:()=>({withFaceExpressions:async()=>({expressions:{neutral:1}})})};";
 const mockSeg="window.SelfieSegmentation=class{setOptions(){} async initialize(){} onResults(fn){this.fn=fn;} async send({image}){const c=document.createElement('canvas');c.width=64;c.height=48;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(8,8,48,40);this.fn({image,segmentationMask:c});}async close(){}};";
 test('GAURA single page, stable neutral result, cleanup, combined report',async({page})=>{
@@ -31,7 +35,17 @@ test('GAURA single page, stable neutral result, cleanup, combined report',async(
  await page.getByText('Технічні дані сеансу',{exact:true}).click();await expect(page.locator('details[open]').getByText(/Повтор попереднього кольору сеансу/)).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.gauraTracks.every(t=>t.readyState==='ended'))).toBe(true);
  await page.emulateMedia({media:'print'});await expect(page.getByRole('heading',{name:'Наступні 7 днів'})).toBeVisible();await expect(page.getByRole('heading',{name:'Наступні 30 днів'})).toBeVisible();
- const pdf=await page.pdf({format:'A4',printBackground:true});expect(pdf.subarray(0,4).toString()).toBe('%PDF');
+ const pages=page.locator('[data-gaura-print-page]');await expect(pages).toHaveCount(3);
+ const bounds=await pages.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));expect(Math.max(...bounds)).toBeLessThan(273*96/25.4);
+ const dir=mkdtempSync(join(tmpdir(),'gaura-pdf-'));try{
+  const file=join(dir,'report.pdf');const pdf=await page.pdf({path:file,format:'A4',preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});expect(pdf.subarray(0,4).toString()).toBe('%PDF');
+  expect(execFileSync('pdfinfo',[file],{encoding:'utf8'})).toMatch(/Pages:\s+3\b/);
+  const extract=n=>execFileSync('pdftotext',['-f',String(n),'-l',String(n),file,'-'],{encoding:'utf8'});
+  expect(extract(1)).toContain('Aura Reader');expect(extract(1)).toContain('El Holístico');
+  expect(extract(2)).toContain('Практичні рекомендації');
+  expect(extract(3)).toContain('Наступні 7 днів');expect(extract(3)).toContain('Наступні 30 днів');
+  expect([1,2,3].map(extract).join(' ')).not.toMatch(/Метод вибору: аналіз міміки|Selection: facial-expression analysis/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
  await page.emulateMedia({media:'screen'});
  await page.getByRole('button',{name:'Очистити',exact:true}).click();await expect(page.getByRole('img',{name:'Портрет аури'})).toHaveCount(0);
  expect(outgoing.filter(url=>/aura|biorhythm/.test(url))).toEqual([]);
