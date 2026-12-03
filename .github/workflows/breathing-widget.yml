@@ -31,7 +31,7 @@ jobs:
       - run: python3 -B tools/oracle/test_breathing_profile.py
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
       - run: npm run test:breathing
       - run: npm run build -w @jyotish/core && npm run build -w @jyotish/web
       - run: npx playwright install --with-deps chromium

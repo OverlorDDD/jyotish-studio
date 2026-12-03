@@ -311,6 +311,15 @@ def baseline(plan, origin):
     print(json.dumps(values, sort_keys=True))
 
 
+def dependency_install(plan):
+    files = plan["files"]
+    if any(item["path"] == "package-lock.json" and item["after"] for item in files):
+        return "ci"
+    if any(PurePosixPath(item["path"]).name in ("package.json", "package-lock.json") for item in files):
+        return "install"
+    return "none"
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -343,15 +352,7 @@ if __name__ == "__main__":
                 else "no"
             )
         else:
-            print(
-                "yes"
-                if any(
-                    PurePosixPath(f["path"]).name
-                    in ("package.json", "package-lock.json")
-                    for f in plan["files"]
-                )
-                else "no"
-            )
+            print(dependency_install(plan))
     except (
         OSError,
         ValueError,

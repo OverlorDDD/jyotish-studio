@@ -118,7 +118,12 @@ release_main(){
  stage_workspace "$old" "$next";run_check overlay "$target" "$next"
  stage=build
  (cd "$next"
-  if [[ "$(run_check dependencies)" == yes ]];then npm ci --no-audit --no-fund || exit 1;fi
+  case "$(run_check dependencies)" in
+   ci) npm ci --no-audit --no-fund || exit 1;;
+   install) npm install --no-audit --no-fund || exit 1;;
+   none) ;;
+   *) exit 1;;
+  esac
   if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
   npm run build -w @jyotish/web
  ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
