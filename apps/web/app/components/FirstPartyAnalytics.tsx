@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {usePathname} from 'next/navigation';
-import {allowed,ownChoice,privacySignal,publicSection,returnMetric,OWN_DAY,OWN_EVENT,type OwnMode} from '../../lib/first-party-analytics';
+import {allowed,ownChoice,privacySignal,publicSection,returnMetric,browserFlowMetric,OWN_DAY,OWN_EVENT,type OwnMode} from '../../lib/first-party-analytics';
 const eventMap:Record<string,string>={public_tool_started:'tool_start',public_tool_completed:'tool_success',public_tool_failed:'tool_failure',public_tool_auth_required:'tool_auth_required'};
 async function send(section:string,metric:string,mode:OwnMode){
  const choice=ownChoice();if(!allowed(mode,choice,privacySignal()))return false;
@@ -13,7 +13,7 @@ async function send(section:string,metric:string,mode:OwnMode){
  }catch{return false;}
 }
 export default function FirstPartyAnalytics({mode}:{mode:OwnMode}){
- const pathname=usePathname(),last=useRef<string|null>(null),interaction=useRef<string|null>(null),dayPending=useRef(false);
+ const pathname=usePathname(),last=useRef<string|null>(null),interaction=useRef<string|null>(null),dayPending=useRef(false),initialPath=useRef(pathname),initialCounted=useRef(false);
  useEffect(()=>{
   if(mode==='off'||!pathname)return;
   const section=publicSection(pathname,navigator.userAgent);
@@ -28,7 +28,7 @@ export default function FirstPartyAnalytics({mode}:{mode:OwnMode}){
    try{if(navigator.locks)await navigator.locks.request('galaxiora-analytics-day',count);else await count();}catch{}finally{dayPending.current=false;}
   };
   const view=()=>{if(!live||document.visibilityState!=='visible'||!document.getElementById('main-content')||!allowed(mode,ownChoice(),privacySignal()))return;
-   if(last.current!==pathname){last.current=pathname;interaction.current=null;void send(section,'browser_view',mode);}
+   if(last.current!==pathname){const previous=last.current;const first=!initialCounted.current&&initialPath.current===pathname;initialCounted.current=true;last.current=pathname;interaction.current=null;const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;const flow=browserFlowMetric(previous,pathname,first,nav?.type||'',document.referrer,location.origin);void send(section,'browser_view',mode);void send(section,flow,mode);}
    void day();
   };
   const pageShow=(e:PageTransitionEvent)=>{if(e.persisted){last.current=null;view();}};

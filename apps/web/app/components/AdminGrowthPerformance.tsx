@@ -1,12 +1,14 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
+import type {OwnGrowth} from './OwnGrowthDashboard';
 import styles from './AdminAnalyticsPanel.module.css';
 type SearchPage={path:string;clicks:number;impressions:number;ctr:number;position:number};
-type Report={topPages?:{sampled:number;rows:SearchPage[];opportunities:SearchPage[]}|null;status:string;reason?:string;generatedAt:string;start?:string;end?:string;timeZone?:string;limited?:boolean;comparison?:{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}|null;totals?:Record<string,number|null>;daily?:({date:string}&Record<string,number|string|null>)[]};
+type Report={live?:{date:string;users?:number;clicks?:number;impressions?:number;limited?:boolean}|null;topPages?:{sampled:number;rows:SearchPage[];opportunities:SearchPage[]}|null;status:string;reason?:string;generatedAt:string;start?:string;end?:string;timeZone?:string;limited?:boolean;comparison?:{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}|null;totals?:Record<string,number|null>;daily?:({date:string}&Record<string,number|string|null>)[]};
 type Data={days:7|30;gsc:Report;ga4:Report};
-export default function AdminGrowthPerformance({locale,days}:{locale:'uk'|'en';days:7|30}){
+export default function AdminGrowthPerformance({locale,days,own,onDaysChange}:{locale:'uk'|'en';days:7|30;own?:OwnGrowth;onDaysChange:(days:7|30)=>void}){
  const uk=locale==='uk',t=(u:string,e:string)=>uk?u:e;
+ const [today,setToday]=useState(true);
  const [data,setData]=useState<Data|null>(null),[error,setError]=useState(false),[searchMetric,setSearchMetric]=useState('impressions'),[gaMetric,setGaMetric]=useState('sessions');
  useEffect(()=>{let active=true;let controller:AbortController|undefined;
   const refresh=async()=>{if(controller)return;controller=new AbortController();try{const response=await fetch('/api/v1/admin/traffic/growth-performance?days='+days,{cache:'no-store',credentials:'same-origin',signal:controller.signal});const d=await readApiJson<Data>(response);if(active){setData(d);setError(false);}}catch{if(active)setError(true);}finally{controller=undefined;}};
@@ -32,5 +34,19 @@ export default function AdminGrowthPerformance({locale,days}:{locale:'uk'|'en';d
   <p className={styles.caption}>{kind==='gsc'?t('Завершені дані Google, остання доступна дата з рядком звіту. Порожні дні — невідомі, не нулі.','Finalized Google data, ending on latest reported date. Missing days are unknown, not zero.'):t('Лише зафіксовані GA4 відвідування; згода та блокувальники впливають на охоплення. Користувачі за період — окремий підрахунок, не сума днів.','GA4 measured visits only; consent and blockers affect coverage. Period users are not summed daily users.')}</p></section>;
  }
  const current=data?.days===days?data:null;
- return <>{error&&<p role="alert" className={styles.error}>{t('Не вдалося оновити звіт Google. Попередні дані можуть бути застарілими.','Google report refresh failed. Previous data may be stale.')}</p>}{panel(current?.gsc,'gsc',searchMetric,setSearchMetric)}{panel(current?.ga4,'ga4',gaMetric,setGaMetric)}</>;
+ const counts=today?own?.live:own?.totals,viewAvailable=today?Boolean(own?.liveObserved??(own?.live.views||0)>0):Boolean(own?.observedDays??own?.daily.some(d=>d.values!==null));
+ const gsc=current?.gsc,ga4=current?.ga4;
+ const flowAvailable=Boolean(counts?.flowViews);
+ const periodLabel=today?t('Сьогодні · неповна доба','Today · partial day'):t('Завершені дні','Completed days');
+ const ownDate=today?own?.liveDate:own?own.start+' — '+own.end:undefined;
+ const googleDate=(r:Report|undefined)=>today?r?.live?.date:r?.start&&r.end?r.start+' — '+r.end:undefined;
+ const cards=[
+  {label:t('Входи на сайт','Site entrances'),value:flowAvailable?counts?.entries:null,note:t('Браузерні входи ззовні, не унікальні люди','Observed external/direct entrances, not unique people'),date:ownDate},
+  {label:t('Користувачі GA4','GA4 users'),value:today?ga4?.live?.users:ga4?.totals?.users,note:t('Лише виміряна GA4 аудиторія зі згодою','Consent-based GA4 audience only'),date:googleDate(ga4)},
+  {label:t('Покази в Google','Google impressions'),value:today?gsc?.live?.impressions:gsc?.totals?.impressions,note:today?t('Попередні дані, можливе запізнення','Preliminary, may be delayed'):t('Завершені дані пошуку','Final search data'),date:googleDate(gsc)},
+  {label:t('Кліки з Google','Google clicks'),value:today?gsc?.live?.clicks:gsc?.totals?.clicks,note:today?t('Попередні дані','Preliminary'):t('Завершені дані','Final data'),date:googleDate(gsc)},
+  {label:t('Перегляди сторінок','Page views'),value:viewAvailable?counts?.views:null,note:t('Власні браузерні події','First-party browser events'),date:ownDate},
+  {label:t('Внутрішні переходи','Internal navigations'),value:flowAvailable?counts?.navigations:null,note:t('Відкриті сторінки після переходу, не просто кліки','Observed destination views, not just clicks'),date:ownDate}
+ ];
+ return <><section className={styles.panel} style={{marginBottom:16}} data-testid="analytics-key-metrics"><div className={styles.panelHeading}><h3>{t('Основні показники','Key metrics')}</h3><span>{periodLabel}</span></div><div className={styles.period} role="group" aria-label={t('Період основних показників','Key metrics period')}><button type="button" aria-pressed={today} className={today?styles.active:''} onClick={()=>setToday(true)}>{t('Сьогодні','Today')}</button>{([7,30] as const).map(n=><button key={n} type="button" aria-pressed={!today&&days===n} className={!today&&days===n?styles.active:''} onClick={()=>{setToday(false);onDaysChange(n);}}>{n} {t('днів','days')}</button>)}</div><div className={styles.stats} style={{marginTop:16}}>{cards.map(c=><div className={styles.stat} key={c.label}><span>{c.label}</span><strong>{fmt(c.value,'count')}</strong><span>{c.note}</span><span>{c.date||t('Даних ще немає','No data yet')}</span></div>)}</div><p className={styles.caption}>{t('Власні дані: UTC. Google Search: час Лос-Анджелеса; GA4: часовий пояс властивості. Дати кожного джерела показано окремо. Унікальна кількість усіх людей невідома.','First-party: UTC. Google Search: Los Angeles time; GA4: property timezone. Each source shows its own dates. Total unique humans are unknown.')}</p><p className={styles.caption}>{t('Входи й переходи — нові лічильники, історія до їх запуску відсутня; покриття вибірки: ','Entrances and navigations are new counters; no historical backfill. Observed flow coverage: ')}{fmt(counts?.flowViews,'count')} / {viewAvailable?fmt(counts?.views,'count'):'—'}. {t('Деякі входи без referrer та автоматизовані браузери можуть спотворювати результат.','Missing referrers and automated browsers can affect counts.')}</p><p className={styles.caption}>{t('Детальні звіти нижче показують завершені ','Detailed reports below show completed ')}{days} {t('днів.','days.')}</p></section>{error&&<p role="alert" className={styles.error}>{t('Не вдалося оновити звіт Google. Попередні дані можуть бути застарілими.','Google report refresh failed. Previous data may be stale.')}</p>}{panel(current?.gsc,'gsc',searchMetric,setSearchMetric)}{panel(current?.ga4,'ga4',gaMetric,setGaMetric)}</>;
 }
