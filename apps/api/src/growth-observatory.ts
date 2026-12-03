@@ -1,5 +1,5 @@
 import type {VisitorMetric} from './visitor-aggregate.ts';
-const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click'] as const;
+const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view'] as const;
 export type BrowserMetric=typeof metrics[number];
 const sections=['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra'];
 const tools=['jyotish','tarot','panchanga','aura','yoga'];
@@ -15,7 +15,7 @@ export function validBrowserEvent(input:unknown):{section:string;metric:BrowserM
 type Row={day:Date;section:string;metric:string;count:number};
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 const shift=(d:Date,n:number)=>new Date(d.getTime()+n*86400000);
-const base=()=>({views:0,interactions:0,browserDays:0,nextDay:0,returning:0,starts:0,successes:0,failures:0,authRequired:0,exports:0,internalClicks:0});
+const base=()=>({views:0,interactions:0,browserDays:0,nextDay:0,returning:0,starts:0,successes:0,failures:0,authRequired:0,exports:0,internalClicks:0,entries:0,navigations:0,flowViews:0});
 type Totals=ReturnType<typeof base>;
 export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Date|null){
  const dayMap=new Map<string,Totals>(),observed=new Set<string>();
@@ -35,6 +35,9 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
    case 'browser_day_next':v.browserDays+=n;v.nextDay+=n;v.returning+=n;break;
    case 'browser_day_return':v.browserDays+=n;v.returning+=n;break;
    case 'browser_internal_click':v.internalClicks+=n;break;
+   case 'browser_entry':v.entries+=n;v.flowViews+=n;break;
+   case 'browser_navigation':v.navigations+=n;v.flowViews+=n;break;
+   case 'browser_other_view':v.flowViews+=n;break;
    case 'tool_start':v.starts+=n;break;
    case 'tool_success':v.successes+=n;break;
    case 'tool_failure':v.failures+=n;break;

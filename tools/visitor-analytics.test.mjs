@@ -122,3 +122,19 @@ test('growth summary excludes today, marks missing first day, and checks minimum
 test('Missing collection days cannot create a false period drop',()=>{const today=new Date('2026-12-02T00:00:00Z');const a=growthSummary([{day:new Date('2026-11-20T00:00:00Z'),section:'home',metric:'browser_view',count:100},{day:new Date('2026-11-30T00:00:00Z'),section:'home',metric:'browser_view',count:10}],7,today,new Date('2026-11-01T00:00:00Z'));assert.equal(a.comparable,false);assert.equal(a.viewChange,null);assert.equal(a.daily.filter(d=>d.values!==null).length,1);assert.ok(!a.insights.some(i=>i.code==='views_down'));});
 
 test('First launch day: live Aura actions and section totals are visible but history stays unknown',()=>{const day=new Date('2026-12-02T00:00:00Z');const row=(section,metric,count)=>({day,section,metric,count});const x=growthSummary([row('aura','browser_view',12),row('jyotish','browser_view',16),row('aura','tool_start',3),row('aura','tool_success',2),row('aura','tool_export_intent',1)],7,day,day);assert.equal(x.live.views,28);assert.equal(x.live.successes,2);assert.equal(x.liveBySection.aura,12);assert.equal(x.liveTools.aura.successes,2);assert.equal(x.liveTools.aura.exports,1);assert.equal(x.observedDays,0);assert.equal(x.liveObserved,true);assert.equal(x.totals.views,0);assert.equal(x.viewChange,null);assert.ok(x.daily.every(d=>d.values===null));assert.deepEqual(x.tools,{});const ui=source('apps/web/app/components/OwnGrowthDashboard.tsx');assert.match(ui,/cards\(data\?\.live,hasLive,'own-live-metrics'\)/);assert.match(ui,/cards\(data\.totals,hasHistory,'own-history-metrics'\)/);assert.match(ui,/available\?fmt\(value as number\|null\):'—'/);});
+
+import {browserFlowMetric} from '../apps/web/lib/first-party-analytics.ts';
+test('Anonymous flow counters distinguish entrances, actual internal navigation and reload',()=>{
+ const classify=(prev,path,first,type,ref)=>browserFlowMetric(prev,path,first,type,ref,'https://galaxiora.com');
+ assert.equal(classify(null,'/en/aura',true,'navigate','https://example.com/private?q=secret'),'browser_entry');
+ assert.equal(classify(null,'/en/aura',true,'navigate',''),'browser_entry');
+ assert.equal(classify(null,'/en/aura',true,'reload',''),'browser_other_view');
+ assert.equal(classify('/en/aura','/en/panchanga',false,'navigate',''),'browser_navigation');
+ assert.equal(classify(null,'/en/panchanga',true,'navigate','https://galaxiora.com/en/aura'),'browser_navigation');
+ assert.equal(classify(null,'/en/aura',true,'back_forward',''),'browser_other_view');
+ assert.equal(classify(null,'/en/aura',false,'navigate',''),'browser_other_view');
+ const day=new Date('2026-12-03T00:00:00Z');const row=(metric,count)=>({day,section:'aura',metric,count});
+ const x=growthSummary([row('browser_view',8),row('browser_entry',2),row('browser_navigation',3),row('browser_other_view',1)],7,day,day);
+ assert.equal(x.live.views,8);assert.equal(x.live.entries,2);assert.equal(x.live.navigations,3);assert.equal(x.live.flowViews,6);assert.equal(x.totals.flowViews,0);
+ for(const metric of ['browser_entry','browser_navigation','browser_other_view'])assert.ok(validBrowserEvent({section:'aura',metric}));
+});

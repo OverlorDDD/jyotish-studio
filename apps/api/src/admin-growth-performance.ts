@@ -28,7 +28,9 @@ async function search(days:Days){
   const today=dateIn('America/Los_Angeles'),start=dateShift(today,-(days+15));
   const raw=await report(endpoint,bearer,{startDate:start,endDate:today,dimensions:['date'],type:'web',dataState:'final',rowLimit:100});
   const rows=parseSearchRows(raw.rows??[],start,today);
-  const end=rows.at(-1)?.date;if(!end)return status(provider,'no_data','no_finalized_search_rows');
+  let live:null|{date:string;clicks:number;impressions:number}=null;
+  try{const fresh=await report(endpoint,bearer,{startDate:today,endDate:today,dimensions:['date'],type:'web',dataState:'all',rowLimit:1});const row=parseSearchRows(fresh.rows??[],today,today)[0];if(row)live={date:row.date,clicks:row.clicks,impressions:row.impressions};}catch{}
+  const end=rows.at(-1)?.date;if(!end)return {...status(provider,'no_data','no_finalized_search_rows'),live};
   const from=dateShift(end,1-days),daily=rows.filter(r=>r.date>=from);
   // Query property-level totals separately, not a sum of page/query rows.
   const totals=await report(endpoint,bearer,{startDate:from,endDate:end,type:'web',dataState:'final'});
@@ -43,7 +45,7 @@ async function search(days:Days){
    const pages=(raw.rows??[]).flatMap((p:MetricRow)=>{try{const u=new URL(p.keys?.[0]||'');if(u.origin!=='https://galaxiora.com'||u.search||u.hash||!/^\/(uk|en)\//.test(u.pathname)||/\/(account|admin|personal|editorial|privacy)(\/|$)/.test(u.pathname))return [];const c=count(p.clicks),i=count(p.impressions),position=number(p.position);if(!i||c>i)return [];return [{path:u.pathname,clicks:c,impressions:i,ctr:c/i,position}];}catch{return [];}});
    topPages={sampled:pages.length,rows:pages.sort((a:{clicks:number},b:{clicks:number})=>b.clicks-a.clicks).slice(0,8),opportunities:pages.filter((p:{impressions:number;position:number;ctr:number})=>p.impressions>=50&&p.position>=4&&p.position<=20&&p.ctr<.02).sort((a:{impressions:number},b:{impressions:number})=>b.impressions-a.impressions).slice(0,5)};
   }catch{}
-  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,topPages,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
+  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,topPages,live,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
  }catch(e){return status(provider,'unavailable',e instanceof Error&&/^HTTP_\d+$/.test(e.message)?e.message:'verify_search_console_permissions');}
 }
 export function parseGaMetrics(row:GaRow|undefined){
@@ -58,14 +60,16 @@ async function analytics(days:Days){
  try{
   const bearer=await readGoogleReportingToken(key);
   const request={dateRanges:[{startDate:days+'daysAgo',endDate:'yesterday'}],metrics:['sessions','totalUsers','screenPageViews'].map(name=>({name})),keepEmptyRows:true};
-  const data=await report('https://analyticsdata.googleapis.com/v1beta/properties/'+property+':batchRunReports',bearer,{requests:[request,{...request,dimensions:[{name:'date'}],orderBys:[{dimension:{dimensionName:'date'}}],limit:31}]});
+  const data=await report('https://analyticsdata.googleapis.com/v1beta/properties/'+property+':batchRunReports',bearer,{requests:[request,{...request,dimensions:[{name:'date'}],orderBys:[{dimension:{dimensionName:'date'}}],limit:31},{...request,dateRanges:[{startDate:'today',endDate:'today'}]}]});
   const total=data.reports?.[0],series=data.reports?.[1];if(!total||!series)throw Error('Missing GA4 reports');
   const zone=total.metadata?.timeZone;if(typeof zone!=='string')throw Error('Missing GA4 timezone');
   const today=dateIn(zone),start=dateShift(today,-days),end=dateShift(today,-1);
+  const liveReport=data.reports?.[2];let live:null|{date:string;users:number;sessions:number;views:number;limited:boolean}=null;
+  if(liveReport?.rows?.length&&liveReport.metadata?.timeZone===zone){try{live={date:today,...parseGaMetrics(liveReport.rows[0]),limited:Boolean(liveReport.metadata?.subjectToThresholding||liveReport.metadata?.dataLossFromOtherRow||liveReport.metadata?.samplingMetadatas?.length)};}catch{}}
   const limited=[total,series].some(r=>r.metadata?.subjectToThresholding||r.metadata?.dataLossFromOtherRow||r.metadata?.samplingMetadatas?.length);
-  if(!total.rows?.length)return status(provider,'no_data','no_reported_ga4_rows');
+  if(!total.rows?.length)return {...status(provider,'no_data','no_reported_ga4_rows'),live};
   const seen=new Set<string>();const daily=(series.rows??[]).map((r:GaRow)=>{const raw=r.dimensionValues?.[0]?.value||'',date=raw.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');if(!dateValid(date)||date<start||date>end||seen.has(date))throw Error('Invalid GA4 date');seen.add(date);return {date,...parseGaMetrics(r)};});
-  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:zone,start,end,limited,totals:parseGaMetrics(total.rows[0]),daily};
+  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:zone,start,end,limited,live,totals:parseGaMetrics(total.rows[0]),daily};
  }catch(e){return status(provider,'unavailable',e instanceof Error&&/^HTTP_\d+$/.test(e.message)?e.message:'verify_ga4_api_permissions');}
 }
 async function collect(days:Days){const [gsc,ga4]=await Promise.all([search(days),analytics(days)]);return {days,gsc,ga4};}

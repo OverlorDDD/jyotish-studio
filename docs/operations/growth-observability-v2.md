@@ -23,3 +23,6 @@ CI evidence confirmed the original skip-navigation and delayed hydration tests p
 
 ## First-day display regression (2026-12-02)
 Production showed 28 live browser views but historical cards read zero because the completed period predated activation. Keep live cards and live per-section/tool breakdown prominent, show unavailable historical values as dashes, report number of observed days, preserve completed-day comparisons and sample caveats. Never backfill missing events or infer a specific visitor from aggregates.
+
+## Key metrics: entrances, internal navigation and Google freshness
+First-party flow events use existing anonymous aggregates: an initial visible navigate with absent/external referrer is an entrance candidate; same-origin destination or visible public SPA route change is internal navigation; reload, BFCache and other views are separate. No identifier, raw referrer or path is submitted. Flows are best-effort and not sessions/unique people. Flow coverage is shown against existing browser views; no backfill. GA4 totalUsers remains consent-limited. Today Google Search uses dataState all, with missing rows shown unknown; preliminary values may change. GSC and GA4 dates are explicit and completed-period reports remain separate. No migrations, privacy mode changes, or new storage.
