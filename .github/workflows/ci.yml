@@ -37,18 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify bounded install retry contract
+        run: bash tools/ci/test-retry-npm-install.sh
       - name: Install Node dependencies
-        run: |
-          for attempt in 1 2 3; do
-            set +e
-            npm install --no-audit --no-fund 2>&1 | tee /tmp/galaxiora-npm-install.log
-            rc=${PIPESTATUS[0]}
-            set -e
-            if [ "$rc" -eq 0 ]; then break; fi
-            if [ "$attempt" -eq 3 ] || ! grep -Eqi 'ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENETUNREACH|ECONNREFUSED' /tmp/galaxiora-npm-install.log || grep -Eqi 'ERESOLVE|EINTEGRITY|AssertionError|error TS[0-9]+' /tmp/galaxiora-npm-install.log; then exit "$rc"; fi
-            echo "Transient npm download failure; bounded retry $attempt/2"
-            sleep $((attempt * 5))
-          done
+        run: bash tools/ci/retry-npm-install.sh npm install --no-audit --no-fund
       - name: Generate Prisma Client
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5433/ci
@@ -137,7 +129,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: bash tools/ci/retry-npm-install.sh npm install --no-audit --no-fund
       - name: Generate Prisma client
         run: npm run db:generate
       - name: Apply migrations to disposable CI database
@@ -189,7 +181,7 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies and Python ephemeris fallback
         run: |
-          npm install --no-audit --no-fund
+          bash tools/ci/retry-npm-install.sh npm install --no-audit --no-fund
           python -m pip install pyswisseph
       - name: Prepare isolated database
         run: |
