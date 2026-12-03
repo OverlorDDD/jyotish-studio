@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Noninteractive Oracle worker for Release-Web.ps1, also sourced by isolated regression tests.
+set -Eeuo pipefail
+umask 077
+root=/opt/galaxiora/releases
+web=galaxiora-web.service
+api=galaxiora-api.service
+unit_dir=/etc/systemd/system/galaxiora-web.service.d
+backups="$HOME/.galaxiora-release-backups"
+public=https://galaxiora.com
+local_web=http://127.0.0.1:3000
+preview_url=http://127.0.0.1:3114
+record='' preview_pid='' switching=0 stage=preflight
+fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
+unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
+web_root(){
+ local path; path=$(realpath -e -- "$1") || return 1
+ [[ "$path" == "$root/"* ]] || return 1
+ path=${path%/apps/web}
+ [[ -f "$path/package.json" && -f "$path/apps/web/package.json" ]] || return 1
+ printf '%s\n' "$path"
+}
+ready(){
+ local url=$1 i
+ for i in $(seq 1 45); do
+  if curl -fsS -o /dev/null --max-time 4 "$url/en/yoga" 2>/dev/null; then return 0; fi
+  sleep 1
+ done
+ return 1
+}
+health(){ curl -fsS --max-time 15 "$1/api/health" | python3 -I -c 'import json,sys; d=json.load(sys.stdin);sys.exit(0 if d.get("status")=="ok" and d.get("database")=="connected" else 1)'; }
+run_check(){ python3 -I "$runtime/web_release.py" "$1" "$runtime/manifest.json" "${@:2}"; }
+stop_preview(){
+ if [[ -n "$preview_pid" ]]; then kill "$preview_pid" 2>/dev/null || true;wait "$preview_pid" 2>/dev/null || true;preview_pid='';fi
+}
+match_baseline(){ run_check baseline "$1" > "$record/baseline.check" && cmp -s "$record/baseline.json" "$record/baseline.check"; }
+restore(){
+ local previous next drop actual
+ previous=$(<"$record/previous");next=$(<"$record/next");drop=$(<"$record/drop");actual=$(unit_dir_now "$web")
+ [[ "$(dirname -- "$drop")" == "$unit_dir" && "$(basename -- "$drop")" == *"-web-${target:0:12}.conf" ]] || return 1
+ [[ "$(realpath -e -- "$previous")" == "$(<"$record/previous.real")" ]] && web_root "$previous" >/dev/null || return 1
+ [[ "$actual" == "$next" || "$actual" == "$previous" ]] || return 1
+ if sudo -n test -e "$drop"; then
+  sudo -n cmp -s "$drop" "$record/override.conf" || return 1
+  sudo -n rm -- "$drop" || return 1
+ fi
+ sudo -n systemctl daemon-reload || return 1
+ [[ "$(unit_dir_now "$web")" == "$previous" ]] || return 1
+ if [[ -f "$record/touched" ]]; then sudo -n systemctl restart "$web" || return 1; fi
+ ready "$local_web" && health "$public" && match_baseline "$public" || return 1
+ echo "PASS ORACLE_WEB_ROLLBACK $previous"
+}
+finish(){
+ local status=$?;trap - EXIT INT TERM;stop_preview
+ if ((status!=0));then
+  echo "FAIL stage=$stage release=$release target=$target record=${record:-none}" >&2
+  if ((switching));then restore || echo "FAIL rollback requires inspection: $record" >&2;fi
+ fi
+ exit "$status"
+}
+activate(){
+ local previous=$1 next=$2 last prefix drop tmp
+ [[ "$(unit_dir_now "$web")" == "$previous" && "$(realpath -e -- "$previous")" == "$(<"$record/previous.real")" ]] || fail 'Active web release moved during preflight'
+ sudo -n test -d "$unit_dir" || sudo -n mkdir -p "$unit_dir"
+ last=$(systemctl show "$web" -p DropInPaths --value | tr ' ' '\n' | sed 's,.*/,,' | LC_ALL=C sort | tail -1)
+ prefix=${last%%[!z]*};drop="$unit_dir/${prefix}z-web-${target:0:12}.conf"
+ [[ "$(basename "$drop")" > "$last" ]] || fail 'Cannot order the new service override'
+ printf '%s\n' "$drop" > "$record/drop";printf '%s\n' "$next" > "$record/next"
+ printf '[Service]\nWorkingDirectory=%s\n' "$next" > "$record/override.conf"
+ tmp=$(sudo -n mktemp "$unit_dir/.web-release-XXXXXXXX");sudo -n install -m0644 "$record/override.conf" "$tmp"
+ printf '%s\n' "$record" > "$record/last";mv -f "$record/last" "$pointer"
+ # Hard-link without replacing another release's file. From here a failure triggers guarded rollback.
+ sudo -n ln "$tmp" "$drop" || { sudo -n rm -- "$tmp";fail 'Override already owned by another release'; }
+ switching=1;touch "$record/touched";sudo -n rm -- "$tmp"
+ sudo -n systemctl daemon-reload
+ [[ "$(unit_dir_now "$web")" == "$next" ]] || fail 'New working directory did not take effect'
+ sudo -n systemctl restart "$web"
+}
+stage_workspace(){
+ local old=$1 new=$2
+ sudo -n tar -C "$old" --exclude='./.git' --exclude='./.env' --exclude='./node_modules' --exclude='.next' --exclude='./apps/api/dist' --exclude='./test-results' --exclude='./qa-artifacts' -cf - . | tar -C "$new" --no-same-owner -xf -
+ cp -a --reflink=auto "$(realpath -e -- "$old/node_modules")" "$new/node_modules"
+ sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env"
+}
+release_main(){
+ local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size
+ # The trap and rollback read these two values even after the main function exits.
+ declare -g target="$target" release="$release"
+ [[ "$target" =~ ^[a-f0-9]{40}$ && "$release" =~ ^[a-z0-9][a-z0-9-]{0,60}$ ]] || fail 'Invalid pinned revision or profile'
+ runtime=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P);pointer="$backups/web-$release-$target.last"
+ trap finish EXIT;trap 'exit 130' INT TERM
+ mkdir -p -m0700 "$backups";exec 9>"/tmp/galaxiora-growth-oracle-$(id -u).lock";flock -n 9 || fail 'Another Oracle release is running'
+ current=$(unit_dir_now "$web");old=$(web_root "$current") || fail "Unrecognized web workspace: $current"
+ real=$(realpath -e -- "$current");suffix=${real#"$old"};api_dir=$(unit_dir_now "$api")
+ if [[ -f "$pointer" ]];then record=$(<"$pointer");[[ "$record" == "$backups/"* && "$(realpath -e -- "$record")" == "$record" ]] || fail 'Invalid release receipt';fi
+ if [[ "$mode" == rollback ]];then
+  [[ -n "$record" && "$current" == "$(<"$record/next")" ]] || fail 'A different release is active; leaving it in place'
+  restore || fail 'Rollback ownership or postcheck failed';return
+ fi
+ [[ "$mode" == deploy || "$mode" == verify ]] || fail 'Unknown operation'
+ health http://127.0.0.1:4000 && health "$public" || fail 'API or database health check failed'
+ if [[ "$mode" == verify || ( -n "$record" && -f "$record/next" && "$current" == "$(<"$record/next")" ) ]];then
+  run_check smoke "$local_web" "$old";run_check smoke "$public" "$old";echo "PASS ORACLE_WEB_FEATURE_VERIFIED $release $target Active=$current";return
+ fi
+ for unit in "$web" "$api" caddy.service postgresql.service;do systemctl is-active --quiet "$unit" || fail "Inactive $unit";done
+ sudo -n test -r "$old/.env" || fail "Active configuration unreadable: $old/.env"
+ [[ -d "$old/node_modules" && -s "$old/apps/web/.next/BUILD_ID" ]] || fail 'Active build or dependencies missing'
+ record=$(mktemp -d "$backups/web-${release}-XXXXXXXX");mkdir "$record/runtime"
+ cp "$runtime/release-web.sh" "$runtime/web_release.py" "$runtime/manifest.json" "$record/runtime/"
+ printf '%s\n' "$current" > "$record/previous";printf '%s\n' "$real" > "$record/previous.real"
+ run_check baseline "$public" > "$record/baseline.json";match_baseline "$local_web" || fail 'Active web and public baseline differ'
+ needed=$(sudo -n du -sk --exclude=.git --exclude=node_modules --exclude=.next "$old" | awk '{print $1}')
+ modules_size=$(du -sk "$(realpath -e -- "$old/node_modules")" | awk '{print $1}')
+ build_size=$(du -sk "$(realpath -e -- "$old/apps/web/.next")" | awk '{print $1}')
+ free=$(df -Pk "$root" | awk 'END{print $4}')
+ ((free>needed+modules_size+build_size+262144)) || fail 'Insufficient space for an isolated copy and build'
+ stage=candidate;next=$(sudo -n mktemp -d "$root/web-${release}-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
+ stage_workspace "$old" "$next";run_check overlay "$target" "$next"
+ stage=build
+ (cd "$next"
+  case "$(run_check dependencies)" in
+   ci) npm ci --no-audit --no-fund || exit 1;;
+   install) npm install --no-audit --no-fund || exit 1;;
+   none) ;;
+   *) exit 1;;
+  esac
+  if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
+  npm run build -w @jyotish/web
+ ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
+ stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
+ (cd "$next/apps/web" && exec node --env-file="$next/.env" "$next/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 3114) > "$record/preview.log" 2>&1 & preview_pid=$!
+ ready "$preview_url" && kill -0 "$preview_pid" || fail 'Candidate did not start'
+ run_check smoke "$preview_url" "$next";match_baseline "$preview_url" || fail 'An existing route changed during candidate build';stop_preview
+ sudo -n cmp -s "$old/.env" "$next/.env" || fail 'Active environment changed during build'
+ if [[ -L "$old/.env" ]];then ln -s -- "$(sudo -n realpath -e -- "$old/.env")" "$next/.env.link";mv -Tf -- "$next/.env.link" "$next/.env";
+ else sudo -n chown --reference="$old/.env" "$next/.env";sudo -n chmod --reference="$old/.env" "$next/.env";fi
+ [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
+ stage=switch;activate "$current" "$next$suffix"
+ stage=postcheck;ready "$local_web" || fail 'Active website did not start';run_check smoke "$local_web" "$next"
+ curl -fsS --resolve galaxiora.com:443:127.0.0.1 --max-time 20 -o /dev/null "$public/en/yoga"
+ run_check smoke "$public" "$next";match_baseline "$public" || fail 'Existing public route changed';health "$public" || fail 'Public health failed'
+ [[ "$(unit_dir_now "$web")" == "$next$suffix" && "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'Active services changed during postcheck'
+ switching=0;printf 'Previous web: %s\nReceipt: %s\nPASS ORACLE_WEB_RELEASE_VERIFIED %s %s\n' "$current" "$record" "$release" "$target"
+}
+if [[ ${BASH_SOURCE[0]} == "$0" ]];then release_main "$@";fi

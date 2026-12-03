@@ -9,6 +9,9 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
   return new NextResponse('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
  }
  const requestHeaders=new Headers(request.headers);
+ const breathingEmbed=/^\/(?:en|uk)\/embed\/breathing\/?$/.test(request.nextUrl.pathname);
+ requestHeaders.delete('x-galaxiora-embed');
+ if(breathingEmbed)requestHeaders.set('x-galaxiora-embed','breathing');
  // Trust the route, not an incoming client-supplied locale header.
  requestHeaders.set('x-galaxiora-locale',/^\/uk(?:\/|$)/.test(request.nextUrl.pathname)?'uk':'en');
  const auraPreview=process.env.GAURA_PREVIEW_ENABLED==='1'&&/^\/(?:uk|en)\/aura\/?$/.test(request.nextUrl.pathname);
@@ -19,7 +22,7 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  // Do not transmit source IP, cookies, raw URL, query or any visitor identifier.
  // Best-effort: a request counted here might later 404; bot UA filtering is imperfect.
  const secret=process.env.AUTH_SECRET;
- const section=request.method==='GET'&&secret&&secret.length>=24?
+ const section=!breathingEmbed&&request.method==='GET'&&secret&&secret.length>=24?
   eligiblePublicHtmlSection(request.nextUrl.pathname,{
    accept:request.headers.get('accept'),agent:request.headers.get('user-agent'),
    purpose:request.headers.get('purpose')||request.headers.get('sec-purpose'),
@@ -47,7 +50,10 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
   response.headers.set('X-Galaxiora-News-Revision','world-v1.8');
  }
  response.headers.set('X-Content-Type-Options','nosniff');
- response.headers.set('X-Frame-Options','DENY');
+ if(breathingEmbed){
+  response.headers.set('Content-Security-Policy',"frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*");
+  response.headers.set('X-Robots-Tag','noindex, nofollow');
+ }else response.headers.set('X-Frame-Options','DENY');
  if(auraPreview){response.headers.set('Cache-Control','no-store');if(process.env.GAURA_PUBLIC_INDEXING!=='1'||process.env.SITE_NOINDEX!=='0')response.headers.set('X-Robots-Tag','noindex, nofollow');}
  response.headers.set('Referrer-Policy','strict-origin-when-cross-origin');
  response.headers.set('Permissions-Policy',auraPreview?'camera=(self), microphone=(), geolocation=()':'camera=(), microphone=(), geolocation=()');

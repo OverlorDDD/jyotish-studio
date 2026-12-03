@@ -37,6 +37,9 @@ export const metadata:Metadata={
 export default async function RootLayout({children}:{children:React.ReactNode}){
  const requestHeaders=await headers();
  const locale=requestHeaders.get('x-galaxiora-locale')==='uk'?'uk':'en';
+ if(requestHeaders.get('x-galaxiora-embed')==='breathing'){
+  return <html lang={locale}><body>{children}</body></html>;
+ }
  const auraPreview=requestHeaders.get('x-gaura-preview')==='1';
  const structured=siteUrl&&/^https:\/\//.test(siteUrl)?JSON.stringify({
   '@context':'https://schema.org',

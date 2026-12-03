@@ -1,0 +1,159 @@
+import functools
+import json
+import subprocess
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import web_release as w
+
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+
+    def test_install_mode_follows_the_reviewed_lockfile(self):
+        def mode(path, after):
+            return w.dependency_install({"files": [{"path": path, "after": after}]})
+
+        self.assertEqual(mode("apps/web/app/page.tsx", "new"), "none")
+        self.assertEqual(mode("apps/web/package.json", "new"), "install")
+        self.assertEqual(mode("package-lock.json", "new"), "ci")
+        self.assertEqual(mode("package-lock.json", None), "install")
+
+    def test_overlay_preserves_independent_edit_and_is_replayable(self):
+        a = b"one\ntwo\nthree\nfour\nfive\nsix\nseven\n"
+        b = a.replace(b"seven", b"SEVEN")
+        live = a.replace(b"one", b"ONE")
+        p = "apps/web/new/page.tsx"
+        file = self.root / p
+        file.parent.mkdir(parents=True)
+        file.write_bytes(live)
+        plan = {
+            "base": "base",
+            "files": [{"path": p, "before": w.blob(a), "after": w.blob(b)}],
+        }
+        fetch = lambda rev, path: a if rev == "base" else b
+        w.overlay(plan, "head", self.root, fetch)
+        w.overlay(plan, "head", self.root, fetch)
+        self.assertEqual(file.read_bytes(), live.replace(b"seven", b"SEVEN"))
+
+    def test_create_remove_and_fail_before_any_write(self):
+        p = "apps/web/one.ts"
+        q = "apps/web/two.ts"
+        (self.root / p).parent.mkdir(parents=True)
+        (self.root / q).write_bytes(b"foreign")
+        plan = {
+            "base": "base",
+            "files": [
+                {"path": p, "before": None, "after": w.blob(b"new")},
+                {"path": q, "before": w.blob(b"old"), "after": None},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "conflicts"):
+            w.overlay(plan, "head", self.root, lambda *_: b"new")
+        self.assertFalse((self.root / p).exists())
+        (self.root / q).write_bytes(b"old")
+        w.overlay(plan, "head", self.root, lambda *_: b"new")
+        self.assertEqual((self.root / p).read_bytes(), b"new")
+        self.assertFalse((self.root / q).exists())
+        with self.assertRaisesRegex(ValueError, "blob mismatch"):
+            (self.root / p).unlink()
+            w.overlay(plan, "head", self.root, lambda *_: b"corrupt")
+
+    def test_symlink_and_private_paths(self):
+        for path in [
+            "apps/api/src/a.ts",
+            "apps/web/.env",
+            "apps/web/../../outside",
+            "apps/web/node_modules/a",
+            "/apps/web/page.tsx",
+        ]:
+            self.assertFalse(w.source_path(path))
+        (self.root / "apps/web").mkdir(parents=True)
+        (self.root / "outside").mkdir()
+        (self.root / "apps/web/escaped").symlink_to(self.root / "outside")
+        with self.assertRaisesRegex(ValueError, "Unexpected candidate path"):
+            w.overlay(
+                {
+                    "files": [
+                        {
+                            "path": "apps/web/escaped/x",
+                            "before": None,
+                            "after": w.blob(b"a"),
+                        }
+                    ]
+                },
+                "target",
+                self.root,
+                lambda *_: b"a",
+            )
+
+    def test_public_checks_reject_stale_js_and_false_html_success(self):
+        www = self.root / "www"
+        www.mkdir()
+        (www / "page").write_text(
+            '<h1>Breathing</h1><script src="/_next/static/chunks/test.js"></script>'
+        )
+        local = self.root / "apps/web/.next/static/chunks/test.js"
+        local.parent.mkdir(parents=True)
+        local.write_bytes(b"expected-feature")
+        served = www / "_next/static/chunks/test.js"
+        served.parent.mkdir(parents=True)
+        served.write_bytes(b"other-build")
+        handler = functools.partial(SimpleHTTPRequestHandler, directory=str(www))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        url = "http://127.0.0.1:" + str(server.server_port)
+        c = {"path": "/page", "text": ["Breathing"], "bundle": ["expected-feature"]}
+        plan = {"checks": [c]}
+        with self.assertRaisesRegex(ValueError, "differs"):
+            w.smoke(plan, url, self.root)
+        served.write_bytes(local.read_bytes())
+        w.smoke(plan, url, self.root)
+        c["text"] = ["something else"]
+        with self.assertRaisesRegex(ValueError, "visible text"):
+            w.smoke(plan, url, self.root)
+
+    def test_manifest_requires_exact_git_blobs(self):
+        def git(*args):
+            return (
+                subprocess.check_output(["git", "-C", self.root, *args])
+                .decode()
+                .strip()
+            )
+
+        git("init", "-q")
+        git("config", "user.email", "qa@example.invalid")
+        git("config", "user.name", "QA")
+        git("commit", "--allow-empty", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        name = "apps/web/a.ts"
+        p = self.root / name
+        p.parent.mkdir(parents=True)
+        p.write_bytes(b"hello")
+        git("add", ".")
+        git("commit", "-qm", "feature")
+        target = git("rev-parse", "HEAD")
+        plan = {
+            "version": 1,
+            "base": base,
+            "files": [{"path": name, "before": None, "after": w.blob(b"hello")}],
+            "checks": [{"path": "/en/a", "text": ["Hello"]}],
+        }
+        f = self.root / "plan.json"
+        f.write_text(json.dumps(plan))
+        w.check_repo(w.read_plan(f), str(self.root), target)
+        plan["files"][0]["after"] = "0" * 40
+        with self.assertRaisesRegex(ValueError, "differs"):
+            w.check_repo(plan, str(self.root), target)
+
+
+if __name__ == "__main__":
+    unittest.main()
