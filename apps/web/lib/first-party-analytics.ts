@@ -15,3 +15,12 @@ export function returnMetric(previous:string|null,today:string){
  const delta=(Date.parse(today+'T00:00:00Z')-Date.parse(previous+'T00:00:00Z'))/86400000;
  return delta===0?null:delta===1?'browser_day_next':delta>1?'browser_day_return':'browser_day_first';
 }
+
+/** Count a visible route opening, not a unique human or a linked session.
+ * No referrer, identifier or URL is sent to the collector. */
+export function browserFlowMetric(previousPath:string|null,pathname:string,initialDocument:boolean,navigationType:string,referrer:string,origin:string){
+ if(previousPath&&previousPath!==pathname)return 'browser_navigation';
+ if(!initialDocument||navigationType!=='navigate')return 'browser_other_view';
+ if(!referrer)return 'browser_entry';
+ try{const u=new URL(referrer);return u.origin!==origin?'browser_entry':u.pathname!==pathname?'browser_navigation':'browser_other_view';}catch{return 'browser_other_view';}
+}
