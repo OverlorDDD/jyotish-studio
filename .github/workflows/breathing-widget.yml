@@ -10,6 +10,7 @@ on:
       - 'apps/web/middleware.ts'
       - 'apps/web/lib/breathing-patterns.ts'
       - 'e2e/breathing-widget.spec.mjs'
+      - 'tools/oracle/test_breathing_profile.py'
       - 'deploy/oracle/releases/breathing-widget.json'
       - '.github/workflows/breathing-widget.yml'
   workflow_dispatch:
@@ -26,6 +27,8 @@ jobs:
       NEXT_PUBLIC_GA4_MEASUREMENT_ID: G-TEST123456
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: python3 -B tools/oracle/test_breathing_profile.py
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund

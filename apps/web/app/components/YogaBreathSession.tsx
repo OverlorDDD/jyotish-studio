@@ -73,11 +73,7 @@ export default function YogaBreathSession({locale,embedded=false,onWidgetAction}
     const dt=Math.min(250,Math.max(0,stamp-lastTick.current));
     const next=Math.min(sessionMs(pattern),elapsedRef.current+dt);
     elapsedRef.current=next;setElapsed(next);
-    if(next>=sessionMs(pattern)){
-     lastTick.current=null;setState('complete');
-     if(embedded)onWidgetAction?.('complete');else emitOwnTool('tool_success','yoga');
-     return;
-    }
+    if(next>=sessionMs(pattern)){lastTick.current=null;setState('complete');emitOwnTool('tool_success','yoga');return;}
    }
    lastTick.current=stamp;id=requestAnimationFrame(tick);
   };
@@ -85,11 +81,9 @@ export default function YogaBreathSession({locale,embedded=false,onWidgetAction}
   const hidden=()=>{if(document.hidden){setState('paused');lastTick.current=null;}};
   document.addEventListener('visibilitychange',hidden);
   return ()=>{cancelAnimationFrame(id);document.removeEventListener('visibilitychange',hidden);lastTick.current=null;};
- },[state,pattern,embedded,onWidgetAction]);
+ },[state,pattern]);
  const reset=(nextState:'ready'|'running'='ready')=>{
-  if(nextState==='running'){
-   if(embedded)onWidgetAction?.('start');else emitOwnTool('tool_start','yoga');
-  }
+  if(nextState==='running')emitOwnTool('tool_start','yoga');
   elapsedRef.current=0;setElapsed(0);setState(nextState);lastTick.current=null;
   completionToken.current=null;setCompletionSaved(false);setCompletionMessage('');
  };
@@ -104,6 +98,14 @@ export default function YogaBreathSession({locale,embedded=false,onWidgetAction}
    setCompletionSaved(true);setCompletionMessage(uk?'Практику збережено в Galaxiora Personal.':'Practice saved to Galaxiora Personal.');
   }catch(e){setCompletionMessage(e instanceof Error?e.message:String(e))}
   finally{setCompletionBusy(false)}
+ }
+ // Partner events stay inside the embed unless its parent has subscribed. The normal page owns its analytics.
+ useEffect(()=>{
+  if(state==='complete')onWidgetAction?.('complete');
+ },[state,onWidgetAction]);
+ function startPractice(){
+  reset('running');
+  onWidgetAction?.('start');
  }
  const ready=state==='ready',running=state==='running',ended=state==='complete'||state==='stopped';
  const displayed=PHASE_COPY[frame.phase];
@@ -144,7 +146,7 @@ export default function YogaBreathSession({locale,embedded=false,onWidgetAction}
     </div>
     <progress aria-label={uk?'Прогрес циклів':'Cycle progress'} max={sessionMs(pattern)} value={elapsed}/>
     <div className="as-breath-actions">
-     {ready?<button className="as-button as-button-primary" type="button" onClick={()=>reset('running')} data-testid="breath-start"><Play size={18}/>{uk?'Поїхали!':"Let's go!"}</button>:
+     {ready?<button className="as-button as-button-primary" type="button" onClick={startPractice} data-testid="breath-start"><Play size={18}/>{uk?'Поїхали!':"Let's go!"}</button>:
      ended?<><button className="as-button as-button-primary" type="button" onClick={()=>reset()}><RotateCcw size={17}/>{uk?'Ще раз':'Start again'}</button>
        {!embedded&&state==='complete'&&<button className="as-button as-button-secondary" type="button" disabled={completionBusy||completionSaved} onClick={()=>void recordCompleted()} data-testid="practice-save">
         {completionSaved?(uk?'Збережено в Personal':'Saved to Personal'):(uk?'Зберегти завершену практику':'Save completed practice')}</button>}</>:

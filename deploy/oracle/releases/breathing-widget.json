@@ -40,7 +40,7 @@
     {
       "path": "apps/web/app/components/YogaBreathSession.tsx",
       "before": "45d2750bad9248240c9e85fcf827d46b7a1f11c1",
-      "after": "312f1ccf37ccd2469c2e358b398e4fc4b322244b"
+      "after": "e066ee228999563435edff8f03456dbbbf34bb6e"
     },
     {
       "path": "apps/web/app/layout.tsx",
