@@ -53,7 +53,8 @@ function SquarePacer({phase,ratio,uk,noHold}:{phase:BreathingPhase;ratio:number;
   </svg>
   </div>;
 }
-export default function YogaBreathSession({locale}:{locale:ContentLocale}){
+type SessionProps={locale:ContentLocale;embedded?:boolean;onWidgetAction?:(action:'start'|'complete')=>void};
+export default function YogaBreathSession({locale,embedded=false,onWidgetAction}:SessionProps){
  const uk=locale==='uk';
  const [mode,setMode]=useState('box');
  const pattern=BREATHING_PATTERNS.find(x=>x.id===mode)!;
@@ -72,7 +73,11 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
     const dt=Math.min(250,Math.max(0,stamp-lastTick.current));
     const next=Math.min(sessionMs(pattern),elapsedRef.current+dt);
     elapsedRef.current=next;setElapsed(next);
-    if(next>=sessionMs(pattern)){lastTick.current=null;setState('complete');emitOwnTool('tool_success','yoga');return;}
+    if(next>=sessionMs(pattern)){
+     lastTick.current=null;setState('complete');
+     if(embedded)onWidgetAction?.('complete');else emitOwnTool('tool_success','yoga');
+     return;
+    }
    }
    lastTick.current=stamp;id=requestAnimationFrame(tick);
   };
@@ -80,14 +85,16 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
   const hidden=()=>{if(document.hidden){setState('paused');lastTick.current=null;}};
   document.addEventListener('visibilitychange',hidden);
   return ()=>{cancelAnimationFrame(id);document.removeEventListener('visibilitychange',hidden);lastTick.current=null;};
- },[state,pattern]);
+ },[state,pattern,embedded,onWidgetAction]);
  const reset=(nextState:'ready'|'running'='ready')=>{
-  if(nextState==='running')emitOwnTool('tool_start','yoga');
+  if(nextState==='running'){
+   if(embedded)onWidgetAction?.('start');else emitOwnTool('tool_start','yoga');
+  }
   elapsedRef.current=0;setElapsed(0);setState(nextState);lastTick.current=null;
   completionToken.current=null;setCompletionSaved(false);setCompletionMessage('');
  };
  async function recordCompleted(){
-  if(state!=='complete'||completionSaved||completionBusy)return;
+  if(embedded||state!=='complete'||completionSaved||completionBusy)return;
   setCompletionBusy(true);setCompletionMessage('');
   completionToken.current??=crypto.randomUUID();
   try{
@@ -139,7 +146,7 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
     <div className="as-breath-actions">
      {ready?<button className="as-button as-button-primary" type="button" onClick={()=>reset('running')} data-testid="breath-start"><Play size={18}/>{uk?'Поїхали!':"Let's go!"}</button>:
      ended?<><button className="as-button as-button-primary" type="button" onClick={()=>reset()}><RotateCcw size={17}/>{uk?'Ще раз':'Start again'}</button>
-       {state==='complete'&&<button className="as-button as-button-secondary" type="button" disabled={completionBusy||completionSaved} onClick={()=>void recordCompleted()} data-testid="practice-save">
+       {!embedded&&state==='complete'&&<button className="as-button as-button-secondary" type="button" disabled={completionBusy||completionSaved} onClick={()=>void recordCompleted()} data-testid="practice-save">
         {completionSaved?(uk?'Збережено в Personal':'Saved to Personal'):(uk?'Зберегти завершену практику':'Save completed practice')}</button>}</>:
      <><button className="as-button as-button-primary" type="button" onClick={()=>setState(running?'paused':'running')}>
       {running?<Pause size={17}/>:<Play size={17}/>}

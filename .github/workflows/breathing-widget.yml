@@ -1,0 +1,41 @@
+name: Partner breathing widget EN and UK
+on:
+  pull_request:
+    paths:
+      - 'apps/web/app/\[locale\]/embed/breathing/**'
+      - 'apps/web/app/\[locale\]/widgets/breathing/**'
+      - 'apps/web/app/\[locale\]/partners/page.tsx'
+      - 'apps/web/app/components/YogaBreathSession.tsx'
+      - 'apps/web/app/layout.tsx'
+      - 'apps/web/middleware.ts'
+      - 'apps/web/lib/breathing-patterns.ts'
+      - 'e2e/breathing-widget.spec.mjs'
+      - 'deploy/oracle/releases/breathing-widget.json'
+      - '.github/workflows/breathing-widget.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  widget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_URL: https://galaxiora.com
+      SITE_NOINDEX: '0'
+      NEXT_PUBLIC_FIRST_PARTY_MODE: consent
+      NEXT_PUBLIC_GA4_MEASUREMENT_ID: G-TEST123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:breathing
+      - run: npm run build -w @jyotish/core && npm run build -w @jyotish/web
+      - run: npx playwright install --with-deps chromium
+      - name: Partner iframe, website and mobile browsers
+        run: |
+          node_modules/.bin/next start apps/web -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/widget-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fs -o /dev/null http://127.0.0.1:3000/en/yoga && break; sleep 1; done
+          npx playwright test e2e/breathing-widget.spec.mjs
