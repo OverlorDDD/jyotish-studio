@@ -1,0 +1,33 @@
+name: Oracle web release contract
+on:
+  pull_request:
+    paths: ['tools/oracle/**', 'deploy/oracle/**', '.github/workflows/oracle-web-release.yml', 'docs/operations/project-rules.md', 'docs/operations/incident-journal.md']
+  push:
+    branches: [main]
+    paths: ['tools/oracle/**', 'deploy/oracle/**', '.github/workflows/oracle-web-release.yml']
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: |
+          bash -n tools/oracle/release-web.sh
+          python3 tools/oracle/test_web_release.py
+          bash tools/oracle/test-switch.sh
+          for manifest in deploy/oracle/releases/*.json; do
+            test -f "$manifest" || continue
+            # An older profile describes its original commit; only check profiles introduced or edited in this change.
+            base='${{ github.event.pull_request.base.sha || github.event.before }}'
+            if git diff --name-only "$base" HEAD -- "$manifest" | grep -q .; then
+              python3 tools/oracle/web_release.py check-repo "$manifest" "$(git rev-parse HEAD)" .
+            fi
+          done
+  windows-launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./tools/oracle/test-launcher.ps1

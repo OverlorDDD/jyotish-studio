@@ -1,4 +1,7 @@
 # Galaxiora — START HERE: canonical GitHub / production / SEO handoff
+
+> Historical snapshot from November 4. Start current work with the [project rules](project-rules.md) and the incident journal linked there. Oracle is the production host.
+
 **Audit: 2026-11-04.** Read this file and [PROJECT_STATUS.md](../../PROJECT_STATUS.md) before any new coding, SEO or deployment task.
 
 ## Single source of truth
