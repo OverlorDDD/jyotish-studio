@@ -76,12 +76,7 @@ export default function AdminAnalyticsPanel({
     <p>{uk?'Серверні агрегати без ідентифікації відвідувачів. Події інструментів і GA4 не додаються до переглядів.':
      'First-party aggregates without identifying visitors. Tool events and GA4 are separate measurements.'}</p>
    </div>
-   <div className={styles.period} role="group" aria-label={uk?'Період статистики':'Reporting period'}>
-    {([7,30] as const).map(n=><button type="button" key={n}
-      onClick={()=>onDaysChange(n)} aria-pressed={days===n} className={days===n?styles.active:''}>
-     {n} {uk?'днів':'days'}
-    </button>)}
-   </div>
+
   </div>
   <AdminGrowthPerformance locale={locale} days={days} own={visitors?.days===days?visitors.observatory:undefined} onDaysChange={onDaysChange}/>
   <OwnGrowthDashboard data={visitors?.observatory} locale={locale}/>
