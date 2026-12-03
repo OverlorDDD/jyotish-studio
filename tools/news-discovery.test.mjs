@@ -61,7 +61,8 @@ test('SCD headline evidence keeps growth separate from meditation and rejects un
  assert.ok(smartEvergreen(evergreen,now.getTime()));
  assert.equal(smartEvergreen({...evergreen,title:'Weekly horoscope forecast'},now.getTime()),false);
  assert.equal(smartEvergreen({...evergreen,publishedAccuracy:'observed'},now.getTime()),false);
- assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),false);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),true);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2018-05-01T12:00:00Z')},now.getTime()),false);
 });
 test('SCD plans bounded deficit-first scans, fair rotation, cooldown and durable archive pages',()=>{
  const now=new Date('2026-12-01T12:00:00Z'),ms=now.getTime();
@@ -121,4 +122,46 @@ test('SCD growth preflight accepts only real eligible RSS records and never foll
  assert.ok(!calls.some(x=>x.includes('unexpected.example')));
  assert.ok(probe.results[0].status.includes('redirect refused'));
  assert.ok(probe.results.slice(1).every(x=>x.eligible===1));
+});
+
+import {scdEligibleDate,scdContentKind,kyivNewsDayStart,publisherThumbUrl,cleanPublisherExcerpt,expiredDatedEvent} from '../apps/api/src/news-domain.ts';
+test('SCD2 rejects stale predictions; accepts educational archive without changing source date',()=>{
+ const now=Date.parse('2026-12-02T13:00:00Z');
+ const base={url:'https://example.org/story',title:'What is Panchanga and how to use it?',publishedAt:new Date('2024-06-15T08:00:00Z'),source:'Fixture',language:'en',hint:'jyotish',curatedSource:true,publishedAccuracy:'published',archiveOnly:true,smartDiscovery:true};
+ assert.equal(scdContentKind(base,now),'evergreen');
+ assert.equal(scdEligibleDate(base,now),true);
+ assert.equal(base.publishedAt.toISOString(),'2024-06-15T08:00:00.000Z');
+ assert.equal(scdEligibleDate({...base,title:'Full Moon in December 2024: What it means'},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Daily horoscope for December 1, 2026',archiveOnly:false,publishedAt:new Date('2026-12-01T23:00:00Z')},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Mercury transit in Scorpio',archiveOnly:false,publishedAccuracy:'observed',publishedAt:new Date(now-3600000)},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Unknown article about tarot',archiveOnly:true},now),false);
+ assert.equal(expiredDatedEvent('Mercury transit on December 1, 2026',now),true);
+ assert.equal(kyivNewsDayStart(new Date(now)).toISOString(),'2026-12-01T22:00:00.000Z');
+ assert.equal(kyivNewsDayStart(new Date('2026-07-01T13:00:00Z')).toISOString(),'2026-06-30T21:00:00.000Z');
+ assert.equal(smartNewsTopic({...base,title:'Ravi Pushya Yoga and its benefits',hint:'yoga'})?.primary,'jyotish');
+ assert.equal(publisherThumbUrl('https://example.org/images/cropped-DGH-v1.6.png'),null);
+ assert.equal(publisherThumbUrl('https://example.org/images/default-og.jpg'),null);
+ assert.equal(cleanPublisherExcerpt('A factual source description. The post A factual headline first appeared on EarthSky.'),'A factual source description.');
+});
+
+test('SCD2 candidate sources require both smart discovery and explicit operator approval',async()=>{
+ const {SCD2_CANDIDATE_FEEDS,selectedNewsSources}=await import('../apps/api/src/news-sources.ts');
+ const keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
+ assert.ok(keys.size>=8);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1'}).rss.some(x=>keys.has(x.key)),false);
+ assert.ok(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'));
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'0',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'saptarishis',NEWS_SOURCE_DISABLED_KEYS:'saptarishis'}).rss.some(x=>x.key==='saptarishis'),false);
+});
+
+test('SCD2 weekly forecast uses original publication and explicit end date, never today as source date',()=>{
+ const now=Date.parse('2026-12-02T13:00:00Z');
+ const base={title:'Aquarius Weekly Horoscope | November 29th – December 6th',url:'https://example.org/forecast',source:'Fixture',language:'en',publishedAt:new Date('2026-11-29T02:53:48Z'),publishedAccuracy:'published',hint:'astrology',curatedSource:true};
+ assert.equal(scdEligibleDate(base,now),true);
+ assert.equal(scdEligibleDate({...base,archiveOnly:true},now),false);
+ assert.equal(scdEligibleDate(base,Date.parse('2026-12-07T13:00:00Z')),false);
+ assert.equal(scdEligibleDate({...base,publishedAt:new Date('2025-11-29T02:53:48Z')},now),false);
+ assert.equal(scdEligibleDate({...base,title:'Numerology Weekly Horoscope 29 November-5 December 2026: Predictions For All Numbers'},now),true);
+ assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6'},now),true);
+ assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6',publishedAccuracy:'observed'},now),false);
 });

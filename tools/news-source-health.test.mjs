@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceCooldownMs,gdeltCircuitFailure} from '../apps/api/src/news-source-health.ts';
-import {RSS_SOURCES} from '../apps/api/src/news-sources.ts';
+import {RSS_SOURCES,selectedNewsSources} from '../apps/api/src/news-sources.ts';
 test('broken RSS URLs are replaced with publisher-indexed candidate feeds',()=>{
  const astrology=RSS_SOURCES.find(s=>s.key==='astrosage');
  const vedic=RSS_SOURCES.find(s=>s.key==='astroved');
  assert.equal(astrology?.url,'https://horoscope.astrosage.com/feed/');
  assert.equal(RSS_SOURCES.find(s=>s.key==='hinduism-today')?.url,'https://www.hinduismtoday.com/rss.xml');
- for(const stale of ['mountain-astrologer','llewellyn','yoga-lily','yoga-synergy','biddy-tarot','lunar-astro','clickastro'])
+ for(const stale of ['mountain-astrologer','llewellyn','yoga-lily','yoga-synergy','lunar-astro','clickastro'])
   assert.equal(RSS_SOURCES.some(s=>s.key===stale),false,stale);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'}).rss.some(s=>s.key==='biddy-tarot'),false);
+ assert.equal(selectedNewsSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD2_APPROVED_SOURCE_KEYS:'biddy-tarot'}).rss.some(s=>s.key==='biddy-tarot'),true);
  assert.ok(RSS_SOURCES.some(s=>s.key==='earthsky'&&s.hint==='astronomy'));
  assert.equal(vedic?.url,'https://astroved.com/blogs/feed');
  assert.equal(RSS_SOURCES.some(s=>s.key==='astrology-weekly'),false);
