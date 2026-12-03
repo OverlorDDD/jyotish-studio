@@ -53,7 +53,8 @@ function SquarePacer({phase,ratio,uk,noHold}:{phase:BreathingPhase;ratio:number;
   </svg>
   </div>;
 }
-export default function YogaBreathSession({locale}:{locale:ContentLocale}){
+type SessionProps={locale:ContentLocale;embedded?:boolean;onWidgetAction?:(action:'start'|'complete')=>void};
+export default function YogaBreathSession({locale,embedded=false,onWidgetAction}:SessionProps){
  const uk=locale==='uk';
  const [mode,setMode]=useState('box');
  const pattern=BREATHING_PATTERNS.find(x=>x.id===mode)!;
@@ -87,7 +88,7 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
   completionToken.current=null;setCompletionSaved(false);setCompletionMessage('');
  };
  async function recordCompleted(){
-  if(state!=='complete'||completionSaved||completionBusy)return;
+  if(embedded||state!=='complete'||completionSaved||completionBusy)return;
   setCompletionBusy(true);setCompletionMessage('');
   completionToken.current??=crypto.randomUUID();
   try{
@@ -97,6 +98,14 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
    setCompletionSaved(true);setCompletionMessage(uk?'Практику збережено в Galaxiora Personal.':'Practice saved to Galaxiora Personal.');
   }catch(e){setCompletionMessage(e instanceof Error?e.message:String(e))}
   finally{setCompletionBusy(false)}
+ }
+ // Partner events stay inside the embed unless its parent has subscribed. The normal page owns its analytics.
+ useEffect(()=>{
+  if(state==='complete')onWidgetAction?.('complete');
+ },[state,onWidgetAction]);
+ function startPractice(){
+  reset('running');
+  onWidgetAction?.('start');
  }
  const ready=state==='ready',running=state==='running',ended=state==='complete'||state==='stopped';
  const displayed=PHASE_COPY[frame.phase];
@@ -137,9 +146,9 @@ export default function YogaBreathSession({locale}:{locale:ContentLocale}){
     </div>
     <progress aria-label={uk?'Прогрес циклів':'Cycle progress'} max={sessionMs(pattern)} value={elapsed}/>
     <div className="as-breath-actions">
-     {ready?<button className="as-button as-button-primary" type="button" onClick={()=>reset('running')} data-testid="breath-start"><Play size={18}/>{uk?'Поїхали!':"Let's go!"}</button>:
+     {ready?<button className="as-button as-button-primary" type="button" onClick={startPractice} data-testid="breath-start"><Play size={18}/>{uk?'Поїхали!':"Let's go!"}</button>:
      ended?<><button className="as-button as-button-primary" type="button" onClick={()=>reset()}><RotateCcw size={17}/>{uk?'Ще раз':'Start again'}</button>
-       {state==='complete'&&<button className="as-button as-button-secondary" type="button" disabled={completionBusy||completionSaved} onClick={()=>void recordCompleted()} data-testid="practice-save">
+       {!embedded&&state==='complete'&&<button className="as-button as-button-secondary" type="button" disabled={completionBusy||completionSaved} onClick={()=>void recordCompleted()} data-testid="practice-save">
         {completionSaved?(uk?'Збережено в Personal':'Saved to Personal'):(uk?'Зберегти завершену практику':'Save completed practice')}</button>}</>:
      <><button className="as-button as-button-primary" type="button" onClick={()=>setState(running?'paused':'running')}>
       {running?<Pause size={17}/>:<Play size={17}/>}

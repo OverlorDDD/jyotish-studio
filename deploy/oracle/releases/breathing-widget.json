@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "base": "55bc948824999baf946c7c850e0d3ab7954d6d2b",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/embed/breathing/BreathingWidget.module.css",
+      "before": null,
+      "after": "0c99c363eccd1791f5460cb382fbbf2e3ddd5851"
+    },
+    {
+      "path": "apps/web/app/[locale]/embed/breathing/BreathingWidget.tsx",
+      "before": null,
+      "after": "acf1ad5bd1c887322b257aaa9bdeb5df1c6f85f9"
+    },
+    {
+      "path": "apps/web/app/[locale]/embed/breathing/page.tsx",
+      "before": null,
+      "after": "ca6fca2f76c4b351a72fdcd23a6a8fe6bc2abb1c"
+    },
+    {
+      "path": "apps/web/app/[locale]/partners/page.tsx",
+      "before": "bcbccaf4dba2545660f1e1a8c60923b3b3b133cf",
+      "after": "011f943235e439e037bbd8ad648f11ff244772c5"
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/CopyEmbed.tsx",
+      "before": null,
+      "after": "6354392338e447a02062bf73df170b93c7c701f3"
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/Setup.module.css",
+      "before": null,
+      "after": "cf99d54b449cb98b752490a92508213668457522"
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/page.tsx",
+      "before": null,
+      "after": "38611ed3e5803b56786978279f0ce3e979f3c51c"
+    },
+    {
+      "path": "apps/web/app/components/YogaBreathSession.tsx",
+      "before": "45d2750bad9248240c9e85fcf827d46b7a1f11c1",
+      "after": "e066ee228999563435edff8f03456dbbbf34bb6e"
+    },
+    {
+      "path": "apps/web/app/layout.tsx",
+      "before": "8dc5b0c2b55076c07fba70f9c89a37f8051b79bc",
+      "after": "0fc9aed887c2de1c02a296fe7b7e1f86340bcb8f"
+    },
+    {
+      "path": "apps/web/middleware.ts",
+      "before": "4799879bb42f904ce9fa654b6ecb894685626eed",
+      "after": "5965dae189213f8e1720ff1834c6977e59e4007c"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/uk/embed/breathing",
+      "text": [
+        "Відкрити у Galaxiora",
+        "Дихання по квадрату"
+      ],
+      "headers": {
+        "X-Frame-Options": null,
+        "Content-Security-Policy": "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "bundle": [
+        "galaxiora.breathing.subscribe"
+      ]
+    },
+    {
+      "path": "/uk/widgets/breathing",
+      "text": [
+        "Скопіювати код"
+      ],
+      "html": [
+        "/uk/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      }
+    },
+    {
+      "path": "/uk/partners",
+      "html": [
+        "/uk/widgets/breathing"
+      ]
+    },
+    {
+      "path": "/uk/yoga",
+      "text": [
+        "Дихання по квадрату"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      }
+    },
+    {
+      "path": "/en/embed/breathing",
+      "text": [
+        "Open in Galaxiora",
+        "Box breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": null,
+        "Content-Security-Policy": "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "bundle": [
+        "galaxiora.breathing.subscribe"
+      ]
+    },
+    {
+      "path": "/en/widgets/breathing",
+      "text": [
+        "Copy embed code"
+      ],
+      "html": [
+        "/en/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      }
+    },
+    {
+      "path": "/en/partners",
+      "html": [
+        "/en/widgets/breathing"
+      ]
+    },
+    {
+      "path": "/en/yoga",
+      "text": [
+        "Box breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      }
+    }
+  ],
+  "preserve": [
+    "/uk/aura",
+    "/uk/panchanga",
+    "/uk/astrology/jyotish",
+    "/en/aura",
+    "/en/panchanga",
+    "/en/astrology/jyotish"
+  ]
+}

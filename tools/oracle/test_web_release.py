@@ -16,6 +16,15 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
 
+    def test_install_mode_follows_the_reviewed_lockfile(self):
+        def mode(path, after):
+            return w.dependency_install({"files": [{"path": path, "after": after}]})
+
+        self.assertEqual(mode("apps/web/app/page.tsx", "new"), "none")
+        self.assertEqual(mode("apps/web/package.json", "new"), "install")
+        self.assertEqual(mode("package-lock.json", "new"), "ci")
+        self.assertEqual(mode("package-lock.json", None), "install")
+
     def test_overlay_preserves_independent_edit_and_is_replayable(self):
         a = b"one\ntwo\nthree\nfour\nfive\nsix\nseven\n"
         b = a.replace(b"seven", b"SEVEN")
