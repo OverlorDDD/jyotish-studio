@@ -11,7 +11,7 @@ on:
       - 'apps/web/lib/breathing-patterns.ts'
       - 'e2e/breathing-widget.spec.mjs'
       - 'tools/oracle/test_breathing_profile.py'
-      - 'deploy/oracle/releases/breathing-widget.json'
+      - 'deploy/oracle/releases/breathing-widget*.json'
       - '.github/workflows/breathing-widget.yml'
   workflow_dispatch:
 permissions:

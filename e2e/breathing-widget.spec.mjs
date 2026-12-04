@@ -78,3 +78,29 @@ for(const locale of ['uk','en']){
   }finally{partner.closeAllConnections();await new Promise(resolve=>partner.close(resolve));}
  });
 }
+
+for(const locale of ['uk','en']){
+ for(const surface of ['embed','widgets']){
+  test(locale+' '+surface+' waits for JavaScript before offering its first action',async({page})=>{
+   const uk=locale==='uk',guest=surface==='embed';
+   let releaseScripts;
+   const ready=new Promise(resolve=>{releaseScripts=resolve;});
+   await page.route(/\/_next\/static\/.*\.js(?:\?|$)/,async route=>{await ready;await route.continue();});
+   try{
+    await page.goto('/'+locale+'/'+surface+'/breathing',{waitUntil:'commit'});
+    const button=guest?page.getByTestId('breath-start'):page.getByRole('button',{name:uk?'Скопіювати код':'Copy embed code'});
+    await expect(button).toBeVisible();
+    await expect(button).toBeDisabled({timeout:1800});
+    if(guest){
+     await expect(page.getByRole('button',{name:uk?/Рівне дихання/:/Equal breathing/})).toBeDisabled();
+     await expect(page.getByRole('link',{name:uk?'Відкрити у Galaxiora':'Open in Galaxiora'})).toHaveAttribute('href',/\/yoga\?/);
+    }else{
+     await expect(page.getByRole('textbox')).toHaveValue(/<iframe /);
+    }
+    releaseScripts();await expect(button).toBeEnabled();await button.click();
+    if(guest)await expect(page.getByRole('button',{name:uk?'Пауза':'Pause',exact:true})).toBeVisible();
+    else await expect(page.getByRole('status').filter({hasText:uk?/Скопійовано|виділено/:/Copied|selected/})).toBeVisible();
+   }finally{releaseScripts();}
+  });
+ }
+}

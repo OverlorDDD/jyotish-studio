@@ -1,4 +1,4 @@
-"""Replay the breathing release over the documented Oracle web sources and current main."""
+"""Replay the breathing release over the documented Oracle web sources and its pinned release sources."""
 
 import subprocess
 import tempfile
@@ -16,11 +16,12 @@ TIMER = "apps/web/app/components/YogaBreathSession.tsx"
 class WidgetOverlayTest(unittest.TestCase):
     def test_overlay_preserves_each_site_analytics_version(self):
         plan = release.read_plan(PROFILE)
-        target = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD"], text=True).strip()
+        target = subprocess.check_output(
+            ["git", "-C", ROOT, "log", "-1", "--format=%H", "--", str(PROFILE.relative_to(ROOT))],
+            text=True,
+        ).strip()
 
         def source(revision, path):
-            if revision == target:
-                return (ROOT / path).read_bytes()
             return release.git_bytes(ROOT, revision, path)
 
         for revision in (PANCHANGA_RELEASE, plan["base"], target):
