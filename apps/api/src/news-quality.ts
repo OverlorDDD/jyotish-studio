@@ -8,24 +8,38 @@ const STOP=new Set(['about','again','after','from','with','their','today','lates
  'guide','explained','traditional','through','these','those','tarot','yoga','astrology',
  'jyotish','vedic','what','your','the','and','for','україна','сьогодні','новини',
  'практика','традиції','астрологія','джйотіш','йога','таро','для','про','щодо']);
-const MONTHS=new Set(['january','february','march','april','may','june','july','august',
- 'september','october','november','december','січня','лютого','березня','квітня',
- 'травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']);
-const tokensCache=new WeakMap<object,Set<string>[]>();
-function wordSets(row:QualityArticle):Set<string>[]{
+const MONTHS=new Map(['january|січня','february|лютого','march|березня','april|квітня','may|травня','june|червня','july|липня','august|серпня','september|вересня','october|жовтня','november|листопада','december|грудня'].flatMap((names,i)=>names.split('|').map(name=>[name,i+1] as const)));
+type TitleEvidence={words:Set<string>;months:Set<number>;days:Set<string>;years:Set<number>};
+const tokensCache=new WeakMap<object,TitleEvidence[]>();
+function evidence(text:string):TitleEvidence{
+ const normalized=text.toLowerCase().normalize('NFKC');
+ const words=new Set((normalized.match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(x=>!STOP.has(x)));
+ const months=new Set<number>(),days=new Set<string>(),years=new Set<number>();
+ const tokens=normalized.match(/[\p{L}]+|\d+/gu)||[];
+ const day=(value:string|undefined)=>value&&/^\d{1,2}$/.test(value)&&Number(value)>=1&&Number(value)<=31?Number(value):null;
+ const year=(value:string|undefined)=>value&&/^(?:19|20)\d{2}$/.test(value)?Number(value):null;
+ for(let i=0;i<tokens.length;i++){
+  const month=MONTHS.get(tokens[i]);if(!month)continue;
+  months.add(month);
+  const prev=/^(st|nd|rd|th)$/.test(tokens[i-1]||'')?tokens[i-2]:tokens[i-1];
+  const d=day(tokens[i+1])??day(prev);
+  if(d!==null)days.add(month+':'+d);
+  const y=year(tokens[i+1])??year(tokens[i+2])??(/^(st|nd|rd|th)$/.test(tokens[i+2]||'')?year(tokens[i+3]):null);
+  if(y!==null)years.add(y);
+ }
+ for(const m of normalized.matchAll(/(?:^|[^\p{L}\p{N}])((?:19|20)\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?=$|[^\p{L}\p{N}])/gu)){
+  const mo=Number(m[2]);months.add(mo);days.add(mo+':'+Number(m[3]));years.add(Number(m[1]));
+ }
+ return {words,months,days,years};
+}
+function wordSets(row:QualityArticle):TitleEvidence[]{
  const old=tokensCache.get(row);if(old)return old;
- const sets=[row.title,row.titleUk||'',row.titleEn||''].filter(Boolean).map(text=>
-  new Set((text.toLowerCase().normalize('NFKC').match(/[\p{L}]{3,}|\p{N}+/gu)||[])
-   .filter(x=>!STOP.has(x))));
+ const sets=[row.title,row.titleUk||'',row.titleEn||''].filter(Boolean).map(evidence);
  tokensCache.set(row,sets);return sets;
 }
-function conflictsOnDate(x:Set<string>,y:Set<string>){
- const months=(s:Set<string>)=>[...s].filter(t=>MONTHS.has(t));
- const a=months(x),b=months(y);
- if(a.length&&b.length&&!a.some(t=>b.includes(t)))return true;
- const nums=(s:Set<string>)=>[...s].filter(t=>/^\d+$/.test(t)).sort();
- const na=nums(x),nb=nums(y);
- return Boolean(na.length&&nb.length&&na.join(',')!==nb.join(','));
+function conflictsOnDate(a:TitleEvidence,b:TitleEvidence){
+ const disjoint=<T>(x:Set<T>,y:Set<T>)=>x.size>0&&y.size>0&&![...x].some(t=>y.has(t));
+ return disjoint(a.months,b.months)||disjoint(a.days,b.days)||disjoint(a.years,b.years);
 }
 export function sameNewsEvent(a:QualityArticle,b:QualityArticle):boolean{
  if(a.id===b.id)return true;
@@ -33,8 +47,12 @@ export function sameNewsEvent(a:QualityArticle,b:QualityArticle):boolean{
  const delta=Math.abs(a.publishedAt.getTime()-b.publishedAt.getTime());
  if(!Number.isFinite(delta)||delta>72*3600000)return false;
  if(a.url&&b.url&&a.url===b.url)return true;
- for(const x of wordSets(a))for(const y of wordSets(b)){
-  if(x.size<4||y.size<4||conflictsOnDate(x,y))continue;
+ const ae=wordSets(a),be=wordSets(b);
+ // A matching translation must not erase a conflict in original dates.
+ if(ae[0]&&be[0]&&conflictsOnDate(ae[0],be[0]))return false;
+ for(const at of ae)for(const bt of be){
+  const x=at.words,y=bt.words;
+  if(x.size<4||y.size<4||conflictsOnDate(at,bt))continue;
   const common=[...x].filter(w=>y.has(w)).length;
   if(common>=4&&common/Math.min(x.size,y.size)>=0.75&&
    common/(x.size+y.size-common)>=0.5)return true;

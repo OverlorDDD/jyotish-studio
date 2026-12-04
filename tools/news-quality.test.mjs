@@ -56,3 +56,19 @@ test('SCD21 event grouping never collapses headlines with conflicting day number
  assert.equal(sameNewsEvent(a,item('c','November 4 Venus retrograde transit in Scorpio across natal houses','astrology','B',1)),false);
  assert.equal(sameNewsEvent(a,item('d',a.title,'astrology','B',1)),true);
 });
+
+test('SCD21 browser regression: arbitrary suffix numbers are not dates; five publisher records still form one card',()=>{
+ const prefix='news-ci-70f39fa1-5d17-4f93-94ea-9fe0d50432fa';
+ const rows=Array.from({length:5},(_,i)=>({...item(String(i),'Tarot spread patterns and symbolism for new readers — '+prefix+' '+i),titleUk:'Значення символів у розкладах Таро'}));
+ assert.equal(collapseNewsEvents(rows).length,1);
+ assert.equal(rows.length,5);
+});
+test('SCD21 original date conflict survives identical translated titles and supports ISO dates',()=>{
+ const a={...item('a','December 4 Venus retrograde transit in Scorpio across natal houses','astrology'),titleUk:'Ретроградний транзит Венери у Скорпіоні'};
+ const b={...a,id:'b',title:'December 5 Venus retrograde transit in Scorpio across natal houses'};
+ assert.equal(sameNewsEvent(a,b),false);
+ const c={...a,id:'c',title:'2026-12-04 Venus retrograde transit in Scorpio across natal houses'};
+ const d={...a,id:'d',title:'2026-12-05 Venus retrograde transit in Scorpio across natal houses'};
+ assert.equal(sameNewsEvent(c,d),false);
+ assert.equal(sameNewsEvent(a,c),true);
+});
