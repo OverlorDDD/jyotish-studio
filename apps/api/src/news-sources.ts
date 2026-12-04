@@ -85,6 +85,10 @@ export const SCD2_CANDIDATE_FEEDS:readonly RssSource[]=[
  {key:'positive-provocations',name:'Positive Provocations',url:'https://positiveprovocations.com/feed/',hint:'self-development',allowSnippet:false,kind:'magazine'},
  {key:'vedicfeed',name:'VedicFeed',url:'https://vedicfeed.com/feed/',hint:'vedic',allowSnippet:false,kind:'magazine'}
 ];
+// Publisher-specific terms reviewed 2026-12-04. Explicit operator approval
+// alone does not lift these holds; written permission and code review required.
+const SCD21_RIGHTS_HOLD=new Set(['scd21-askastrology-com','scd21-dailygalaxy-com','scd21-fitsri-com']);
+export const isScd21RightsHeld=(key:string)=>SCD21_RIGHTS_HOLD.has(key);
 const scd21Keys=new Set(SCD21_QUALIFIED.map(x=>x.key));
 export const isScd21Feed=(key:string)=>scd21Keys.has(key);
 const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
@@ -141,10 +145,8 @@ export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
  const scd2Approved=new Set((env.NEWS_SCD2_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
  const scd21Approved=new Set((env.NEWS_SCD21_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
- // Publisher terms reviewed 2026-12-04: no protected reuse without permission.
- // Daily Galaxy explicitly prohibits automated collection without permission.
- const rightsHold=new Set(['scd21-askastrology-com','scd21-dailygalaxy-com']);
- const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)&&!rightsHold.has(s.key)):[];
+
+ const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)&&!isScd21RightsHeld(s.key)):[];
  return {rss:[...RSS_SOURCES,...qualified].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
