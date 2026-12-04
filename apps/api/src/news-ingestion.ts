@@ -9,6 +9,8 @@ import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
 import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,evergreenDailyLimit} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
+import {parseNewsSitemap} from './news-sitemap-discovery.ts';
+import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
@@ -138,11 +140,11 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:Math.max(0,evergreenDailyLimit(visible?.categories[c.topic]?.freshBoth??c.fresh24h)-c.evergreen24h)}));
-   const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d):
+   const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
-    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!).then(x=>parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
+    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
     :{key:p.key,hint:p.topic,allowSnippet:false,isGdelt:true,run:async()=>{
      const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');u.searchParams.set('query','('+p.query+')');u.searchParams.set('mode','artlist');u.searchParams.set('format','json');u.searchParams.set('maxrecords','40');u.searchParams.set('timespan',backfill?'2weeks':'3d');u.searchParams.set('sort','datedesc');
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}
@@ -250,7 +252,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
         const inserted=await this.prisma.newsArticle.createMany({data:[{
          urlHash,url:c.url,title:c.title,source:c.source,language:c.language,topic:c.topic,
          tags:[...c.tags,...(job.archiveOnly?['scd:archive-link-only']:[]),...(job.metadataOnly?['scd21:metadata-only']:[])],score:c.score,summary:job.archiveOnly||job.metadataOnly?null:c.summary||null,
-         feedDescription:job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?null:item.description?.slice(0,1200)||null,
+         feedDescription:job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?null:item.description?.slice(0,1200)||null,
          imageUrl:job.metadataOnly?null:c.imageUrl||null,imageCredit:job.metadataOnly?null:c.imageCredit||null,
          imageLicense:!job.metadataOnly&&c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
          summaryUk:null,summaryEn:null,
@@ -269,7 +271,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          // New publisher metadata can enhance existing legacy rows and trigger translation.
          const prior=await this.prisma.newsArticle.findUnique({where:{urlHash},
           select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true}});
-         const received=job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?'':item.description?.slice(0,1200)||'';
+         const received=job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?'':item.description?.slice(0,1200)||'';
          const isNewContext=received.length>45&&received!==prior?.feedDescription;
          await this.prisma.newsArticle.updateMany({where:{urlHash},data:{
           lastSeenAt:new Date(),

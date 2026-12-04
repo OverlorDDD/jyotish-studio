@@ -5,3 +5,8 @@ These are leads, NOT approved or added to runtime; do not repeat the 222-source 
 - ScienceDaily https://www.sciencedaily.com/newsfeeds.htm explicitly describes web integration of RSS with attribution and no full text; review exact terms https://www.sciencedaily.com/terms.htm and topic-specific feeds before approval. Science reporting must not be converted into medical or spiritual treatment claims.
 - Greater Good (UC Berkeley) https://greatergood.berkeley.edu/topic/mindfulness has current topic content. No verified feed URL yet; no invented endpoint.
 Next qualification: explicit RSS syndication terms, confirmed endpoint, real unique yield and source/domain separation; use a focused probe, not general scraping. No search-result scraping, paid service or new production activation.
+
+## Additional official leads, not activated
+- NASA JPL https://www.jpl.nasa.gov/rss/ publishes https://www.jpl.nasa.gov/feeds/news/ . CNEOS https://cneos.jpl.nasa.gov/feed/ publishes https://cneos.jpl.nasa.gov/feed/news.xml . Review publisher-specific reuse policy; potential overlap with NASA Science.
+- NASA Science https://science.nasa.gov/robots.txt declares https://science.nasa.gov/wp-sitemap.xml . This is a generic sitemap lead, NOT verified news-format or publication-date evidence.
+- NCCIH https://www.nccih.nih.gov/syndication and https://www.nccih.nih.gov/tools/privacy document public-domain text and syndication, including yoga and meditation resources. Not a verified fresh RSS feed; keep medical research distinct from spiritual practice and never infer therapeutic efficacy.

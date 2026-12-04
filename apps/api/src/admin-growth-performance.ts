@@ -105,3 +105,19 @@ export async function readGrowthPerformance(days:Days){
  const running=pending.get(days);if(running)return running;
  const job=collect(days).then(value=>{cache.set(days,{until:Date.now()+300000,value});return value;}).finally(()=>pending.delete(days));pending.set(days,job);return job;
 }
+
+/** Reuse already collected final GSC category page sample. No API request,
+ * no query strings, no credentials and no visitor information. A stale or
+ * unavailable sample is neutral; category URLs only, not guessed story topics. */
+export function cachedNewsCategoryDemand(now=Date.now()):ReadonlyMap<string,number>{
+ for(const days of [7,30] as const){
+  const gsc=cache.get(days)?.value.gsc;
+  if(!gsc||gsc.status!=='ok'||!('news' in gsc)||!('generatedAt' in gsc)||typeof gsc.generatedAt!=='string')continue;
+  const age=now-Date.parse(gsc.generatedAt);
+  if(!Number.isFinite(age)||age<0||age>86400000)continue;
+  const rows=gsc.news?.sample?.byCategory;
+  if(!rows)continue;
+  return new Map(rows.filter(r=>newsCategories.includes(r.key)&&Number.isFinite(r.impressions)&&r.impressions>0).map(r=>[r.key,r.impressions]));
+ }
+ return new Map();
+}

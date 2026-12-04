@@ -18,10 +18,12 @@ export function sourceIntervalMs(fresh7d:number,accepted7d:number,deficit:number
  if(archiveDeficit>0&&accepted7d>0)return 4*HOUR;
  return 12*HOUR;
 }
+/** Small tie-breaker only, never overrides one slot per due topic. */
+export function searchDemandBonus(impressions:number|undefined){return typeof impressions==='number'&&Number.isFinite(impressions)&&impressions>0?Math.min(3,Math.log10(1+impressions)):0;}
 const host=(source:RssSource)=>new URL(source.url).hostname.toLowerCase().replace(/^www\./,'');
 export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources>,coverage:readonly AdaptiveCoverage[],
  history:readonly Scan[],archiveHistory:ReadonlyMap<string,number>,retry:ReadonlyMap<string,number>,gdeltRetry:number,now:Date,
- fresh7d:ReadonlyMap<string,number>,accepted7d:ReadonlyMap<string,number>){
+ fresh7d:ReadonlyMap<string,number>,accepted7d:ReadonlyMap<string,number>,searchDemand:ReadonlyMap<string,number>=new Map()){
  const ms=now.getTime(),latest=new Map<string,Scan>();
  for(const s of history){if(s.status==='cooldown')continue;const old=latest.get(s.sourceKey);if(!old||s.createdAt>old.createdAt)latest.set(s.sourceKey,s);}
  const info=new Map(coverage.map(c=>[c.topic,c]));
@@ -39,7 +41,7 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   // Overdue ratio dominates after two intervals; every due topic gets a
   // first-pass slot before additional popular-topic slots.
   const overdue=interval===0?100:age(source.key)/interval;
-  const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue);
+  const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic));
   return [{source,priorityTopic,score,overdue}];
  }).sort((a,b)=>b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
  const out:DiscoveryJob[]=[],usedHosts=new Set<string>(),usedTopics=new Set<Topic>(),usedKeys=new Set<string>();

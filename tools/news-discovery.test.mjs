@@ -324,3 +324,27 @@ test('SCD21 ready bilingual duplicate survives newer untranslated headline, with
  const coverage=measurePortalTopic([base,ready],now);
  assert.deepEqual([coverage.freshUk,coverage.freshEn,coverage.freshBoth,coverage.freshEither,coverage.afterGrouping],[1,1,1,1,1]);
 });
+
+import {parseNewsSitemap} from '../apps/api/src/news-sitemap-discovery.ts';
+import {searchDemandBonus} from '../apps/api/src/news-adaptive-discovery.ts';
+test('SCD21 sitemap adapter accepts only explicit original timestamp, same publisher and bounded news metadata',()=>{
+ const now=Date.parse('2026-12-04T12:00:00Z'),s={name:'Fixture',url:'https://example.org/news.xml',hint:'yoga'};
+ const url=(loc,date,lastmod='2026-12-04')=>'<url><loc>'+loc+'</loc><lastmod>'+lastmod+'</lastmod><news:news><news:publication><news:name>Fixture</news:name><news:language>en</news:language></news:publication><news:publication_date>'+date+'</news:publication_date><news:title>Yoga practice for a balanced daily routine</news:title></news:news></url>';
+ const wrap=body=>'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+body+'</urlset>';
+ const good=url('https://example.org/a','2026-12-04T10:00:00+02:00');
+ const rows=parseNewsSitemap(wrap(good+good+url('https://other.example.org/b','2026-12-04T10:00:00Z')+url('https://example.org/c','2026-12-04')+url('https://example.org/d','2026-12-04T10:00:00')+url('https://example.org/e','2026-11-01T10:00:00Z')+url('https://example.org/f','2026-12-04T13:00:00Z')+url('https://example.org/g','2026-11-31T10:00:00Z')+'<url><loc>https://example.org/h</loc><lastmod>2026-12-04T11:00:00Z</lastmod></url>'),s,now);
+ assert.equal(rows.length,1);assert.equal(rows[0].publishedAt.toISOString(),'2026-12-04T08:00:00.000Z');assert.equal(rows[0].publishedAccuracy,'published');
+ assert.deepEqual(parseNewsSitemap('<!DOCTYPE urlset>'+wrap(good),s,now),[]);
+ assert.deepEqual(parseNewsSitemap('<sitemapindex><sitemap><loc>https://example.org/news.xml</loc></sitemap></sitemapindex>',s,now),[]);
+});
+test('SCD21 sitemap network adapter uses same robots, redirects and conditional cache but distinct document format',async()=>{
+ const xml='<urlset xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"></urlset>';
+ const get=async(url,opts)=>url.endsWith('/robots.txt')?{status:404,headers:{},body:''}:opts.validators?.etag?{status:304,headers:{},body:''}:{status:200,headers:{etag:'"news-v1"'},body:xml};
+ const read=createConditionalFeedReader(get),url='https://example.org/news.xml';
+ assert.equal((await read(url,'news-sitemap')).unchanged,false);
+ assert.equal((await read(url,'news-sitemap')).unchanged,true);
+ await assert.rejects(read(url,'rss'),/invalid or unsafe/);
+});
+test('SCD21 GSC ranking is neutral when missing and is a bounded tie-breaker',()=>{
+ assert.equal(searchDemandBonus(undefined),0);assert.equal(searchDemandBonus(NaN),0);assert.equal(searchDemandBonus(-1),0);assert.equal(searchDemandBonus(1e9),3);
+});

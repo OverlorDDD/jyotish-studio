@@ -76,7 +76,7 @@ export function robotsPolicy(body,path){
  }}
  return {allowed:best?.allow??true,delayMs};
 }
-export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTimeout(r,ms))){
+export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTimeout(r,ms)),format='rss'){
  const original=endpoint(raw),host=u=>u.hostname.replace(/^www\./i,'').toLowerCase(),robots=new Map();
  let u=original;const deadlineMs=Date.now()+25000;
  for(let hop=0;hop<=2;hop++){
@@ -99,7 +99,9 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
    u=next;continue;
   }
   if(r.status!==200)throw Error('feed HTTP '+r.status);
-  if(!/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)||!/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body)||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');
+  const shape=format==='news-sitemap'?/<urlset(?:\s|>)/i.test(r.body)&&/<\/urlset\s*>/i.test(r.body):
+   /<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)&&/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body);
+  if(!shape||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');
   return {xml:r.body,finalUrl:u.href,validators:{etag:safeValidator(r.headers.etag),lastModified:safeValidator(r.headers['last-modified'])}};
  }
  throw Error('redirect limit');
@@ -111,9 +113,9 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
 export function createConditionalFeedReader(get=pinnedGet,{maxEntries=12,maxBytes=8000000}={}){
  const cache=new Map();let bytes=0;
  const forget=key=>{const old=cache.get(key);if(old){bytes-=old.bytes;cache.delete(key);}};
- return async raw=>{
-  const key=endpoint(raw).href,old=cache.get(key);let unchanged=false;
-  const result=await probeFeed(key,async(url,opts)=>{
+ return async (raw,format='rss')=>{
+  const urlKey=endpoint(raw).href,key=format+' '+urlKey,old=cache.get(key);let unchanged=false;
+  const result=await probeFeed(urlKey,async(url,opts)=>{
    if(opts.accept==='text/plain'||!old||url!==old.finalUrl)return get(url,opts);
    const validators=old.validators;
    if(!validators?.etag&&!validators?.lastModified)return get(url,opts);
@@ -121,7 +123,7 @@ export function createConditionalFeedReader(get=pinnedGet,{maxEntries=12,maxByte
    if(response.status!==304)return response;
    unchanged=true;
    return {status:200,body:old.xml,headers:{...response.headers,etag:response.headers.etag||validators.etag,'last-modified':response.headers['last-modified']||validators.lastModified}};
-  });
+  },undefined,format);
   const size=Buffer.byteLength(result.xml);
   forget(key);
   if(size<=maxBytes&&(result.validators.etag||result.validators.lastModified)){

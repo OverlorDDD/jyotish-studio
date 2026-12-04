@@ -12,7 +12,7 @@
 import type {Topic} from './news-domain.ts';
 import {SCD21_QUALIFIED} from './news-scd21-qualified.ts';
 export type SourceKind='news'|'magazine'|'brand';
-export type RssSource={key:string;name:string;url:string;hint:Topic;allowSnippet:boolean;kind:SourceKind};
+export type RssSource={key:string;name:string;url:string;hint:Topic;allowSnippet:boolean;kind:SourceKind;format?:'rss'|'news-sitemap'};
 const data:[string,string,string,Topic,boolean][]=[
  ['astrology-podcast','The Astrology Podcast','https://theastrologypodcast.com/feed/','astrology',true],
  ['astrosage','AstroSage Magazine','https://horoscope.astrosage.com/feed/','jyotish',false],
