@@ -1,0 +1,37 @@
+/** Shared public-feed contract. Keep metrics and visitor-facing selection in lockstep. */
+import type {Prisma} from '@prisma/client';
+import type {PrismaService} from './prisma.ts';
+import {TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
+import {sourceKindFor} from './news-sources.ts';
+export const PUBLIC_SELECT={
+ id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,discoveredAt:true,
+ publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
+ titleUk:true,titleEn:true,imageUrl:true,imageCredit:true,imageLicense:true,imageLicenseUrl:true,imagePageUrl:true
+} as const;
+
+type DatedRow={tags:string[];publishedAt?:Date;discoveredAt?:Date};
+export function portalDate(row:DatedRow):Date|undefined{
+ return row.tags.includes(SCD_EVERGREEN_TAG)&&row.discoveredAt?row.discoveredAt:row.publishedAt;
+}
+export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null},now=Date.now()){
+ const kind=sourceKindFor(row);
+ if(kind==='own')return true;
+ if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;
+ const candidate={url:row.url,title:row.title,description:row.summary||'',source:row.source,language:row.language,
+  publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const,
+  hint:TOPICS.find(t=>t===row.topic),curatedSource:true};
+ if(timeSensitiveTitle(row.title)&&!scdEligibleDate(candidate,now))return false;
+ return kind!=='brand'||Boolean(smartNewsTopic(candidate));
+}
+export const PORTAL_CANDIDATE_LIMIT=600;
+export const PORTAL_PUBLIC_PAGE_LIMIT=20*48;
+export function compareLatestPortalRows(a:DatedRow&{id:string;publishedAt:Date},b:DatedRow&{id:string;publishedAt:Date}){
+ return (portalDate(b)||b.publishedAt).getTime()-(portalDate(a)||a.publishedAt).getTime()||a.id.localeCompare(b.id);
+}
+export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput){
+ const [original,evergreen]=await Promise.all([
+  prisma.newsArticle.findMany({where,take:PORTAL_CANDIDATE_LIMIT,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT}),
+  prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:PORTAL_CANDIDATE_LIMIT,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
+ ]);
+ return [...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
+}
