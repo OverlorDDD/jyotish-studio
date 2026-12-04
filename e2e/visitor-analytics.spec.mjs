@@ -89,11 +89,18 @@ test('First-party browser aggregates are independent of Google and honor explici
  await page.addInitScript(()=>{if(!localStorage.getItem('galaxiora-first-party-choice-v1'))localStorage.setItem('galaxiora-first-party-choice-v1','accepted');localStorage.setItem('galaxiora-analytics-choice-v1','rejected');});
  const events=[],google=[];page.on('request',r=>{if(/googletagmanager\.com|google-analytics\.com/.test(r.url()))google.push(r.url());});
  await page.route('**/api/analytics/event',async route=>{events.push(route.request().postDataJSON());await route.continue();});
+ const beforeHour=await total('hour_'+String(new Date().getUTCHours()).padStart(2,'0')+'_browser_view');
+ const beforeLag=await total('browser_day_lag_00');
  const before=await total('browser_view'),beforeEntry=await total('browser_entry'),beforeNavigation=await total('browser_navigation');
  await page.goto('/en/astrology/jyotish?birthDate=private');
  await expect.poll(()=>events.filter(x=>x.metric==='browser_view').length).toBe(1);
  await expect.poll(()=>total('browser_view')).toBeGreaterThanOrEqual(before+1);
  expect(events.find(x=>x.metric==='browser_view')).toEqual({section:'jyotish',metric:'browser_view',consented:true});
+ await expect.poll(()=>events.filter(x=>x.metric==='browser_day_lag_00').length).toBe(1);
+ await expect.poll(()=>total('browser_day_lag_00')).toBeGreaterThanOrEqual(beforeLag+1);
+ // Sum the bounded hour buckets instead of relying on the test's wall-clock hour.
+ const hourMetric=async()=>{const prisma=new PrismaClient();try{const rows=await prisma.visitorAggregate.findMany({where:{metric:{startsWith:'hour_',endsWith:'_browser_view'}}});return rows.reduce((n,r)=>n+r.count,0);}finally{await prisma.$disconnect();}};
+ expect(await hourMetric()).toBeGreaterThanOrEqual(beforeHour+1);
  await expect.poll(()=>total('browser_entry')).toBeGreaterThanOrEqual(beforeEntry+1);
  expect(events).toContainEqual({section:'jyotish',metric:'browser_entry',consented:true});
  await page.getByRole('link',{name:'Panchanga',exact:true}).first().click();
@@ -102,6 +109,7 @@ test('First-party browser aggregates are independent of Google and honor explici
  expect(events).toContainEqual({section:'panchanga',metric:'browser_navigation',consented:true});
  await page.reload();
  await expect.poll(()=>events.filter(x=>x.metric==='browser_other_view'&&x.section==='panchanga').length).toBe(1);
+ expect(events.filter(x=>x.metric.startsWith('browser_day_lag_')).length).toBe(1);
  expect(JSON.stringify(events)).not.toMatch(/birthDate|private|https?:|cookie/);
  expect(google).toHaveLength(0);
  await page.goto('/en/privacy');await page.getByRole('button',{name:'Decline first-party analytics'}).click();
@@ -109,7 +117,7 @@ test('First-party browser aggregates are independent of Google and honor explici
 });
 test('Browser event endpoint rejects cross-origin, malformed and private data',async({request})=>{
  const headers={'Origin':'https://galaxiora.example','Sec-Fetch-Site':'same-origin','User-Agent':Chrome,'Content-Type':'application/json'};
- for(const [body,expected] of [[{section:'personal',metric:'browser_view',consented:true},400],[{section:'home',metric:'browser_view',consented:false},403],[{section:'aura',metric:'tool_success',consented:true,birth:'private'},400]]){
+ for(const [body,expected] of [[{section:'personal',metric:'browser_view',consented:true},400],[{section:'home',metric:'browser_view',consented:false},403],[{section:'home',metric:'browser_day_lag_00',consented:false},403],[{section:'home',metric:'browser_day_lag_32',consented:true},400],[{section:'aura',metric:'tool_success',consented:true,birth:'private'},400]]){
   const r=await request.post('/api/analytics/event',{headers,data:body});expect(r.status()).toBe(expected);
  }
  const r=await request.post('/api/analytics/event',{headers:{...headers,Origin:'https://evil.example'},data:{section:'home',metric:'browser_view',consented:true}});expect(r.status()).toBe(403);
