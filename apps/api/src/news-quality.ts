@@ -1,6 +1,6 @@
 /** Conservative source-preserving news event grouping. No LLM, no new persistence. */
 export type QualityArticle={
- id:string;topic:string;title:string;titleUk?:string|null;url?:string;source:string;
+ id:string;topic:string;title:string;titleUk?:string|null;titleEn?:string|null;url?:string;source:string;
  publishedAt:Date;publishedAccuracy?:string|null;imageUrl?:string|null;
  summaryUk?:string|null;summaryEn?:string|null;feedDescription?:string|null;summary?:string|null
 };
@@ -14,15 +14,18 @@ const MONTHS=new Set(['january','february','march','april','may','june','july','
 const tokensCache=new WeakMap<object,Set<string>[]>();
 function wordSets(row:QualityArticle):Set<string>[]{
  const old=tokensCache.get(row);if(old)return old;
- const sets=[row.title,row.titleUk||''].filter(Boolean).map(text=>
-  new Set((text.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]{3,}/gu)||[])
+ const sets=[row.title,row.titleUk||'',row.titleEn||''].filter(Boolean).map(text=>
+  new Set((text.toLowerCase().normalize('NFKC').match(/[\p{L}]{3,}|\p{N}+/gu)||[])
    .filter(x=>!STOP.has(x))));
  tokensCache.set(row,sets);return sets;
 }
 function conflictsOnDate(x:Set<string>,y:Set<string>){
- const anchors=(s:Set<string>)=>[...s].filter(t=>/\d/.test(t)||MONTHS.has(t));
- const a=anchors(x),b=anchors(y);
- return Boolean(a.length&&b.length&&!a.some(t=>b.includes(t)));
+ const months=(s:Set<string>)=>[...s].filter(t=>MONTHS.has(t));
+ const a=months(x),b=months(y);
+ if(a.length&&b.length&&!a.some(t=>b.includes(t)))return true;
+ const nums=(s:Set<string>)=>[...s].filter(t=>/^\d+$/.test(t)).sort();
+ const na=nums(x),nb=nums(y);
+ return Boolean(na.length&&nb.length&&na.join(',')!==nb.join(','));
 }
 export function sameNewsEvent(a:QualityArticle,b:QualityArticle):boolean{
  if(a.id===b.id)return true;
@@ -39,14 +42,24 @@ export function sameNewsEvent(a:QualityArticle,b:QualityArticle):boolean{
  return false;
 }
 /** Retain the highest-ranked (or newest in Latest) source; never change the DB. */
-export function collapseNewsEvents<T extends QualityArticle>(items:readonly T[]):T[]{
- const seen=new Map<string,T[]>(),output:T[]=[];
- for(const article of items){
-  const peers=seen.get(article.topic)||[];
-  if(peers.some(previous=>sameNewsEvent(previous,article)))continue;
-  peers.push(article);seen.set(article.topic,peers);output.push(article);
+export function collapseNewsEvents<T extends QualityArticle>(items:readonly T[],prefer?:(candidate:T,previous:T)=>boolean):T[]{
+ const seen=new Map<string,{row:T;index:number}[]>();
+ // Keep the original cluster anchor for matching even when choosing another
+ // representative; otherwise a chain of loosely related headlines can merge.
+ for(let index=0;index<items.length;index++){
+  const row=items[index],peers=seen.get(row.topic)||[];
+  if(peers.some(previous=>sameNewsEvent(previous.row,row)))continue;
+  peers.push({row,index});seen.set(row.topic,peers);
  }
- return output;
+ if(!prefer)return [...seen.values()].flat().sort((a,b)=>a.index-b.index).map(x=>x.row);
+ const groups=[...seen.values()].flat().map(x=>({...x,chosen:x.row,chosenIndex:x.index}));
+ const byTopic=new Map<string,typeof groups>();
+ for(const group of groups){const peers=byTopic.get(group.row.topic)||[];peers.push(group);byTopic.set(group.row.topic,peers);}
+ for(let index=0;index<items.length;index++){
+  const row=items[index],group=byTopic.get(row.topic)?.find(g=>sameNewsEvent(g.row,row));
+  if(group&&prefer(row,group.chosen)){group.chosen=row;group.chosenIndex=index;}
+ }
+ return groups.sort((a,b)=>a.chosenIndex-b.chosenIndex).map(g=>g.chosen);
 }
 export function newsQualitySnapshot(items:readonly QualityArticle[],now=Date.now()){
  const retained=collapseNewsEvents(items);

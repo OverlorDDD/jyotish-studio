@@ -49,3 +49,10 @@ test('public feed rechecks legacy media rights and admin UI shows bounded qualit
  assert.match(source('apps/api/src/news.ts'),/imageUrl:licensed,thumbUrl:licensed\|\|preview/);
  assert.ok(source('apps/web/app/components/NewsDiagnostics.tsx').includes('data-testid="news-quality-summary"'));
 });
+
+test('SCD21 event grouping never collapses headlines with conflicting day numbers or months',()=>{
+ const a=item('a','December 4 Venus retrograde transit in Scorpio across natal houses','astrology');
+ assert.equal(sameNewsEvent(a,item('b','December 5 Venus retrograde transit in Scorpio across natal houses','astrology','B',1)),false);
+ assert.equal(sameNewsEvent(a,item('c','November 4 Venus retrograde transit in Scorpio across natal houses','astrology','B',1)),false);
+ assert.equal(sameNewsEvent(a,item('d',a.title,'astrology','B',1)),true);
+});

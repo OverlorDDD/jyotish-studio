@@ -313,3 +313,14 @@ test('SCD21 conditional feed reads use validators only on exact URL, keep bounde
  await read(b);assert.equal((await read(a)).unchanged,false,'LRU eviction invalidates validator');
  block=true;await assert.rejects(read(a),/robots disallowed/);
 });
+
+import {selectPublicNewsRows} from '../apps/api/src/news-portal-policy.ts';
+test('SCD21 ready bilingual duplicate survives newer untranslated headline, with shared coverage policy',()=>{
+ const now=new Date('2026-12-04T10:00:00Z'), title='Museum exhibition explores historic tarot symbolism and printed card artwork';
+ const base={id:'a',url:'https://example.org/a',source:'Independent publisher',topic:'tarot',title,language:'en',tags:['tarot'],publishedAt:new Date(now.getTime()-3600000),publishedAccuracy:'published',discoveredAt:now};
+ const ready={...base,id:'b',url:'https://example.net/b',source:'Publisher B',publishedAt:new Date(now.getTime()-7200000),titleUk:'Музейна виставка історичних карт Таро'};
+ assert.deepEqual(selectPublicNewsRows([base,ready],'uk').map(x=>x.id),['b']);
+ assert.deepEqual(selectPublicNewsRows([base,ready],'en').map(x=>x.id),['b']);
+ const coverage=measurePortalTopic([base,ready],now);
+ assert.deepEqual([coverage.freshUk,coverage.freshEn,coverage.freshBoth,coverage.freshEither,coverage.afterGrouping],[1,1,1,1,1]);
+});

@@ -3,6 +3,8 @@ import type {Prisma} from '@prisma/client';
 import type {PrismaService} from './prisma.ts';
 import {TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
 import {sourceKindFor} from './news-sources.ts';
+import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
+import {publicTitleForLocale} from './news-localization.ts';
 export const PUBLIC_SELECT={
  id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,discoveredAt:true,
  publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
@@ -41,4 +43,15 @@ export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma
   prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:PORTAL_CANDIDATE_LIMIT,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
  ]);
  return [...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
+}
+
+/** Only language-ready stories compete in that language. Prefer a bilingual
+ * representative in a matching event, but keep own/external provenance and
+ * source date class. Results retain their representative's original order. */
+export function selectPublicNewsRows<T extends QualityArticle&{tags:string[];discoveredAt?:Date}>(rows:readonly T[],lang:string):T[]{
+ const ready=(r:T)=>(publicTitleForLocale(r,'uk')?1:0)+(publicTitleForLocale(r,'en')?1:0);
+ const available=lang==='uk'||lang==='en'?rows.filter(r=>Boolean(publicTitleForLocale(r,lang))):rows;
+ const own=(r:T)=>sourceKindFor({url:r.url||'',source:r.source})==='own';
+ return collapseNewsEvents(available,(candidate,previous)=>
+  own(candidate)===own(previous)&&isArchiveImport(candidate)===isArchiveImport(previous)&&ready(candidate)>ready(previous));
 }

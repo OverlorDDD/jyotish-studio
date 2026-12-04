@@ -15,11 +15,11 @@ import {excerptSource,teaserLocaleReady} from './news-teaser-nmt.ts';
 import {newsScopeApproved,newsTranslationScope} from './news-translation.ts';
 import {publicTitleForLocale} from './news-localization.ts';
 import {rankPersonalNews} from './news-relevance.ts';
-import {collapseNewsEvents,newsQualitySnapshot} from './news-quality.ts';
+import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows} from './news-portal-policy.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -130,11 +130,9 @@ export class NewsController {
    }
   }
   // Reduce duplicated event cards only after ranking, before pagination; never delete source records.
-  ranked=collapseNewsEvents(ranked);
-  // Do not leak Hindi/mixed-script originals when the visitor selected a
-  // specific language. New records join their localized feed after NMT.
-  if(lang==='uk'||lang==='en')
-   ranked=ranked.filter(article=>Boolean(publicTitleForLocale(article,lang)));
+  // Locale eligibility precedes grouping; an untranslated duplicate must
+  // not hide an already localized version of the same event.
+  ranked=selectPublicNewsRows(ranked,lang);
   const size=Number(limit),offset=(Number(page)-1)*size;
   const [lastScan,articleCount]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
