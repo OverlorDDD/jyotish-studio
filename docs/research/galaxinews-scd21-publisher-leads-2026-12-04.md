@@ -1,0 +1,7 @@
+# Second-wave publisher lead research — 2026-12-04
+These are leads, NOT approved or added to runtime; do not repeat the 222-source audit.
+- Hindustan Times official RSS list https://www.hindustantimes.com/rss lists astrology, Panchang Shubh Muhurat, festivals, lifestyle. https://www.hindustantimes.com/feeds/rss/astrology/rssfeed.xml and https://www.hindustantimes.com/feeds/rss/astrology/panchang-shubh-muhurat/rssfeed.xml . Terms https://www.hindustantimes.com/termsofuse restrict automated access; require publisher clarification/permission for syndication before automated public use.
+- Indian Express https://indianexpress.com/rss/ lists https://indianexpress.com/section/lifestyle/feed/ . Terms https://indianexpress.com/terms-and-conditions/ restrict automated extraction; do not bypass or activate without clearance.
+- ScienceDaily https://www.sciencedaily.com/newsfeeds.htm explicitly describes web integration of RSS with attribution and no full text; review exact terms https://www.sciencedaily.com/terms.htm and topic-specific feeds before approval. Science reporting must not be converted into medical or spiritual treatment claims.
+- Greater Good (UC Berkeley) https://greatergood.berkeley.edu/topic/mindfulness has current topic content. No verified feed URL yet; no invented endpoint.
+Next qualification: explicit RSS syndication terms, confirmed endpoint, real unique yield and source/domain separation; use a focused probe, not general scraping. No search-result scraping, paid service or new production activation.

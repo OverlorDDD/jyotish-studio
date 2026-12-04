@@ -281,3 +281,35 @@ test('SCD21 adaptive plan keeps archive discovery separate from translation bala
  const blocked=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map([[p.source.key,now.getTime()+H]]),now.getTime()+H,now,new Map(),new Map());
  assert.equal(blocked.some(x=>x.source?.key===p.source.key),false);
 });
+
+import {isArchiveImport,portalDate} from '../apps/api/src/news-portal-policy.ts';
+import {createConditionalFeedReader} from '../apps/api/src/news-safe-feed.mjs';
+test('SCD21 a freshly published educational guide is not an archive import, even with a legacy evergreen tag',()=>{
+ const now=new Date(),pub=new Date(now.getTime()-3600000),old=new Date(now.getTime()-48*3600000);
+ const candidate={url:'https://example.org/guide',title:'Understanding the Navamsa chart in Vedic astrology',source:'Fixture',language:'en',publishedAt:pub,publishedAccuracy:'published',smartDiscovery:true,curatedSource:true,hint:'jyotish'};
+ assert.ok(classify(candidate));assert.equal(classify(candidate).tags.includes('scd:evergreen-v2'),false);
+ assert.equal(classify({...candidate,publishedAt:old}).tags.includes('scd:evergreen-v2'),true);
+ const row={...candidate,id:'educational',topic:'jyotish',titleUk:'Значення карти Навамша',discoveredAt:now,tags:['scd:evergreen-v2']};
+ assert.equal(isArchiveImport(row),false);assert.equal(portalDate(row),pub);
+ assert.equal(measurePortalTopic([row],now).freshBoth,1);
+ assert.equal(measurePortalTopic([row],now).evergreen,0);
+ const archive={...row,publishedAt:old};
+ assert.equal(isArchiveImport(archive),true);assert.equal(portalDate(archive),now);
+ assert.equal(measurePortalTopic([archive],now).evergreen,1);
+});
+test('SCD21 conditional feed reads use validators only on exact URL, keep bounded cache and recheck robots on 304',async()=>{
+ const xml='<rss><channel></channel></rss>',calls=[];
+ let block=false;
+ const get=async(url,opts)=>{
+  calls.push({url,opts});
+  if(url.endsWith('/robots.txt'))return {status:200,headers:{},body:block?'User-agent: *\nDisallow: /':'User-agent: *\nAllow: /'};
+  return opts.validators?.etag?{status:304,headers:{},body:''}:{status:200,headers:{etag:'"v1"'},body:xml};
+ };
+ const read=createConditionalFeedReader(get,{maxEntries:1,maxBytes:1000});
+ const a='https://example.org/feed',b='https://other.example.org/feed';
+ assert.equal((await read(a)).unchanged,false);
+ assert.equal((await read(a)).unchanged,true);
+ assert.equal(calls.filter(c=>c.url.endsWith('/robots.txt')).length,2);
+ await read(b);assert.equal((await read(a)).unchanged,false,'LRU eviction invalidates validator');
+ block=true;await assert.rejects(read(a),/robots disallowed/);
+});

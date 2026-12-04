@@ -10,8 +10,15 @@ export const PUBLIC_SELECT={
 } as const;
 
 type DatedRow={tags:string[];publishedAt?:Date;discoveredAt?:Date};
+/** Old SCD2 marked freshly published educational titles evergreen too.
+ * Interpret legacy tags by the actual publication-to-discovery delay.
+ * Never rewrite stored source timestamps or move a story to today's date. */
+export function isArchiveImport(row:DatedRow):boolean{
+ return Boolean(row.tags.includes(SCD_EVERGREEN_TAG)&&row.discoveredAt&&row.publishedAt&&
+  row.discoveredAt.getTime()-row.publishedAt.getTime()>86400000);
+}
 export function portalDate(row:DatedRow):Date|undefined{
- return row.tags.includes(SCD_EVERGREEN_TAG)&&row.discoveredAt?row.discoveredAt:row.publishedAt;
+ return isArchiveImport(row)?row.discoveredAt:row.publishedAt;
 }
 export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null},now=Date.now()){
  const kind=sourceKindFor(row);

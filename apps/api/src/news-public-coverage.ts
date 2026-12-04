@@ -1,10 +1,10 @@
 /** Read-only SCD 2.1 evidence, no Azure calls, writes, or network fetches. */
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,SCD_EVERGREEN_TAG,kyivNewsDayStart} from './news-domain.ts';
+import {TOPICS,kyivNewsDayStart} from './news-domain.ts';
 import {sourceKindFor,selectedNewsSources} from './news-sources.ts';
 import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
 import {publicTitleForLocale} from './news-localization.ts';
-import {portalEligible,compareLatestPortalRows,loadPublicNewsCandidates,PORTAL_PUBLIC_PAGE_LIMIT} from './news-portal-policy.ts';
+import {portalEligible,compareLatestPortalRows,loadPublicNewsCandidates,PORTAL_PUBLIC_PAGE_LIMIT,isArchiveImport} from './news-portal-policy.ts';
 type Row=QualityArticle&{url:string;language:string;tags:string[];discoveredAt:Date;titleEn?:string|null};
 const DAY=86400000;
 export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
@@ -16,8 +16,8 @@ export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
  const visible=ranked.filter(r=>ukIds.has(r.id)||enIds.has(r.id));
  const external=(r:T)=>sourceKindFor(r)!=='own';
  const inWindow=(date:Date,from:number)=>date.getTime()>=from&&date.getTime()<=end;
- const fresh=(r:T,from=since)=>external(r)&&!r.tags.includes(SCD_EVERGREEN_TAG)&&r.publishedAccuracy==='published'&&inWindow(r.publishedAt,from);
- const archive=(r:T)=>external(r)&&r.tags.includes(SCD_EVERGREEN_TAG)&&r.publishedAccuracy==='published'&&r.publishedAt.getTime()<since&&inWindow(r.discoveredAt,since);
+ const fresh=(r:T,from=since)=>external(r)&&!isArchiveImport(r)&&r.publishedAccuracy==='published'&&inWindow(r.publishedAt,from);
+ const archive=(r:T)=>external(r)&&isArchiveImport(r)&&r.publishedAccuracy==='published'&&r.publishedAt.getTime()<since&&inWindow(r.discoveredAt,since);
  const f=visible.filter(r=>fresh(r)),a=visible.filter(archive),own=visible.filter(r=>!external(r)&&inWindow(r.publishedAt,since));
  return {freshUk:f.filter(r=>ukIds.has(r.id)).length,freshEn:f.filter(r=>enIds.has(r.id)).length,
   freshBoth:f.filter(r=>ukIds.has(r.id)&&enIds.has(r.id)).length,freshEither:f.length,

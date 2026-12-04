@@ -4,7 +4,7 @@ import {ArrayMaxSize,IsArray,IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,SCD_EVERGREEN_TAG,timeSensitiveTitle} from './news-domain.ts';
+import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,timeSensitiveTitle} from './news-domain.ts';
 import {skyEventFromTags} from './news-astronomy.ts';
 import {rubricData,rubricFromTags,validRubricKey,type RubricKind} from './news-rubrics.ts';
 import {NEWS_STORY_SECTION} from './visitor-aggregate.ts';
@@ -19,7 +19,7 @@ import {collapseNewsEvents,newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport} from './news-portal-policy.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -47,8 +47,8 @@ export function publicNewsItem<T extends PublicRow>(row:T,repeated:ReadonlySet<s
  // Generic path names and repeated unlicensed publisher previews fall back to
  // original topic artwork. A repeated licensed editorial photo is not a logo.
  const preview=!licensed&&kind!=='own'&&key&&!repeated.has(key)?publisherThumbUrl(row.imageUrl):null;
- return {...row,portalPublishedAt:row.tags.includes(SCD_EVERGREEN_TAG)?row.discoveredAt??null:null,
-  contentKind:row.tags.includes(SCD_EVERGREEN_TAG)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
+ return {...row,portalPublishedAt:isArchiveImport(row)?row.discoveredAt??null:null,
+  contentKind:isArchiveImport(row)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
   tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
   imageUrl:licensed,thumbUrl:licensed||preview,imageKind:licensed?'licensed':preview?'publisher':null,
   sourceKind:kind,event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};

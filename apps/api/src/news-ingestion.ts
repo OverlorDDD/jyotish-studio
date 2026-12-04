@@ -8,7 +8,7 @@ import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
 import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,evergreenDailyLimit} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
-import {probeFeed} from './news-safe-feed.mjs';
+import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
@@ -67,6 +67,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
  private sourceRetryUntil=new Map<string,number>();
  private sourceFailures=new Map<string,number>();
  private gdeltRetryUntil=0;
+ private readonly readQualifiedFeed=createConditionalFeedReader();
  private schedulerStartedAt:string|null=null;
  private nextScanAt:string|null=null;
  private lastAttemptAt:string|null=null;
@@ -141,7 +142,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
-    run:()=>isScd21Feed(p.source!.key)?probeFeed(p.url!).then(x=>parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
+    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!).then(x=>parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
     :{key:p.key,hint:p.topic,allowSnippet:false,isGdelt:true,run:async()=>{
      const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');u.searchParams.set('query','('+p.query+')');u.searchParams.set('mode','artlist');u.searchParams.set('format','json');u.searchParams.set('maxrecords','40');u.searchParams.set('timespan',backfill?'2weeks':'3d');u.searchParams.set('sort','datedesc');
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}

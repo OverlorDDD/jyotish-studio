@@ -296,7 +296,8 @@ export function classify(c:Candidate){
  const tagContent=title+' '+cleanDescription(c.description||'').slice(0,600);
  const detailTags=EXTRA_INTEREST_TAGS.filter(tag=>interestTerms[tag].test(tagContent));
  const tags:string[]=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
- if(c.smartDiscovery&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
+ // Educational subject and archive import are different: a fresh guide is news.
+ if(c.smartDiscovery&&age>24&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
  const score=Math.round((35*Math.max(0,1-Math.max(age,0)/(24*30))+topicWeight+quality)*100)/100;

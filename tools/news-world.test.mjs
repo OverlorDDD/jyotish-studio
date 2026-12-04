@@ -260,3 +260,14 @@ test('Curated archive keeps original dates and rejects stale predictions or ordi
  assert.equal(selectedNewsSources({NEWS_BALANCED_SOURCES_ENABLED:'1'}).rss.some(s=>s.key==='tiny-buddha'),true);
  assert.equal(selectedNewsSources({NEWS_BALANCED_SOURCES_ENABLED:'1',NEWS_SOURCE_DISABLED_KEYS:'tiny-buddha'}).rss.some(s=>s.key==='tiny-buddha'),false);
 });
+
+import {activeNewsTopics,storyContextTerms} from '../apps/web/lib/news-topic-context.ts';
+test('SCD21 contextual discovery uses recent visible title evidence and existing resource URLs',()=>{
+ const now=Date.parse('2026-12-04T12:00:00Z'),base={topic:'jyotish',source:'Publisher',sourceKind:'news',language:'en',publishedAccuracy:'published',publishedAt:'2026-12-04T10:00:00Z',title:'Understanding Ashwini nakshatra in Vedic astrology',titleUk:'Накшатра Ашвіні у ведичній астрології',id:'a'};
+ const a=activeNewsTopics([base,base,{...base,id:'b',publishedAccuracy:'observed'},{...base,id:'c',publishedAt:'2025-11-01T00:00:00Z'}],'uk',now);
+ assert.equal(a.length,1);assert.equal(a[0].term.key,'nakshatra');assert.equal(a[0].stories.length,1);
+ assert.equal(a[0].term.href,'nakshatra');
+ assert.equal(activeNewsTopics([{...base,titleUk:null}],'uk',now).length,0);
+ assert.equal(storyContextTerms({...base,topic:'yoga'},'en').length,0);
+ assert.equal(storyIndexable(base),false,'title/context alone does not make an external article indexable');
+});

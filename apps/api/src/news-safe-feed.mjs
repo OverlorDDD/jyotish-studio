@@ -16,7 +16,14 @@ function endpoint(raw){
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname))throw Error('unsafe endpoint');
  return u;
 }
-export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, application/atom+xml, application/xml, text/xml',deadlineMs=Date.now()+15000}={}){
+const safeValidator=value=>typeof value==='string'&&value.length>0&&value.length<=512&&!/[\r\n\0]/.test(value)?value:undefined;
+function conditionalHeaders(v){
+ const h={};const etag=safeValidator(v?.etag),modified=safeValidator(v?.lastModified);
+ if(etag)h['If-None-Match']=etag;
+ if(modified)h['If-Modified-Since']=modified;
+ return h;
+}
+export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, application/atom+xml, application/xml, text/xml',deadlineMs=Date.now()+15000,validators}={}){
  const u=endpoint(raw);
  const remaining=()=>{const ms=deadlineMs-Date.now();if(ms<=0)throw Error('source deadline exceeded');return ms;};
  const dns=new Resolver({timeout:Math.max(1,Math.min(3000,remaining())),tries:1});
@@ -25,7 +32,7 @@ export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, a
  return await new Promise((resolve,reject)=>{
   const req=request({protocol:'https:',hostname:u.hostname,port:443,path:u.pathname+u.search,method:'GET',family:4,autoSelectFamily:false,agent:false,
    lookup:(_host,_opts,cb)=>cb(null,addresses[0],4),signal:AbortSignal.timeout(Math.max(1,Math.min(10000,remaining()))),
-   headers:{'User-Agent':UA,Accept:accept,'Accept-Encoding':'identity'}},res=>{
+   headers:{'User-Agent':UA,Accept:accept,'Accept-Encoding':'identity',...conditionalHeaders(validators)}},res=>{
    const status=res.statusCode??0,headers=res.headers;
    if(status!==200){res.destroy();resolve({status,headers,body:''});return;}
    if(Number(headers['content-length']||0)>maxBytes||headers['content-encoding']&&headers['content-encoding']!=='identity'){
@@ -93,7 +100,34 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
   }
   if(r.status!==200)throw Error('feed HTTP '+r.status);
   if(!/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)||!/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body)||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');
-  return {xml:r.body,finalUrl:u.href};
+  return {xml:r.body,finalUrl:u.href,validators:{etag:safeValidator(r.headers.etag),lastModified:safeValidator(r.headers['last-modified'])}};
  }
  throw Error('redirect limit');
+}
+
+/** Bounded, process-local HTTP validators for explicitly approved feeds. A 304
+ * is normal, not an error. Reuse the validated feed to revisit candidates
+ * previously deferred by an archive cap. No body cache survives a restart. */
+export function createConditionalFeedReader(get=pinnedGet,{maxEntries=12,maxBytes=8000000}={}){
+ const cache=new Map();let bytes=0;
+ const forget=key=>{const old=cache.get(key);if(old){bytes-=old.bytes;cache.delete(key);}};
+ return async raw=>{
+  const key=endpoint(raw).href,old=cache.get(key);let unchanged=false;
+  const result=await probeFeed(key,async(url,opts)=>{
+   if(opts.accept==='text/plain'||!old||url!==old.finalUrl)return get(url,opts);
+   const validators=old.validators;
+   if(!validators?.etag&&!validators?.lastModified)return get(url,opts);
+   const response=await get(url,{...opts,validators});
+   if(response.status!==304)return response;
+   unchanged=true;
+   return {status:200,body:old.xml,headers:{...response.headers,etag:response.headers.etag||validators.etag,'last-modified':response.headers['last-modified']||validators.lastModified}};
+  });
+  const size=Buffer.byteLength(result.xml);
+  forget(key);
+  if(size<=maxBytes&&(result.validators.etag||result.validators.lastModified)){
+   cache.set(key,{...result,bytes:size});bytes+=size;
+   while(cache.size>maxEntries||bytes>maxBytes)forget(cache.keys().next().value);
+  }
+  return {...result,unchanged};
+ };
 }
