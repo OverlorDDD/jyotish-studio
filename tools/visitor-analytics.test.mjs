@@ -138,3 +138,6 @@ test('Anonymous flow counters distinguish entrances, actual internal navigation 
  assert.equal(x.live.views,8);assert.equal(x.live.entries,2);assert.equal(x.live.navigations,3);assert.equal(x.live.flowViews,6);assert.equal(x.totals.flowViews,0);
  for(const metric of ['browser_entry','browser_navigation','browser_other_view'])assert.ok(validBrowserEvent({section:'aura',metric}));
 });
+
+import {newsNavigationMetric} from '../apps/web/lib/first-party-analytics.ts';
+test('News-to-tool events are observed public route transitions, not link clicks',()=>{const a='Mozilla/5.0 Chrome/156 Safari/537.36',origin='https://galaxiora.com';assert.equal(newsNavigationMetric('/en/news', '',origin,false,'navigate','aura',a),'browser_news_tool');assert.equal(newsNavigationMetric(null,origin+'/uk/news',origin,true,'navigate','jyotish',a),'browser_news_tool');assert.equal(newsNavigationMetric(null,'https://example.com/news',origin,true,'navigate','jyotish',a),null);assert.equal(newsNavigationMetric('/en/news','',origin,false,'navigate','news',a),null);assert.equal(newsNavigationMetric('/en/news','',origin,false,'navigate','about',a),'browser_news_navigation');assert.equal(validBrowserEvent({section:'aura',metric:'browser_news_tool'}),null);assert.ok(validBrowserEvent({section:'news',metric:'browser_news_tool'}));});
