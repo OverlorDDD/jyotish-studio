@@ -1,6 +1,6 @@
 'use client';
 import OwnGrowthDashboard,{type OwnGrowth} from './OwnGrowthDashboard';
-import AdminGrowthPerformance from './AdminGrowthPerformance';
+import AdminGrowthPerformance,{type AccountMetrics} from './AdminGrowthPerformance';
 import styles from './AdminAnalyticsPanel.module.css';
 
 export type Traffic={
@@ -17,7 +17,7 @@ export type VisitorTraffic={
 };
 type Props={
  locale:'uk'|'en';days:7|30;onDaysChange:(value:7|30)=>void;
- visitors:VisitorTraffic|null;traffic:Traffic|null;visitorError:string;trafficError:string
+ visitors:VisitorTraffic|null;traffic:Traffic|null;visitorError:string;trafficError:string;accounts?:AccountMetrics
 };
 const SECTIONS:Record<string,[string,string]>={
  home:['Головна','Home'],astrology:['Астрологія','Astrology'],jyotish:['Джйотіш','Jyotish'],
@@ -39,7 +39,7 @@ function numeric(value:unknown,locale:'uk'|'en'){
  return typeof value==='number'&&Number.isFinite(value)?value.toLocaleString(locale==='uk'?'uk-UA':'en-US'):'—';
 }
 export default function AdminAnalyticsPanel({
- locale,days,onDaysChange,visitors,traffic,visitorError,trafficError
+ locale,days,onDaysChange,visitors,traffic,visitorError,trafficError,accounts
 }:Props){
  const uk=locale==='uk';
  const total=visitors?.totals.public_html_request??null;
@@ -73,12 +73,12 @@ export default function AdminAnalyticsPanel({
    <div className={styles.headingText}>
     <span className={styles.eyebrow}>{uk?'GALAXIORA · АНАЛІТИКА':'GALAXIORA · ANALYTICS'}</span>
     <h2>{uk?'Активність сайту':'Site activity'}</h2>
-    <p>{uk?'Серверні агрегати без ідентифікації відвідувачів. Події інструментів і GA4 не додаються до переглядів.':
-     'First-party aggregates without identifying visitors. Tool events and GA4 are separate measurements.'}</p>
+
    </div>
 
   </div>
-  <AdminGrowthPerformance locale={locale} days={days} own={visitors?.days===days?visitors.observatory:undefined} onDaysChange={onDaysChange}/>
+  <AdminGrowthPerformance locale={locale} days={days} own={visitors?.days===days?visitors.observatory:undefined} onDaysChange={onDaysChange} accounts={accounts}/>
+  <details className={styles.advanced}><summary>{uk?'Розширена аналітика сайту':'Advanced site analytics'}</summary>
   <OwnGrowthDashboard data={visitors?.observatory} locale={locale}/>
   <div className={styles.panelHeading}><h3>{uk?'Серверна активність (діагностика)':'Server activity (diagnostics)'}</h3><span>{visitors?.generatedAt?new Date(visitors.generatedAt).toLocaleString(uk?'uk-UA':'en-GB'):'—'}</span></div>
   <div className={styles.stats} data-testid="visitor-analytics-metrics">
@@ -155,5 +155,6 @@ export default function AdminAnalyticsPanel({
   <p className={styles.footerNote}>{uk?
    'Серверний облік: день UTC × публічний розділ × категорія. Без IP, cookie, особистих даних і повних URL. Історичне охоплення змінювалося; старі пропущені звернення відновити неможливо.':
    'Server counts: UTC day × public section × category. No IP, cookies, birth data or raw URLs. Source categorization starts only after the release.'}</p>
+ </details>
  </section>;
 }

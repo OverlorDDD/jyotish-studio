@@ -2,6 +2,9 @@
 import {useCallback,useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
+import type {NewsSearch} from './AdminGrowthPerformance';
+import styles from './AdminAnalyticsPanel.module.css';
+import {readScdMetrics,NEWS_TOPICS} from '../../lib/news-admin-metrics';
 type Scan={sourceKey:string;createdAt:string;status:string;candidates:number;accepted:number;duplicates:number;
  rejected:number;errors:number;failure:string|null;durationMs:number;rejectionReasons:Record<string,number>|null};
 type Publisher={domain:string;lastSeenAt:string;articleCount:number;status:string;lastTitle:string|null};
@@ -9,7 +12,7 @@ type Quality={sampledArticles:number;visibleAfterGrouping:number;duplicatePresen
  sampledPublishers:number;sampledTopics:number;within48Hours:number;
  missingUkrainianTitles:number;missingGroundedPreviews:number;noApprovedImage:number;
  observedNotPublisherDated:number;scope:string};
-type Health={generatedAt?:string;freshness?:{state:string;lastScanAt:string|null;lastNewArticleAt:string|null;reason:string};
+type Health={scd21?:unknown;generatedAt?:string;freshness?:{state:string;lastScanAt:string|null;lastNewArticleAt:string|null;reason:string};
  runtime?:{schedulerStartedAt:string|null;nextScanAt:string|null;scanInProgress:boolean;lastAttemptError:string|null;lastSkipReason:string|null;editorial:string|null};
  editorial?:{translationEnabled:boolean;scope:string;qualityApproved:boolean;configError?:string|null;pending:number;quarantined?:number;
   headlineBacklog?:{sampled:number;ready:number;missingUk:number;missingEn:number;eligible:number;cooldown:number;manualReview:number};
@@ -23,7 +26,7 @@ type Health={generatedAt?:string;freshness?:{state:string;lastScanAt:string|null
 const reasons:Record<string,string>={off_topic:'Не відповідає тематиці',editorial_exclusion:'Редакційне виключення',editorial_review:'Потребує редакційної перевірки (не прийнято)',invalid_url:'Некоректна адреса',invalid_publisher:'Некоректний видавець',date_out_of_range:'Дата поза допустимим діапазоном',invalid_title:'Некоректний заголовок',blocked_source:'Стаття заблокованого видавця',archive_not_evergreen:'Архівна стаття не є довготривало актуальною'};
 function reasonLabel(key:string,uk:boolean){return uk?(reasons[key]||key):key.replaceAll('_',' ');}
 function feedStatus(key:string,uk:boolean){return (uk?{ok:'Опрацьовано',empty:'Немає матеріалів',error:'Технічна помилка каналу',cooldown:'Пауза до повтору'}:{ok:'Processed',empty:'No items',error:'Feed error',cooldown:'Retry cooldown'})[key as 'ok'|'empty'|'error'|'cooldown']||key;}
-export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
+export default function NewsDiagnostics({locale,search,days=7}:{locale:PortalLocale;search?:NewsSearch|null;days?:7|30}){
  const uk=locale==='uk';
  const [data,setData]=useState<Health|null>(null),[loading,setLoading]=useState(true);
  const [error,setError]=useState(''),[sending,setSending]=useState(false),[notice,setNotice]=useState('');
@@ -64,10 +67,31 @@ export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
   }catch(e){setError(e instanceof Error?e.message:String(e));}
   finally{setSending(false);}
  }
- return <section className="as-detail" aria-label={uk?'Діагностика GalaxiNews':'GalaxiNews diagnostics'} data-testid="news-admin-diagnostics">
-  <h2>{uk?'GalaxiNews · джерела та наповнення':'GalaxiNews · sources and coverage'}</h2>
-  <p className="as-muted">{uk?'Джерела зі статусом кандидата перевіряються автоматично. Показники нижче — результати справжніх сканувань, не обіцянка кількості новин.':
-   'Candidate feeds are checked automatically. Figures below reflect real scan results, not a content guarantee.'}</p>
+ const scd=readScdMetrics(data?.scd21),fmt=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString(uk?'uk-UA':'en-US'):'—',t=(u:string,e:string)=>uk?u:e;
+ const metricCards=[[t('Опубліковано','Published'),data?.articleCount],[t('Свіжі зовнішні · сьогодні','Fresh external · today'),scd?.freshToday],[t('Свіжі зовнішні · 24 год','Fresh external · 24h'),scd?.fresh24h],[t('Evergreen · 24 год','Evergreen · 24h'),scd?.evergreen24h],[t('Власні · 24 год','Original · 24h'),scd?.original24h],[t('Активні джерела / видавці','Active feeds / publishers'),scd?.activeSources==null||scd.activePublishers==null?null:fmt(scd.activeSources)+' / '+fmt(scd.activePublishers)]];
+ return <section className={styles.panel+' '+styles.newsCompact} aria-label={uk?'Діагностика GalaxiNews':'GalaxiNews diagnostics'} data-testid="news-admin-diagnostics">
+  <div className={styles.panelHeading}><h3>GalaxiNews</h3><span>{data?.generatedAt?date(data.generatedAt):'—'}</span></div>
+  <div className={styles.newsMetrics}>{metricCards.map(([label,value])=><div key={String(label)}><span>{label}</span><strong>{typeof value==='string'?value:fmt(value)}</strong></div>)}</div>
+  <p><strong>{t('Сканування','Scanning')}:</strong> {data?.runtime?.scanInProgress?t('Виконується','Running'):data?.enabled===false?t('Вимкнено','Disabled'):data?.last?date(data.last.createdAt):'—'} {data?.last&&' · '+fmt(data.last.accepted)+' '+t('прийнято','accepted')+' · '+fmt(data.last.errors)+' '+t('помилок','errors')}. <strong>{t('Наповнення','Content coverage')}:</strong> {scd?.fresh24h==null?t('SCD 2.1: немає даних','SCD 2.1: unavailable'):fmt(scd.fresh24h)+' '+t('свіжих за 24 год','fresh in 24h')}.</p>
+  <h3>{t('Категорії · останні 24 години','Categories · last 24h')}</h3>
+  <div className={styles.newsTableWrap}><table className={styles.newsTable}><thead><tr>{[t('Категорія','Category'),'UA','EN',t('Обидві','Both'),t('Дефіцит до 5','Gap to 5'),'Evergreen',t('Джерела','Feeds'),t('Переклад','Pending')].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{NEWS_TOPICS.map(([key,ua,en])=>{const v=scd?.categories[key];return <tr key={key}><td>{uk?ua:en}</td><td>{fmt(v?.freshUk)}</td><td>{fmt(v?.freshEn)}</td><td>{fmt(v?.freshBoth)}</td><td>{fmt(v?.freshBoth==null?null:Math.max(0,5-v.freshBoth))}</td><td>{fmt(v?.evergreen)}</td><td>{fmt(v?.activeSources)}</td><td>{fmt(v?.pendingTranslation)}</td></tr>;})}</tbody></table></div>
+  <p className={styles.caption}>{t('Ціль: 5–10 різних свіжих сюжетів обома мовами на добу. Не підсумовуємо UA та EN. Риска — дані недоступні.','Target: 5–10 distinct fresh bilingual stories daily. UA and EN are not summed. Dash means unavailable.')}</p>
+  <h3>{t('Агрегація · 24 години','Aggregation · 24h')}</h3>
+  <p>{t('Знайдено','Found')} <b>{fmt(data?.sourceActivity24h?.candidates)}</b> · {t('Відхилено','Rejected')} <b>{fmt(data?.sourceActivity24h?.rejected)}</b> · {t('Дублі','Duplicates')} <b>{fmt(data?.sourceActivity24h?.duplicates)}</b> · {t('Прийнято','Accepted')} <b>{fmt(data?.sourceActivity24h?.accepted)}</b> · {t('Перекладено','Translated')} <b>{fmt(scd?.translated24h)}</b> · {t('Доступно','Available')} <b>{fmt(scd?.available24h)}</b></p>
+  <p className={styles.caption}>{t('Спроби агрегації не є унікальними сюжетами. Затримка появи, хв: ','Aggregation attempts are not unique stories. Publication delay, min: ')}{fmt(scd?.medianDelayMinutes)} · {t('Бюджет перекладу: ','Translation budget: ')}{fmt(scd?.translationBudgetUsed)} / {fmt(scd?.translationBudgetLimit)}</p>
+  <h3>{t('Пошук Google','Google Search')} · {days} {t('днів','days')}</h3>
+  <p className={styles.caption}>{search?search.start+' — '+search.end:t('Завершені дані недоступні','Final data unavailable')}</p>
+  <div className={styles.newsMetrics}>{[[t('Покази','Impressions'),search?.totals?.impressions],[t('Кліки','Clicks'),search?.totals?.clicks],['CTR',search?.totals?.ctr==null?null:(search.totals.ctr*100).toFixed(2)+'%'],[t('Позиція','Position'),search?.totals?.position],[t('Кліки попереднього періоду','Prior period clicks'),search?.previous?.clicks],[t('Покази попереднього періоду','Prior period impressions'),search?.previous?.impressions]].map(([label,value])=><div key={String(label)}><span>{label}</span><strong>{typeof value==='string'?value:fmt(value)}</strong></div>)}</div>
+  <p className={styles.caption}>{t('Попередні дані сьогодні: ','Preliminary today: ')}{search?.live?.date||'—'} · {fmt(search?.live?.impressions)} {t('показів','impressions')} · {fmt(search?.live?.clicks)} {t('кліків','clicks')}. {t('Переходи з новин до інструментів: ','News-to-tool navigation: ')}—</p>
+  {search?.daily&&<div className={styles.chartScroll}><div className={styles.chart} role="img" aria-label={t('Покази новин за днями','Daily news impressions')}>{Array.from({length:days},(_,i)=>{const day=new Date(Date.parse(search.start+'T00:00:00Z')+i*86400000).toISOString().slice(0,10),v=search.daily?.find(d=>d.date===day)?.impressions,max=Math.max(1,...(search.daily||[]).map(d=>d.impressions));return <div className={styles.barCell} key={day} title={day+': '+fmt(v)}><span className={styles.barValue}>{fmt(v)}</span><div className={styles.barTrack}>{v!=null&&<div className={styles.bar} style={{height:v?Math.max(3,v/max*100)+'%':'2px'}}/>}</div><span className={styles.dayLabel}>{days===7||i%5===0?day.slice(5):'·'}</span></div>;})}</div></div>}
+  <details className={styles.advanced}><summary>{t('Пошукові сторінки, запити та розподіл','Search pages, queries and breakdown')}</summary>
+  <p className={styles.caption}>{t('Вибірка, не повний перелік. Категорії визначаються лише з явного маршруту; решта — other.','Sample, not exhaustive. Categories use explicit routes only; remaining pages are other.')}</p>
+  {search?.sample?.pages.map(p=><p key={p.path}><a href={p.path}>{p.path}</a> · {fmt(p.clicks)} {t('кліків','clicks')} / {fmt(p.impressions)} {t('показів','impressions')}</p>)}
+  {search?.sample&&<>{[...search.sample.byLanguage,...search.sample.byCategory].map((v,i)=><p key={v.key+i}>{v.key}: {fmt(v.clicks)} / {fmt(v.impressions)}</p>)}</>}
+  <p>{t('Запити, наявні в поточній, але не в попередній вибірці (не гарантовано нові)','Queries present in the current but not previous sample (not necessarily new)')} · {fmt(search?.querySample.current)} / {fmt(search?.querySample.previous)}</p>
+  {search?.newQueries?.map(q=><p key={q.query}>{q.query} · {fmt(q.impressions)}</p>)}
+  </details>
+  <details className={styles.advanced}><summary>{t('Технічна діагностика та джерела','Technical diagnostics and sources')}</summary>
   <p><button type="button" onClick={()=>void refresh()} disabled={loading}>{uk?'Оновити діагностику':'Refresh diagnostics'}</button>{' '}
    <button type="button" onClick={()=>void requestBackfill()} disabled={sending}>{uk?'Повторити початкове наповнення':'Run backfill again'}</button></p>
   {notice&&<p role="status">{notice}</p>}
@@ -160,5 +184,6 @@ export default function NewsDiagnostics({locale}:{locale:PortalLocale}){
     <td><small>{Object.entries(x.rejectionReasons||{}).map(([key,n])=>reasonLabel(key,uk)+': '+n).join('; ')||'—'}</small></td><td><strong>{x.errors}</strong>{x.failure&&<small style={{display:'block',overflowWrap:'anywhere'}}>{x.failure}</small>}{x.errors>0&&!x.failure&&<small style={{display:'block'}}>{uk?'Помилки обробки матеріалів':'Item processing errors'}</small>}</td>
    </tr>):<tr><td colSpan={8}>{uk?'Немає записів. Запусти сканування.':'No source attempts yet.'}</td></tr>}</tbody></table></div>
   </>}
+ </details>
  </section>;
 }

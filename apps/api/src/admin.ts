@@ -171,7 +171,9 @@ export class AdminController {
   await this.requireAdmin(req);
   const now=new Date(),start=new Date(now.getTime()-30*24*60*60*1000);
   const weekStart=new Date(now.getTime()-7*24*60*60*1000);
-  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline]=await Promise.all([
+  const utcToday=new Date(now);utcToday.setUTCHours(0,0,0,0);
+  const accountDays=(days:number)=>new Date(utcToday.getTime()-(days-1)*86400000);
+  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline,accountsToday,accounts7,accounts30]=await Promise.all([
    this.prisma.user.count(),
    this.prisma.chart.count(),
    this.prisma.readingOrder.groupBy({by:['status'],_count:{_all:true}}),
@@ -191,11 +193,12 @@ export class AdminController {
    this.prisma.user.count({where:{createdAt:{gte:weekStart}}}),
    this.prisma.chart.count({where:{createdAt:{gte:weekStart}}}),
    this.prisma.readingOrder.count({where:{createdAt:{gte:weekStart}}}),
-   this.prisma.editorialEntry.groupBy({by:['status'],_count:{_all:true}})
+   this.prisma.editorialEntry.groupBy({by:['status'],_count:{_all:true}}),
+   ...([1,7,30].map(days=>this.prisma.user.count({where:{createdAt:{gte:accountDays(days),lte:now}}})) as [Promise<number>,Promise<number>,Promise<number>])
   ]);
   return {
    generatedAt:now.toISOString(),windowDays:30,users,charts,subscribers,freeMembers:users-subscribers,
-   newUsers7d,newCharts7d,newOrders7d,
+   newUsers7d,newCharts7d,newOrders7d,accountActivity:{date:utcToday.toISOString().slice(0,10),today:accountsToday,days7:accounts7,days30:accounts30},
    editorialPipeline:editorialPipeline.map(e=>({status:e.status,count:e._count._all})),unpaidDrafts,tarotReadings,expertRequestsUnread,
    orders:orders.map(row=>({status:row.status,count:row._count._all})),
    ai:{

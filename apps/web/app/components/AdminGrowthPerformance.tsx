@@ -2,13 +2,17 @@
 import {useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {OwnGrowth} from './OwnGrowthDashboard';
+import NewsDiagnostics from './NewsDiagnostics';
 import styles from './AdminAnalyticsPanel.module.css';
 type SearchPage={path:string;clicks:number;impressions:number;ctr:number;position:number};
-type Report={live?:{date:string;users?:number;clicks?:number;impressions?:number;limited?:boolean}|null;topPages?:{sampled:number;rows:SearchPage[];opportunities:SearchPage[]}|null;status:string;reason?:string;generatedAt:string;start?:string;end?:string;timeZone?:string;limited?:boolean;comparison?:{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}|null;totals?:Record<string,number|null>;daily?:({date:string}&Record<string,number|string|null>)[]};
+export type AccountMetrics={total:number;activity?:{date:string;today:number;days7:number;days30:number}};
+export type NewsSearch={start:string;end:string;previousStart:string;previousEnd:string;totals:SearchTotals|null;previous:SearchTotals|null;live:({date:string}&SearchTotals)|null;daily:({date:string}&SearchTotals)[]|null;sample:{sampled:number;pages:{path:string;clicks:number;impressions:number;position:number|null}[];byLanguage:{key:string;clicks:number;impressions:number}[];byCategory:{key:string;clicks:number;impressions:number}[]}|null;newQueries:{query:string;clicks?:number;impressions?:number}[]|null;querySample:{current:number|null;previous:number|null;limit:number}};
+type SearchTotals={clicks:number;impressions:number;ctr:number|null;position:number|null};
+type Report={news?:NewsSearch|null;live?:{date:string;users?:number;clicks?:number;impressions?:number;limited?:boolean}|null;topPages?:{sampled:number;rows:SearchPage[];opportunities:SearchPage[]}|null;status:string;reason?:string;generatedAt:string;start?:string;end?:string;timeZone?:string;limited?:boolean;comparison?:{start:string;end:string;clicks:number;impressions:number;ctr:number|null;position:number|null}|null;totals?:Record<string,number|null>;daily?:({date:string}&Record<string,number|string|null>)[]};
 type Data={days:7|30;gsc:Report;ga4:Report};
-export default function AdminGrowthPerformance({locale,days,own,onDaysChange}:{locale:'uk'|'en';days:7|30;own?:OwnGrowth;onDaysChange:(days:7|30)=>void}){
+export default function AdminGrowthPerformance({locale,days,own,onDaysChange,accounts}:{locale:'uk'|'en';days:7|30;own?:OwnGrowth;onDaysChange:(days:7|30)=>void;accounts?:AccountMetrics}){
  const uk=locale==='uk',t=(u:string,e:string)=>uk?u:e;
- const [today,setToday]=useState(true);
+ const [today,setToday]=useState(false),[metric,setMetric]=useState('entries');
  const [data,setData]=useState<Data|null>(null),[error,setError]=useState(false),[searchMetric,setSearchMetric]=useState('impressions'),[gaMetric,setGaMetric]=useState('sessions');
  useEffect(()=>{let active=true;let controller:AbortController|undefined;
   const refresh=async()=>{if(controller)return;controller=new AbortController();try{const response=await fetch('/api/v1/admin/traffic/growth-performance?days='+days,{cache:'no-store',credentials:'same-origin',signal:controller.signal});const d=await readApiJson<Data>(response);if(active){setData(d);setError(false);}}catch{if(active)setError(true);}finally{controller=undefined;}};
@@ -41,12 +45,37 @@ export default function AdminGrowthPerformance({locale,days,own,onDaysChange}:{l
  const ownDate=today?own?.liveDate:own?own.start+' — '+own.end:undefined;
  const googleDate=(r:Report|undefined)=>today?r?.live?.date:r?.start&&r.end?r.start+' — '+r.end:undefined;
  const cards=[
-  {label:t('Входи на сайт','Site entrances'),value:flowAvailable?counts?.entries:null,note:t('Браузерні входи ззовні, не унікальні люди','Observed external/direct entrances, not unique people'),date:ownDate},
-  {label:t('Користувачі GA4','GA4 users'),value:today?ga4?.live?.users:ga4?.totals?.users,note:t('Лише виміряна GA4 аудиторія зі згодою','Consent-based GA4 audience only'),date:googleDate(ga4)},
-  {label:t('Покази в Google','Google impressions'),value:today?gsc?.live?.impressions:gsc?.totals?.impressions,note:today?t('Попередні дані, можливе запізнення','Preliminary, may be delayed'):t('Завершені дані пошуку','Final search data'),date:googleDate(gsc)},
-  {label:t('Кліки з Google','Google clicks'),value:today?gsc?.live?.clicks:gsc?.totals?.clicks,note:today?t('Попередні дані','Preliminary'):t('Завершені дані','Final data'),date:googleDate(gsc)},
-  {label:t('Перегляди сторінок','Page views'),value:viewAvailable?counts?.views:null,note:t('Власні браузерні події','First-party browser events'),date:ownDate},
-  {label:t('Внутрішні переходи','Internal navigations'),value:flowAvailable?counts?.navigations:null,note:t('Відкриті сторінки після переходу, не просто кліки','Observed destination views, not just clicks'),date:ownDate}
+ {key:'entries',label:t('Входи на сайт','Site entrances'),value:flowAvailable?counts?.entries:null,note:t('Не унікальні люди','Not unique people')},
+ {key:'users',label:t('Унікальні · GA4','Unique · GA4'),value:today?ga4?.live?.users:ga4?.totals?.users,note:t('Лише зі згодою','Opt-in only')},
+ {key:'views',label:t('Перегляди','Page views'),value:viewAvailable?counts?.views:null,note:t('Власні дані','First-party')},
+ {key:'navigations',label:t('Внутрішні переходи','Internal navigations'),value:flowAvailable?counts?.navigations:null,note:t('Власні дані','First-party')},
+ {key:'impressions',label:t('Покази Google','Google impressions'),value:today?gsc?.live?.impressions:gsc?.totals?.impressions,note:today?t('Попередні','Preliminary'):t('Завершені','Final')},
+ {key:'clicks',label:t('Кліки Google','Google clicks'),value:today?gsc?.live?.clicks:gsc?.totals?.clicks,note:today?t('Попередні','Preliminary'):t('Завершені','Final')}
  ];
- return <><section className={styles.panel} style={{marginBottom:16}} data-testid="analytics-key-metrics"><div className={styles.panelHeading}><h3>{t('Основні показники','Key metrics')}</h3><span>{periodLabel}</span></div><div className={styles.period} role="group" aria-label={t('Період основних показників','Key metrics period')}><button type="button" aria-pressed={today} className={today?styles.active:''} onClick={()=>setToday(true)}>{t('Сьогодні','Today')}</button>{([7,30] as const).map(n=><button key={n} type="button" aria-pressed={!today&&days===n} className={!today&&days===n?styles.active:''} onClick={()=>{setToday(false);onDaysChange(n);}}>{n} {t('днів','days')}</button>)}</div><div className={styles.stats} style={{marginTop:16}}>{cards.map(c=><div className={styles.stat} key={c.label}><span>{c.label}</span><strong>{fmt(c.value,'count')}</strong><span>{c.note}</span><span>{c.date||t('Даних ще немає','No data yet')}</span></div>)}</div><p className={styles.caption}>{t('Власні дані: UTC. Google Search: час Лос-Анджелеса; GA4: часовий пояс властивості. Дати кожного джерела показано окремо. Унікальна кількість усіх людей невідома.','First-party: UTC. Google Search: Los Angeles time; GA4: property timezone. Each source shows its own dates. Total unique humans are unknown.')}</p><p className={styles.caption}>{t('Входи й переходи — нові лічильники, історія до їх запуску відсутня; покриття вибірки: ','Entrances and navigations are new counters; no historical backfill. Observed flow coverage: ')}{fmt(counts?.flowViews,'count')} / {viewAvailable?fmt(counts?.views,'count'):'—'}. {t('Деякі входи без referrer та автоматизовані браузери можуть спотворювати результат.','Missing referrers and automated browsers can affect counts.')}</p><p className={styles.caption}>{t('Детальні звіти нижче показують завершені ','Detailed reports below show completed ')}{days} {t('днів.','days.')}</p></section>{error&&<p role="alert" className={styles.error}>{t('Не вдалося оновити звіт Google. Попередні дані можуть бути застарілими.','Google report refresh failed. Previous data may be stale.')}</p>}{panel(current?.gsc,'gsc',searchMetric,setSearchMetric)}{panel(current?.ga4,'ga4',gaMetric,setGaMetric)}</>;
+ const isGoogle=['impressions','clicks','users'].includes(metric),isSearch=['impressions','clicks'].includes(metric);
+ const google=isSearch?gsc:ga4;
+ const series=today?[{date:(isGoogle?google?.live?.date:own?.liveDate)||'—',value:cards.find(c=>c.key===metric)?.value??null}]:isGoogle?
+ (google?.start?Array.from({length:days},(_,i)=>{const date=new Date(Date.parse(google.start!+'T00:00:00Z')+i*86400000).toISOString().slice(0,10);const v=google.daily?.find(r=>r.date===date)?.[metric];return {date,value:typeof v==='number'?v:null};}):[]):
+ (own?.daily||[]).map(d=>({date:d.date,value:d.values&&((metric==='entries'||metric==='navigations')?!d.values.flowViews?null:true:true)?(d.values as unknown as Record<string,number>)[metric]??null:null}));
+ const max=Math.max(1,...series.map(d=>d.value??0));
+ const selected=cards.find(c=>c.key===metric);
+ const popular=Object.entries((today?own?.liveBySection:own?.bySection)||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const sectionNames:Record<string,[string,string]>={jyotish:['Натальна карта','Natal chart'],panchanga:['Панчанга','Panchanga'],news:['GalaxiNews','GalaxiNews'],aura:['GalaxiAura','GalaxiAura'],tarot:['Таро','Tarot'],yoga:['Йога','Yoga'],horoscope:['Гороскопи','Horoscopes'],learn:['GalaxiPedia','GalaxiPedia']};
+ const newAccounts=today?accounts?.activity?.today:days===7?accounts?.activity?.days7:accounts?.activity?.days30;
+ return <><section className={styles.panel} data-testid="analytics-key-metrics">
+ <div className={styles.panelHeading}><h3>{t('Аудиторія та пошук','Audience and search')}</h3><div className={styles.period} role="group" aria-label={t('Період основних показників','Key metrics period')}><button type="button" aria-pressed={today} className={today?styles.active:''} onClick={()=>setToday(true)}>{t('Сьогодні','Today')}</button>{([7,30] as const).map(n=><button key={n} type="button" aria-pressed={!today&&days===n} className={!today&&days===n?styles.active:''} onClick={()=>{setToday(false);onDaysChange(n);}}>{n} {t('днів','days')}</button>)}</div></div>
+ <div className={styles.compactStats}>{cards.map(c=><button type="button" className={styles.metricTab} aria-pressed={metric===c.key} key={c.key} onClick={()=>setMetric(c.key)}><span>{c.label}</span><strong>{fmt(c.value,'count')}</strong><small>{c.note}</small></button>)}</div>
+ <div className={styles.panelHeading}><h3>{selected?.label} · {t('динаміка','trend')}</h3><span>{isGoogle?googleDate(google):ownDate} {today?'':t('· завершені дні','· completed days')}</span></div>
+ <div className={styles.chartScroll}><div className={styles.chart} role="img" aria-label={selected?.label}>{series.map((d,i)=><div className={styles.barCell} key={d.date} title={d.date+': '+fmt(d.value,'count')}><span className={styles.barValue}>{fmt(d.value,'count')}</span><div className={styles.barTrack}>{d.value!==null&&<div className={styles.bar} style={{height:d.value?Math.max(3,d.value/max*100)+'%':'2px'}}/>}</div><span className={styles.dayLabel}>{series.length<=7||i%5===0||i===series.length-1?d.date.slice(5):'·'}</span></div>)}</div></div>
+ {today&&<p className={styles.caption}>{t('Поточна доба: підсумок на цей момент. Погодинної історії ще немає.','Current day: total so far. Hourly history is not yet available.')}</p>}
+ {!today&&metric==='views'&&own?.viewChange!=null&&<p>{t('До попереднього періоду: ','Versus previous period: ')}{fmt(own.viewChange*100,'position')}%</p>}
+ <p className={styles.caption}>{t('Риска — даних немає. Власні дані UTC; Google має окремі дати. Кількість усіх унікальних людей невідома.','Dash means unavailable. First-party dates UTC; Google dates differ. Total unique humans are unknown.')}</p>
+ <div className={styles.compactAccounts}><div><span>{t('Всього акаунтів','Total accounts')}</span><strong>{fmt(accounts?.total,'count')}</strong></div><div><span>{t('Нові акаунти','New accounts')} · {today?t('сьогодні','today'):days+' '+t('днів','days')}</span><strong>{fmt(newAccounts,'count')}</strong><small>{t('Включно з сьогодні, UTC','Includes today, UTC')}</small></div></div>
+ {popular.length>0&&<><h3>{t('Найпопулярніші розділи','Top sections')}</h3><div className={styles.ranking}>{popular.map(([key,n])=><div className={styles.rankTop} key={key}><span>{sectionNames[key]?.[uk?0:1]||key}</span><strong>{fmt(n,'count')}</strong></div>)}</div></>}
+ {error&&<p role="alert" className={styles.error}>{t('Звіти Google не оновилися.','Google reports did not refresh.')}</p>}
+ </section>
+ <NewsDiagnostics locale={locale} search={gsc?.news} days={days}/>
+ <details className={styles.advanced}><summary>{t('Деталі Google та охоплення','Google details and coverage')}</summary>
+ <p className={styles.caption}>{t('Власні переходи: покриття ','First-party flow coverage: ')}{fmt(counts?.flowViews,'count')} / {fmt(counts?.views,'count')}</p>
+ {panel(current?.gsc,'gsc',searchMetric,setSearchMetric)}{panel(current?.ga4,'ga4',gaMetric,setGaMetric)}</details></>;
 }
