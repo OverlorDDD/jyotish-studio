@@ -359,8 +359,8 @@ test('SCD21 metadata-only publisher requires attributable article host and title
 });
 
 test('SCD21 explicit operator list cannot accidentally activate a publisher on rights hold',()=>{
- const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com,scd21-dailygalaxy-com'};
- assert.equal(scdSources(env).rss.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com'].includes(s.key)),false);
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com,scd21-dailygalaxy-com,scd21-fitsri-com'};
+ assert.equal(scdSources(env).rss.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com','scd21-fitsri-com'].includes(s.key)),false);
 });
 
 test('SCD22 metadata-only requalification excludes cross-publisher rows and keeps date provenance',()=>{
