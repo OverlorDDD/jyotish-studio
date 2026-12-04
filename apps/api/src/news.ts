@@ -387,7 +387,7 @@ export class NewsController {
    titleOnly:qualitySample.length-sourceBacked.length};
   const smartDiscovery=smartDiscoveryEnabled()?await discoverySnapshot(this.prisma):null;
   const configured=selectedNewsSources();
-  const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota):null;
+  const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota).catch(()=>null):null;
   return {smartDiscovery,scd21,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
