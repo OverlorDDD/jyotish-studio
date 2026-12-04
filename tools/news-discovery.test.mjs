@@ -359,6 +359,19 @@ test('SCD21 metadata-only publisher requires attributable article host and title
 });
 
 test('SCD21 explicit operator list cannot accidentally activate a publisher on rights hold',()=>{
- const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com'};
- assert.equal(scdSources(env).rss.some(s=>s.key==='scd21-askastrology-com'),false);
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com,scd21-dailygalaxy-com'};
+ assert.equal(scdSources(env).rss.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com'].includes(s.key)),false);
+});
+
+test('SCD22 metadata-only requalification excludes cross-publisher rows and keeps date provenance',()=>{
+ const now=Date.now(),date=new Date(now-3600000).toUTCString();
+ const item=(title,url)=>'<item><title>'+title+'</title><link>'+url+'</link><pubDate>'+date+'</pubDate></item>';
+ const xml='<rss><channel>'+item('Yoga asana practice for beginners','https://example.org/a')+
+  item('Yoga breathing exercises for beginners','https://elsewhere.org/b')+'</channel></rss>';
+ const source={key:'scd21-example-org',topic:'yoga',publisher:'example.org',url:'https://example.org/feed',provenance:'fixture'};
+ const generic=assessSourceFeed(source,xml,now),strict=assessSourceFeed(source,xml,now,'metadata-only');
+ assert.equal(generic.qualificationMode,'original-probe');assert.equal(strict.qualificationMode,'metadata-only');
+ assert.equal(strict.fresh24h,1);assert.equal(strict.reasons.metadata_cross_publisher,1);
+ assert.equal(strict.potential7dByActualTopic.yoga,1);assert.equal(strict.potential30dByActualTopic.yoga,1);
+ assert.ok(generic.fresh24h>=strict.fresh24h);
 });
