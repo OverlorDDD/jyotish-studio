@@ -26,7 +26,7 @@ export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, a
    lookup:(_host,_opts,cb)=>cb(null,addresses[0],4),signal:AbortSignal.timeout(10000),
    headers:{'User-Agent':UA,Accept:accept,'Accept-Encoding':'identity'}},res=>{
    const status=res.statusCode??0,headers=res.headers;
-   if(status!==200){res.resume();resolve({status,headers,body:''});return;}
+   if(status!==200){res.destroy();resolve({status,headers,body:''});return;}
    if(Number(headers['content-length']||0)>maxBytes||headers['content-encoding']&&headers['content-encoding']!=='identity'){
     res.destroy();reject(Error('body too large or compressed'));return;
    }

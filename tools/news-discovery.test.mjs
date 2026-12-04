@@ -165,3 +165,78 @@ test('SCD2 weekly forecast uses original publication and explicit end date, neve
  assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6'},now),true);
  assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6',publishedAccuracy:'observed'},now),false);
 });
+
+/* SCD21 A/B regression: public eligibility, distinct locales, date provenance,
+ * candidate-only registry, bounded network-policy decisions. */
+import {measurePortalTopic,publicCoverageSnapshot} from '../apps/api/src/news-public-coverage.ts';
+import {compareLatestPortalRows,portalEligible,PORTAL_CANDIDATE_LIMIT} from '../apps/api/src/news-portal-policy.ts';
+import {validateCandidateRegistry,assessSourceFeed} from '../apps/api/src/news-source-qualification.ts';
+import {publicV4,robotsPolicy,probeFeed} from './news-scd21-probe.mjs';
+import {readFileSync as readScd21File} from 'node:fs';
+
+test('SCD21 public coverage distinguishes confirmed, observed, own, archive and duplicate; UTC and Kyiv are separate',()=>{
+ const now=new Date('2026-12-04T01:30:00Z');
+ const row=(id,title,ageHours,extra={})=>({id,url:'https://publisher.example.org/'+id,title,titleUk:'Заголовок українською '+id,titleEn:null,
+  topic:'astrology',language:'en',source:'Independent publisher',tags:['astrology'],publishedAccuracy:'published',
+  publishedAt:new Date(now.getTime()-ageHours*3600000),discoveredAt:new Date(now.getTime()-1800000),summary:null,...extra});
+ const first=row('a','Understanding the planets and houses in a natal chart',0.5);
+ const second=row('b','A practical introduction to zodiac sign symbolism',2,{titleUk:null});
+ const duplicate=row('c',first.title,1);
+ const archive=row('d','A guide to traditional astrological symbolism',1000,{tags:['astrology','scd:evergreen-v2']});
+ const observed=row('e','An introduction to planetary aspects',1,{publishedAccuracy:'observed'});
+ const own=row('f','The winter sky and the planets this month',1,{source:'Galaxiora Astronomical Calendar'});
+ const stale=row('g','Daily horoscope for December 2, 2026',48);
+ const future=row('h','Exploring historical astronomical charts',-1);
+ assert.equal(portalEligible(stale,now.getTime()),false);
+ assert.ok(compareLatestPortalRows(first,duplicate)<0);
+ const m=measurePortalTopic([second,duplicate,first,archive,observed,own,stale,future],now);
+ assert.deepEqual([m.freshUk,m.freshEn,m.freshBoth,m.freshEither,m.evergreen,m.original,m.pendingTranslation],[1,2,1,2,1,1,1]);
+ assert.equal(m.freshToday,1);assert.equal(m.freshTodayKyiv,2);
+});
+test('SCD21 shadow snapshot reads same candidate windows, reports unknowns as null, never mutates database',async()=>{
+ const queries=[],now=new Date('2026-12-04T01:30:00Z');
+ const db={newsArticle:{findMany:async args=>{queries.push(args);return [];}}};
+ const r=await publicCoverageSnapshot(db,now,{spent:123,limit:500});
+ assert.equal(queries.length,16);
+ for(const q of queries){assert.equal(q.take,PORTAL_CANDIDATE_LIMIT);assert.equal(q.orderBy[1].id,'asc');}
+ assert.equal(r.version,1);assert.equal(r.window,'rolling24h');assert.equal(r.fresh24h,0);
+ assert.equal(r.translated24h,null);assert.equal(r.available24h,null);assert.equal(r.medianDelayMinutes,null);
+ assert.equal(r.activeSources,null);assert.equal(r.translationBudgetUsed,123);
+ assert.equal(Object.keys(r.categories).length,8);assert.equal(r.categories.yoga.freshDeficit,5);
+});
+test('SCD21 registry is bounded, distinct and never active by default',async()=>{
+ const raw=JSON.parse(readScd21File(new URL('./news-scd21-candidates.json',import.meta.url),'utf8'));
+ const rows=validateCandidateRegistry(raw.candidates),keys=new Set(rows.map(r=>r.key));
+ assert.ok(rows.length>=180&&rows.length<=260);assert.equal(keys.size,rows.length);
+ assert.equal(new Set(rows.map(r=>r.topic)).size,8);
+ assert.equal(scdSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'}).rss.some(r=>keys.has(r.key)),false);
+ assert.throws(()=>validateCandidateRegistry([rows[0],rows[0]]),/duplicate/);
+ assert.throws(()=>validateCandidateRegistry([{...rows[0],url:'https://127.0.0.1/feed'}]),/invalid/);
+ assert.throws(()=>validateCandidateRegistry([{...rows[0],url:'https://user:password@'+rows[0].publisher+'/feed'}]),/invalid/);
+});
+test('SCD21 source profile uses source dates, unique URLs and historical lower bounds',()=>{
+ const now=Date.now(),date=hours=>new Date(now-hours*3600000).toUTCString();
+ const item=(id,title,hours)=>'<item><title>'+title+'</title><link>https://example.org/'+id+'</link><pubDate>'+date(hours)+'</pubDate></item>';
+ const xml='<rss><channel>'+item('a','Yoga asana practice for beginners',2)+item('a','Yoga asana practice for beginners',2)+item('b','Understanding the history of Hatha Yoga',240)+item('c','Yoga practice in daily life',-24)+'</channel></rss>';
+ const source={key:'scd21-example-org',topic:'yoga',publisher:'example.org',url:'https://example.org/feed',provenance:'fixture'};
+ const r=assessSourceFeed(source,xml,now);
+ assert.equal(r.parsed,4);assert.equal(r.duplicates,1);assert.equal(r.future,1);
+ assert.equal(r.fresh24h,1);assert.equal(r.fresh24hByActualTopic.yoga,1);
+ assert.equal(r.potential7dByActualTopic.yoga,1);assert.equal(r.potential30dByActualTopic.yoga,2);
+ const atom='<feed><entry><title>Yoga asana practice for beginners</title><link href="https://example.org/atom"/><updated>'+new Date(now-3600000).toISOString()+'</updated></entry></feed>';
+ const o=assessSourceFeed(source,atom,now);assert.equal(o.observed,1);assert.equal(o.fresh24h,0);
+});
+test('SCD21 probe rejects internal IPs, honors robots and refuses cross-site redirects',async()=>{
+ for(const ip of ['127.0.0.1','10.1.2.3','169.254.169.254','172.16.0.1','192.168.0.1','100.64.0.1','::1','192.0.2.1','224.0.0.1'])assert.equal(publicV4(ip),false,ip);
+ assert.equal(publicV4('8.8.8.8'),true);
+ assert.equal(robotsPolicy('User-agent: *\nDisallow: /private\nAllow: /private/feed$','/private/feed').allowed,true);
+ assert.equal(robotsPolicy('User-agent: *\nDisallow: /private\nAllow: /private/feed$','/private/feed/more').allowed,false);
+ assert.equal(robotsPolicy('User-agent: *\nDisallow: /\nUser-agent: GalaxioraNews\nAllow: /feed','/feed').allowed,true);
+ const calls=[];
+ const blocked=async url=>{calls.push(url);return {status:200,headers:{},body:'User-agent: *\nDisallow: /'};};
+ await assert.rejects(probeFeed('https://example.org/feed',blocked),/robots disallowed/);assert.equal(calls.length,1);
+ const redirected=async url=>url.endsWith('/robots.txt')?{status:404,headers:{},body:''}:{status:302,headers:{location:'https://other.example.org/feed'},body:''};
+ await assert.rejects(probeFeed('https://example.org/feed',redirected),/cross-site/);
+ const good=async url=>url.endsWith('/robots.txt')?{status:404,headers:{},body:''}:{status:200,headers:{},body:'<rss><channel></channel></rss>'};
+ assert.equal((await probeFeed('https://example.org/feed',good)).finalUrl,'https://example.org/feed');
+});
