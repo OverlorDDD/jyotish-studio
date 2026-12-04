@@ -16,14 +16,15 @@ function endpoint(raw){
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname))throw Error('unsafe endpoint');
  return u;
 }
-export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, application/atom+xml, application/xml, text/xml'}={}){
+export async function pinnedGet(raw,{maxBytes=MAX,accept='application/rss+xml, application/atom+xml, application/xml, text/xml',deadlineMs=Date.now()+15000}={}){
  const u=endpoint(raw);
- const dns=new Resolver({timeout:3000,tries:1});
+ const remaining=()=>{const ms=deadlineMs-Date.now();if(ms<=0)throw Error('source deadline exceeded');return ms;};
+ const dns=new Resolver({timeout:Math.max(1,Math.min(3000,remaining())),tries:1});
  const addresses=await dns.resolve4(u.hostname);
  if(!addresses.length||addresses.some(ip=>!publicV4(ip)))throw Error('non-public DNS address');
  return await new Promise((resolve,reject)=>{
   const req=request({protocol:'https:',hostname:u.hostname,port:443,path:u.pathname+u.search,method:'GET',family:4,autoSelectFamily:false,
-   lookup:(_host,_opts,cb)=>cb(null,addresses[0],4),signal:AbortSignal.timeout(10000),
+   lookup:(_host,_opts,cb)=>cb(null,addresses[0],4),signal:AbortSignal.timeout(Math.max(1,Math.min(10000,remaining()))),
    headers:{'User-Agent':UA,Accept:accept,'Accept-Encoding':'identity'}},res=>{
    const status=res.statusCode??0,headers=res.headers;
    if(status!==200){res.destroy();resolve({status,headers,body:''});return;}
@@ -70,19 +71,20 @@ export function robotsPolicy(body,path){
 }
 export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTimeout(r,ms))){
  const original=endpoint(raw),host=u=>u.hostname.replace(/^www\./i,'').toLowerCase(),robots=new Map();
- let u=original;
+ let u=original;const deadlineMs=Date.now()+25000;
  for(let hop=0;hop<=2;hop++){
+  if(Date.now()>=deadlineMs)throw Error('source deadline exceeded');
   if(!robots.has(u.origin)){
-   const r=await get(u.origin+'/robots.txt',{maxBytes:512000,accept:'text/plain'});
+   const r=await get(u.origin+'/robots.txt',{maxBytes:512000,accept:'text/plain',deadlineMs});
    if(r.status===404||r.status===410)robots.set(u.origin,'');
    else if(r.status===200)robots.set(u.origin,r.body);
    else throw Error('robots HTTP '+r.status);
   }
   const rule=robotsPolicy(robots.get(u.origin),u.pathname+u.search);
   if(!rule.allowed)throw Error('robots disallowed or ambiguous');
-  if(rule.delayMs>5000)throw Error('robots crawl-delay requires deferred probe');
+  if(rule.delayMs>5000||Date.now()+rule.delayMs>=deadlineMs)throw Error('robots crawl-delay requires deferred probe');
   if(rule.delayMs>0)await sleep(rule.delayMs);
-  const r=await get(u.href);
+  const r=await get(u.href,{deadlineMs});
   if(r.status>=300&&r.status<400&&r.status!==304){
    if(hop===2||typeof r.headers.location!=='string')throw Error('redirect limit');
    const next=endpoint(new URL(r.headers.location,u).href);

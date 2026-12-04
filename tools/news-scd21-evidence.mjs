@@ -9,12 +9,17 @@ const i=process.argv.indexOf('--out'),output=i>=0?process.argv[i+1]:null;
 if(!output||!process.env.DATABASE_URL)throw Error('Missing output path or active runtime database configuration');
 const db=new PrismaClient(),now=new Date(),DAY=86400000,cut=new Date(now.getTime()-30*DAY);
 try{
- const raw=await discoverySnapshot(db,now),visible=await publicCoverageSnapshot(db,now,raw.quota);
- const count=await db.newsSourceScan.count({where:{createdAt:{gte:cut,lte:now}}});
- const stats={},newBucket=()=>({attempts:0,candidates:0,accepted:0,duplicates:0,rejected:0,errors:0,byStatus:{},reasons:{}});
+ await db.$transaction(async tx=>{
+ await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+ const mode=await tx.$queryRawUnsafe('SHOW transaction_read_only');
+ if(mode[0]?.transaction_read_only!=='on')throw Error('PostgreSQL read-only transaction not confirmed');
+ console.log('PASS: POSTGRES_TRANSACTION_READ_ONLY');
+ const raw=await discoverySnapshot(tx,now),visible=await publicCoverageSnapshot(tx,now,raw.quota);
+ const count=await tx.newsSourceScan.count({where:{createdAt:{gte:cut,lte:now}}});
+ const stats=Object.create(null),newBucket=()=>({attempts:0,candidates:0,accepted:0,duplicates:0,rejected:0,errors:0,byStatus:Object.create(null),reasons:Object.create(null)});
  let cursor,seen=0;const cap=50000;
  while(seen<cap){
-  const rows=await db.newsSourceScan.findMany({where:{createdAt:{gte:cut,lte:now}},
+  const rows=await tx.newsSourceScan.findMany({where:{createdAt:{gte:cut,lte:now}},
    orderBy:[{createdAt:'desc'},{id:'desc'}],take:Math.min(500,cap-seen),...(cursor?{cursor:{id:cursor},skip:1}:{}),
    select:{id:true,sourceKey:true,createdAt:true,status:true,candidates:true,accepted:true,duplicates:true,rejected:true,errors:true,rejectionReasons:true}});
   if(!rows.length)break;
@@ -33,5 +38,6 @@ try{
  writeFileSync(output,JSON.stringify(report,null,2)+'\n',{mode:0o600});
  console.log('SCD21_COVERAGE '+JSON.stringify(Object.fromEntries(Object.entries(visible.categories).map(([k,v])=>[k,{freshUk:v.freshUk,freshEn:v.freshEn,freshBoth:v.freshBoth,evergreen:v.evergreen,pending:v.pendingTranslation,deficit:v.freshDeficit}]))));
  console.log('SCD21_SCAN_HISTORY '+JSON.stringify({count,scanned:seen,truncated:seen<count}));
+ },{maxWait:10000,timeout:180000});
  console.log('PASS: SCD21_DB_EVIDENCE_READ_ONLY');
 }finally{await db.$disconnect();}
