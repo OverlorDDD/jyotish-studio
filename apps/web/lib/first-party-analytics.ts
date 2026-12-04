@@ -16,6 +16,14 @@ export function returnMetric(previous:string|null,today:string){
  return delta===0?null:delta===1?'browser_day_next':delta>1?'browser_day_return':'browser_day_first';
 }
 
+/** Only the coarse previous successful UTC-day lag leaves the browser. */
+export function browserDayLag(previous:string|null,today:string){
+ if(!previous||!/^\d{4}-\d{2}-\d{2}$/.test(previous))return 'browser_day_lag_00';
+ const delta=(Date.parse(today+'T00:00:00Z')-Date.parse(previous+'T00:00:00Z'))/86400000;
+ if(!Number.isFinite(delta)||delta<0)return null;
+ return delta===0?null:'browser_day_lag_'+String(Math.min(31,delta)).padStart(2,'0');
+}
+
 /** Count a visible route opening, not a unique human or a linked session.
  * No referrer, identifier or URL is sent to the collector. */
 export function browserFlowMetric(previousPath:string|null,pathname:string,initialDocument:boolean,navigationType:string,referrer:string,origin:string){
@@ -23,4 +31,12 @@ export function browserFlowMetric(previousPath:string|null,pathname:string,initi
  if(!initialDocument||navigationType!=='navigate')return 'browser_other_view';
  if(!referrer)return 'browser_entry';
  try{const u=new URL(referrer);return u.origin!==origin?'browser_entry':u.pathname!==pathname?'browser_navigation':'browser_other_view';}catch{return 'browser_other_view';}
+}
+
+/** Coarse source/destination classification only; no URL or referrer is submitted. */
+export function newsNavigationMetric(previous:string|null,referrer:string,origin:string,initialDocument:boolean,navigationType:string,destination:string,agent:string){
+ let source=previous;
+ if(!source&&initialDocument&&navigationType==='navigate'){try{const u=new URL(referrer);if(u.origin===origin)source=u.pathname;}catch{}}
+ if(!source||publicSection(source,agent)!=='news'||destination==='news')return null;
+ return ['jyotish','panchanga','tarot','aura','yoga','horoscope','eclipses','nakshatra'].includes(destination)?'browser_news_tool':'browser_news_navigation';
 }

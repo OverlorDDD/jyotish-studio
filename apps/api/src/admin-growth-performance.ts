@@ -17,6 +17,30 @@ export function parseSearchRows(rows:MetricRow[],start:string,end:string){
  const seen=new Set<string>();
  return rows.map(r=>{const date=r.keys?.[0];if(!dateValid(date)||date<start||date>end||seen.has(date))throw Error('Invalid search date');seen.add(date);const clicks=count(r.clicks),impressions=count(r.impressions),position=number(r.position);if(clicks>impressions)throw Error('Invalid search counts');return {date,clicks,impressions,position:impressions?position:null,ctr:impressions?clicks/impressions:null};}).sort((a,b)=>a.date.localeCompare(b.date));
 }
+export const NEWS_PAGE_FILTER={groupType:'and',filters:[{dimension:'page',operator:'includingRegex',expression:'^https://galaxiora[.]com/(uk|en)/news(/|$)'}]};
+const newsCategories=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'];
+export function newsPageSample(rows:MetricRow[]){
+ const pages=rows.flatMap(r=>{try{
+  const u=new URL(r.keys?.[0]||'');if(u.origin!=='https://galaxiora.com'||u.search||u.hash||!/^\/(uk|en)\/news(?:\/|$)/.test(u.pathname))return [];
+  const clicks=count(r.clicks),impressions=count(r.impressions);if(clicks>impressions)return [];
+  const parts=u.pathname.split('/');const category=newsCategories.includes(parts[3]||'')?parts[3]:'other';
+  return [{path:u.pathname,language:parts[1],category,clicks,impressions,position:impressions?number(r.position):null}];
+ }catch{return [];}});
+ const buckets=(key:'language'|'category')=>Object.entries(pages.reduce((m,p)=>{const k=p[key]||'other',v=m[k]??={clicks:0,impressions:0};v.clicks+=p.clicks;v.impressions+=p.impressions;return m;},{} as Record<string,{clicks:number;impressions:number}>)).map(([key,v])=>({key,...v}));
+ return {sampled:pages.length,pages:pages.sort((a,b)=>b.clicks-a.clicks||b.impressions-a.impressions).slice(0,5),byLanguage:buckets('language'),byCategory:buckets('category')};
+}
+async function newsSearch(endpoint:string,bearer:string,from:string,end:string,prevStart:string,prevEnd:string,today:string){
+ const query=(startDate:string,endDate:string,dimensions:string[]=[],dataState='final',rowLimit=1000)=>report(endpoint,bearer,{startDate,endDate,dimensions,dataState,type:'web',aggregationType:'auto',dimensionFilterGroups:[NEWS_PAGE_FILTER],rowLimit});
+ const result=await Promise.allSettled([query(from,end),query(prevStart,prevEnd),query(from,end,['date']),query(from,end,['page']),query(from,end,['query']),query(prevStart,prevEnd,['query']),query(today,today,['date'],'all')]);
+ const rows=(i:number):MetricRow[]|null=>{const x=result[i];return x?.status==='fulfilled'&&Array.isArray(x.value.rows)?x.value.rows:null;};
+ const totals=(i:number)=>{try{const r=rows(i)?.[0];if(!r)return null;const clicks=count(r.clicks),impressions=count(r.impressions);if(clicks>impressions)return null;return {clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?number(r.position):null};}catch{return null;}};
+ const current=rows(4),past=rows(5),seen=new Set((past||[]).map(r=>r.keys?.[0]));
+ const newQueries=current&&past?current.filter(r=>r.keys?.[0]&&!seen.has(r.keys[0])&&typeof r.impressions==='number'&&r.impressions>0).slice(0,10).map(r=>({query:r.keys![0],impressions:r.impressions,clicks:r.clicks})):null;
+ let daily:ReturnType<typeof parseSearchRows>|null=null,live:ReturnType<typeof parseSearchRows>[number]|null=null;
+ try{if(rows(2))daily=parseSearchRows(rows(2)!,from,end);}catch{}
+ try{if(rows(6))live=parseSearchRows(rows(6)!,today,today)[0]||null;}catch{}
+ return {start:from,end,previousStart:prevStart,previousEnd:prevEnd,totals:totals(0),previous:totals(1),daily,live,sample:rows(3)?newsPageSample(rows(3)!):null,newQueries,querySample:{current:current?.length??null,previous:past?.length??null,limit:1000}};
+}
 async function search(days:Days){
  const provider='google_search_console',key=process.env.GSC_SERVICE_ACCOUNT_KEY_FILE||process.env.GA4_SERVICE_ACCOUNT_KEY_FILE;
  const site=process.env.GSC_SITE_URL?.trim()||'sc-domain:galaxiora.com';
@@ -45,7 +69,8 @@ async function search(days:Days){
    const pages=(raw.rows??[]).flatMap((p:MetricRow)=>{try{const u=new URL(p.keys?.[0]||'');if(u.origin!=='https://galaxiora.com'||u.search||u.hash||!/^\/(uk|en)\//.test(u.pathname)||/\/(account|admin|personal|editorial|privacy)(\/|$)/.test(u.pathname))return [];const c=count(p.clicks),i=count(p.impressions),position=number(p.position);if(!i||c>i)return [];return [{path:u.pathname,clicks:c,impressions:i,ctr:c/i,position}];}catch{return [];}});
    topPages={sampled:pages.length,rows:pages.sort((a:{clicks:number},b:{clicks:number})=>b.clicks-a.clicks).slice(0,8),opportunities:pages.filter((p:{impressions:number;position:number;ctr:number})=>p.impressions>=50&&p.position>=4&&p.position<=20&&p.ctr<.02).sort((a:{impressions:number},b:{impressions:number})=>b.impressions-a.impressions).slice(0,5)};
   }catch{}
-  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,topPages,live,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
+  const news=await newsSearch(endpoint,bearer,from,end,prevStart,prevEnd,today).catch(()=>null);
+  return {provider,status:'ok' as const,generatedAt:new Date().toISOString(),timeZone:'America/Los_Angeles',start:from,end,comparison,topPages,news,live,totals:{clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?position:null},daily};
  }catch(e){return status(provider,'unavailable',e instanceof Error&&/^HTTP_\d+$/.test(e.message)?e.message:'verify_search_console_permissions');}
 }
 export function parseGaMetrics(row:GaRow|undefined){

@@ -63,3 +63,16 @@ test('growth reports preserve missing days and validate counts',()=>{const x=par
 test('growth performance endpoint is admin-only and separates data sources',()=>{const c=read('apps/api/src/admin-growth-performance.ts');assert.match(c,/dataState:'final'/);assert.match(c,/webmasters\.readonly/);assert.match(c,/batchRunReports/);assert.match(c,/endDate:'yesterday'/);assert.match(c,/Promise\.all\(\[search\(days\),analytics\(days\)\]\)/);const news=read('apps/api/src/news.ts');assert.match(news,/newsSourceScan\.groupBy\(\{by:\['status'\],where:\{createdAt:\{gte:activitySince\}\}/);});
 
 test('Key metrics keep fresh Google data explicitly separate from finalized periods',()=>{const api=read('apps/api/src/admin-growth-performance.ts');assert.match(api,/startDate:today,endDate:today,dimensions:\['date'\],type:'web',dataState:'all'/);assert.match(api,/startDate:'today',endDate:'today'/);const ui=read('apps/web/app/components/AdminGrowthPerformance.tsx');assert.match(ui,/data-testid="analytics-key-metrics"/);assert.match(ui,/Total unique humans are unknown/);assert.match(ui,/counts\?\.flowViews/);});
+
+import {newsPageSample,NEWS_PAGE_FILTER} from '../apps/api/src/admin-growth-performance.ts';
+import {readScdMetrics,NEWS_TOPICS} from '../apps/web/lib/news-admin-metrics.ts';
+test('news SEO sample is filtered and optional SCD fields stay unavailable',()=>{assert.equal(NEWS_TOPICS.length,8);assert.equal(readScdMetrics(undefined),null);const x=readScdMetrics({version:1,window:'rolling24h',generatedAt:'2026-12-04T10:00:00Z',fresh24h:0,categories:{jyotish:{freshUk:2,freshEn:1,freshBoth:3}}});assert.equal(x.fresh24h,0);assert.equal(x.freshToday,null);assert.equal(x.categories.jyotish.freshBoth,null);assert.match(NEWS_PAGE_FILTER.filters[0].expression,/news/);const s=newsPageSample([{keys:['https://galaxiora.com/uk/news/jyotish'],clicks:2,impressions:20,position:9},{keys:['https://galaxiora.com/en/aura'],clicks:1,impressions:5,position:2}]);assert.equal(s.sampled,1);assert.equal(s.byCategory[0].key,'jyotish');assert.equal(s.byLanguage[0].key,'uk');});
+
+import {newsPrioritySignals} from '../apps/web/lib/news-admin-metrics.ts';
+test('news recommendations use measured gaps only, not unavailable fields or small search samples',()=>{
+ assert.deepEqual(newsPrioritySignals(null,null).map(x=>x.code),['scd_unavailable']);
+ const scd=readScdMetrics({version:1,window:'rolling24h',generatedAt:'2026-12-04T10:00:00Z',categories:{jyotish:{freshBoth:0},tarot:{freshBoth:4},yoga:{freshBoth:6}}});
+ const signals=newsPrioritySignals(scd,{totals:{impressions:10,clicks:0,ctr:0,position:8},previous:{impressions:20,clicks:0}});
+ assert.deepEqual(signals.map(x=>[x.code,x.topic]),[['fresh_gap','jyotish'],['fresh_gap','tarot']]);
+ assert.ok(newsPrioritySignals(scd,{totals:{impressions:120,clicks:0,ctr:0,position:8},previous:{impressions:300,clicks:2}}).some(x=>x.code==='search_decline'));
+});

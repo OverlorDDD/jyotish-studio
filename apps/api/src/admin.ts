@@ -5,10 +5,10 @@ import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {effectiveSubscription} from './account-policy.ts';
-import {growthSummary} from './growth-observatory.ts';
+import {growthSummary,browserAudience,hourlyAudience} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
-import {VISITOR_METRICS} from './visitor-aggregate.ts';
+import {VISITOR_METRICS,LAG_METRICS,HOUR_BUCKETS} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
 
 export class ChangeUserRoleDto {
@@ -124,15 +124,15 @@ export class AdminController {
   await this.requireAdmin(req);
   const days=rawDays===undefined?7:Number(rawDays);
   if(days!==7&&days!==30)throw new BadRequestException('days must be 7 or 30');
-  const today=new Date();today.setUTCHours(0,0,0,0);
+  const now=new Date(),today=new Date(now);today.setUTCHours(0,0,0,0);
   const since=new Date(today);since.setUTCDate(today.getUTCDate()-(days-1));
   const rows=await this.prisma.visitorAggregate.findMany({
    where:{day:{gte:since,lte:today}},select:{day:true,section:true,metric:true,count:true}
   });
   const firstBrowser=await this.prisma.visitorAggregate.findFirst({where:{metric:'browser_view'},orderBy:{day:'asc'},select:{day:true}});
   const comparisonStart=new Date(today);comparisonStart.setUTCDate(today.getUTCDate()-days*2);
-  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view']}},select:{day:true,section:true,metric:true,count:true}});
-  const observatory=growthSummary(browserRows,days,today,firstBrowser?.day??null);
+  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool',...LAG_METRICS,...HOUR_BUCKETS]}},select:{day:true,section:true,metric:true,count:true}});
+  const observatory={...growthSummary(browserRows,days,today,firstBrowser?.day??null),audience:browserAudience(browserRows,today,days),hourly:hourlyAudience(browserRows,now)};
   const totals=Object.fromEntries(VISITOR_METRICS.map(m=>[m,0])) as Record<string,number>;
   const sources=Object.fromEntries(
    ['google','other_search','social','partner_tag','other_referral','internal','unknown'].map(k=>[k,0])
@@ -171,7 +171,9 @@ export class AdminController {
   await this.requireAdmin(req);
   const now=new Date(),start=new Date(now.getTime()-30*24*60*60*1000);
   const weekStart=new Date(now.getTime()-7*24*60*60*1000);
-  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline]=await Promise.all([
+  const utcToday=new Date(now);utcToday.setUTCHours(0,0,0,0);
+  const accountDays=(days:number)=>new Date(utcToday.getTime()-days*86400000);
+  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline,accountsToday,accounts7,accounts30]=await Promise.all([
    this.prisma.user.count(),
    this.prisma.chart.count(),
    this.prisma.readingOrder.groupBy({by:['status'],_count:{_all:true}}),
@@ -191,11 +193,14 @@ export class AdminController {
    this.prisma.user.count({where:{createdAt:{gte:weekStart}}}),
    this.prisma.chart.count({where:{createdAt:{gte:weekStart}}}),
    this.prisma.readingOrder.count({where:{createdAt:{gte:weekStart}}}),
-   this.prisma.editorialEntry.groupBy({by:['status'],_count:{_all:true}})
+   this.prisma.editorialEntry.groupBy({by:['status'],_count:{_all:true}}),
+   this.prisma.user.count({where:{createdAt:{gte:utcToday,lte:now}}}),
+   this.prisma.user.count({where:{createdAt:{gte:accountDays(7),lt:utcToday}}}),
+   this.prisma.user.count({where:{createdAt:{gte:accountDays(30),lt:utcToday}}})
   ]);
   return {
    generatedAt:now.toISOString(),windowDays:30,users,charts,subscribers,freeMembers:users-subscribers,
-   newUsers7d,newCharts7d,newOrders7d,
+   newUsers7d,newCharts7d,newOrders7d,accountActivity:{date:utcToday.toISOString().slice(0,10),today:accountsToday,days7:accounts7,days30:accounts30},
    editorialPipeline:editorialPipeline.map(e=>({status:e.status,count:e._count._all})),unpaidDrafts,tarotReadings,expertRequestsUnread,
    orders:orders.map(row=>({status:row.status,count:row._count._all})),
    ai:{
