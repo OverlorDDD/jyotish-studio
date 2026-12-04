@@ -4,6 +4,7 @@ import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight,ShieldCheck} from 'lucide-react';
 import PortalShell from '../../../components/PortalShell';
 import YogaSession from '../../../components/YogaSession';
+import BreathingEmbedCopy from '../../../components/BreathingEmbedCopy';
 import PersonalJournal from '../../../components/PersonalJournal';
 import GlossaryText from '../../../components/GlossaryText';
 import {YOGA_PRACTICES,yogaBySlug,say} from '../../../../lib/yoga-content';
@@ -52,5 +53,6 @@ export default async function YogaPracticePage({params}:Params){
    <GalaxiComBridge kind="YOGA" slug={slug} title={say(practice.title,locale)} locale={locale}/>
    <aside className="as-wellness-note"><ShieldCheck size={22} aria-hidden="true"/><div><strong>{uk?'Важливо':'Safety first'}</strong><p><GlossaryText text={say(practice.safety,locale)} locale={locale}/></p></div></aside>
    <div className="as-wellness-next"><Link href={'/'+locale+'/pedia/yoga-roots-and-safety'}>{uk?'Більше про йогу в Академії':'Explore yoga in Academy'} <ArrowUpRight size={16}/></Link></div>
+   {practice.category==='breathing'&&<BreathingEmbedCopy locale={locale}/>}
   </div></PortalShell>;
 }

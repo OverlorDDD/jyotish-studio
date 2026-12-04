@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "base": "a000acb9dea2c7bd14c0c719ef20ea143aca72ae",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/embed/breathing/BreathingWidget.module.css",
+      "before": "0c99c363eccd1791f5460cb382fbbf2e3ddd5851",
+      "after": "e186f82a0424d62215ec23f58c68b366c28f28cf"
+    },
+    {
+      "path": "apps/web/app/[locale]/embed/breathing/BreathingWidget.tsx",
+      "before": "acf1ad5bd1c887322b257aaa9bdeb5df1c6f85f9",
+      "after": "1a6284ac78d8436356067d6451777e22ecd1f768"
+    },
+    {
+      "path": "apps/web/app/[locale]/partners/page.tsx",
+      "before": "011f943235e439e037bbd8ad648f11ff244772c5",
+      "after": "10a1190c363181ace0599e806f47493c0eb402b8"
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/CopyEmbed.tsx",
+      "before": "6354392338e447a02062bf73df170b93c7c701f3",
+      "after": null,
+      "removeAlso": {
+        "revision": "fa01fb127e279a56d5af6040124e2afc6a6c1fed",
+        "blob": "dab3592913e330ad27dff10a5c305dcf1056d185"
+      }
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/Setup.module.css",
+      "before": "cf99d54b449cb98b752490a92508213668457522",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/[locale]/widgets/breathing/page.tsx",
+      "before": "38611ed3e5803b56786978279f0ce3e979f3c51c",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/[locale]/yoga/[slug]/page.tsx",
+      "before": "38150d247985e0f37139e4821dadc4626ebdc156",
+      "after": "f46b5ec321f8a89974a308995a5d55ada60a8ce2"
+    },
+    {
+      "path": "apps/web/app/components/BreathingEmbedCopy.module.css",
+      "before": null,
+      "after": "da999018b8fd82e629d346a51ed69e7ff26701d5"
+    },
+    {
+      "path": "apps/web/app/components/BreathingEmbedCopy.tsx",
+      "before": null,
+      "after": "f341dcfe72d3f60d715c1ab04819addeb4a389e9"
+    },
+    {
+      "path": "apps/web/app/components/YogaHub.tsx",
+      "before": "219db36c3a67176804cdbc793fda191108e4e283",
+      "after": "d97ca5aed386902a8a5630b0fe8c61f8eb3798fd"
+    },
+    {
+      "path": "apps/web/next.config.mjs",
+      "before": "a00fe872879a46410a796ee38ab0242b2bd4e29e",
+      "after": "d0aab8b95cc36e5396d2876672c99948786ab894"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/uk/embed/breathing",
+      "text": [
+        "Відкрити у Galaxiora",
+        "Дихання по квадрату"
+      ],
+      "headers": {
+        "X-Frame-Options": null,
+        "Content-Security-Policy": "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "bundle": [
+        "galaxiora.breathing.subscribe"
+      ],
+      "html": [
+        "<fieldset",
+        "aria-busy=\"true\"",
+        "disabled=\"\""
+      ]
+    },
+    {
+      "path": "/uk/widgets/breathing",
+      "status": 308,
+      "headers": {
+        "Location": "/uk/yoga#breathing-widget"
+      }
+    },
+    {
+      "path": "/uk/yoga",
+      "text": [
+        "Дихання по квадрату",
+        "Скопіювати код віджета"
+      ],
+      "html": [
+        "id=\"breathing-widget\"",
+        "/uk/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      },
+      "bundle": [
+        "Code copied"
+      ]
+    },
+    {
+      "path": "/uk/yoga/gentle-breath",
+      "text": [
+        "Дихання по квадрату",
+        "Скопіювати код віджета"
+      ],
+      "html": [
+        "id=\"breathing-widget\"",
+        "/uk/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      },
+      "bundle": [
+        "Code copied"
+      ]
+    },
+    {
+      "path": "/uk/partners",
+      "html": [
+        "/uk/yoga#breathing-widget"
+      ]
+    },
+    {
+      "path": "/en/embed/breathing",
+      "text": [
+        "Open in Galaxiora",
+        "Box breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": null,
+        "Content-Security-Policy": "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "bundle": [
+        "galaxiora.breathing.subscribe"
+      ],
+      "html": [
+        "<fieldset",
+        "aria-busy=\"true\"",
+        "disabled=\"\""
+      ]
+    },
+    {
+      "path": "/en/widgets/breathing",
+      "status": 308,
+      "headers": {
+        "Location": "/en/yoga#breathing-widget"
+      }
+    },
+    {
+      "path": "/en/yoga",
+      "text": [
+        "Box breathing",
+        "Copy widget embed code"
+      ],
+      "html": [
+        "id=\"breathing-widget\"",
+        "/en/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      },
+      "bundle": [
+        "Code copied"
+      ]
+    },
+    {
+      "path": "/en/yoga/gentle-breath",
+      "text": [
+        "Box breathing",
+        "Copy widget embed code"
+      ],
+      "html": [
+        "id=\"breathing-widget\"",
+        "/en/embed/breathing"
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      },
+      "bundle": [
+        "Code copied"
+      ]
+    },
+    {
+      "path": "/en/partners",
+      "html": [
+        "/en/yoga#breathing-widget"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/aura",
+    "/uk/panchanga",
+    "/uk/astrology/jyotish",
+    "/en/aura",
+    "/en/panchanga",
+    "/en/astrology/jyotish",
+    "/uk/news",
+    "/en/news"
+  ]
+}

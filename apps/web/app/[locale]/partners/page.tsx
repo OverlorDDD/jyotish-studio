@@ -31,7 +31,7 @@ const COPY={
    {title:'Free Jyotish birth chart',tag:'VEDIC ASTROLOGY',text:'Calculate a natal chart with divisional views and learn how birth details affect the result.',path:'astrology/jyotish'},
    {title:'Tarot card meanings',tag:'TAROT',text:'Browse the symbolism and upright or reversed meanings of a classic 78-card deck.',path:'tarot/cards'},
    {title:'Yoga & mindful practice',tag:'MINDFULNESS',text:'Explore gentle breathing practices and introductory routines, without promises of medical outcomes.',path:'yoga'},
-   {title:'Breathing timer for your website',tag:'FREE WIDGET',text:'Preview the breathing practice and copy the HTML to offer it to your readers.',path:'widgets/breathing'},
+   {title:'Breathing timer for your website',tag:'FREE WIDGET',text:'Copy the embed code at the bottom of the timer page and paste it into an HTML block on your site.',path:'yoga#breathing-widget'},
    {title:'GalaxiPedia guides',tag:'LEARNING',text:'Read original explanations of Jyotish concepts, lunar calendars, Tarot and astronomy.',path:'pedia'}
   ],
   ideasEyebrow:'03 / WAYS TO WORK TOGETHER',ideasHeading:'Ideas for meaningful collaboration',
@@ -77,7 +77,7 @@ const COPY={
    {title:'Безкоштовна натальна карта Джйотіш',tag:'ВЕДИЧНА АСТРОЛОГІЯ',text:'Розрахунок натальної карти з дробовими картами та поясненнями впливу вихідних даних.',path:'astrology/jyotish'},
    {title:'Значення карт Таро',tag:'ТАРО',text:'Символіка класичної колоди з 78 картами, прямі та перевернуті значення.',path:'tarot/cards'},
    {title:'Йога й усвідомлені практики',tag:'УСВІДОМЛЕНІСТЬ',text:'Доступні дихальні вправи та короткі практики без обіцянок лікувальних результатів.',path:'yoga'},
-   {title:'Дихальний таймер для вашого сайту',tag:'БЕЗКОШТОВНИЙ ВІДЖЕТ',text:'Спробуйте практику й скопіюйте HTML-код, щоб додати таймер для своїх читачів.',path:'widgets/breathing'},
+   {title:'Дихальний таймер для вашого сайту',tag:'БЕЗКОШТОВНИЙ ВІДЖЕТ',text:'Скопіюйте код унизу сторінки таймера й вставте його в HTML-блок на своєму сайті.',path:'yoga#breathing-widget'},
    {title:'Довідники GalaxiPedia',tag:'ОСВІТА',text:'Авторські пояснення Джйотіш, місячних календарів, Таро й астрономії.',path:'pedia'}
   ],
   ideasEyebrow:'03 / ФОРМАТИ СПІВПРАЦІ',ideasHeading:'Ідеї для змістовної співпраці',

@@ -1,6 +1,8 @@
 # Embed the Galaxiora breathing timer
 
-Use the [English setup page](https://galaxiora.com/en/widgets/breathing) or [Ukrainian setup page](https://galaxiora.com/uk/widgets/breathing). Each has a preview, a localized iframe title and a single copyable HTML snippet. Insert it into a custom HTML block. If your site uses a Content Security Policy, its existing frame-src policy must permit https://galaxiora.com. The timer works without accounts, API keys or partner JavaScript.
+Choose **Copy widget embed code** at the bottom of the breathing timer page, then paste the HTML into a custom HTML block on your site. The code uses the language of the timer you opened. If clipboard access is unavailable, the button selects the HTML for manual copying. [English timer](https://galaxiora.com/en/yoga#breathing-widget) · [Український таймер](https://galaxiora.com/uk/yoga#breathing-widget)
+
+Existing iframe embeds keep their original URLs. If your site uses a Content Security Policy, its frame-src policy must permit https://galaxiora.com. The timer works without accounts, API keys or partner JavaScript.
 
 The normal Yoga page and the guest widget share the same three four-minute practices. The page offers its existing personal practice log. The widget runs locally in the guest's browser and links back to the corresponding Yoga page. The link has a fixed referral campaign identifying this widget. Embedded visits do not create Galaxiora tool completions or page views in either analytics client.
 

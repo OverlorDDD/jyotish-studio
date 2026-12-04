@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from html.parser import HTMLParser
+from itertools import takewhile
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlsplit
@@ -28,6 +29,30 @@ def blob(data):
     if data is None:
         return None
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def next_drop_name(property_value, target, name_limit):
+    """Choose a new basename after every effective drop-in in systemd's byte order."""
+    require(SHA.fullmatch(target), "Invalid override revision")
+    paths = property_value["data"]
+    require(property_value["type"] == "as" and isinstance(paths, list)
+            and all(isinstance(p, str) and p.startswith("/") and p.endswith(".conf") for p in paths),
+            "Unexpected systemd DropInPaths property")
+    last = max((os.fsencode(os.path.basename(p)) for p in paths), default=b"")
+    owned = re.fullmatch(rb"(.+)-([0-9]{8})-web-[a-f0-9]{12}\.conf", last)
+    if owned and int(owned[2]) < 99_999_999:
+        prefix, serial = owned[1], int(owned[2]) + 1
+    else:
+        prefix = bytes(takewhile(lambda byte: byte >= ord("z"), last)) + b"z"
+        serial = 1
+    suffix = f"-{serial:08d}-web-{target[:12]}.conf".encode("ascii")
+    if len(prefix + suffix) > name_limit:
+        prefix = bytes(takewhile(lambda byte: byte >= ord("~"), last)) + b"~"
+    name = prefix + suffix
+    require(name > last and len(name) <= name_limit,
+            f"No available override name after {last!r} within {name_limit} bytes")
+    print(f"systemd web drop-in: {last!r} -> {name!r}", file=sys.stderr)
+    return os.fsdecode(name)
 
 
 def source_path(path):
@@ -74,6 +99,10 @@ def read_plan(path):
             and all(x is None or SHA.fullmatch(x) for x in (f["before"], f["after"])),
             "Invalid source entry " + f["path"],
         )
+        if "removeAlso" in f:
+            other = f["removeAlso"]
+            require(f["after"] is None and f["before"] and SHA.fullmatch(other["revision"])
+                    and SHA.fullmatch(other["blob"]), "Invalid alternate removal " + f["path"])
     require(plan["checks"], "At least one release-specific public check is required")
     for c in plan["checks"]:
         require(
@@ -107,10 +136,15 @@ def check_repo(plan, repo, target):
         check=True,
     )
     for item in plan["files"]:
-        for rev, key in ((plan["base"], "before"), (target, "after")):
+        revisions = [(plan["base"], item["before"]), (target, item["after"])]
+        if "removeAlso" in item:
+            other = item["removeAlso"]
+            subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", other["revision"], target], check=True)
+            revisions.append((other["revision"], other["blob"]))
+        for rev, expected in revisions:
             require(
-                blob(git_bytes(repo, rev, item["path"])) == item[key],
-                "Manifest differs from Git " + item["path"] + " " + key,
+                blob(git_bytes(repo, rev, item["path"])) == expected,
+                "Manifest differs from Git " + item["path"] + " at " + rev,
             )
     print("PASS manifest matches both Git revisions")
 
@@ -143,6 +177,9 @@ def overlay(plan, target, root, fetch=remote_bytes):
         current = dest.read_bytes() if dest.exists() else None
         actual = blob(current)
         if actual == after:
+            continue
+        if after is None and "removeAlso" in item and actual == item["removeAlso"]["blob"]:
+            updates.append((dest, None))
             continue
 
         def load(rev, expected, path):
@@ -324,7 +361,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core"],
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -336,6 +373,8 @@ if __name__ == "__main__":
             require(SHA.fullmatch(args.arg), "Expected an immutable Git revision")
         if args.action == "check-repo":
             check_repo(plan, args.arg2, args.arg)
+        elif args.action == "drop-name":
+            print(next_drop_name(json.load(sys.stdin), args.arg, int(args.arg2)))
         elif args.action == "overlay":
             overlay(plan, args.arg, args.arg2)
         elif args.action == "smoke":

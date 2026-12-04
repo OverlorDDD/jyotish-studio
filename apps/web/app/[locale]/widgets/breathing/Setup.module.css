@@ -1,8 +1,0 @@
-.setup{max-width:1024px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px;color:#ebeff6}
-.setup h1,.setup h2{color:#f2d99e}
-.setup h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.15}
-.setup p{max-width:65ch;line-height:1.6}
-.setup label{display:block;font-weight:600;margin-top:1.25rem}
-.setup textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:.5rem 0 .75rem;padding:.8rem;border:1px solid #66768c;border-radius:8px;background:#162238;color:#f0f4fa;resize:vertical;font:inherit}
-.setup [role=status]{display:inline-block;margin:.5rem}
-.setup iframe{display:block;width:100%;border:0;border-radius:12px}

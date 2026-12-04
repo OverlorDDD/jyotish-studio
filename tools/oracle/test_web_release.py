@@ -16,6 +16,22 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
 
+    def test_effective_drop_in_names_are_sorted_as_bytes_and_stay_short_on_retries(self):
+        target = "a" * 40
+        for last in ("", "00-base.conf", "zz-prior.conf", "zz~partner settings.conf",
+                     "~other.conf", "ž-release.conf", "z" * 235 + ".conf"):
+            with self.subTest(last=last):
+                paths = ["/run/systemd/system/service.d/" + last, "/etc/systemd/system/unit.d/00-base.conf"] if last else []
+                name = w.next_drop_name({"type": "as", "data": paths}, target, 255)
+                self.assertGreater(name.encode(), last.encode())
+                self.assertLessEqual(len(name.encode()), 255)
+                paths.insert(0, "/etc/systemd/system/unit.d/" + name)
+                again = w.next_drop_name({"type": "as", "data": paths}, target, 255)
+                self.assertGreater(again, name)
+                self.assertEqual(len(again), len(name))
+        with self.assertRaisesRegex(ValueError, "DropInPaths"):
+            w.next_drop_name({"type": "s", "data": "/unknown"}, target, 255)
+
     def test_install_mode_follows_the_reviewed_lockfile(self):
         def mode(path, after):
             return w.dependency_install({"files": [{"path": path, "after": after}]})
@@ -64,6 +80,22 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "blob mismatch"):
             (self.root / p).unlink()
             w.overlay(plan, "head", self.root, lambda *_: b"corrupt")
+
+    def test_removal_accepts_only_reviewed_versions(self):
+        path = "apps/web/old.ts"
+        file = self.root / path
+        file.parent.mkdir(parents=True)
+        item = {"path": path, "before": w.blob(b"original"), "after": None,
+                "removeAlso": {"revision": "b" * 40, "blob": w.blob(b"reviewed change")}}
+        for content in (b"original", b"reviewed change", b"live edit"):
+            file.write_bytes(content)
+            if content == b"live edit":
+                with self.assertRaisesRegex(ValueError, "conflicts"):
+                    w.overlay({"files": [item]}, "head", self.root)
+                self.assertEqual(file.read_bytes(), content)
+            else:
+                w.overlay({"files": [item]}, "head", self.root)
+                self.assertFalse(file.exists())
 
     def test_symlink_and_private_paths(self):
         for path in [
