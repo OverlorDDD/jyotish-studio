@@ -38,3 +38,52 @@ export function activeNewsTopics(items:readonly NewsItem[],locale:NewsLocale,now
   .filter(g=>g.stories.length>0).sort((a,b)=>b.stories.length-a.stories.length||a.term.key.localeCompare(b.term.key))
   .slice(0,4).map(g=>({...g,stories:g.stories.slice(0,2)}));
 }
+
+/** Emerging terms come only from visible localized headlines, not synthetic
+ * keywords. Require two independent external publishers and two story IDs,
+ * skip generic/promotion tokens and show a bounded useful reading group.
+ * Never create indexable URLs from arbitrary phrases or infer search volume. */
+const COMMON=new Set(('the a an in on at of to for by with from and or as is are be was were how what why when new today latest guide news story astrology jyotish tarot yoga meditation vedic astronomy personal about your you this that these those more best tips ways all learn discover understanding practice practices daily weekly monthly horoscope reading reads card cards first world full free | в у на з зі із до від для про та і й або як що чому коли це цей ця ці ваш ваша ваші нові новий нова останні новини матеріал матеріали джйотиш астрологія таро йога медитація астрономія ведична практика практики гороскоп щодня тиждень місяць сьогодні безкоштовно поради').split(/\s+/).filter(Boolean));
+const commercial=/\b(?:coupon|discount|sale|register|enroll|offer|promo|buy now)\b|знижк|реєстрац|розпродаж|акці[яї]/iu;
+function headlinePhrases(title:string){
+ const out=new Map<string,string>();
+ // Don't bridge punctuation or manufacture a phrase from separated words.
+ for(const part of title.normalize('NFKC').split(/[^\p{L}\p{M}\p{N}'’ʼ\s-]+/u)){
+  const tokens=part.match(/[\p{L}\p{M}]+(?:['’ʼ-][\p{L}\p{M}]+)*/gu)||[];
+  for(let n=3;n>=2;n--)for(let i=0;i+n<=tokens.length;i++){
+   const span=tokens.slice(i,i+n),key=span.join(' ').toLocaleLowerCase('en-US').replace(/[’ʼ]/g,"'");
+   if(span.some(w=>w.length<3||COMMON.has(w.toLocaleLowerCase('en-US')))||key.length<12||key.length>64)continue;
+   out.set(key,span.join(' '));
+  }
+ }
+ return out;
+}
+export function emergingNewsPhrases(items:readonly NewsItem[],locale:NewsLocale,now=Date.now(),excluded:ReadonlySet<string>=new Set()){
+ const seen=new Set<string>(),groups=new Map<string,{label:string;stories:NewsItem[];publishers:Set<string>}>();
+ for(const item of items.slice(0,48)){
+  if(seen.has(item.id)||excluded.has(item.id)||isOwn(item)||item.publishedAccuracy!=='published')continue;
+  // Archive additions remain useful but are not evidence of emerging news.
+  const date=Date.parse(item.publishedAt),title=newsTitle(item,locale);
+  if(!title||!Number.isFinite(date)||date>now||now-date>7*86400000||commercial.test(title))continue;
+  seen.add(item.id);
+  let publisher:string;
+  try{publisher=new URL(item.url).hostname.toLowerCase().replace(/^www\./,'');}catch{continue;}
+  if(!publisher)continue;
+  for(const [key,label] of headlinePhrases(title)){
+   let group=groups.get(key);if(!group){group={label,stories:[],publishers:new Set()};groups.set(key,group);}
+   if(group.publishers.has(publisher))continue;
+   group.publishers.add(publisher);group.stories.push(item);
+  }
+ }
+ const ranked=[...groups.entries()].filter(([,g])=>g.publishers.size>=2)
+  .sort(([a,x],[b,y])=>y.publishers.size-x.publishers.size||b.split(' ').length-a.split(' ').length||a.localeCompare(b));
+ const output:{key:string;label:string;stories:NewsItem[]}[]=[],used=new Set<string>();
+ for(const [key,g] of ranked){
+  if(output.length>=2)break;
+  if(output.some(x=>x.key.includes(key)||key.includes(x.key)))continue;
+  const stories=g.stories.filter(x=>!used.has(x.id)).slice(0,2);
+  if(stories.length<2)continue;
+  stories.forEach(x=>used.add(x.id));output.push({key,label:g.label,stories});
+ }
+ return output;
+}

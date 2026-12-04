@@ -141,7 +141,9 @@ export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
  const scd2Approved=new Set((env.NEWS_SCD2_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
  const scd21Approved=new Set((env.NEWS_SCD21_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
- const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)):[];
+ // Publisher terms reviewed 2026-12-04: no protected reuse without permission.
+ const rightsHold=new Set(['scd21-askastrology-com']);
+ const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)&&!rightsHold.has(s.key)):[];
  return {rss:[...RSS_SOURCES,...qualified].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};

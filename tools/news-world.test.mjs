@@ -271,3 +271,15 @@ test('SCD21 contextual discovery uses recent visible title evidence and existing
  assert.equal(storyContextTerms({...base,topic:'yoga'},'en').length,0);
  assert.equal(storyIndexable(base),false,'title/context alone does not make an external article indexable');
 });
+
+import {emergingNewsPhrases} from '../apps/web/lib/news-topic-context.ts';
+test('SCD21 emerging terms are real shared headline phrases, not single-source or archive noise',()=>{
+ const now=Date.parse('2026-12-04T12:00:00Z'),base={topic:'astronomy',source:'Publisher',sourceKind:'news',language:'en',publishedAccuracy:'published',publishedAt:'2026-12-04T10:00:00Z',title:'Observations reveal binary stellar systems',id:'a',url:'https://a.example.org/a'};
+ const other={...base,id:'b',url:'https://b.example.org/b',title:'Binary stellar systems observed again'};
+ const duplicate={...other,id:'c',url:'https://www.a.example.org/c'};
+ assert.equal(emergingNewsPhrases([base,duplicate],'en',now).length,0);
+ const group=emergingNewsPhrases([base,other,duplicate],'en',now);
+ assert.equal(group.length,1);assert.equal(group[0].key,'binary stellar systems');assert.equal(group[0].stories.length,2);
+ assert.equal(emergingNewsPhrases([base,{...other,publishedAt:'2025-12-04T00:00:00Z',portalPublishedAt:'2026-12-04T11:00:00Z'}],'en',now).length,0);
+ assert.equal(emergingNewsPhrases([base,other],'en',now,new Set(['a'])).length,0);
+});

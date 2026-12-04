@@ -43,23 +43,15 @@ export function sameNewsEvent(a:QualityArticle,b:QualityArticle):boolean{
 }
 /** Retain the highest-ranked (or newest in Latest) source; never change the DB. */
 export function collapseNewsEvents<T extends QualityArticle>(items:readonly T[],prefer?:(candidate:T,previous:T)=>boolean):T[]{
- const seen=new Map<string,{row:T;index:number}[]>();
- // Keep the original cluster anchor for matching even when choosing another
- // representative; otherwise a chain of loosely related headlines can merge.
+ const seen=new Map<string,{anchor:T;chosen:T;index:number}[]>();
  for(let index=0;index<items.length;index++){
   const row=items[index],peers=seen.get(row.topic)||[];
-  if(peers.some(previous=>sameNewsEvent(previous.row,row)))continue;
-  peers.push({row,index});seen.set(row.topic,peers);
+  // Never move the match anchor: a chain of near matches cannot fuse events.
+  const match=peers.find(previous=>sameNewsEvent(previous.anchor,row));
+  if(match){if(prefer?.(row,match.chosen)){match.chosen=row;match.index=index;}continue;}
+  peers.push({anchor:row,chosen:row,index});seen.set(row.topic,peers);
  }
- if(!prefer)return [...seen.values()].flat().sort((a,b)=>a.index-b.index).map(x=>x.row);
- const groups=[...seen.values()].flat().map(x=>({...x,chosen:x.row,chosenIndex:x.index}));
- const byTopic=new Map<string,typeof groups>();
- for(const group of groups){const peers=byTopic.get(group.row.topic)||[];peers.push(group);byTopic.set(group.row.topic,peers);}
- for(let index=0;index<items.length;index++){
-  const row=items[index],group=byTopic.get(row.topic)?.find(g=>sameNewsEvent(g.row,row));
-  if(group&&prefer(row,group.chosen)){group.chosen=row;group.chosenIndex=index;}
- }
- return groups.sort((a,b)=>a.chosenIndex-b.chosenIndex).map(g=>g.chosen);
+ return [...seen.values()].flat().sort((a,b)=>a.index-b.index).map(x=>x.chosen);
 }
 export function newsQualitySnapshot(items:readonly QualityArticle[],now=Date.now()){
  const retained=collapseNewsEvents(items);

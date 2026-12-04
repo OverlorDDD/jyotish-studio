@@ -17,7 +17,7 @@ import {NEWS_TOPICS,TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fe
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,topicPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
-import {activeNewsTopics} from '../../../lib/news-topic-context';
+import {activeNewsTopics,emergingNewsPhrases} from '../../../lib/news-topic-context';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
 const SIGN_UK=['Овні','Тельці','Близнюках','Раку','Леві','Діві','Терезах','Скорпіоні','Стрільці','Козерозі','Водолії','Рибах'];
@@ -163,6 +163,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const copy=topic?TOPIC_COPY[topic]:null;
  const scan=latest.lastScan?.createdAt||top.lastScan?.createdAt;
  const activeTopics=activeNewsTopics(latest.items,locale,now);
+ const emerging=emergingNewsPhrases(latest.items,locale,now,new Set(activeTopics.flatMap(g=>g.stories.map(i=>i.id))));
  return <PortalShell locale={locale} active="news" languagePath={topic?'news/'+topic:'news'}>
   <div className={styles.wrap}>
    <header className={styles.masthead}>
@@ -209,11 +210,14 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
       <ul className={styles.mini}>{NEWS_TOPICS.map(t=><li key={t}><Link href={topicPath(t,locale)}>{locale==='uk'?TOPIC_COPY[t].uk:TOPIC_COPY[t].en}</Link>
        <span>{locale==='uk'?TOPIC_COPY[t].leadUk:TOPIC_COPY[t].leadEn}</span></li>)}</ul>
      </section>}
-     {activeTopics.length>0&&<section className={styles.panel} aria-labelledby="news-active-topics">
+     {(activeTopics.length>0||emerging.length>0)&&<section className={styles.panel} aria-labelledby="news-active-topics">
       <h2 id="news-active-topics">{locale==='uk'?'Теми останніх матеріалів':'Topics in recent stories'}</h2>
       <ul className={styles.mini}>{activeTopics.map(({term,stories})=><li key={term.key}>
        <Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span>
        {stories.map(i=><span key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link></span>)}
+      </li>)}{emerging.map(g=><li key={'emerging-'+g.key}>
+       <b>{g.label}</b>
+       {g.stories.map(i=><span key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link></span>)}
       </li>)}</ul>
      </section>}
      <AboutPanel locale={locale}/>

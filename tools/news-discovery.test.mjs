@@ -348,3 +348,17 @@ test('SCD21 sitemap network adapter uses same robots, redirects and conditional 
 test('SCD21 GSC ranking is neutral when missing and is a bounded tie-breaker',()=>{
  assert.equal(searchDemandBonus(undefined),0);assert.equal(searchDemandBonus(NaN),0);assert.equal(searchDemandBonus(-1),0);assert.equal(searchDemandBonus(1e9),3);
 });
+
+import {classifyMetadataOnly} from '../apps/api/src/news-source-qualification.ts';
+test('SCD21 metadata-only publisher requires attributable article host and title evidence after removing protected fields',()=>{
+ const base={title:'Yoga asana practice for beginners',url:'https://example.org/a',source:'Fixture',language:'en',publishedAt:new Date(Date.now()-3600000),publishedAccuracy:'published',hint:'yoga',smartDiscovery:true,curatedSource:true,description:'A detailed description of yoga postures and daily movement.',imageUrl:'https://example.org/image.jpg'};
+ const accepted=classifyMetadataOnly(base,'https://www.example.org/feed/');
+ assert.ok(accepted.article);assert.equal(accepted.article.topic,'yoga');assert.equal(accepted.article.summary,'');assert.equal(accepted.article.imageUrl,null);
+ assert.equal(classifyMetadataOnly({...base,url:'https://other.example.org/a'},'https://example.org/feed').reason,'metadata_cross_publisher');
+ assert.equal(classifyMetadataOnly({...base,title:'How to build a better routine',description:'Yoga asana practice for beginners and yoga postures every day'},'https://example.org/feed').article,null);
+});
+
+test('SCD21 explicit operator list cannot accidentally activate a publisher on rights hold',()=>{
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com'};
+ assert.equal(scdSources(env).rss.some(s=>s.key==='scd21-askastrology-com'),false);
+});

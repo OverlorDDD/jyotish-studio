@@ -10,6 +10,7 @@ import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,evergreenDailyLimit} fro
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {parseNewsSitemap} from './news-sitemap-discovery.ts';
+import {classifyMetadataOnly} from './news-source-qualification.ts';
 import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
@@ -21,7 +22,7 @@ import {enrichOpenNewsPhotos} from './news-open-media.ts';
  */
 export {newsIngestionEnabled} from './news-operational.ts';
 const PERIOD_MS=15*60*1000,LEASE_MS=12*60*1000;
-type Job={metadataOnly?:boolean;key:string;run:()=>Promise<Candidate[]>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
+type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<Candidate[]>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 const bareHost=(h:string)=>h.toLowerCase().replace(/^www\./,'');
 /** Feeds move (/feed/ → /rss.xml, www ↔ apex). Follow at most 3 HTTPS
@@ -143,7 +144,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
-   return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
+   return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
     run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
     :{key:p.key,hint:p.topic,allowSnippet:false,isGdelt:true,run:async()=>{
      const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');u.searchParams.set('query','('+p.query+')');u.searchParams.set('mode','artlist');u.searchParams.set('format','json');u.searchParams.set('maxrecords','40');u.searchParams.set('timespan',backfill?'2weeks':'3d');u.searchParams.set('sort','datedesc');
@@ -233,7 +234,8 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
       if(!items.length)status='empty';
       for(const item of items){
-       const {article:c,reason}=classifyWithReason({...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt});
+       const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
+       const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;continue;}
        const domain=publisherDomain(c.url);
        if(!domain){rejected++;reasonCounts.invalid_publisher=(reasonCounts.invalid_publisher||0)+1;continue;}

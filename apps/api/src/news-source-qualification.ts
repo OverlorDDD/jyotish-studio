@@ -1,5 +1,5 @@
 /** SCD 2.1 candidate qualification. Deterministic, no article-body fetch or write. */
-import {canonicalUrl,classifyWithReason,editorialDecision,parseXml,smartNewsTopic,smartEvergreen,TOPICS,type Topic} from './news-domain.ts';
+import {canonicalUrl,classifyWithReason,editorialDecision,parseXml,smartNewsTopic,smartEvergreen,TOPICS,type Topic,type Candidate} from './news-domain.ts';
 export type FeedCandidate={key:string;topic:Topic;url:string;publisher:string;provenance:string};
 const DAY=86400000;
 export function assessSourceFeed(source:FeedCandidate,xml:string,now=Date.now()){
@@ -43,4 +43,18 @@ export function validateCandidateRegistry(input:unknown):FeedCandidate[]{
   if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname)||h!==x.publisher||keys.has(x.key)||hosts.has(h))throw Error('invalid or duplicate candidate host/key');
   keys.add(x.key);hosts.add(h);return {key:x.key,topic:x.topic,url:u.href,publisher:h,provenance:x.provenance};
  });
+}
+
+/** Admission contract for a new metadata-only publisher. Use the incoming
+ * description only to reject unsafe/promotional/mismatched content, never as
+ * proof that the resulting title-only public card is on-topic. Same-host
+ * articles only; redirects of the feed itself are validated separately. */
+export function classifyMetadataOnly(candidate:Candidate,feedUrl:string){
+ const rejected=classifyWithReason(candidate);
+ if(!rejected.article)return rejected;
+ const normalized=(value:string)=>new URL(value).hostname.toLowerCase().replace(/^www\./,'');
+ if(normalized(rejected.article.url)!==normalized(feedUrl))return {article:null,reason:'metadata_cross_publisher'};
+ const safe=classifyWithReason({...candidate,description:undefined,imageUrl:undefined,imageCredit:undefined,imageLicense:undefined,allowSnippet:false});
+ if(!safe.article||safe.article.topic!==rejected.article.topic)return {article:null,reason:'metadata_title_insufficient'};
+ return safe;
 }
