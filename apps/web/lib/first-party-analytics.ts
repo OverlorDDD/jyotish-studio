@@ -16,6 +16,14 @@ export function returnMetric(previous:string|null,today:string){
  return delta===0?null:delta===1?'browser_day_next':delta>1?'browser_day_return':'browser_day_first';
 }
 
+/** Only the coarse previous successful UTC-day lag leaves the browser. */
+export function browserDayLag(previous:string|null,today:string){
+ if(!previous||!/^\d{4}-\d{2}-\d{2}$/.test(previous))return 'browser_day_lag_00';
+ const delta=(Date.parse(today+'T00:00:00Z')-Date.parse(previous+'T00:00:00Z'))/86400000;
+ if(!Number.isFinite(delta)||delta<0)return null;
+ return delta===0?null:'browser_day_lag_'+String(Math.min(31,delta)).padStart(2,'0');
+}
+
 /** Count a visible route opening, not a unique human or a linked session.
  * No referrer, identifier or URL is sent to the collector. */
 export function browserFlowMetric(previousPath:string|null,pathname:string,initialDocument:boolean,navigationType:string,referrer:string,origin:string){

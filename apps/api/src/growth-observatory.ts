@@ -1,17 +1,17 @@
-import type {VisitorMetric} from './visitor-aggregate.ts';
+import {LAG_METRICS,HOUR_BUCKETS,type LagMetric} from './visitor-aggregate.ts';
 const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool'] as const;
 export type BrowserMetric=typeof metrics[number];
 const sections=['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra'];
 const tools=['jyotish','tarot','panchanga','aura','yoga'];
-export function validBrowserEvent(input:unknown):{section:string;metric:BrowserMetric}|null{
+export function validBrowserEvent(input:unknown):{section:string;metric:BrowserMetric|LagMetric}|null{
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const e=input as Record<string,unknown>;
- if(Object.keys(e).length!==2||typeof e.section!=='string'||!sections.includes(e.section)||typeof e.metric!=='string'||!(metrics as readonly string[]).includes(e.metric))return null;
+ if(Object.keys(e).length!==2||typeof e.section!=='string'||!sections.includes(e.section)||typeof e.metric!=='string'||!((metrics as readonly string[]).includes(e.metric)||LAG_METRICS.includes(e.metric)))return null;
  if(e.metric.startsWith('browser_news_')&&e.section!=='news')return null;
  if(e.metric.startsWith('tool_')&&!tools.includes(e.section))return null;
  if(e.metric==='tool_export_intent'&&e.section!=='aura')return null;
  if(e.metric.startsWith('browser_day_')&&e.section!=='home')return null;
- return {section:e.section,metric:e.metric as BrowserMetric};
+ return {section:e.section,metric:e.metric as BrowserMetric|LagMetric};
 }
 type Row={day:Date;section:string;metric:string;count:number};
 const iso=(d:Date)=>d.toISOString().slice(0,10);
@@ -77,4 +77,40 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  if(totals.browserDays<20)insights.push({code:'return_sample_small',observed:totals.browserDays,denominator:20});
  return {version:2,firstObserved:first,liveDate:todayKey,liveObserved:observed.has(todayKey),observedDays:currentKeys.filter(d=>observed.has(d)).length,liveBySection,liveTools,start:iso(start),end:iso(shift(today,-1)),complete,comparable,totals,previous,live,viewChange:change(totals.views,previous.views),returnRate,
   daily:currentKeys.map(date=>({date,values:first&&date>=first&&observed.has(date)?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,insights};
+}
+
+/** Distinct opt-in browser observations, using only the previous successful UTC day lag.
+ * 00 = no known previous day; 31 = >=31 days. Within <=30 days a browser
+ * contributes only on its first observed day in the window. No server-side ID. */
+export function browserAudience(rows:Row[],today:Date,days:7|30){
+ const todayKey=iso(today),start=iso(shift(today,-days));
+ const legacy=new Map<string,number>(),lagRows=new Map<string,{lag:number;count:number}[]>();
+ for(const r of rows){
+  if(r.section!=='home'||!Number.isSafeInteger(r.count)||r.count<=0)continue;
+  const date=iso(r.day);
+  if(['browser_day_first','browser_day_next','browser_day_return'].includes(r.metric))legacy.set(date,(legacy.get(date)||0)+r.count);
+  if(LAG_METRICS.includes(r.metric)){const items=lagRows.get(date)||[];items.push({lag:Number(r.metric.slice(-2)),count:r.count});lagRows.set(date,items);}
+ }
+ const daily=Array.from({length:days},(_,i)=>{
+  const date=iso(shift(today,i-days)),items=lagRows.get(date)||[],count=items.reduce((n,x)=>n+x.count,0);
+  return {date,unique:count>0&&count===legacy.get(date)?count:null};
+ });
+ // A partial initial day and missing days cannot establish a completed-period distinct count.
+ const prior=Array.from(lagRows.keys()).some(d=>d<start);
+ const complete=prior&&daily.every(d=>d.unique!==null);
+ const unique=complete?daily.reduce((sum,d,i)=>sum+(lagRows.get(d.date)||[]).filter(x=>x.lag===0||x.lag>i).reduce((n,x)=>n+x.count,0),0):null;
+ const todayCount=(lagRows.get(todayKey)||[]).reduce((n,x)=>n+x.count,0);
+ return {unique,today:todayCount>0&&todayCount===legacy.get(todayKey)?todayCount:null,daily,observedDays:daily.filter(d=>d.unique!==null).length,complete};
+}
+export function hourlyAudience(rows:Row[],now:Date){
+ const date=iso(now);
+ const hours=Array.from({length:24},(_,hour)=>({hour,views:null as number|null,entries:null as number|null,navigations:null as number|null}));
+ const keys={browser_view:'views',browser_entry:'entries',browser_navigation:'navigations'} as const;
+ for(const r of rows){
+  if(iso(r.day)!==date||r.section!=='home'||!HOUR_BUCKETS.includes(r.metric)||!Number.isSafeInteger(r.count)||r.count<0)continue;
+  const hour=Number(r.metric.slice(5,7)),metric=r.metric.slice(8) as keyof typeof keys;
+  if(hour>now.getUTCHours())continue;
+  hours[hour]![keys[metric]]=r.count;
+ }
+ return {date,hours};
 }

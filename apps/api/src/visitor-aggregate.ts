@@ -26,15 +26,27 @@ export function toolMetric(method:string,url:string):VisitorMetric|null{
   return 'panchanga_calculation_completed';
  return null;
 }
-export async function countVisitorAggregate(prisma:PrismaService,metric:VisitorMetric,section:string){
- if(!VISITOR_METRICS.includes(metric)||!validSection(section))throw Error('Invalid visitor category');
- const day=new Date();
- day.setUTCHours(0,0,0,0);
- await prisma.visitorAggregate.upsert({
-  where:{day_section_metric:{day,section,metric}},
-  create:{day,section,metric,count:1},
-  update:{count:{increment:1}}
- });
+export const LAG_METRICS=Array.from({length:32},(_,i)=>'browser_day_lag_'+String(i).padStart(2,'0'));
+export type LagMetric=`browser_day_lag_${string}`;
+export const HOUR_METRICS=['browser_view','browser_entry','browser_navigation'] as const;
+export const HOUR_BUCKETS=Array.from({length:24},(_,h)=>HOUR_METRICS.map(m=>'hour_'+String(h).padStart(2,'0')+'_'+m)).flat();
+export async function countVisitorAggregate(prisma:PrismaService,metric:VisitorMetric|LagMetric,section:string,now=new Date()){
+ if(LAG_METRICS.includes(metric)){
+  if(section!=='home')throw Error('Invalid browser-day section');
+  const lag=Number(metric.slice(-2));
+  const legacy=lag===0?'browser_day_first':lag===1?'browser_day_next':'browser_day_return';
+  const day=new Date(now);day.setUTCHours(0,0,0,0);
+  const write=(m:string)=>prisma.visitorAggregate.upsert({where:{day_section_metric:{day,section,metric:m}},create:{day,section,metric:m,count:1},update:{count:{increment:1}}});
+  await prisma.$transaction([write(legacy),write(metric)]);
+  return;
+ }
+ if(!(VISITOR_METRICS as readonly string[]).includes(metric)||!validSection(section))throw Error('Invalid visitor category');
+ const day=new Date(now);day.setUTCHours(0,0,0,0);
+ const write=(s:string,m:string)=>prisma.visitorAggregate.upsert({where:{day_section_metric:{day,section:s,metric:m}},create:{day,section:s,metric:m,count:1},update:{count:{increment:1}}});
+ if((HOUR_METRICS as readonly string[]).includes(metric)){
+  // Same transaction and UTC instant as daily aggregate; no client time or identity.
+  await prisma.$transaction([write(section,metric),write('home','hour_'+String(now.getUTCHours()).padStart(2,'0')+'_'+metric)]);
+ }else await write(section,metric);
 }
 
 /** GalaxiNews «Найчитаніше за тиждень»: per-day read counter for one story,

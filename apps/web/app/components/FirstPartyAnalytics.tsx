@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {usePathname} from 'next/navigation';
-import {allowed,ownChoice,privacySignal,publicSection,returnMetric,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,type OwnMode} from '../../lib/first-party-analytics';
+import {allowed,ownChoice,privacySignal,publicSection,browserDayLag,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,type OwnMode} from '../../lib/first-party-analytics';
 const eventMap:Record<string,string>={public_tool_started:'tool_start',public_tool_completed:'tool_success',public_tool_failed:'tool_failure',public_tool_auth_required:'tool_auth_required'};
 async function send(section:string,metric:string,mode:OwnMode){
  const choice=ownChoice();if(!allowed(mode,choice,privacySignal()))return false;
@@ -23,9 +23,9 @@ export default function FirstPartyAnalytics({mode}:{mode:OwnMode}){
    if(dayPending.current||ownChoice()!=='accepted'||privacySignal())return;
    dayPending.current=true;
    const count=async()=>{if(!live||ownChoice()!=='accepted'||privacySignal())return;const today=new Date().toISOString().slice(0,10);
-    try{const metric=returnMetric(localStorage.getItem(OWN_DAY),today);if(metric&&await send('home',metric,mode)&&ownChoice()==='accepted')localStorage.setItem(OWN_DAY,today);}catch{}
+    try{const metric=browserDayLag(localStorage.getItem(OWN_DAY),today);if(metric&&await send('home',metric,mode)&&ownChoice()==='accepted')localStorage.setItem(OWN_DAY,today);}catch{}
    };
-   try{if(navigator.locks)await navigator.locks.request('galaxiora-analytics-day',count);else await count();}catch{}finally{dayPending.current=false;}
+   try{if(navigator.locks)await navigator.locks.request('galaxiora-analytics-day',count);}catch{}finally{dayPending.current=false;}
   };
   const view=()=>{if(!live||document.visibilityState!=='visible'||!document.getElementById('main-content')||!allowed(mode,ownChoice(),privacySignal()))return;
    if(last.current!==pathname){const previous=last.current;const first=!initialCounted.current&&initialPath.current===pathname;initialCounted.current=true;last.current=pathname;interaction.current=null;const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;const flow=browserFlowMetric(previous,pathname,first,nav?.type||'',document.referrer,location.origin);void send(section,'browser_view',mode);void send(section,flow,mode);const news=flow==='browser_navigation'?newsNavigationMetric(previous,document.referrer,location.origin,first,nav?.type||'',section,navigator.userAgent):null;if(news)void send('news',news,mode);}

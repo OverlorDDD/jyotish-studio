@@ -44,17 +44,20 @@ export default function AdminGrowthPerformance({locale,days,own,onDaysChange,acc
  const periodLabel=today?t('Сьогодні · неповна доба','Today · partial day'):t('Завершені дні','Completed days');
  const ownDate=today?own?.liveDate:own?own.start+' — '+own.end:undefined;
  const googleDate=(r:Report|undefined)=>today?r?.live?.date:r?.start&&r.end?r.start+' — '+r.end:undefined;
+ const ownUnique=today?own?.audience?.today:own?.audience?.unique;
+ const useOwnUnique=ownUnique!=null;
  const cards=[
  {key:'entries',label:t('Входи на сайт','Site entrances'),value:flowAvailable?counts?.entries:null,note:t('Не унікальні люди','Not unique people')},
- {key:'users',label:t('Унікальні · GA4','Unique · GA4'),value:today?ga4?.live?.users:ga4?.totals?.users,note:t('Лише зі згодою','Opt-in only')},
+ {key:'users',label:useOwnUnique?t('Унікальні браузери','Unique browsers'):t('Унікальні · GA4','Unique · GA4'),value:useOwnUnique?ownUnique:today?ga4?.live?.users:ga4?.totals?.users,note:useOwnUnique?t('Власні · оцінка зі згодою','First-party · opt-in estimate'):t('Лише зі згодою','Opt-in only')},
  {key:'views',label:t('Перегляди','Page views'),value:viewAvailable?counts?.views:null,note:t('Власні дані','First-party')},
  {key:'navigations',label:t('Внутрішні переходи','Internal navigations'),value:flowAvailable?counts?.navigations:null,note:t('Власні дані','First-party')},
  {key:'impressions',label:t('Покази Google','Google impressions'),value:today?gsc?.live?.impressions:gsc?.totals?.impressions,note:today?t('Попередні','Preliminary'):t('Завершені','Final')},
  {key:'clicks',label:t('Кліки Google','Google clicks'),value:today?gsc?.live?.clicks:gsc?.totals?.clicks,note:today?t('Попередні','Preliminary'):t('Завершені','Final')}
  ];
- const isGoogle=['impressions','clicks','users'].includes(metric),isSearch=['impressions','clicks'].includes(metric);
+ const isGoogle=['impressions','clicks'].includes(metric)||(metric==='users'&&!useOwnUnique),isSearch=['impressions','clicks'].includes(metric);
  const google=isSearch?gsc:ga4;
- const series=today?[{date:(isGoogle?google?.live?.date:own?.liveDate)||'—',value:cards.find(c=>c.key===metric)?.value??null}]:isGoogle?
+ const hourly=today&&['entries','views','navigations'].includes(metric);
+ const series=hourly?(own?.hourly?.date===own?.liveDate?own?.hourly?.hours||[]:[]).map(h=>({date:String(h.hour).padStart(2,'0')+':00',value:h[metric as 'entries'|'views'|'navigations']})):metric==='users'&&useOwnUnique&&!today?(own?.audience?.daily||[]).map(d=>({date:d.date,value:d.unique})):today?[{date:(isGoogle?google?.live?.date:own?.liveDate)||'—',value:cards.find(c=>c.key===metric)?.value??null}]:isGoogle?
  (google?.start?Array.from({length:days},(_,i)=>{const date=new Date(Date.parse(google.start!+'T00:00:00Z')+i*86400000).toISOString().slice(0,10);const v=google.daily?.find(r=>r.date===date)?.[metric];return {date,value:typeof v==='number'?v:null};}):[]):
  (own?.daily||[]).map(d=>({date:d.date,value:d.values&&((metric==='entries'||metric==='navigations')?!d.values.flowViews?null:true:true)?(d.values as unknown as Record<string,number>)[metric]??null:null}));
  const max=Math.max(1,...series.map(d=>d.value??0));
@@ -66,8 +69,9 @@ export default function AdminGrowthPerformance({locale,days,own,onDaysChange,acc
  <div className={styles.panelHeading}><h3>{t('Аудиторія та пошук','Audience and search')}</h3><div className={styles.period} role="group" aria-label={t('Період основних показників','Key metrics period')}><button type="button" aria-pressed={today} className={today?styles.active:''} onClick={()=>setToday(true)}>{t('Сьогодні','Today')}</button>{([7,30] as const).map(n=><button key={n} type="button" aria-pressed={!today&&days===n} className={!today&&days===n?styles.active:''} onClick={()=>{setToday(false);onDaysChange(n);}}>{n} {t('днів','days')}</button>)}</div></div>
  <div className={styles.compactStats}>{cards.map(c=><button type="button" className={styles.metricTab} aria-pressed={metric===c.key} key={c.key} onClick={()=>setMetric(c.key)}><span>{c.label}</span><strong>{fmt(c.value,'count')}</strong><small>{c.note}</small></button>)}</div>
  <div className={styles.panelHeading}><h3>{selected?.label} · {t('динаміка','trend')}</h3><span>{isGoogle?googleDate(google):ownDate} {today?'':t('· завершені дні','· completed days')}</span></div>
- <div className={styles.chartScroll}><div className={styles.chart} role="img" aria-label={selected?.label}>{series.map((d,i)=><div className={styles.barCell} key={d.date} title={d.date+': '+fmt(d.value,'count')}><span className={styles.barValue}>{fmt(d.value,'count')}</span><div className={styles.barTrack}>{d.value!==null&&<div className={styles.bar} style={{height:d.value?Math.max(3,d.value/max*100)+'%':'2px'}}/>}</div><span className={styles.dayLabel}>{series.length<=7||i%5===0||i===series.length-1?d.date.slice(5):'·'}</span></div>)}</div></div>
- {today&&<p className={styles.caption}>{t('Поточна доба: підсумок на цей момент. Погодинної історії ще немає.','Current day: total so far. Hourly history is not yet available.')}</p>}
+ <div className={styles.chartScroll}><div className={styles.chart} role="img" aria-label={selected?.label}>{series.map((d,i)=><div className={styles.barCell} key={d.date} title={d.date+': '+fmt(d.value,'count')}><span className={styles.barValue}>{fmt(d.value,'count')}</span><div className={styles.barTrack}>{d.value!==null&&<div className={styles.bar} style={{height:d.value?Math.max(3,d.value/max*100)+'%':'2px'}}/>}</div><span className={styles.dayLabel}>{hourly?(i%3===0?d.date:'·'):series.length<=7||i%5===0||i===series.length-1?d.date.slice(5):'·'}</span></div>)}</div></div>
+ {today&&<p className={styles.caption}>{hourly?t('Погодинно, UTC. Риска — подія не зафіксована; майбутні години порожні. Старі денні дані не розподіляються по годинах.','Hourly UTC. Dashes mean no recorded event; future hours are blank. Historical daily totals are not allocated to hours.'):t('Поточна доба: підсумок на цей момент.','Current day: total so far.')}</p>}
+ {metric==='users'&&<p className={styles.caption}>{useOwnUnique?t('Оцінка браузерів зі згодою, не людей. Графік за завершені дні показує добові числа; їх сума не дорівнює унікальним за період.','Opt-in browser estimate, not people. Completed-day chart shows daily counts; they do not sum to period uniques.'):t('Власна історія унікальних ще неповна; показано окремий звіт GA4.','First-party unique history is incomplete; showing the separate GA4 report.')}</p>}
  {!today&&metric==='views'&&own?.viewChange!=null&&<p>{t('До попереднього періоду: ','Versus previous period: ')}{fmt(own.viewChange*100,'position')}%</p>}
  {counts?.views&&((counts.flowViews??0)<counts.views)&&<p className={styles.caption}>{t('Входи й переходи мають неповне історичне охоплення.','Entrance and navigation history has incomplete coverage.')}</p>}
  <p className={styles.caption}>{t('Риска — даних немає. Власні дані UTC; Google має окремі дати. Кількість усіх унікальних людей невідома.','Dash means unavailable. First-party dates UTC; Google dates differ. Total unique humans are unknown.')}</p>

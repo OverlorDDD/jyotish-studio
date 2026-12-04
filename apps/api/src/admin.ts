@@ -5,10 +5,10 @@ import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {effectiveSubscription} from './account-policy.ts';
-import {growthSummary} from './growth-observatory.ts';
+import {growthSummary,browserAudience,hourlyAudience} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
-import {VISITOR_METRICS} from './visitor-aggregate.ts';
+import {VISITOR_METRICS,LAG_METRICS,HOUR_BUCKETS} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
 
 export class ChangeUserRoleDto {
@@ -124,15 +124,15 @@ export class AdminController {
   await this.requireAdmin(req);
   const days=rawDays===undefined?7:Number(rawDays);
   if(days!==7&&days!==30)throw new BadRequestException('days must be 7 or 30');
-  const today=new Date();today.setUTCHours(0,0,0,0);
+  const now=new Date(),today=new Date(now);today.setUTCHours(0,0,0,0);
   const since=new Date(today);since.setUTCDate(today.getUTCDate()-(days-1));
   const rows=await this.prisma.visitorAggregate.findMany({
    where:{day:{gte:since,lte:today}},select:{day:true,section:true,metric:true,count:true}
   });
   const firstBrowser=await this.prisma.visitorAggregate.findFirst({where:{metric:'browser_view'},orderBy:{day:'asc'},select:{day:true}});
   const comparisonStart=new Date(today);comparisonStart.setUTCDate(today.getUTCDate()-days*2);
-  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool']}},select:{day:true,section:true,metric:true,count:true}});
-  const observatory=growthSummary(browserRows,days,today,firstBrowser?.day??null);
+  const browserRows=await this.prisma.visitorAggregate.findMany({where:{day:{gte:comparisonStart,lte:today},metric:{in:['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool',...LAG_METRICS,...HOUR_BUCKETS]}},select:{day:true,section:true,metric:true,count:true}});
+  const observatory={...growthSummary(browserRows,days,today,firstBrowser?.day??null),audience:browserAudience(browserRows,today,days),hourly:hourlyAudience(browserRows,now)};
   const totals=Object.fromEntries(VISITOR_METRICS.map(m=>[m,0])) as Record<string,number>;
   const sources=Object.fromEntries(
    ['google','other_search','social','partner_tag','other_referral','internal','unknown'].map(k=>[k,0])
