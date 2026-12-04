@@ -138,3 +138,26 @@ test('Anonymous flow counters distinguish entrances, actual internal navigation 
  assert.equal(x.live.views,8);assert.equal(x.live.entries,2);assert.equal(x.live.navigations,3);assert.equal(x.live.flowViews,6);assert.equal(x.totals.flowViews,0);
  for(const metric of ['browser_entry','browser_navigation','browser_other_view'])assert.ok(validBrowserEvent({section:'aura',metric}));
 });
+
+import {newsNavigationMetric} from '../apps/web/lib/first-party-analytics.ts';
+test('News-to-tool events are observed public route transitions, not link clicks',()=>{const a='Mozilla/5.0 Chrome/156 Safari/537.36',origin='https://galaxiora.com';assert.equal(newsNavigationMetric('/en/news', '',origin,false,'navigate','aura',a),'browser_news_tool');assert.equal(newsNavigationMetric(null,origin+'/uk/news',origin,true,'navigate','jyotish',a),'browser_news_tool');assert.equal(newsNavigationMetric(null,'https://example.com/news',origin,true,'navigate','jyotish',a),null);assert.equal(newsNavigationMetric('/en/news','',origin,false,'navigate','news',a),null);assert.equal(newsNavigationMetric('/en/news','',origin,false,'navigate','about',a),'browser_news_navigation');assert.equal(validBrowserEvent({section:'aura',metric:'browser_news_tool'}),null);assert.ok(validBrowserEvent({section:'news',metric:'browser_news_tool'}));});
+
+import {browserDayLag} from '../apps/web/lib/first-party-analytics.ts';
+import {browserAudience,hourlyAudience} from '../apps/api/src/growth-observatory.ts';
+test('Opt-in lag aggregates deduplicate within a completed period without IDs',()=>{
+ const today=new Date('2026-12-09T12:00:00Z'),day=new Date('2026-12-09T00:00:00Z');
+ const rows=[],add=(date,lag,n=1)=>{const day=new Date(date+'T00:00:00Z');rows.push({day,section:'home',metric:'browser_day_lag_'+String(lag).padStart(2,'0'),count:n},{day,section:'home',metric:lag===0?'browser_day_first':lag===1?'browser_day_next':'browser_day_return',count:n});};
+ add('2026-12-01',0);add('2026-12-02',1);add('2026-12-03',1);add('2026-12-04',1);add('2026-12-05',1);add('2026-12-06',1);add('2026-12-07',1);add('2026-12-08',1);add('2026-12-05',0);add('2026-12-08',3);add('2026-12-09',1);
+ const result=browserAudience(rows,day,7);assert.equal(result.unique,2);assert.equal(result.today,1);assert.equal(result.observedDays,7);
+ assert.equal(browserAudience(rows.slice(2),day,7).unique,null);
+ assert.equal(browserAudience(rows,day,30).unique,null);
+ assert.equal(browserDayLag('2026-12-01','2026-12-04'),'browser_day_lag_03');assert.equal(browserDayLag('2026-12-04','2026-12-04'),null);assert.equal(browserDayLag('2026-10-01','2026-12-04'),'browser_day_lag_31');
+ assert.ok(validBrowserEvent({section:'home',metric:'browser_day_lag_31'}));assert.equal(validBrowserEvent({section:'aura',metric:'browser_day_lag_01'}),null);assert.equal(validBrowserEvent({section:'home',metric:'browser_day_lag_32'}),null);
+ const hourly=hourlyAudience([{day,section:'home',metric:'hour_09_browser_view',count:8},{day,section:'home',metric:'hour_09_browser_entry',count:3},{day,section:'home',metric:'hour_13_browser_view',count:9}],today);assert.equal(hourly.hours[9].views,8);assert.equal(hourly.hours[9].entries,3);assert.equal(hourly.hours[9].navigations,null);assert.equal(hourly.hours[13].views,null);
+});
+test('Hourly and lag aggregate pairs share a single transaction and UTC day',async()=>{
+ const writes=[],transactions=[];const prisma={visitorAggregate:{upsert:x=>{writes.push(x);return x;}},$transaction:async x=>{transactions.push(x);}};
+ const now=new Date('2026-12-04T23:59:59Z');
+ await countVisitorAggregate(prisma,'browser_view','aura',now);await countVisitorAggregate(prisma,'browser_day_lag_04','home',now);
+ assert.equal(transactions.length,2);assert.deepEqual(writes.map(x=>x.create.metric),['browser_view','hour_23_browser_view','browser_day_return','browser_day_lag_04']);assert.ok(writes.every(x=>x.create.day.toISOString()==='2026-12-04T00:00:00.000Z'));
+});

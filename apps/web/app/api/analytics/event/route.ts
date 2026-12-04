@@ -2,7 +2,8 @@ import {NextRequest,NextResponse} from 'next/server';
 import {publicSection} from '../../../../lib/first-party-analytics';
 export const runtime='nodejs';
 const sections=new Set(['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra']);
-const metrics=new Set(['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view']);
+const metrics=new Set(['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool']);
+for(let i=0;i<=31;i++)metrics.add('browser_day_lag_'+String(i).padStart(2,'0'));
 let minute=0,requests=0;
 const response=(status:number)=>new NextResponse(null,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:NextRequest){

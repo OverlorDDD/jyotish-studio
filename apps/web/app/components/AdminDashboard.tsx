@@ -4,11 +4,10 @@ import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
 import RoleManagement from './RoleManagement';
 import EditorialWorkspace from './EditorialWorkspace';
-import NewsDiagnostics from './NewsDiagnostics';
 import AdminExpertRequests from './AdminExpertRequests';
 import AdminAnalyticsPanel,{type Traffic,type VisitorTraffic} from './AdminAnalyticsPanel';
 
-type Dashboard={generatedAt?:string;newUsers7d?:number;newCharts7d?:number;newOrders7d?:number;editorialPipeline?:{status:string;count:number}[];windowDays:number;users:number;charts:number;subscribers:number;freeMembers:number;unpaidDrafts:number;tarotReadings:number;expertRequestsUnread:number;orders:{status:string;count:number}[];ai:{
+type Dashboard={accountActivity?:{date:string;today:number;days7:number;days30:number};generatedAt?:string;newUsers7d?:number;newCharts7d?:number;newOrders7d?:number;editorialPipeline?:{status:string;count:number}[];windowDays:number;users:number;charts:number;subscribers:number;freeMembers:number;unpaidDrafts:number;tarotReadings:number;expertRequestsUnread:number;orders:{status:string;count:number}[];ai:{
  requests:number;requestsWithTokenUsage:number;promptTokensReported:number;completionTokensReported:number;totalTokensReported:number;
  costUsdReported:number|null;byProvider:{provider:string;model:string;requests:number;requestsWithTokenUsage:number;promptTokensReported:number;completionTokensReported:number;totalTokensReported:number;costUsdReported:number|null}[]
 }};
@@ -75,7 +74,8 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
   {data&&<>
    <AdminAnalyticsPanel locale={locale} days={days} onDaysChange={setDays}
     visitors={visitors?.days===days?visitors:null} traffic={traffic}
-    visitorError={visitorError} trafficError={trafficError}/>
+    visitorError={visitorError} trafficError={trafficError} accounts={{total:data.users,activity:data.accountActivity}}/>
+   <details className="as-detail"><summary>{uk?'Керування сайтом · акаунти, AI, замовлення та редакція':'Site management · accounts, AI, orders and editorial'}</summary>
    <h2>{uk?'Акаунти й операції':'Accounts & operations'}</h2>
    <p className="as-muted">{uk?'Ці показники не є відвідуваннями: акаунти та збережені карти враховуються окремо від анонімної активності.':'These are not visits: accounts and saved charts are separate from anonymous site activity.'}</p>
    <div className="as-admin-grid">{fields.map(f=><div className="as-admin-metric" key={f.label}><span>{f.label}</span><strong>{f.value}</strong></div>)}</div>
@@ -99,9 +99,9 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
      <p>{uk?'Редакційні записи ще не створені.':'No editorial entries yet.'}</p>}
    </div>
    <AdminExpertRequests locale={locale}/>
-   <NewsDiagnostics locale={locale}/>
    <EditorialWorkspace locale={locale}/>
    <RoleManagement locale={locale}/>
+   </details>
   </>}
  </section>;
 }
