@@ -6,6 +6,7 @@ async function total(metric='public_html_request'){
  try{const rows=await prisma.visitorAggregate.findMany({where:{metric}});return rows.reduce((n,r)=>n+r.count,0);}
  finally{await prisma.$disconnect();}
 }
+async function totalHourlyViews(){const prisma=new PrismaClient();try{const rows=await prisma.visitorAggregate.findMany({where:{metric:{startsWith:'hour_',endsWith:'_browser_view'}}});return rows.reduce((n,r)=>n+r.count,0);}finally{await prisma.$disconnect();}}
 test('HTTP HTML requests aggregate without consent, bots and private paths excluded',async({request})=>{
  const headers={Accept:'text/html,application/xhtml+xml','User-Agent':Chrome,'Sec-Fetch-Dest':'document'};
  const before=await total();
@@ -89,7 +90,7 @@ test('First-party browser aggregates are independent of Google and honor explici
  await page.addInitScript(()=>{if(!localStorage.getItem('galaxiora-first-party-choice-v1'))localStorage.setItem('galaxiora-first-party-choice-v1','accepted');localStorage.setItem('galaxiora-analytics-choice-v1','rejected');});
  const events=[],google=[];page.on('request',r=>{if(/googletagmanager\.com|google-analytics\.com/.test(r.url()))google.push(r.url());});
  await page.route('**/api/analytics/event',async route=>{events.push(route.request().postDataJSON());await route.continue();});
- const beforeHour=await total('hour_'+String(new Date().getUTCHours()).padStart(2,'0')+'_browser_view');
+ const beforeHour=await totalHourlyViews();
  const beforeLag=await total('browser_day_lag_00');
  const before=await total('browser_view'),beforeEntry=await total('browser_entry'),beforeNavigation=await total('browser_navigation');
  await page.goto('/en/astrology/jyotish?birthDate=private');
@@ -99,8 +100,7 @@ test('First-party browser aggregates are independent of Google and honor explici
  await expect.poll(()=>events.filter(x=>x.metric==='browser_day_lag_00').length).toBe(1);
  await expect.poll(()=>total('browser_day_lag_00')).toBeGreaterThanOrEqual(beforeLag+1);
  // Sum the bounded hour buckets instead of relying on the test's wall-clock hour.
- const hourMetric=async()=>{const prisma=new PrismaClient();try{const rows=await prisma.visitorAggregate.findMany({where:{metric:{startsWith:'hour_',endsWith:'_browser_view'}}});return rows.reduce((n,r)=>n+r.count,0);}finally{await prisma.$disconnect();}};
- expect(await hourMetric()).toBeGreaterThanOrEqual(beforeHour+1);
+ await expect.poll(totalHourlyViews).toBeGreaterThanOrEqual(beforeHour+1);
  await expect.poll(()=>total('browser_entry')).toBeGreaterThanOrEqual(beforeEntry+1);
  expect(events).toContainEqual({section:'jyotish',metric:'browser_entry',consented:true});
  await page.getByRole('link',{name:'Panchanga',exact:true}).first().click();
@@ -121,4 +121,30 @@ test('Browser event endpoint rejects cross-origin, malformed and private data',a
   const r=await request.post('/api/analytics/event',{headers,data:body});expect(r.status()).toBe(expected);
  }
  const r=await request.post('/api/analytics/event',{headers:{...headers,Origin:'https://evil.example'},data:{section:'home',metric:'browser_view',consented:true}});expect(r.status()).toBe(403);
+});
+
+test('Compact admin analytics: EN/UK, today hourly chart, completed periods, no invented SCD values',async({page})=>{
+ // Deterministic read-only API fixture: this test verifies rendering, not admin authorization.
+ const date='2026-12-04',base={views:28,entries:7,navigations:11,flowViews:28,interactions:5,browserDays:2,nextDay:0,returning:0,starts:0,successes:0,failures:0,authRequired:0,exports:0,internalClicks:0};
+ const json=(route,value)=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(value)});
+ await page.route('**/api/v1/admin/overview',route=>json(route,{generatedAt:date+'T10:00:00Z',accountActivity:{date,today:2,days7:7,days30:30},users:40,charts:0,subscribers:0,freeMembers:40,unpaidDrafts:0,tarotReadings:0,expertRequestsUnread:0,orders:[],ai:{requests:0,requestsWithTokenUsage:0,byProvider:[],costUsdReported:null}}));
+ await page.route('**/api/v1/admin/traffic/visitor-analytics?days=*',route=>{const days=Number(new URL(route.request().url()).searchParams.get('days'));const daily=Array.from({length:days},(_,i)=>({date:new Date(Date.parse(date+'T00:00:00Z')+(i-days)*86400000).toISOString().slice(0,10),values:null}));return json(route,{status:'ok',days,source:'server_aggregate',period:'test',generatedAt:date+'T10:00:00Z',totals:{},bySection:{},caveat:'test fixture',observatory:{version:2,liveDate:date,liveObserved:true,observedDays:0,firstObserved:date,start:daily[0].date,end:daily.at(-1).date,complete:false,comparable:false,totals:{...base,views:0,flowViews:0,entries:0,navigations:0},previous:base,live:base,viewChange:null,returnRate:null,daily,bySection:{},liveBySection:{aura:12,jyotish:16},tools:{},liveTools:{},insights:[{code:'collect_baseline',observed:0,denominator:50}],audience:{unique:null,today:2,daily:daily.map(d=>({date:d.date,unique:null})),observedDays:0,complete:false},hourly:{date,hours:Array.from({length:24},(_,hour)=>({hour,views:hour===9?28:null,entries:hour===9?7:null,navigations:hour===9?11:null}))}}});});
+ await page.route('**/api/v1/admin/traffic/growth-performance?days=*',route=>json(route,{days:Number(new URL(route.request().url()).searchParams.get('days')),gsc:{status:'not_configured',generatedAt:date},ga4:{status:'not_configured',generatedAt:date}}));
+ await page.route('**/api/v1/admin/traffic/realtime',route=>json(route,{status:'not_configured',activeUsers30m:null,sessions7d:null,sessionStatus:'not_configured',generatedAt:date,provider:'ga4_data_api'}));
+ await page.route('**/api/v1/news/admin/health',route=>json(route,{generatedAt:date+'T10:00:00Z',enabled:true,articleCount:28,publishers:0,registeredSources:0,untranslated:0,unsummarized:0,unillustrated:0,discoveredSources:[],sources:[],history:[],byTopic:[],last:null,editorialAiConfigured:false}));
+ for(const [locale,today,views,unique,thirty] of [['en','Today','Page views','Unique browsers','30 days'],['uk','Сьогодні','Перегляди','Унікальні браузери','30 днів']]){
+  await page.setViewportSize({width:390,height:844});await page.goto('/'+locale+'/admin');
+  const panel=page.getByTestId('analytics-key-metrics');await expect(panel).toBeVisible();
+  await panel.getByRole('button',{name:today,exact:true}).click();
+  await expect(panel.getByRole('button',{name:new RegExp(unique)})).toContainText('2');
+  await panel.getByRole('button',{name:new RegExp(views)}).click();
+  await expect(panel.getByRole('img',{name:views,exact:true}).locator('[title="09:00: 28"]')).toBeVisible();
+  await expect(panel.getByRole('img',{name:views,exact:true}).locator('[title="13:00: —"]')).toHaveCount(1);
+  await panel.getByRole('button',{name:thirty,exact:true}).click();
+  await expect(panel.getByRole('button',{name:new RegExp(views)})).toContainText('—');
+  const news=page.getByTestId('news-admin-diagnostics');await expect(news).toBeVisible();await expect(news.getByTestId('news-growth-priorities')).toContainText('SCD 2.1');
+  await expect(news.locator('tbody').first().locator('tr')).toHaveCount(8);
+  const dimensions=await panel.evaluate(e=>({right:e.getBoundingClientRect().right,width:window.innerWidth}));
+  expect(dimensions.right).toBeLessThanOrEqual(dimensions.width+2);
+ }
 });
