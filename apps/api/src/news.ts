@@ -4,7 +4,7 @@ import {ArrayMaxSize,IsArray,IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
+import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,SCD_EVERGREEN_TAG,timeSensitiveTitle} from './news-domain.ts';
 import {skyEventFromTags} from './news-astronomy.ts';
 import {rubricData,rubricFromTags,validRubricKey,type RubricKind} from './news-rubrics.ts';
 import {NEWS_STORY_SECTION} from './visitor-aggregate.ts';
@@ -15,35 +15,18 @@ import {excerptSource,teaserLocaleReady} from './news-teaser-nmt.ts';
 import {newsScopeApproved,newsTranslationScope} from './news-translation.ts';
 import {publicTitleForLocale} from './news-localization.ts';
 import {rankPersonalNews} from './news-relevance.ts';
-import {collapseNewsEvents,newsQualitySnapshot} from './news-quality.ts';
+import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-const PUBLIC_SELECT={
- id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,discoveredAt:true,
- publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
- titleUk:true,titleEn:true,imageUrl:true,imageCredit:true,imageLicense:true,imageLicenseUrl:true,imagePageUrl:true
-} as const;
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatest,finalizePublicNews} from './news-public-policy.ts';
+import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
  * imageUrl: licensed image that may be shown large.
  * thumbUrl: what may be shown small — licensed image, else the publisher's
  *   own preview (credited, linked to the source, never enlarged).
  * Internal event tags are parsed into `event` and never leak as interests. */
-function portalDate(row:PublicRow):Date|undefined{
- return row.tags.includes(SCD_EVERGREEN_TAG)&&row.discoveredAt?row.discoveredAt:row.publishedAt;
-}
-function portalEligible(row:PublicRow&{title:string;topic:string;language:string;publishedAt:Date;summary?:string|null}){
- const kind=sourceKindFor(row);
- if(kind==='own')return true;
- if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;
- const candidate={url:row.url,title:row.title,description:row.summary||'',source:row.source,language:row.language,
-  publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const,
-  hint:TOPICS.find(t=>t===row.topic),curatedSource:true};
- if(timeSensitiveTitle(row.title)&&!scdEligibleDate(candidate))return false;
- // Allow editorially relevant brand articles, not the publisher's entire shop.
- return kind!=='brand'||Boolean(smartNewsTopic(candidate));
-}
 function previewKey(raw:string|null){
  const url=publisherThumbUrl(raw);if(!url)return null;
  const u=new URL(url);return u.hostname.toLowerCase()+u.pathname;
@@ -119,19 +102,14 @@ export class NewsController {
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
   const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const [original,evergreen]=await Promise.all([
-   this.prisma.newsArticle.findMany({where,take:600,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT}),
-   this.prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:600,orderBy:{discoveredAt:'desc'},select:PUBLIC_SELECT})
-  ]);
-  const articles=[...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
+  const {rows:articles}=await loadPublicNewsCandidates(this.prisma,where);
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
    const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a);
   });
-  const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
   const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
-   .sort((a,b)=>sort==='latest'?date(b)-date(a)||a.id.localeCompare(b.id):
-    b.relevance-a.relevance||date(b)-date(a)||a.id.localeCompare(b.id));
+   .sort((a,b)=>sort==='latest'?compareLatest(a,b):
+    b.relevance-a.relevance||compareLatest(a,b));
   let ranked=sort==='relevance'&&topic==='all'&&!tag?diversify(ordered,3):ordered;
   let personalEnabled=sort==='personal';
   if(sort==='personal'&&uid){
@@ -150,11 +128,7 @@ export class NewsController {
    }
   }
   // Reduce duplicated event cards only after ranking, before pagination; never delete source records.
-  ranked=collapseNewsEvents(ranked);
-  // Do not leak Hindi/mixed-script originals when the visitor selected a
-  // specific language. New records join their localized feed after NMT.
-  if(lang==='uk'||lang==='en')
-   ranked=ranked.filter(article=>Boolean(publicTitleForLocale(article,lang)));
+  ranked=finalizePublicNews(ranked,lang);
   const size=Number(limit),offset=(Number(page)-1)*size;
   const [lastScan,articleCount]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
@@ -365,6 +339,11 @@ export class NewsController {
   await this.admin(req,true);
   const result=await this.prisma.newsArticle.updateMany({where:{id},data:{status:body.status}});
   return {updated:result.count};
+ }
+ @Get('admin/coverage') @Header('Cache-Control','private,no-store')
+ async coverage(@Req()req:IncomingMessage){
+  await this.admin(req);
+  return publicCoverageSnapshot(this.prisma);
  }
  @Get('admin/health') @Header('Cache-Control','private,no-store')
  async health(@Req()req:IncomingMessage){

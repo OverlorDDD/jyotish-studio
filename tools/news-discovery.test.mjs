@@ -165,3 +165,46 @@ test('SCD2 weekly forecast uses original publication and explicit end date, neve
  assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6'},now),true);
  assert.equal(scdEligibleDate({...base,title:'Weekly horoscope for November 30-December 6',publishedAccuracy:'observed'},now),false);
 });
+
+import {measurePublicCoverage} from '../apps/api/src/news-public-coverage.ts';
+import {loadPublicNewsCandidates,compareLatest,finalizePublicNews} from '../apps/api/src/news-public-policy.ts';
+import {summarizeScanEvidence} from '../apps/api/src/news-scan-evidence.ts';
+test('SCD21 coverage measures actual localized latest cards, not database totals',()=>{
+ const now=new Date('2026-12-04T10:00:00Z'),date=new Date('2026-12-04T08:00:00Z');
+ const row=(id,title,extra={})=>({id,url:'https://example.org/'+id,source:'Independent Magazine',title,topic:'tarot',language:'en',tags:[],publishedAt:date,discoveredAt:date,publishedAccuracy:'published',titleUk:'Таро: '+id,...extra});
+ const a=row('a','Museum exhibition explores historic tarot symbolism and printed card artwork');
+ const b=row('b','Historic tarot symbolism and printed card artwork explored in museum exhibition',{publishedAt:new Date('2026-12-04T07:30:00Z')});
+ const c=row('c','How to choose a tarot spread for beginners',{titleUk:null});
+ const old=row('old','A guide to reading the Queen of Cups',{publishedAt:new Date('2025-11-01T12:00:00Z'),tags:['scd:evergreen-v2']});
+ const observed=row('observed','Exploring the meaning of the tarot Hermit',{publishedAccuracy:'observed'});
+ const own=row('own','Tarot practice of the day',{source:'Galaxiora Editorial'});
+ const s=measurePublicCoverage([a,b,c,old,observed,own],now);
+ assert.equal(s.freshVisibleUk24h,1);
+ assert.equal(s.freshVisibleEn24h,2);
+ assert.equal(s.freshVisibleBoth24h,1);
+ assert.equal(s.visibleBoth.evergreen24h,1);
+ assert.equal(s.visibleBoth.ownAdded24h,1);
+ assert.equal(s.visibleBoth.observed24h,1);
+ assert.equal(s.freshMissingUk,1);
+ assert.equal(s.duplicateCardsSuppressed,1);
+ assert.equal(s.freshDeficit,4);
+ assert.equal(s.firstVisibleLag,null);
+ assert.deepEqual(finalizePublicNews([b,a].sort(compareLatest),'uk').map(x=>x.id),['a']);
+});
+test('SCD21 candidate window is deterministic, union deduped and truncation explicit',async()=>{
+ const a=Array.from({length:601},(_,i)=>({id:String(i)}));
+ const calls=[];
+ const db={newsArticle:{findMany:async q=>{calls.push(q);return calls.length===1?a:[a[0],{id:'archive'}]}}};
+ const result=await loadPublicNewsCandidates(db,{status:'PUBLISHED',topic:'yoga'});
+ assert.equal(result.candidateWindowLimited,true);assert.equal(result.rows.length,601);
+ assert.deepEqual(calls[0].orderBy,[{publishedAt:'desc'},{id:'asc'}]);
+ assert.equal(result.rows.some(x=>x.id==='600'),false);
+});
+test('SCD21 scan evidence distinguishes repeat scans, rejection reasons and bounded windows',()=>{
+ const now=new Date('2026-12-04T12:00:00Z');
+ const row=(days,extra={})=>({sourceKey:'feed',createdAt:new Date(now.getTime()-days*86400000),status:'ok',candidates:4,accepted:1,duplicates:2,rejected:1,errors:0,rejectionReasons:{off_topic:1},...extra});
+ const result=summarizeScanEvidence([row(.5),row(3),row(12),row(31)],now,true);
+ assert.deepEqual(result.map(x=>x.sources[0].scans),[1,2,3]);
+ assert.equal(result[2].sources[0].reasons.off_topic,3);
+ assert.ok(result.every(x=>x.limited));
+});

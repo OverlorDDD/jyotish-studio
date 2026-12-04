@@ -1,6 +1,8 @@
 /** Read-only SCD operator report. Use the active API environment. */
 import {existsSync,readFileSync} from 'node:fs';
 import {PrismaClient} from '@prisma/client';
+import {publicCoverageSnapshot} from '../apps/api/src/news-public-coverage.ts';
+import {summarizeScanEvidence} from '../apps/api/src/news-scan-evidence.ts';
 import {discoverySnapshot,probeGrowthSources} from '../apps/api/src/news-smart-discovery.ts';
 import {selectedNewsSources,SCD2_CANDIDATE_FEEDS} from '../apps/api/src/news-sources.ts';
 import {parseXml,classifyWithReason} from '../apps/api/src/news-domain.ts';
@@ -35,6 +37,12 @@ const db=new PrismaClient();
 try{
  const snapshot=await discoverySnapshot(db);
  console.log('SCD_REPORT '+JSON.stringify(snapshot));
+ if(process.argv.includes('--evidence')){
+  const now=new Date(),max=50000;
+  const scans=await db.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-30*86400000),lte:now}},orderBy:[{createdAt:'desc'},{id:'asc'}],take:max+1,select:{sourceKey:true,createdAt:true,status:true,candidates:true,accepted:true,duplicates:true,rejected:true,errors:true,rejectionReasons:true}});
+  console.log('SCD21_PUBLIC_COVERAGE '+JSON.stringify(await publicCoverageSnapshot(db,now)));
+  console.log('SCD21_SCAN_EVIDENCE '+JSON.stringify(summarizeScanEvidence(scans.slice(0,max),now,scans.length>max)));
+ }
  for(const source of selectedNewsSources().rss){
   const last=await db.newsSourceScan.findFirst({where:{sourceKey:source.key},orderBy:{createdAt:'desc'},select:{status:true,candidates:true,accepted:true,duplicates:true,rejected:true,createdAt:true,rejectionReasons:true,failure:true}});
   console.log('SCD_SOURCE '+JSON.stringify({key:source.key,topic:source.hint,last}));
