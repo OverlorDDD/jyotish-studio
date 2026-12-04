@@ -240,3 +240,44 @@ test('SCD21 probe rejects internal IPs, honors robots and refuses cross-site red
  const good=async url=>url.endsWith('/robots.txt')?{status:404,headers:{},body:''}:{status:200,headers:{},body:'<rss><channel></channel></rss>'};
  assert.equal((await probeFeed('https://example.org/feed',good)).finalUrl,'https://example.org/feed');
 });
+
+import {buildAdaptiveDiscoveryPlan,sourceIntervalMs,evergreenDailyLimit,scd21AdaptiveEnabled} from '../apps/api/src/news-adaptive-discovery.ts';
+import {SCD21_QUALIFIED} from '../apps/api/src/news-scd21-qualified.ts';
+test('SCD21 approved shortlist is separate from candidate registry; flag, approval and quarantine are required',()=>{
+ const key=SCD21_QUALIFIED[0].key;
+ assert.equal(scdSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:key}).rss.some(x=>x.key===key),false);
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:key+',not-in-registry'};
+ assert.equal(scd21AdaptiveEnabled(env),true);assert.equal(scdSources(env).rss.filter(x=>x.key.startsWith('scd21-')).length,1);
+ assert.equal(scdSources({...env,NEWS_SOURCE_DISABLED_KEYS:key}).rss.some(x=>x.key===key),false);
+ assert.equal(SCD21_QUALIFIED.every(x=>!x.allowSnippet),true);
+});
+test('SCD21 adapts by real yield; no rapid polling of zero-yield feeds; provider-wide index cooldown and fair topic first pass',()=>{
+ const now=new Date('2026-12-04T11:00:00Z'),H=3600000;
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'};
+ const sources=scdSources(env),coverage=SCD_TOPICS.map(topic=>({topic,total:20,deficit:5,archiveDeficit:5}));
+ const hist=sources.rss.map(s=>({sourceKey:s.key,createdAt:new Date(now.getTime()-H),status:'ok',accepted:0,candidates:10,duplicates:9}));
+ hist.push({sourceKey:'gdelt-astrology',createdAt:new Date(now.getTime()-2*H),status:'error',accepted:0,candidates:0,duplicates:0});
+ const noYield=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),0,now,new Map(),new Map());
+ assert.equal(noYield.filter(x=>!x.page).length,0);
+ const productive=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),0,now,new Map([['universe-today',24]]),new Map());
+ assert.equal(productive.some(x=>x.key==='universe-today'),true);
+ assert.equal(productive.some(x=>x.isGdelt),false);
+ assert.equal(sourceIntervalMs(0,0,5,5),12*H);
+ assert.equal(sourceIntervalMs(14,0,5,5),30*60000);
+ const allDue=buildAdaptiveDiscoveryPlan(sources,coverage,[],new Map(),new Map(),0,now,new Map(),new Map());
+ const rss=allDue.filter(x=>x.source&&!x.page);
+ assert.ok(rss.length<=12);assert.equal(new Set(rss.map(x=>x.topic)).size,8);
+ assert.equal(new Set(rss.map(x=>new URL(x.url).hostname.replace(/^www\./,''))).size,rss.length);
+ assert.deepEqual([0,2,3,5,8].map(evergreenDailyLimit),[5,5,4,2,1]);
+});
+test('SCD21 adaptive plan keeps archive discovery separate from translation balance and respects source cooldown',()=>{
+ const now=new Date('2026-12-04T11:00:00Z'),H=3600000;
+ const sources=scdSources({NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_BALANCED_SOURCES_ENABLED:'1'});
+ const coverage=SCD_TOPICS.map(topic=>({topic,total:20,deficit:5,archiveDeficit:5}));
+ const hist=sources.rss.map(s=>({sourceKey:s.key,createdAt:new Date(now.getTime()-H),status:'ok',accepted:0,candidates:10,duplicates:9}));
+ const plan=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),now.getTime()+H,now,new Map(),new Map());
+ assert.ok(plan.some(x=>x.page));assert.ok(plan.filter(x=>x.page).length<=2);
+ const p=plan.find(x=>x.page);
+ const blocked=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map([[p.source.key,now.getTime()+H]]),now.getTime()+H,now,new Map(),new Map());
+ assert.equal(blocked.some(x=>x.source?.key===p.source.key),false);
+});

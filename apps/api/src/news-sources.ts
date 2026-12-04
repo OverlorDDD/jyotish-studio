@@ -10,6 +10,7 @@
  * Yoga Journal redirects bots off-site — both removed; NASA Science and
  * Universe Today added. */
 import type {Topic} from './news-domain.ts';
+import {SCD21_QUALIFIED} from './news-scd21-qualified.ts';
 export type SourceKind='news'|'magazine'|'brand';
 export type RssSource={key:string;name:string;url:string;hint:Topic;allowSnippet:boolean;kind:SourceKind};
 const data:[string,string,string,Topic,boolean][]=[
@@ -84,6 +85,8 @@ export const SCD2_CANDIDATE_FEEDS:readonly RssSource[]=[
  {key:'positive-provocations',name:'Positive Provocations',url:'https://positiveprovocations.com/feed/',hint:'self-development',allowSnippet:false,kind:'magazine'},
  {key:'vedicfeed',name:'VedicFeed',url:'https://vedicfeed.com/feed/',hint:'vedic',allowSnippet:false,kind:'magazine'}
 ];
+const scd21Keys=new Set(SCD21_QUALIFIED.map(x=>x.key));
+export const isScd21Feed=(key:string)=>scd21Keys.has(key);
 const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
 const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
 export const smartDiscoveryEnabled=(env=process.env)=>env.NEWS_SMART_DISCOVERY_ENABLED==='1';
@@ -101,7 +104,7 @@ export function archiveFeedUrl(source:RssSource,page:number):string|null{
 export function isBalancedFeed(key:string){return expansionKeys.has(key);}
 export function headlineOnlyNewsSource(url:string,source=''){
  const host=hostOf(url);
- return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url));
+ return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url))||SCD21_QUALIFIED.some(s=>s.name===source||host===hostOf(s.url));
 }
 export const RSS_SOURCES:readonly RssSource[]=[...[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand' as SourceKind})),...SCD2_CANDIDATE_FEEDS];
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
@@ -111,9 +114,10 @@ export function sourceKindFor(article:{url:string;source:string}):SourceKind|'ow
  if(/^Galaxiora\b/.test(article.source))return 'own';
  const host=hostOf(article.url);
  // Several feeds share a host (hinduismtoday.com hosts HPI and the magazine).
- const byName=RSS_SOURCES.find(s=>s.name===article.source);
+ const known=[...RSS_SOURCES,...SCD21_QUALIFIED];
+ const byName=known.find(s=>s.name===article.source);
  if(byName)return byName.kind;
- const byHost=RSS_SOURCES.find(s=>hostOf(s.url)===host);
+ const byHost=known.find(s=>hostOf(s.url)===host);
  return byHost?byHost.kind:'news';
 }
 /** GDELT allows about one request per 5 s and answers cloud IPs with 429 when
@@ -136,7 +140,9 @@ const SMART_GDELT_QUERIES=[['self-development','"personal growth" OR "self compa
 export function selectedNewsSources(env=process.env){
  const disabled=disabledNewsSourceKeys(env);
  const scd2Approved=new Set((env.NEWS_SCD2_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
- return {rss:RSS_SOURCES.filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
+ const scd21Approved=new Set((env.NEWS_SCD21_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
+ const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)):[];
+ return {rss:[...RSS_SOURCES,...qualified].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }
