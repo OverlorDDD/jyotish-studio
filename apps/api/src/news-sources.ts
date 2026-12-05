@@ -99,7 +99,8 @@ const expansionKeys=new Set([...BALANCED_FEEDS,...SMART_FEEDS].map(x=>x[0]));
 // may be unsupported. No arbitrary URLs or content scraping.
 const ARCHIVE_KEYS=new Set(['tiny-buddha','daily-tarot-girl','integral-yoga','positivity-blog',
  'steve-pavlina','develop-good-habits','farnam-street','tarot-lady','tarotically-speaking','mary-greer',
- 'renaissance-yoga','yoga-calm','anahita-rao','shubham-alock','yes-vedanta','yoga-basics']);
+ 'renaissance-yoga','yoga-calm','anahita-rao','shubham-alock','yes-vedanta','yoga-basics',
+ 'biddy-tarot','saptarishis','astrosage','astrotalk','hindu-press','tricycle','lions-roar','mindful']);
 export function archiveFeedUrl(source:RssSource,page:number):string|null{
  if(!ARCHIVE_KEYS.has(source.key)||!Number.isInteger(page)||page<2||page>13||
   !RSS_SOURCES.some(s=>s.key===source.key&&s.url===source.url))return null;
