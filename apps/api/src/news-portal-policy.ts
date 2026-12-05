@@ -66,3 +66,12 @@ export function balancePortalTopics<T extends {topic:string}>(rows:readonly T[])
  for(let i=0;i<length;i++)for(const group of groups)if(group[i])out.push(group[i]);
  return [...out,...rest];
 }
+
+/** Two topics at a time: bounded database concurrency on the small Oracle VM. */
+export async function loadBalancedPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput){
+ const batches:Awaited<ReturnType<typeof loadPublicNewsCandidates>>[]=[];
+ for(let i=0;i<TOPICS.length;i+=2){
+  batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>loadPublicNewsCandidates(prisma,{...where,topic},120))));
+ }
+ return batches.flat();
+}
