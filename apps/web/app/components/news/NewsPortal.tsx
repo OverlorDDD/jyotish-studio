@@ -144,7 +144,7 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
  const [top,latest,own,events,popular]=await Promise.all([
-  fetchNewsFeed({locale,topic,limit:topic?24:1,sort:topic?'relevance':'latest'}),
+  topic?fetchNewsFeed({locale,topic,limit:24,sort:'relevance'}):Promise.resolve({items:[] as NewsItem[],total:0,lastScan:undefined}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
@@ -160,6 +160,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
  const copy=topic?TOPIC_COPY[topic]:null;
  const scan=latest.lastScan?.createdAt||top.lastScan?.createdAt;
+ const newestAt=latest.items.map(newsFeedDate).filter(x=>Number.isFinite(Date.parse(x))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
  const activeTopics=activeNewsTopics(latest.items,locale,now);
  const emerging=emergingNewsPhrases(latest.items,locale,now,new Set(activeTopics.flatMap(g=>g.stories.map(i=>i.id))));
  return <PortalShell locale={locale} active="news" languagePath={topic?'news/'+topic:'news'}>
@@ -173,7 +174,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <div className={styles.status}>
      {scan&&<span className={styles.live}>{(locale==='uk'?'Оновлено ':'Updated ')+relativeAge(scan,locale,now)}</span>}
      <NewsFresh locale={locale}/>
-     <NewsLive locale={locale} topic={topic} newestAt={(topic?latest.items[0]:top.items[0])?newsFeedDate((topic?latest.items[0]:top.items[0])!):undefined}/>
+     <NewsLive locale={locale} topic={topic} newestAt={newestAt}/>
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
