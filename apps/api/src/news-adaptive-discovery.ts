@@ -10,6 +10,13 @@ export type AdaptiveCoverage={topic:Topic;deficit:number;archiveDeficit:number;t
 type Scan={sourceKey:string;createdAt:Date;status:string;accepted:number;candidates:number;duplicates:number};
 export function scd21AdaptiveEnabled(env=process.env){return env.NEWS_SMART_DISCOVERY_ENABLED==='1'&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1';}
 export function evergreenDailyLimit(fresh:number){return fresh<=2?5:fresh<=4?4:fresh<=7?2:1;}
+/** Budget-derived topic target, not a promise of source supply. Fresh reporting
+ * is never throttled by the archive limit. Count untranslated new records too. */
+export function balancedArchiveDailyLimit(target:number,fresh:number,newCount:number,archiveCount:number){
+ const safe=(v:number)=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0;
+ return Math.max(0,Math.min(80,safe(target))-Math.max(safe(fresh),Math.max(0,safe(newCount)-safe(archiveCount))));
+}
+export const SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE=4;
 export function sourceIntervalMs(fresh7d:number,accepted7d:number,deficit:number,archiveDeficit:number,neverScanned=false){
  if(neverScanned)return 0;
  if(fresh7d>=14)return deficit>0?30*60000:HOUR;
@@ -66,7 +73,7 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
  for(const source of [...sources.rss].sort((a,b)=>(info.get(b.hint)?.archiveDeficit??0)-(info.get(a.hint)?.archiveDeficit??0)||a.key.localeCompare(b.key))){
   if(archives>=2)break;
   if(usedHosts.has(host(source))||(info.get(source.hint)?.archiveDeficit??0)<=0||latest.get(source.key)?.status!=='ok'||(retry.get(source.key)||0)>ms)continue;
-  const pages=Array.from({length:4},(_,i)=>i+2).flatMap(page=>{
+  const pages=Array.from({length:12},(_,i)=>i+2).flatMap(page=>{
    const url=archiveFeedUrl(source,page),key='scd-archive:'+source.key+':'+page;
    return url?[{key,page,url,last:archiveHistory.get(key)||0}]:[];
   });
