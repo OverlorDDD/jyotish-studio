@@ -127,6 +127,7 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  return primary?{primary,matched}:null;
 }
 export const SCD_EVERGREEN_TAG='scd:evergreen-v2';
+export const SCD_TOPIC_EVIDENCE_TAG='scd:topic-evidence-v1';
 export const SCD_MAX_ARCHIVE_DAYS=1826;
 // Ordinary publisher reporting remains useful for a week; dated predictions
 // still have their own shorter expiry. No original dates are rewritten.
@@ -313,6 +314,7 @@ export function classify(c:Candidate){
  const tags:string[]=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
  // Educational subject and archive import are different: a fresh guide is news.
  if(c.smartDiscovery&&age>24&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
+ if(c.smartDiscovery&&c.curatedSource&&smart)tags.push(SCD_TOPIC_EVIDENCE_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
  const score=Math.round((35*Math.max(0,1-Math.max(age,0)/(24*30))+topicWeight+quality)*100)/100;
@@ -337,7 +339,8 @@ export function diversify<T extends {source:string}>(rows:T[],maxPerSource=3):T[
  return [...selected,...overflow];
 }
 /** Strictly bounded RSS/Atom metadata reader; no DTD, entity expansion or full body storage. */
-export function parseXml(xml:string,source:string):Candidate[]{
+export function parseXml(xml:string,source:string,diagnostics?:Record<string,number>):Candidate[]{
+ const reject=(reason:string)=>{if(diagnostics)diagnostics[reason]=(diagnostics[reason]||0)+1;return [];};
  if(xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
  const field=(node:string,tag:string)=>node.match(new RegExp('<(?:[\\w-]+:)?'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?'+tag+'>','i'))?.[1]||'';
  const itemRx=/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi;
@@ -348,7 +351,10 @@ export function parseXml(xml:string,source:string):Candidate[]{
   const originalDate=field(node,'pubDate')||field(node,'published');
   const when=cleanDescription(originalDate||field(node,'updated'));
   const publishedAt=new Date(when);
-  if(!title||!url||!when||!Number.isFinite(publishedAt.getTime()))return [];
+  if(!title)return reject('feed_missing_title');
+  if(!url)return reject('feed_missing_url');
+  if(!when)return reject('feed_missing_date');
+  if(!Number.isFinite(publishedAt.getTime()))return reject('feed_invalid_date');
   // Parse only metadata, not content:encoded or full HTML bodies.
   const description=cleanPublisherExcerpt(field(node,'description')||field(node,'summary')).slice(0,1100);
   const mediaTags=[...node.matchAll(/<(?:media:thumbnail|media:content|enclosure)\b[^>]*>/gi)];
