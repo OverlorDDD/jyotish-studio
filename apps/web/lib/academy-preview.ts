@@ -11,7 +11,7 @@ export const ACADEMY_LESSONS_EN = [
 ] as const;
 
 export const ACADEMY_PREVIEW_SANDBOX='allow-scripts';
-export const ACADEMY_PREVIEW_HASH='bf5ed3feb29b79271bb5c6e8ed2455056a51dea7e0abcdfe59d07abd2ad5dccb';
+export const ACADEMY_PREVIEW_HASH='414243e77ee00eb85147c23dd20b760a8c69c52e42adbfba57f886f72b061743';
 export const ACADEMY_NOTES_HASH='7a154ca429eee3245cf5370f7f6080597b1be8d5f4eb5d063c3fa60d01451240';
 export function academyPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
   return env.NODE_ENV==='development' && env.ACADEMY_PREVIEW_ENABLED==='1';
