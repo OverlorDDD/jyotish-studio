@@ -83,7 +83,10 @@ export function relativeAge(iso:string,locale:NewsLocale,now=Date.now()){
 export const newsFeedDate=(item:Pick<NewsItem,'publishedAt'|'portalPublishedAt'>)=>item.portalPublishedAt||item.publishedAt;
 export function newsDateLabel(item:NewsItem,locale:NewsLocale,now=Date.now()){
  const age=relativeAge(newsFeedDate(item),locale,now);
- if(item.portalPublishedAt)return (locale==='uk'?'Додано на Galaxiora: ':'Added to Galaxiora: ')+age;
+ if(item.portalPublishedAt){
+  const original=formatKyiv(item.publishedAt,locale,{day:'numeric',month:'short',year:'numeric'});
+  return (locale==='uk'?'З архіву · ':'From the archive · ')+original+(locale==='uk'?' · додано ':' · added ')+age;
+ }
  if(item.publishedAccuracy==='observed'&&!isOwn(item))return (locale==='uk'?'Виявлено: ':'Observed: ')+age;
  return age;
 }
