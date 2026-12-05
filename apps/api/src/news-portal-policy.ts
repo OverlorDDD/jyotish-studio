@@ -37,10 +37,10 @@ export const PORTAL_PUBLIC_PAGE_LIMIT=20*48;
 export function compareLatestPortalRows(a:DatedRow&{id:string;publishedAt:Date},b:DatedRow&{id:string;publishedAt:Date}){
  return (portalDate(b)||b.publishedAt).getTime()-(portalDate(a)||a.publishedAt).getTime()||a.id.localeCompare(b.id);
 }
-export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput){
+export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput,limit=PORTAL_CANDIDATE_LIMIT){
  const [original,evergreen]=await Promise.all([
-  prisma.newsArticle.findMany({where,take:PORTAL_CANDIDATE_LIMIT,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT}),
-  prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:PORTAL_CANDIDATE_LIMIT,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
+  prisma.newsArticle.findMany({where,take:limit,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT}),
+  prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:limit,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
  ]);
  return [...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
 }
@@ -54,4 +54,15 @@ export function selectPublicNewsRows<T extends QualityArticle&{tags:string[];dis
  const own=(r:T)=>sourceKindFor({url:r.url||'',source:r.source})==='own';
  return collapseNewsEvents(available,(candidate,previous)=>
   own(candidate)===own(previous)&&isArchiveImport(candidate)===isArchiveImport(previous)&&ready(candidate)>ready(previous));
+}
+
+// Round-robin by actual editorial topic, preserving order within each topic.
+// No artificial stories or duplicates for sparse categories.
+export function balancePortalTopics<T extends {topic:string}>(rows:readonly T[]):T[]{
+ const groups=TOPICS.map(topic=>rows.filter(r=>r.topic===topic));
+ const rest=rows.filter(r=>!(TOPICS as readonly string[]).includes(r.topic));
+ const out:T[]=[];
+ const length=Math.max(0,...groups.map(g=>g.length));
+ for(let i=0;i<length;i++)for(const group of groups)if(group[i])out.push(group[i]);
+ return [...out,...rest];
 }
