@@ -184,7 +184,8 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  const raw=Number(process.env.NEWS_TRANSLATION_BATCH_LIMIT);
  const limit=Math.min(12,Math.max(1,Number.isFinite(raw)&&raw>0?Math.floor(raw):6));
  const now=new Date();
- let scope=newsTranslationScope();
+ const configuredScope=newsTranslationScope();
+ let scope=configuredScope;
  const where={status:'PUBLISHED',
    AND:[
     {OR:[{editorialNextAttemptAt:null},{editorialNextAttemptAt:{lte:now}}]},
@@ -303,7 +304,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   const success=titleReady&&englishReady&&teaserReady;
   const nextAttempts=original.editorialAttempts+1;
   const update={
-   editorialAttempts:success?0:nextAttempts,editorialAttemptedAt:now,
+   editorialAttempts:success&&configuredScope==='full'&&scope==='headlines'?0:nextAttempts,editorialAttemptedAt:now,
    editorialNextAttemptAt:success?null:new Date(now.getTime()+
     (nextAttempts>=3?24:3)*3600000),
    ...(!existingTitle&&(localLegacy?Boolean(output?.titleUk?.trim()):isLocalizedNewsTitle(output?.titleUk,'uk'))?{titleUk:output!.titleUk}:{}),
