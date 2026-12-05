@@ -19,7 +19,7 @@ import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -102,9 +102,7 @@ export class NewsController {
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
   const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const articles=sort==='balanced'&&topic==='all'?(
-   await Promise.all(TOPICS.map(t=>loadPublicNewsCandidates(this.prisma,{...where,topic:t},120)))
-  ).flat():await loadPublicNewsCandidates(this.prisma,where);
+  const articles=sort==='balanced'&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
