@@ -1,0 +1,10 @@
+import {academyPreviewEnabled,readAcademyNotes} from '../../../../lib/academy-preview';
+export const dynamic='force-dynamic';
+const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
+export async function GET(_request:Request,{params}:{params:Promise<{locale:string}>}){
+  if(!academyPreviewEnabled()||(await params).locale!=='en')return new Response(null,{status:404,headers});
+  try{
+    const bytes=await readAcademyNotes();
+    return new Response(new Uint8Array(bytes),{headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Galaxiora-Lesson-01-Notes.pdf"'}});
+  }catch{return new Response(null,{status:404,headers});}
+}

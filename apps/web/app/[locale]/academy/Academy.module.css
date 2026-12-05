@@ -1,0 +1,12 @@
+.page{max-width:1200px;margin:0 auto;padding:clamp(14px,3vw,36px);color:#f4efe3}
+.page a{color:#e8c47e;text-decoration:underline;text-underline-offset:3px}
+.hero,.lesson,.syllabus{background:#101a30;border:1px solid #43536b;border-radius:16px;padding:clamp(14px,3vw,28px);min-width:0}
+.hero{margin:18px 0 22px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:12px 0}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#e8c47e;font-weight:700}
+.notice{padding:12px;border-left:3px solid #e8c47e;background:#1b2a44;color:#f4efe3}
+.layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:18px;align-items:start}
+.syllabus ol{padding:0;list-style:none}.syllabus li{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #43536b}.syllabus li>span{color:#e8c47e}.syllabus small{display:block;color:#b6c5db;margin-top:6px}
+.lesson h2{font-size:clamp(23px,3vw,32px)}.player{width:100%;height:clamp(460px,65vh,720px);display:block;border:1px solid #43536b;border-radius:10px;background:#fff}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.transcript{line-height:1.7;overflow-wrap:anywhere}.transcript summary{cursor:pointer;color:#e8c47e;font-size:18px;font-weight:700}.transcript section{border-top:1px solid #43536b;margin-top:16px;padding-top:8px}
+.page a:focus-visible,.transcript summary:focus-visible{outline:2px solid #e8c47e;outline-offset:4px}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.player{height:560px}.page{padding:12px}}
