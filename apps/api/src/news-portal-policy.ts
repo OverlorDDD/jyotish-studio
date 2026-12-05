@@ -1,7 +1,7 @@
 /** Shared public-feed contract. Keep metrics and visitor-facing selection in lockstep. */
 import type {Prisma} from '@prisma/client';
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
+import {TOPICS,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
 import {sourceKindFor} from './news-sources.ts';
 import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
 import {publicTitleForLocale} from './news-localization.ts';
@@ -22,7 +22,7 @@ export function isArchiveImport(row:DatedRow):boolean{
 export function portalDate(row:DatedRow):Date|undefined{
  return isArchiveImport(row)?row.discoveredAt:row.publishedAt;
 }
-export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null},now=Date.now()){
+export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null;tags?:string[]},now=Date.now()){
  const kind=sourceKindFor(row);
  if(kind==='own')return true;
  if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;
@@ -30,7 +30,7 @@ export function portalEligible(row:{url:string;source:string;title:string;topic:
   publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const,
   hint:TOPICS.find(t=>t===row.topic),curatedSource:true};
  if(timeSensitiveTitle(row.title)&&!scdEligibleDate(candidate,now))return false;
- return kind!=='brand'||Boolean(smartNewsTopic(candidate));
+ return kind!=='brand'||Boolean(smartNewsTopic(candidate))||Boolean(candidate.hint&&row.tags?.includes(SCD_TOPIC_EVIDENCE_TAG));
 }
 export const PORTAL_CANDIDATE_LIMIT=600;
 export const PORTAL_PUBLIC_PAGE_LIMIT=20*48;
