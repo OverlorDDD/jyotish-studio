@@ -2,7 +2,7 @@ import {Inject,Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {newsIngestionEnabled} from './news-operational.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
-import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,type Candidate,type Topic} from './news-domain.ts';
+import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,type Candidate,type Topic} from './news-domain.ts';
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
@@ -22,7 +22,12 @@ import {enrichOpenNewsPhotos} from './news-open-media.ts';
  */
 export {newsIngestionEnabled} from './news-operational.ts';
 const PERIOD_MS=15*60*1000,LEASE_MS=12*60*1000;
-type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<Candidate[]>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
+type FeedItems=Candidate[]&{parseReasons?:Record<string,number>};
+function parseRssEvidence(xml:string,source:string):FeedItems{
+ const parseReasons:Record<string,number>={};
+ return Object.assign(parseXml(xml,source,parseReasons),{parseReasons});
+}
+type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<FeedItems>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 const bareHost=(h:string)=>h.toLowerCase().replace(/^www\./,'');
 /** Feeds move (/feed/ → /rss.xml, www ↔ apex). Follow at most 3 HTTPS
@@ -145,14 +150,14 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
-    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
+    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseRssEvidence(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,p.source!.name))}
     :{key:p.key,hint:p.topic,allowSnippet:false,isGdelt:true,run:async()=>{
      const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');u.searchParams.set('query','('+p.query+')');u.searchParams.set('mode','artlist');u.searchParams.set('format','json');u.searchParams.set('maxrecords','40');u.searchParams.set('timespan',backfill?'2weeks':'3d');u.searchParams.set('sort','datedesc');
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}
     }});
   }
   const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,allowSnippet:s.allowSnippet,isGdelt:false,
-   run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,s.name))}));
+   run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,s.name))}));
   const gdeltJobs:Job[]=selected.gdelt.map(([key,query,topic])=>({
    key:'gdelt-'+key,hint:topic,isGdelt:true,allowSnippet:false,
    run:async()=>{
@@ -234,7 +239,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      if(retryAt>Date.now()){
       status='cooldown';failure='Retry after '+new Date(retryAt).toISOString();
      }else try{
-      const items=await job.run();candidates=items.length;
+      const items=await job.run();
+      for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
+      candidates=items.length+rejected;
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
       if(!items.length)status='empty';
       for(const item of items){
@@ -251,8 +258,16 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
        if(state==='BLOCKED'){rejected++;reasonCounts.blocked_source=(reasonCounts.blocked_source||0)+1;continue;}
        const urlHash=createHash('sha256').update(c.url).digest('hex');
        const olderEvergreen=smartDiscoveryEnabled()&&c.tags.includes(SCD_EVERGREEN_TAG)&&c.publishedAt.getTime()<start.getTime()-24*3600000;
-       if(olderEvergreen&&((olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0||(visible&&(archiveInsertedThisCycle.get(c.topic)??0)>=SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE))){
-        rejected++;reasonCounts.evergreen_daily_cap=(reasonCounts.evergreen_daily_cap||0)+1;continue;
+       if(olderEvergreen){
+        const dailyFull=(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0;
+        const cycleFull=visible&&(archiveInsertedThisCycle.get(c.topic)??0)>=SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE;
+        if(dailyFull||cycleFull){
+         // A known URL must not be reported as a new item blocked by quota.
+         const known=await this.prisma.newsArticle.findUnique({where:{urlHash},select:{id:true}});
+         if(known){duplicates++;duplicatesAll++;}
+         else{const reason=dailyFull?'evergreen_daily_cap':'evergreen_cycle_cap';rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;}
+         continue;
+        }
        }
        try{
         const inserted=await this.prisma.newsArticle.createMany({data:[{
@@ -276,11 +291,12 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          // Can enrich old rows, but do not change their visibility/moderation.
          // New publisher metadata can enhance existing legacy rows and trigger translation.
          const prior=await this.prisma.newsArticle.findUnique({where:{urlHash},
-          select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true}});
+          select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true,tags:true,topic:true}});
          const received=job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?'':item.description?.slice(0,1200)||'';
          const isNewContext=received.length>45&&received!==prior?.feedDescription;
          await this.prisma.newsArticle.updateMany({where:{urlHash},data:{
           lastSeenAt:new Date(),
+          ...(prior?.topic===c.topic&&c.tags.includes(SCD_TOPIC_EVIDENCE_TAG)&&!prior.tags.includes(SCD_TOPIC_EVIDENCE_TAG)?{tags:{push:SCD_TOPIC_EVIDENCE_TAG}}:{}),
           ...(isNewContext?{feedDescription:received,summaryKind:'needs_editorial',
            editorialNextAttemptAt:null,editorialAttempts:0}:{}),
           // Never replace an openly licensed photo with a publisher preview.
