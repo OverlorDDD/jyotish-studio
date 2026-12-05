@@ -14,7 +14,7 @@ export default function NewsMore({locale,topic,startPage,pageSize,seen,total}:{l
  const load=async()=>{
   setBusy(true);setError(false);
   try{
-   const q=new URLSearchParams({lang:locale,limit:String(pageSize),page:String(page+1),sort:'latest',scope:'portal'});
+   const q=new URLSearchParams({lang:locale,limit:String(pageSize),page:String(page+1),sort:topic?'latest':'balanced',scope:'portal'});
    if(topic)q.set('topic',topic);
    const r=await fetch('/api/v1/news/feed?'+q.toString(),{cache:'no-store'});
    if(!r.ok)throw Error();
