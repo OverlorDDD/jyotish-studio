@@ -19,7 +19,7 @@ export default async function AcademyPreviewPage({params}:{params:Promise<{local
     <div className={styles.layout}>
       <nav aria-label="Course lessons" className={styles.syllabus}><h2>Course outline</h2><ol>{ACADEMY_LESSONS_EN.map((item,i)=><li key={item.id}><span>{String(i+1).padStart(2,'0')}</span><div>{item.status==='review'&&lesson?<a href="#lesson-01">{item.title}</a>:<strong>{item.title}</strong>}<small>{item.status==='review'?'Review candidate':'In preparation'}</small></div></li>)}</ol></nav>
       <section id="lesson-01" className={styles.lesson}><p className={styles.eyebrow}>LESSON 01 · REVIEW CANDIDATE</p><h2>Your First Birth Chart</h2>
-      {lesson?<><p className={styles.notice}>{lesson.voiced} of {lesson.speechCount} speech segments voiced. This is an incomplete narrated export.</p>
+      {lesson?<><p className={styles.notice}>{lesson.voiced} of {lesson.speechCount} speech segments voiced. Fully narrated review candidate. Not published.</p>
         <iframe title="OpenMAIC — Your First Birth Chart" className={styles.player} sandbox={ACADEMY_PREVIEW_SANDBOX} referrerPolicy="no-referrer" allowFullScreen srcDoc={lesson.html}/>
         <div className={styles.actions}><a href="/en/academy/notes">Download practical notes (PDF)</a><Link href="/en/astrology/jyotish">Open birth chart calculator</Link></div>
         <details open className={styles.transcript}><summary>Read the full lesson transcript</summary>{lesson.transcript.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}</section>)}</details>

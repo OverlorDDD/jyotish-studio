@@ -11,7 +11,7 @@ export const ACADEMY_LESSONS_EN = [
 ] as const;
 
 export const ACADEMY_PREVIEW_SANDBOX='allow-scripts';
-export const ACADEMY_PREVIEW_HASH='5f41b85052d88494e4002421031e2733b776c6319d98c765f8988d625a099fc4';
+export const ACADEMY_PREVIEW_HASH='bf5ed3feb29b79271bb5c6e8ed2455056a51dea7e0abcdfe59d07abd2ad5dccb';
 export const ACADEMY_NOTES_HASH='7a154ca429eee3245cf5370f7f6080597b1be8d5f4eb5d063c3fa60d01451240';
 export function academyPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
   return env.NODE_ENV==='development' && env.ACADEMY_PREVIEW_ENABLED==='1';
@@ -38,7 +38,7 @@ export function extractPreview(html:string){
   if(manifest.stage.language!=='en'||manifest.scenes.length!==11)throw new Error('ACADEMY_UNEXPECTED_LESSON');
   const speech=manifest.scenes.flatMap(s=>(s.actions??[]).filter(a=>a.type==='speech'));
   const voiced=speech.filter(a=>a.audioRef&&media[a.audioRef]?.embedded&&media[a.audioRef]?.mimeType==='audio/mpeg'&&html.includes('id="'+media[a.audioRef].embedded+'"')).length;
-  if(speech.length!==28||voiced!==3)throw new Error('ACADEMY_UNEXPECTED_REVISION');
+  if(speech.length!==28||voiced!==28||new Set(speech.map(a=>a.audioRef)).size!==28)throw new Error('ACADEMY_UNEXPECTED_REVISION');
   return {speechCount:speech.length,voiced,transcript:manifest.scenes.filter(s=>s.type==='slide').map(s=>({title:s.title,paragraphs:(s.actions??[]).filter(a=>a.type==='speech').map(a=>a.text??'')}))};
 }
 export async function readAcademyPreview(){

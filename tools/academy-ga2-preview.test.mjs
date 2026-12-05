@@ -19,3 +19,9 @@ test('artifact access fails closed when flag disabled',async()=>{
   const old=process.env.ACADEMY_PREVIEW_ENABLED;delete process.env.ACADEMY_PREVIEW_ENABLED;
   try{await assert.rejects(readAcademyPreview(),/PREVIEW_DISABLED/)}finally{if(old!==undefined)process.env.ACADEMY_PREVIEW_ENABLED=old;}
 });
+
+test('partial narration is rejected even when scene count matches',()=>{
+  const scenes=Array.from({length:11},(_,i)=>({title:String(i),type:'slide',actions:i===0?Array.from({length:28},()=>({type:'speech',text:'example'})):[]}));
+  const html='<script type="application/json" id="openmaic-classroom">'+JSON.stringify({stage:{language:'en'},scenes})+'</script><script type="application/json" id="openmaic-media">{}</script>';
+  assert.throws(()=>extractPreview(html),/UNEXPECTED_REVISION/);
+});
