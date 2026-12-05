@@ -101,7 +101,7 @@ const ARCHIVE_KEYS=new Set(['tiny-buddha','daily-tarot-girl','integral-yoga','po
  'steve-pavlina','develop-good-habits','farnam-street','tarot-lady','tarotically-speaking','mary-greer',
  'renaissance-yoga','yoga-calm','anahita-rao','shubham-alock','yes-vedanta','yoga-basics']);
 export function archiveFeedUrl(source:RssSource,page:number):string|null{
- if(!ARCHIVE_KEYS.has(source.key)||!Number.isInteger(page)||page<2||page>5||
+ if(!ARCHIVE_KEYS.has(source.key)||!Number.isInteger(page)||page<2||page>13||
   !RSS_SOURCES.some(s=>s.key===source.key&&s.url===source.url))return null;
  const url=new URL(source.url);url.searchParams.set('paged',String(page));return url.toString();
 }
