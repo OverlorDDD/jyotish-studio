@@ -6,7 +6,7 @@ import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGR
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
-import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,evergreenDailyLimit} from './news-adaptive-discovery.ts';
+import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {parseNewsSitemap} from './news-sitemap-discovery.ts';
@@ -123,13 +123,13 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   editorialInitial.unref?.();
  }
  onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);}
- private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>):Promise<Job[]>{
+ private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>,supply?:Awaited<ReturnType<typeof discoverySnapshot>>):Promise<Job[]>{
   const selected=selectedNewsSources();
   const scd=smartDiscoveryEnabled();
   if(scd){
    const now=new Date();
    const [snapshot,history,archiveRows]=await Promise.all([
-    discoverySnapshot(this.prisma,now),
+    supply??discoverySnapshot(this.prisma,now),
     this.prisma.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-24*3600000)}},orderBy:{createdAt:'desc'},take:1800,select:{sourceKey:true,createdAt:true,status:true,accepted:true,candidates:true,duplicates:true,failure:true}}),
     this.prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},_max:{createdAt:true}})
    ]);
@@ -140,7 +140,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const fresh7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.fresh7d]));
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
-    archiveDeficit:Math.max(0,evergreenDailyLimit(visible?.categories[c.topic]?.freshBoth??c.fresh24h)-c.evergreen24h)}));
+    archiveDeficit:Math.max(0,balancedArchiveDailyLimit(c.target,visible?.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)}));
    const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
@@ -213,14 +213,18 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     // Count only older evergreen material, not current publisher articles.
     const olderEvergreenRemaining=new Map<string,number>();
     const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start):undefined;
-    const archiveLimit=(topic:string)=>visible?evergreenDailyLimit(visible.categories[topic]?.freshBoth??5):3;
-    const archiveInsertedThisCycle=new Set<string>();
+    const supply=visible?await discoverySnapshot(this.prisma,start):undefined;
+    const archiveLimit=(topic:string)=>{
+     const c=supply?.coverage.find(x=>x.topic===topic);
+     return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
+    };
+    const archiveInsertedThisCycle=new Map<string,number>();
     if(smartDiscoveryEnabled()){
      const since=new Date(start.getTime()-24*3600000);
      const counts=await this.prisma.newsArticle.groupBy({by:['topic'],where:{discoveredAt:{gte:since},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}});
      for(const row of counts)olderEvergreenRemaining.set(row.topic,Math.max(0,archiveLimit(row.topic)-row._count._all));
     }
-    for(const job of await this.jobs(backfill,visible)){
+    for(const job of await this.jobs(backfill,visible,supply)){
      // Do not start another network job near expiry of the shared ingestion lease.
      if(smartDiscoveryEnabled()&&Date.now()-start.getTime()>LEASE_MS-120000)break;
      const began=Date.now(),reasonCounts:Record<string,number>={};
@@ -247,7 +251,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
        if(state==='BLOCKED'){rejected++;reasonCounts.blocked_source=(reasonCounts.blocked_source||0)+1;continue;}
        const urlHash=createHash('sha256').update(c.url).digest('hex');
        const olderEvergreen=smartDiscoveryEnabled()&&c.tags.includes(SCD_EVERGREEN_TAG)&&c.publishedAt.getTime()<start.getTime()-24*3600000;
-       if(olderEvergreen&&((olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0||(visible&&archiveInsertedThisCycle.has(c.topic)))){
+       if(olderEvergreen&&((olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0||(visible&&(archiveInsertedThisCycle.get(c.topic)??0)>=SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE))){
         rejected++;reasonCounts.evergreen_daily_cap=(reasonCounts.evergreen_daily_cap||0)+1;continue;
        }
        try{
@@ -262,7 +266,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
         }],skipDuplicates:true});
         if(inserted.count){
          accepted++;added++;
-         if(olderEvergreen){olderEvergreenRemaining.set(c.topic,(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))-1);archiveInsertedThisCycle.add(c.topic);}
+         if(olderEvergreen){olderEvergreenRemaining.set(c.topic,(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))-1);archiveInsertedThisCycle.set(c.topic,(archiveInsertedThisCycle.get(c.topic)??0)+1);}
          await this.prisma.newsDiscoveredSource.upsert({where:{domain},
           create:{domain,lastTitle:c.title.slice(0,240),articleCount:1},
           update:{lastSeenAt:new Date(),lastTitle:c.title.slice(0,240),articleCount:{increment:1}}});
