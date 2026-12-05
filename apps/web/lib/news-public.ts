@@ -32,7 +32,7 @@ async function getJson<T>(path:string,timeout=3500):Promise<T|null>{
   return res.ok?await res.json() as T:null;
  }catch{return null;}
 }
-export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'}):Promise<NewsFeed>{
+export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'}):Promise<NewsFeed>{
  const q=new URLSearchParams({lang:o.locale,limit:String(o.limit??24),sort:o.sort??'relevance',scope:o.scope??'portal'});
  if(o.topic)q.set('topic',o.topic);
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());
@@ -83,7 +83,10 @@ export function relativeAge(iso:string,locale:NewsLocale,now=Date.now()){
 export const newsFeedDate=(item:Pick<NewsItem,'publishedAt'|'portalPublishedAt'>)=>item.portalPublishedAt||item.publishedAt;
 export function newsDateLabel(item:NewsItem,locale:NewsLocale,now=Date.now()){
  const age=relativeAge(newsFeedDate(item),locale,now);
- if(item.portalPublishedAt)return (locale==='uk'?'Додано на Galaxiora: ':'Added to Galaxiora: ')+age;
+ if(item.portalPublishedAt){
+  const original=formatKyiv(item.publishedAt,locale,{day:'numeric',month:'short',year:'numeric'});
+  return (locale==='uk'?'З архіву · ':'From the archive · ')+original+(locale==='uk'?' · додано ':' · added ')+age;
+ }
  if(item.publishedAccuracy==='observed'&&!isOwn(item))return (locale==='uk'?'Виявлено: ':'Observed: ')+age;
  return age;
 }

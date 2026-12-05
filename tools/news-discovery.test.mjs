@@ -359,6 +359,44 @@ test('SCD21 metadata-only publisher requires attributable article host and title
 });
 
 test('SCD21 explicit operator list cannot accidentally activate a publisher on rights hold',()=>{
- const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com'};
- assert.equal(scdSources(env).rss.some(s=>s.key==='scd21-askastrology-com'),false);
+ const env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-askastrology-com,scd21-dailygalaxy-com,scd21-fitsri-com'};
+ assert.equal(scdSources(env).rss.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com','scd21-fitsri-com'].includes(s.key)),false);
+});
+
+test('SCD22 metadata-only requalification excludes cross-publisher rows and keeps date provenance',()=>{
+ const now=Date.now(),date=new Date(now-3600000).toUTCString();
+ const item=(title,url)=>'<item><title>'+title+'</title><link>'+url+'</link><pubDate>'+date+'</pubDate></item>';
+ const xml='<rss><channel>'+item('Yoga asana practice for beginners','https://example.org/a')+
+  item('Yoga breathing exercises for beginners','https://elsewhere.org/b')+'</channel></rss>';
+ const source={key:'scd21-example-org',topic:'yoga',publisher:'example.org',url:'https://example.org/feed',provenance:'fixture'};
+ const generic=assessSourceFeed(source,xml,now),strict=assessSourceFeed(source,xml,now,'metadata-only');
+ assert.equal(generic.qualificationMode,'original-probe');assert.equal(strict.qualificationMode,'metadata-only');
+ assert.equal(strict.fresh24h,1);assert.equal(strict.reasons.metadata_cross_publisher,1);
+ assert.equal(strict.potential7dByActualTopic.yoga,1);assert.equal(strict.potential30dByActualTopic.yoga,1);
+ assert.ok(generic.fresh24h>=strict.fresh24h);
+});
+
+import {balancedArchiveDailyLimit as supplyDailyLimit} from '../apps/api/src/news-adaptive-discovery.ts';
+import {balancePortalTopics as balanceReaderFeed} from '../apps/api/src/news-portal-policy.ts';
+test('SCD22 balances the first page without duplicating articles or changing per-topic order',()=>{
+ const items=[...SCD_TOPICS.flatMap(topic=>[{topic,id:topic+'-1'},{topic,id:topic+'-2'}]),{topic:'astronomy',id:'astronomy-3'}];
+ const result=balanceReaderFeed(items);
+ assert.equal(new Set(result.slice(0,8).map(x=>x.topic)).size,8);
+ assert.equal(new Set(result.slice(8,16).map(x=>x.topic)).size,8);
+ assert.deepEqual(result.filter(x=>x.topic==='astronomy').map(x=>x.id),['astronomy-1','astronomy-2','astronomy-3']);
+ assert.equal(result.length,items.length);
+});
+test('SCD22 archive admission uses the budget-derived category target',()=>{
+ assert.equal(supplyDailyLimit(55,2,5,3),53);
+ assert.equal(supplyDailyLimit(55,60,60,0),0);
+ assert.equal(supplyDailyLimit(1000,0,0,0),80);
+});
+test('SCD22 keeps dated educational archives and rejects missing feed dates explicitly',()=>{
+ const now=Date.parse('2026-12-05T12:00:00Z');
+ const base={url:'https://example.org/tarot',title:'Tarot card symbolism for beginners',publishedAt:new Date('2024-06-15T08:00:00Z'),source:'Fixture',language:'en',hint:'tarot',curatedSource:true,publishedAccuracy:'published',archiveOnly:true,smartDiscovery:true};
+ assert.equal(scdEligibleDate(base,now),true);
+ assert.equal(scdEligibleDate({...base,title:'Daily horoscope for December 1, 2026',archiveOnly:false,publishedAt:new Date('2026-12-01T10:00:00Z')},now),false);
+ const diagnostics={};
+ assert.equal(parseXml('<rss><channel><item><title>Tarot guide</title><link>https://example.org/tarot</link></item></channel></rss>','Fixture',diagnostics).length,0);
+ assert.equal(diagnostics.feed_missing_date,1);
 });

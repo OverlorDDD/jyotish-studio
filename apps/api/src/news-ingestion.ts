@@ -2,11 +2,11 @@ import {Inject,Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {newsIngestionEnabled} from './news-operational.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
-import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,type Candidate,type Topic} from './news-domain.ts';
+import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,type Candidate,type Topic} from './news-domain.ts';
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
-import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,evergreenDailyLimit} from './news-adaptive-discovery.ts';
+import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {parseNewsSitemap} from './news-sitemap-discovery.ts';
@@ -22,7 +22,12 @@ import {enrichOpenNewsPhotos} from './news-open-media.ts';
  */
 export {newsIngestionEnabled} from './news-operational.ts';
 const PERIOD_MS=15*60*1000,LEASE_MS=12*60*1000;
-type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<Candidate[]>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
+type FeedItems=Candidate[]&{parseReasons?:Record<string,number>};
+function parseRssEvidence(xml:string,source:string):FeedItems{
+ const parseReasons:Record<string,number>={};
+ return Object.assign(parseXml(xml,source,parseReasons),{parseReasons});
+}
+type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<FeedItems>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 const bareHost=(h:string)=>h.toLowerCase().replace(/^www\./,'');
 /** Feeds move (/feed/ → /rss.xml, www ↔ apex). Follow at most 3 HTTPS
@@ -123,13 +128,13 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   editorialInitial.unref?.();
  }
  onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);}
- private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>):Promise<Job[]>{
+ private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>,supply?:Awaited<ReturnType<typeof discoverySnapshot>>):Promise<Job[]>{
   const selected=selectedNewsSources();
   const scd=smartDiscoveryEnabled();
   if(scd){
    const now=new Date();
    const [snapshot,history,archiveRows]=await Promise.all([
-    discoverySnapshot(this.prisma,now),
+    supply??discoverySnapshot(this.prisma,now),
     this.prisma.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-24*3600000)}},orderBy:{createdAt:'desc'},take:1800,select:{sourceKey:true,createdAt:true,status:true,accepted:true,candidates:true,duplicates:true,failure:true}}),
     this.prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},_max:{createdAt:true}})
    ]);
@@ -140,19 +145,19 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const fresh7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.fresh7d]));
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
-    archiveDeficit:Math.max(0,evergreenDailyLimit(visible?.categories[c.topic]?.freshBoth??c.fresh24h)-c.evergreen24h)}));
+    archiveDeficit:Math.max(0,balancedArchiveDailyLimit(c.target,visible?.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)}));
    const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
-    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseXml(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,p.source!.name))}
+    run:()=>isScd21Feed(p.source!.key)?this.readQualifiedFeed(p.url!,p.source!.format??'rss').then(x=>p.source!.format==='news-sitemap'?parseNewsSitemap(x.xml,p.source!):parseRssEvidence(x.xml,p.source!.name)):read(p.url!,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,p.source!.name))}
     :{key:p.key,hint:p.topic,allowSnippet:false,isGdelt:true,run:async()=>{
      const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');u.searchParams.set('query','('+p.query+')');u.searchParams.set('mode','artlist');u.searchParams.set('format','json');u.searchParams.set('maxrecords','40');u.searchParams.set('timespan',backfill?'2weeks':'3d');u.searchParams.set('sort','datedesc');
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}
     }});
   }
   const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,allowSnippet:s.allowSnippet,isGdelt:false,
-   run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseXml(x,s.name))}));
+   run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,s.name))}));
   const gdeltJobs:Job[]=selected.gdelt.map(([key,query,topic])=>({
    key:'gdelt-'+key,hint:topic,isGdelt:true,allowSnippet:false,
    run:async()=>{
@@ -213,14 +218,18 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     // Count only older evergreen material, not current publisher articles.
     const olderEvergreenRemaining=new Map<string,number>();
     const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start):undefined;
-    const archiveLimit=(topic:string)=>visible?evergreenDailyLimit(visible.categories[topic]?.freshBoth??5):3;
-    const archiveInsertedThisCycle=new Set<string>();
+    const supply=visible?await discoverySnapshot(this.prisma,start):undefined;
+    const archiveLimit=(topic:string)=>{
+     const c=supply?.coverage.find(x=>x.topic===topic);
+     return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
+    };
+    const archiveInsertedThisCycle=new Map<string,number>();
     if(smartDiscoveryEnabled()){
      const since=new Date(start.getTime()-24*3600000);
      const counts=await this.prisma.newsArticle.groupBy({by:['topic'],where:{discoveredAt:{gte:since},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}});
      for(const row of counts)olderEvergreenRemaining.set(row.topic,Math.max(0,archiveLimit(row.topic)-row._count._all));
     }
-    for(const job of await this.jobs(backfill,visible)){
+    for(const job of await this.jobs(backfill,visible,supply)){
      // Do not start another network job near expiry of the shared ingestion lease.
      if(smartDiscoveryEnabled()&&Date.now()-start.getTime()>LEASE_MS-120000)break;
      const began=Date.now(),reasonCounts:Record<string,number>={};
@@ -230,7 +239,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      if(retryAt>Date.now()){
       status='cooldown';failure='Retry after '+new Date(retryAt).toISOString();
      }else try{
-      const items=await job.run();candidates=items.length;
+      const items=await job.run();
+      for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
+      candidates=items.length+rejected;
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
       if(!items.length)status='empty';
       for(const item of items){
@@ -247,22 +258,30 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
        if(state==='BLOCKED'){rejected++;reasonCounts.blocked_source=(reasonCounts.blocked_source||0)+1;continue;}
        const urlHash=createHash('sha256').update(c.url).digest('hex');
        const olderEvergreen=smartDiscoveryEnabled()&&c.tags.includes(SCD_EVERGREEN_TAG)&&c.publishedAt.getTime()<start.getTime()-24*3600000;
-       if(olderEvergreen&&((olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0||(visible&&archiveInsertedThisCycle.has(c.topic)))){
-        rejected++;reasonCounts.evergreen_daily_cap=(reasonCounts.evergreen_daily_cap||0)+1;continue;
+       if(olderEvergreen){
+        const dailyFull=(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))<=0;
+        const cycleFull=visible&&(archiveInsertedThisCycle.get(c.topic)??0)>=SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE;
+        if(dailyFull||cycleFull){
+         // A known URL must not be reported as a new item blocked by quota.
+         const known=await this.prisma.newsArticle.findUnique({where:{urlHash},select:{id:true}});
+         if(known){duplicates++;duplicatesAll++;}
+         else{const reason=dailyFull?'evergreen_daily_cap':'evergreen_cycle_cap';rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;}
+         continue;
+        }
        }
        try{
         const inserted=await this.prisma.newsArticle.createMany({data:[{
          urlHash,url:c.url,title:c.title,source:c.source,language:c.language,topic:c.topic,
          tags:[...c.tags,...(job.archiveOnly?['scd:archive-link-only']:[]),...(job.metadataOnly?['scd21:metadata-only']:[])],score:c.score,summary:job.archiveOnly||job.metadataOnly?null:c.summary||null,
          feedDescription:job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?null:item.description?.slice(0,1200)||null,
-         imageUrl:job.metadataOnly?null:c.imageUrl||null,imageCredit:job.metadataOnly?null:c.imageCredit||null,
-         imageLicense:!job.metadataOnly&&c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
+         imageUrl:job.metadataOnly||job.archiveOnly?null:c.imageUrl||null,imageCredit:job.metadataOnly||job.archiveOnly?null:c.imageCredit||null,
+         imageLicense:!job.metadataOnly&&!job.archiveOnly&&c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
          summaryUk:null,summaryEn:null,
          summaryKind:job.archiveOnly||job.metadataOnly?'no_context':c.summaryKind,publishedAccuracy:c.publishedAccuracy||'published',publishedAt:c.publishedAt
         }],skipDuplicates:true});
         if(inserted.count){
          accepted++;added++;
-         if(olderEvergreen){olderEvergreenRemaining.set(c.topic,(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))-1);archiveInsertedThisCycle.add(c.topic);}
+         if(olderEvergreen){olderEvergreenRemaining.set(c.topic,(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))-1);archiveInsertedThisCycle.set(c.topic,(archiveInsertedThisCycle.get(c.topic)??0)+1);}
          await this.prisma.newsDiscoveredSource.upsert({where:{domain},
           create:{domain,lastTitle:c.title.slice(0,240),articleCount:1},
           update:{lastSeenAt:new Date(),lastTitle:c.title.slice(0,240),articleCount:{increment:1}}});
@@ -272,15 +291,16 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          // Can enrich old rows, but do not change their visibility/moderation.
          // New publisher metadata can enhance existing legacy rows and trigger translation.
          const prior=await this.prisma.newsArticle.findUnique({where:{urlHash},
-          select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true}});
+          select:{feedDescription:true,summaryKind:true,imageUrl:true,imageLicense:true,tags:true,topic:true}});
          const received=job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?'':item.description?.slice(0,1200)||'';
          const isNewContext=received.length>45&&received!==prior?.feedDescription;
          await this.prisma.newsArticle.updateMany({where:{urlHash},data:{
           lastSeenAt:new Date(),
+          ...(prior&&prior.topic===c.topic&&c.tags.includes(SCD_TOPIC_EVIDENCE_TAG)&&!prior.tags.includes(SCD_TOPIC_EVIDENCE_TAG)?{tags:{push:SCD_TOPIC_EVIDENCE_TAG}}:{}),
           ...(isNewContext?{feedDescription:received,summaryKind:'needs_editorial',
            editorialNextAttemptAt:null,editorialAttempts:0}:{}),
           // Never replace an openly licensed photo with a publisher preview.
-          ...(!job.metadataOnly&&c.imageUrl&&(!prior?.imageUrl||!prior.imageLicense)?{imageUrl:c.imageUrl,imageCredit:c.imageCredit,
+          ...(!job.metadataOnly&&!job.archiveOnly&&c.imageUrl&&(!prior?.imageUrl||!prior.imageLicense)?{imageUrl:c.imageUrl,imageCredit:c.imageCredit,
            imageLicense:c.imageLicense?.slice(0,80)||null}:{}),
           ...(!job.archiveOnly&&!job.metadataOnly&&c.summaryKind==='source_excerpt'&&prior?.summaryKind!=='ai_editorial'?
            {summary:c.summary,summaryKind:'source_excerpt'}:{})

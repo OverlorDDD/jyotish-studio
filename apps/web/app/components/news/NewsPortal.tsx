@@ -13,8 +13,8 @@ import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
 export {NewsTabs};
 import styles from './News.module.css';
-import {NEWS_TOPICS,TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
- kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,topicPath,
+import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+ kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
 import {activeNewsTopics,emergingNewsPhrases} from '../../../lib/news-topic-context';
@@ -127,7 +127,8 @@ export async function TodayPanel({locale}:{locale:NewsLocale}){
    <dt>{locale==='uk'?'Місяць':'Moon'}</dt><dd>{(locale==='uk'?'у '+SIGN_UK[s.moonSign-1]:'in '+SIGN_EN[s.moonSign-1])+(moonChange?' · '+kyivTime(moonChange.atUtc)+' →':'')}</dd>
    <dt>{locale==='uk'?'День':'Day'}</dt><dd>{vara}</dd>
   </dl>
-  <Link className={styles.panelLink} href={'/'+locale+'/panchanga/kyiv'}>{locale==='uk'?'Уся Панчанга дня':'Full Panchanga for today'}</Link>
+  <Link className={styles.panelLink} href={'/'+locale+'/panchanga'}>{locale==='uk'?'Відкрити календар Панчанги':'Open the Panchanga calendar'}</Link>
+  <br/><Link className={styles.panelLink} href={'/'+locale+'/panchanga/kyiv'}>{locale==='uk'?'Панчанга дня для Києва':'Panchanga for Kyiv today'}</Link>
   <br/><Link className={styles.panelLink} href={'/'+locale+'/horoscope'}>{locale==='uk'?'Гороскоп на сьогодні за знаком Місяця':'Today’s Moon-sign horoscope'}</Link>
  </section>;
 }
@@ -143,25 +144,24 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
- const [top,latest,own,events,band,popular]=await Promise.all([
-  fetchNewsFeed({locale,topic,limit:24,sort:'relevance'}),
-  fetchNewsFeed({locale,topic,limit:PAGE,sort:'latest'}),
+ const [top,latest,own,events,popular]=await Promise.all([
+  topic?fetchNewsFeed({locale,topic,limit:24,sort:'relevance'}):Promise.resolve({items:[] as NewsItem[],total:0,lastScan:undefined}),
+  fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
-  topic?Promise.resolve({items:[],total:0}):fetchNewsFeed({locale,topic:'vedic',limit:6,sort:'latest'}),
   topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)
  ]);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
- const leads=pickLead(own.items,now);
- const world=top.items.filter(i=>!isOwn(i)&&newsTitle(i,locale));
+ const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
+ const world=topic?top.items.filter(i=>!isOwn(i)&&newsTitle(i,locale)):[];
  const leadItem=leads[0]||null;
  const sideOwn=leads.slice(1,2);
  const sideWorld=[...world.filter(i=>i.thumbUrl),...world.filter(i=>!i.thumbUrl)].slice(0,3-sideOwn.length);
  const shown=new Set([leadItem?.id,...sideOwn.map(i=>i.id),...sideWorld.map(i=>i.id)].filter(Boolean) as string[]);
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
- const bandItems=band.items.filter(i=>!shown.has(i.id)&&!rows.slice(0,8).some(r=>r.id===i.id)&&newsTitle(i,locale)).slice(0,4);
  const copy=topic?TOPIC_COPY[topic]:null;
  const scan=latest.lastScan?.createdAt||top.lastScan?.createdAt;
+ const newestAt=latest.items.map(newsFeedDate).filter(x=>Number.isFinite(Date.parse(x))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
  const activeTopics=activeNewsTopics(latest.items,locale,now);
  const emerging=emergingNewsPhrases(latest.items,locale,now,new Set(activeTopics.flatMap(g=>g.stories.map(i=>i.id))));
  return <PortalShell locale={locale} active="news" languagePath={topic?'news/'+topic:'news'}>
@@ -175,7 +175,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <div className={styles.status}>
      {scan&&<span className={styles.live}>{(locale==='uk'?'Оновлено ':'Updated ')+relativeAge(scan,locale,now)}</span>}
      <NewsFresh locale={locale}/>
-     <NewsLive locale={locale} topic={topic} newestAt={latest.items[0]?newsFeedDate(latest.items[0]):undefined}/>
+     <NewsLive locale={locale} topic={topic} newestAt={newestAt}/>
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
@@ -188,14 +188,12 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </div>
    </section>}
 
-   <SkyStrip events={visibleEvents} own={own.items} locale={locale} now={now}/>
-   {(!topic||topic==='astrology'||topic==='jyotish'||topic==='astronomy')&&<Rubrics own={own.items} locale={locale}/>}
-
-   <div className={styles.cols}>
+   <div className={styles.cols+(topic?'':' '+styles.balancedCols)}>
     <section className={styles.colMain} aria-labelledby="news-latest">
-     <div className={styles.sectionHead}><h2 id="news-latest">{locale==='uk'?'Останнє':'Latest'}</h2></div>
-     {rows.length?<ul className={styles.list}>{rows.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
-      <p className={styles.empty}>{locale==='uk'?'Свіжих матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No fresh stories in this topic yet. Try another topic or come back later.'}</p>}
+     <div className={styles.sectionHead}><h2 id="news-latest">{topic?(locale==='uk'?'Останні матеріали':'Latest stories'):(locale==='uk'?'Новини та цікаві матеріали':'News & worthwhile reads')}</h2></div>
+     {!topic&&<p className={styles.feedIntro}>{locale==='uk'?'Усі вісім тем в одній стрічці. Свіжі новини та актуальні матеріали з архівів.':'All eight topics in one feed, with recent news and relevant archive reads.'}</p>}
+     {rows.length?<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{rows.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
+      <p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
      <NewsMore locale={locale} topic={topic} startPage={1} pageSize={PAGE} total={latest.total} seen={[...shown,...rows.map(r=>r.id)]}/>
     </section>
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
@@ -205,13 +203,8 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
       <ol className={styles.mini+' '+styles.popular}>{popular.map(i=><li key={i.id}><Link href={storyPath(i,locale)}>{(isOwn(i)&&i.event?composeSkyArticle(i.event)?.headline[locale]:null)||newsTitle(i,locale)}</Link>
        <span>{sourceLabel(i,locale)}</span></li>)}</ol>
      </section>}
-     {!topic&&<section className={styles.panel} aria-labelledby="news-topics">
-      <h2 id="news-topics">{locale==='uk'?'Теми':'Topics'}</h2>
-      <ul className={styles.mini}>{NEWS_TOPICS.map(t=><li key={t}><Link href={topicPath(t,locale)}>{locale==='uk'?TOPIC_COPY[t].uk:TOPIC_COPY[t].en}</Link>
-       <span>{locale==='uk'?TOPIC_COPY[t].leadUk:TOPIC_COPY[t].leadEn}</span></li>)}</ul>
-     </section>}
-     {(activeTopics.length>0||emerging.length>0)&&<section className={styles.panel} aria-labelledby="news-active-topics">
-      <h2 id="news-active-topics">{locale==='uk'?'Теми останніх матеріалів':'Topics in recent stories'}</h2>
+     {(activeTopics.length>0||emerging.length>0)&&<details className={styles.panel+' '+styles.contextDetails}>
+      <summary>{locale==='uk'?'Теми останніх матеріалів':'Topics in recent stories'}</summary>
       <ul className={styles.mini}>{activeTopics.map(({term,stories})=><li key={term.key}>
        <Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span>
        {stories.map(i=><span key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link></span>)}
@@ -219,18 +212,15 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
        <b>{g.label}</b>
        {g.stories.map(i=><span key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link></span>)}
       </li>)}</ul>
-     </section>}
+     </details>}
      <AboutPanel locale={locale}/>
     </aside>
    </div>
 
-   {bandItems.length>=2&&<section className={styles.band} aria-labelledby="news-vedic">
-    <div className={styles.sectionHead}><h2 id="news-vedic">{locale==='uk'?'Ведична традиція':'Vedic tradition'}</h2>
-     <Link href={topicPath('vedic',locale)}>{locale==='uk'?'Усі матеріали':'All stories'}</Link></div>
-    <div className={styles.cards}>{bandItems.map(i=><Link key={i.id} href={storyPath(i,locale)} className={styles.card} data-story-id={i.id} data-published={newsFeedDate(i)}>
-     <span className={styles.meta}>{sourceLabel(i,locale)}</span><h3>{newsTitle(i,locale)}</h3>
-     <span className={styles.meta}>{newsDateLabel(i,locale,now)}</span></Link>)}</div>
-   </section>}
+   <div className={styles.skyAfter}>
+    <SkyStrip events={visibleEvents} own={own.items} locale={locale} now={now}/>
+    {(!topic||topic==='astrology'||topic==='jyotish'||topic==='astronomy')&&<Rubrics own={own.items} locale={locale}/>}
+   </div>
   </div>
  </PortalShell>;
 }

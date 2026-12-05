@@ -40,10 +40,10 @@ const isEnglish=(language:string)=>/^(?:en)(?:$|[-_])/i.test(language);
 /** Kept under the former exported name to avoid disrupting scheduler callers.
  * fetcher injection is for tests, not a fallback. No GROQ/GEMINI/OPENROUTER keys.
  */
-export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFetch=fetch):Promise<Output[]>{
+export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFetch=fetch,scopeOverride?:ReturnType<typeof newsTranslationScope>):Promise<Output[]>{
  if(process.env.NEWS_TRANSLATION_ENABLED==='0'||!items.length)return [];
  const outputs:Output[]=[];
- const scope=newsTranslationScope();
+ const scope=scopeOverride??newsTranslationScope();
  for(const article of items){
   const title=cleanDescription(article.title).slice(0,240);
   if(!title)continue;
@@ -184,7 +184,8 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  const raw=Number(process.env.NEWS_TRANSLATION_BATCH_LIMIT);
  const limit=Math.min(12,Math.max(1,Number.isFinite(raw)&&raw>0?Math.floor(raw):6));
  const now=new Date();
- const scope=newsTranslationScope();
+ const configuredScope=newsTranslationScope();
+ let scope=configuredScope;
  const where={status:'PUBLISHED',
    AND:[
     {OR:[{editorialNextAttemptAt:null},{editorialNextAttemptAt:{lte:now}}]},
@@ -229,6 +230,17 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   second.forEach(row=>seen.add(row.id));
   rows=[...first,...second,...rows.filter(row=>!seen.has(row.id)&&eligible(row))].slice(0,limit);
  }
+ // SCD22: fill all topics with bilingual headlines before spending quota on optional excerpts.
+ if(scd&&balanced&&scope==='full'){
+  const headlines=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+   where:{AND:[where,{topic},{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]},select,
+   orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
+  }),row=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
+   url:row.url||'',source:row.source||'',language:row.language
+  },now.getTime())));
+  if(headlines.length){rows=headlines;scope='headlines';}
+ }
  if(!rows.length)return {processed:0,
   reason:scope==='headlines'?'queue_empty_headlines':'queue_empty_no_grounded_work',
   noEvidenceSkipped:scope==='full'?candidates.filter(x=>!x.summaryUk?.trim()&&!hasEditorialEvidence(x)).length:0};
@@ -272,7 +284,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
    throw error;
   }
  }
- const translated=await generateNewsMicrocopy(rows,fetcher);
+ const translated=await generateNewsMicrocopy(rows,fetcher,scope);
  let processed=0,failed=0;
  for(const original of rows){
   const output=translated.find(x=>x.id===original.id);
@@ -292,7 +304,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   const success=titleReady&&englishReady&&teaserReady;
   const nextAttempts=original.editorialAttempts+1;
   const update={
-   editorialAttempts:nextAttempts,editorialAttemptedAt:now,
+   editorialAttempts:success&&configuredScope==='full'&&scope==='headlines'?0:nextAttempts,editorialAttemptedAt:now,
    editorialNextAttemptAt:success?null:new Date(now.getTime()+
     (nextAttempts>=3?24:3)*3600000),
    ...(!existingTitle&&(localLegacy?Boolean(output?.titleUk?.trim()):isLocalizedNewsTitle(output?.titleUk,'uk'))?{titleUk:output!.titleUk}:{}),

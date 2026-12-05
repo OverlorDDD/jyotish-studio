@@ -1,7 +1,7 @@
 /** Shared public-feed contract. Keep metrics and visitor-facing selection in lockstep. */
 import type {Prisma} from '@prisma/client';
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
+import {TOPICS,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
 import {sourceKindFor} from './news-sources.ts';
 import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
 import {publicTitleForLocale} from './news-localization.ts';
@@ -22,7 +22,7 @@ export function isArchiveImport(row:DatedRow):boolean{
 export function portalDate(row:DatedRow):Date|undefined{
  return isArchiveImport(row)?row.discoveredAt:row.publishedAt;
 }
-export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null},now=Date.now()){
+export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null;tags?:string[]},now=Date.now()){
  const kind=sourceKindFor(row);
  if(kind==='own')return true;
  if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;
@@ -30,17 +30,17 @@ export function portalEligible(row:{url:string;source:string;title:string;topic:
   publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const,
   hint:TOPICS.find(t=>t===row.topic),curatedSource:true};
  if(timeSensitiveTitle(row.title)&&!scdEligibleDate(candidate,now))return false;
- return kind!=='brand'||Boolean(smartNewsTopic(candidate));
+ return kind!=='brand'||Boolean(smartNewsTopic(candidate))||Boolean(candidate.hint&&row.tags?.includes(SCD_TOPIC_EVIDENCE_TAG));
 }
 export const PORTAL_CANDIDATE_LIMIT=600;
 export const PORTAL_PUBLIC_PAGE_LIMIT=20*48;
 export function compareLatestPortalRows(a:DatedRow&{id:string;publishedAt:Date},b:DatedRow&{id:string;publishedAt:Date}){
  return (portalDate(b)||b.publishedAt).getTime()-(portalDate(a)||a.publishedAt).getTime()||a.id.localeCompare(b.id);
 }
-export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput){
+export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput,limit=PORTAL_CANDIDATE_LIMIT){
  const [original,evergreen]=await Promise.all([
-  prisma.newsArticle.findMany({where,take:PORTAL_CANDIDATE_LIMIT,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT}),
-  prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:PORTAL_CANDIDATE_LIMIT,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
+  prisma.newsArticle.findMany({where,take:limit,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT}),
+  prisma.newsArticle.findMany({where:{AND:[where,{tags:{has:SCD_EVERGREEN_TAG}}]},take:limit,orderBy:[{discoveredAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
  ]);
  return [...new Map([...original,...evergreen].map(a=>[a.id,a])).values()];
 }
@@ -54,4 +54,24 @@ export function selectPublicNewsRows<T extends QualityArticle&{tags:string[];dis
  const own=(r:T)=>sourceKindFor({url:r.url||'',source:r.source})==='own';
  return collapseNewsEvents(available,(candidate,previous)=>
   own(candidate)===own(previous)&&isArchiveImport(candidate)===isArchiveImport(previous)&&ready(candidate)>ready(previous));
+}
+
+// Round-robin by actual editorial topic, preserving order within each topic.
+// No artificial stories or duplicates for sparse categories.
+export function balancePortalTopics<T extends {topic:string}>(rows:readonly T[]):T[]{
+ const groups=TOPICS.map(topic=>rows.filter(r=>r.topic===topic));
+ const rest=rows.filter(r=>!(TOPICS as readonly string[]).includes(r.topic));
+ const out:T[]=[];
+ const length=Math.max(0,...groups.map(g=>g.length));
+ for(let i=0;i<length;i++)for(const group of groups)if(group[i])out.push(group[i]);
+ return [...out,...rest];
+}
+
+/** Two topics at a time: bounded database concurrency on the small Oracle VM. */
+export async function loadBalancedPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput){
+ const batches:Awaited<ReturnType<typeof loadPublicNewsCandidates>>[]=[];
+ for(let i=0;i<TOPICS.length;i+=2){
+  batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>loadPublicNewsCandidates(prisma,{...where,topic},120))));
+ }
+ return batches.flat();
 }

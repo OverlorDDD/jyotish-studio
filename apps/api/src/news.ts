@@ -19,7 +19,7 @@ import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -82,7 +82,7 @@ export class NewsController {
    tag&&!INTEREST_TAGS.includes(tag as typeof INTEREST_TAGS[number]))throw new BadRequestException('Invalid category');
   if(!/^\d{1,2}$/.test(limit)||Number(limit)<1||Number(limit)>48||
    !/^\d{1,3}$/.test(page)||Number(page)<1||Number(page)>20)throw new BadRequestException('Invalid pagination');
-  if(!['relevance','latest','personal'].includes(sort))throw new BadRequestException('Invalid sort');
+  if(!['relevance','latest','personal','balanced'].includes(sort))throw new BadRequestException('Invalid sort');
   if(!['uk','en','all'].includes(lang))throw new BadRequestException('Invalid news locale');
   if(!['all','portal','own'].includes(scope))throw new BadRequestException('Invalid scope');
   const selectedTags=tags?tags.split(','):[];
@@ -102,7 +102,7 @@ export class NewsController {
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
   const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const articles=await loadPublicNewsCandidates(this.prisma,where);
+  const articles=sort==='balanced'&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
@@ -110,7 +110,7 @@ export class NewsController {
   });
   const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
   const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
-   .sort((a,b)=>sort==='latest'?compareLatestPortalRows(a,b):
+   .sort((a,b)=>sort==='latest'||sort==='balanced'?compareLatestPortalRows(a,b):
     b.relevance-a.relevance||date(b)-date(a)||a.id.localeCompare(b.id));
   let ranked=sort==='relevance'&&topic==='all'&&!tag?diversify(ordered,3):ordered;
   let personalEnabled=sort==='personal';
@@ -133,6 +133,7 @@ export class NewsController {
   // Locale eligibility precedes grouping; an untranslated duplicate must
   // not hide an already localized version of the same event.
   ranked=selectPublicNewsRows(ranked,lang);
+  if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
   const size=Number(limit),offset=(Number(page)-1)*size;
   const [lastScan,articleCount]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),

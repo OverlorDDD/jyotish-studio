@@ -14,7 +14,7 @@ export default function NewsMore({locale,topic,startPage,pageSize,seen,total}:{l
  const load=async()=>{
   setBusy(true);setError(false);
   try{
-   const q=new URLSearchParams({lang:locale,limit:String(pageSize),page:String(page+1),sort:'latest',scope:'portal'});
+   const q=new URLSearchParams({lang:locale,limit:String(pageSize),page:String(page+1),sort:topic?'latest':'balanced',scope:'portal'});
    if(topic)q.set('topic',topic);
    const r=await fetch('/api/v1/news/feed?'+q.toString(),{cache:'no-store'});
    if(!r.ok)throw Error();
@@ -28,7 +28,7 @@ export default function NewsMore({locale,topic,startPage,pageSize,seen,total}:{l
  };
  const now=Date.now();
  return <>
-  {items.length>0&&<ul className={styles.list}>{items.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
+  {items.length>0&&<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{items.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
   {error&&<p className={styles.meta} role="status">{locale==='uk'?'Не вдалося завантажити. Спробуйте ще раз.':'Could not load more. Please try again.'}</p>}
   {!done&&<button type="button" className={styles.more} onClick={load} disabled={busy}>
    {busy?(locale==='uk'?'Завантажуємо…':'Loading…'):(locale==='uk'?'Показати ще':'Show more')}</button>}
