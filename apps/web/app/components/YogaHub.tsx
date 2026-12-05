@@ -5,6 +5,7 @@ import {YOGA_PRACTICES,say,type ContentLocale} from '../../lib/yoga-content';
 import {BREATHING_PATTERNS,sessionMs} from '../../lib/breathing-patterns';
 import EditorialPublishedCards from './EditorialPublishedCards';
 import YogaBreathSession from './YogaBreathSession';
+import BreathingEmbedCopy from './BreathingEmbedCopy';
 import YogaLunarGuide from './YogaLunarGuide';
 const Icon={wind:Wind,sun:Sun,leaf:Leaf,moon:Moon};
 export default function YogaHub({locale}:{locale:ContentLocale}){
@@ -38,5 +39,6 @@ export default function YogaHub({locale}:{locale:ContentLocale}){
   <div className="as-wellness-next"><p>{uk?'Хочеш дізнатися більше про традицію йоги?':'Curious about the background of yoga?'}</p>
    <Link href={'/'+locale+'/learn/yoga-roots-and-safety'}>{uk?'Читати в Academy':'Read in Academy'} <ArrowUpRight size={16}/></Link>
   </div>
+  <BreathingEmbedCopy locale={locale}/>
  </div></PortalShell>;
 }

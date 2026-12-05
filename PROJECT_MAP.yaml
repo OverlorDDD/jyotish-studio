@@ -89,6 +89,7 @@ modules:
     content: "apps/web/lib/yoga-content.ts"
     hub: "apps/web/app/components/YogaHub.tsx"
     player: "apps/web/app/components/YogaSession.tsx; apps/web/app/components/YogaBreathSession.tsx"
+    embed: "/{locale}/yoga#breathing-widget copies HTML for /{locale}/embed/breathing"
     timing_domain: "apps/web/lib/breathing-patterns.ts (pure phases and cycle math)"
     detail: "apps/web/app/[locale]/yoga/[slug]/page.tsx"
     privacy: "session progress in React memory, no personal data or persistence"
