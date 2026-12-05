@@ -128,6 +128,9 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
 }
 export const SCD_EVERGREEN_TAG='scd:evergreen-v2';
 export const SCD_MAX_ARCHIVE_DAYS=1826;
+// Ordinary publisher reporting remains useful for a week; dated predictions
+// still have their own shorter expiry. No original dates are rewritten.
+const RECENT_REPORTING_MS=7*86400000;
 const EDUCATIONAL_TITLE=/\b(?:how to|what (?:is|are|does)|guide to|meaning|symbolism|history of|principles?|understand\w*|techniques?|traditions?|philosophy|interpretation|how (?:does|do))\b|що таке|значення|традиці|як працює/iu;
 const CURRENT_TITLE=/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|daily horoscope|weekly horoscope|monthly horoscope|weekly forecast|monthly forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|breaking|just discovered|new discovery|20\d{2}|retrograde begins|retrograde ends|christmas|new year)\b|сьогодні|завтра|вчора|гороскоп на|прогноз на/iu;
 const EVENT_TITLE=/\b(?:forecast|horoscopes?|(?:full|new|super|blood) moon|(?:solar|lunar) eclipse|(?:planetary|mercury|venus|mars|jupiter|saturn|rahu|ketu) transit|transit of|enters? (?:the sign|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)|(?:ravi|guru) pushya yoga|shukla yoga)\b|гороскоп|прогноз|повня|молодик|транзит/iu;
@@ -197,20 +200,32 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
   }
   return age<=48*3600000;
  }
- return age<=24*3600000;
+ return c.curatedSource&&c.publishedAccuracy==='published'?age<=RECENT_REPORTING_MS:age<=24*3600000;
 }
 export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  if(!c.curatedSource||c.publishedAccuracy==='observed'||!smartNewsTopic(c))return false;
  const age=(now-c.publishedAt.getTime())/86400000;
  if(!Number.isFinite(age)||age<0||age>SCD_MAX_ARCHIVE_DAYS)return false;
  const title=cleanDescription(c.title);
- if(timeSensitiveTitle(title)||CURRENT_TITLE.test(cleanDescription(c.description||'').slice(0,600)))return false;
+ if(timeSensitiveTitle(title))return false;
+ const desc=cleanPublisherExcerpt(c.description||'').slice(0,600);
+ // A trailing RSS footer or a copyright year is not an event deadline.
+ // Still refuse descriptions with explicit timed forecasts, offers or events.
+ if(/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|weekly forecast|daily horoscope|weekly horoscope|monthly horoscope|webinar|workshop|retreat|registration|sale ends|breaking|just discovered)\b/iu.test(desc))return false;
  if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
- return EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models)\b/iu.test(title);
+ const evergreenEvidence=EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models|benefits?|beginners?|tips|lessons|exercises?|poses?|postures?|meditations?|card combinations?|court cards?|major arcana|minor arcana|tarot deck|tarot cards?|chakras?|breathing|consciousness|awareness|wisdom|scriptures?|teachings?|mythology|rituals?|symbolic|explained|exploring|introduction|a closer look)\b/iu.test(title);
+ // Topic evidence alone does not make an old announcement timeless.
+ return evergreenEvidence&&!/\b(?:died|death of|obituary|launch(?:ed|es)?|opening|conference|festival|summit|interview|podcast episode|episode \d+|celebrat\w*|first look|review of|release(?:d|s)?|won|award|event|tickets|course|webinar|retreat|workshop)\b/iu.test(title);
 }
 export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
- if(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:'archive_not_evergreen'};
- if(c.smartDiscovery&&!scdEligibleDate(c))return {article:null,reason:'scd_stale_or_unverified_date'};
+ if(c.smartDiscovery){
+  const now=Date.now(),age=now-c.publishedAt.getTime();
+  if(!Number.isFinite(age))return {article:null,reason:'date_invalid'};
+  if(age<0)return {article:null,reason:'date_future'};
+  if(c.publishedAccuracy==='observed'&&(c.archiveOnly||timeSensitiveTitle(c.title)||age>24*3600000))return {article:null,reason:'date_unverified'};
+  if(c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
+  if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'date_old_non_evergreen'};
+ }
  const a=classify(c);
  if(a)return {article:a,reason:'accepted'};
  if(editorialDecision(c.title,c.description)==='REJECT')return {article:null,reason:'editorial_exclusion'};
