@@ -30,15 +30,24 @@ ready(){
 }
 health(){ curl -fsS --max-time 15 "$1/api/health" | python3 -I -c 'import json,sys; d=json.load(sys.stdin);sys.exit(0 if d.get("status")=="ok" and d.get("database")=="connected" else 1)'; }
 run_check(){ python3 -I "$runtime/web_release.py" "$1" "$runtime/manifest.json" "${@:2}"; }
-web_drop_paths(){
+web_property(){
  busctl --system --json=short get-property org.freedesktop.systemd1 \
-  /org/freedesktop/systemd1/unit/galaxiora_2dweb_2eservice org.freedesktop.systemd1.Unit DropInPaths
+  /org/freedesktop/systemd1/unit/galaxiora_2dweb_2eservice "org.freedesktop.systemd1.$1" "$2"
+}
+drop_paths(){
+ web_property Unit DropInPaths || return 1
+ printf '\0'
+ if sudo -n test -d "$unit_dir";then
+  sudo -n find "$unit_dir" -maxdepth 1 -name '*.conf' -printf '%f\0' || return 1
+ fi
 }
 select_drop(){
- local limit
- limit=$(getconf NAME_MAX "$(dirname -- "$unit_dir")") || return 1
- web_drop_paths | run_check drop-name "$target" "$limit"
+ local path="$unit_dir" limit
+ [[ -d "$path" ]] || path=$(dirname -- "$path")
+ limit=$(getconf NAME_MAX "$path") || return 1
+ drop_paths | run_check drop-name "$target" "$limit"
 }
+pinned_node(){ web_property Service ExecStartEx | run_check pinned-node "$1"; }
 stop_preview(){
  if [[ -n "$preview_pid" ]]; then kill "$preview_pid" 2>/dev/null || true;wait "$preview_pid" 2>/dev/null || true;preview_pid='';fi
 }
@@ -68,14 +77,20 @@ finish(){
  exit "$status"
 }
 activate(){
- local previous=$1 next=$2 planned=$3 name drop tmp
+ local previous=$1 next=$2 planned=$3 previous_root=$4 next_root=$5 planned_node=$6 name node drop tmp
  [[ "$(unit_dir_now "$web")" == "$previous" && "$(realpath -e -- "$previous")" == "$(<"$record/previous.real")" ]] || fail 'Active web release moved during preflight'
  name=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
  [[ "$name" == "$planned" ]] || fail 'Systemd web drop-in priority changed during build'
+ node=$(pinned_node "$previous_root") || fail 'Could not verify the current web launcher'
+ [[ "$node" == "$planned_node" ]] || fail 'Web launcher changed during build'
  sudo -n test -d "$unit_dir" || sudo -n mkdir -p "$unit_dir"
  drop="$unit_dir/$name"
  printf '%s\n' "$drop" > "$record/drop";printf '%s\n' "$next" > "$record/next"
  printf '[Service]\nWorkingDirectory=%s\n' "$next" > "$record/override.conf"
+ if [[ -n "$node" ]];then
+  [[ -f "$next_root/tools/next-launch.mjs" ]] || fail 'Candidate web launcher missing'
+  printf 'ExecStart=\nExecStart=%s %s/tools/next-launch.mjs start\n' "$node" "$next_root" >> "$record/override.conf"
+ fi
  tmp=$(sudo -n mktemp "$unit_dir/.web-release-XXXXXXXX");sudo -n install -m0644 "$record/override.conf" "$tmp"
  # Hard-link without replacing another release's file. From here a failure triggers guarded rollback.
  sudo -n ln "$tmp" "$drop" || { sudo -n rm -- "$tmp";fail 'Override already owned by another release'; }
@@ -92,7 +107,7 @@ stage_workspace(){
  sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env"
 }
 release_main(){
- local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size planned_drop
+ local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size planned_drop planned_node
  # The trap and rollback read these two values even after the main function exits.
  declare -g target="$target" release="$release"
  [[ "$target" =~ ^[a-f0-9]{40}$ && "$release" =~ ^[a-z0-9][a-z0-9-]{0,60}$ ]] || fail 'Invalid pinned revision or profile'
@@ -113,6 +128,7 @@ release_main(){
  fi
  for unit in "$web" "$api" caddy.service postgresql.service;do systemctl is-active --quiet "$unit" || fail "Inactive $unit";done
  planned_drop=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
+ planned_node=$(pinned_node "$old") || fail 'Could not verify the current web launcher'
  sudo -n test -r "$old/.env" || fail "Active configuration unreadable: $old/.env"
  [[ -d "$old/node_modules" && -s "$old/apps/web/.next/BUILD_ID" ]] || fail 'Active build or dependencies missing'
  record=$(mktemp -d "$backups/web-${release}-XXXXXXXX");mkdir "$record/runtime"
@@ -145,7 +161,7 @@ release_main(){
  if [[ -L "$old/.env" ]];then ln -s -- "$(sudo -n realpath -e -- "$old/.env")" "$next/.env.link";mv -Tf -- "$next/.env.link" "$next/.env";
  else sudo -n chown --reference="$old/.env" "$next/.env";sudo -n chmod --reference="$old/.env" "$next/.env";fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
- stage=switch;activate "$current" "$next$suffix" "$planned_drop"
+ stage=switch;activate "$current" "$next$suffix" "$planned_drop" "$old" "$next" "$planned_node"
  stage=postcheck;ready "$local_web" || fail 'Active website did not start';run_check smoke "$local_web" "$next"
  curl -fsS --resolve galaxiora.com:443:127.0.0.1 --max-time 20 -o /dev/null "$public/en/yoga"
  run_check smoke "$public" "$next";match_baseline "$public" || fail 'Existing public route changed';health "$public" || fail 'Public health failed'

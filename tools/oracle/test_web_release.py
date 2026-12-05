@@ -19,7 +19,8 @@ class ReleaseTests(unittest.TestCase):
     def test_effective_drop_in_names_are_sorted_as_bytes_and_stay_short_on_retries(self):
         target = "a" * 40
         for last in ("", "00-base.conf", "zz-prior.conf", "zz~partner settings.conf",
-                     "~other.conf", "ž-release.conf", "z" * 235 + ".conf"):
+                     "~galaxiora-scd2-d26556aa-HD5IVC0V.conf", "~galaxiora-scd21-96220629-ds8mZexY.conf",
+                     "ž-release.conf", "z" * 235 + ".conf"):
             with self.subTest(last=last):
                 paths = ["/run/systemd/system/service.d/" + last, "/etc/systemd/system/unit.d/00-base.conf"] if last else []
                 name = w.next_drop_name({"type": "as", "data": paths}, target, 255)
@@ -31,6 +32,20 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(len(again), len(name))
         with self.assertRaisesRegex(ValueError, "DropInPaths"):
             w.next_drop_name({"type": "s", "data": "/unknown"}, target, 255)
+
+    def test_only_the_documented_absolute_web_launcher_is_relocated(self):
+        root = "/opt/galaxiora/releases/previous"
+        def resolve(argv, flags=()):
+            command = [argv[0], argv, list(flags), 0, 0, 0, 0, 0, 0, 0]
+            return w.pinned_web_node({"type": "a(sasasttttuii)", "data": [command]}, root)
+
+        self.assertEqual(resolve(["/usr/bin/npm", "run", "start", "-w", "@jyotish/web"]), "")
+        argv = ["/usr/bin/node", root + "/tools/next-launch.mjs", "start"]
+        self.assertEqual(resolve(argv), "/usr/bin/node")
+        with self.assertRaisesRegex(ValueError, "Unrecognized"):
+            resolve(argv, ["ignore-failure"])
+        with self.assertRaisesRegex(ValueError, "previous release"):
+            resolve(["/usr/bin/node", root + "/custom.mjs"])
 
     def test_install_mode_follows_the_reviewed_lockfile(self):
         def mode(path, after):

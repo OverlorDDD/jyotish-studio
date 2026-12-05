@@ -1,0 +1,1560 @@
+{
+  "version": 1,
+  "provenance": "Public directory listings, 2026-12-04. Exact listed HTTPS endpoints only; not reachability, relevance, rights or activation proof. One candidate per normalized hostname; existing registry hosts excluded.",
+  "candidates": [
+    {
+      "key": "scd21-aerialyogazone-com",
+      "topic": "yoga",
+      "url": "https://www.aerialyogazone.com/blog/feed/",
+      "publisher": "aerialyogazone.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-blog-ahamyoga-com",
+      "topic": "yoga",
+      "url": "https://blog.ahamyoga.com/feed/",
+      "publisher": "blog.ahamyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-alchemyofyoga-com",
+      "topic": "yoga",
+      "url": "https://alchemyofyoga.com/feed/",
+      "publisher": "alchemyofyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-alikamenova-com",
+      "topic": "yoga",
+      "url": "https://www.alikamenova.com/feed/",
+      "publisher": "alikamenova.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-asanaathome-com",
+      "topic": "yoga",
+      "url": "https://asanaathome.com/feed/",
+      "publisher": "asanaathome.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-youryoga-com",
+      "topic": "yoga",
+      "url": "https://www.youryoga.com/feed/",
+      "publisher": "youryoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-atlasstudio-com",
+      "topic": "yoga",
+      "url": "https://www.atlasstudio.com/blog?format=rss",
+      "publisher": "atlasstudio.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-azaadiretreat-wordpress-com",
+      "topic": "yoga",
+      "url": "https://azaadiretreat.wordpress.com/blog/feed/",
+      "publisher": "azaadiretreat.wordpress.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-bigskyyogaretreats-com",
+      "topic": "yoga",
+      "url": "https://bigskyyogaretreats.com/feed",
+      "publisher": "bigskyyogaretreats.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-bookyogatraining-com",
+      "topic": "yoga",
+      "url": "https://bookyogatraining.com/feed/",
+      "publisher": "bookyogatraining.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-bramlevinson-com",
+      "topic": "yoga",
+      "url": "https://bramlevinson.com/feed/",
+      "publisher": "bramlevinson.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-dailycupofyoga-com",
+      "topic": "yoga",
+      "url": "https://www.dailycupofyoga.com/feed",
+      "publisher": "dailycupofyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-elenabrower-com",
+      "topic": "yoga",
+      "url": "https://elenabrower.com/feed/",
+      "publisher": "elenabrower.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-fitsri-com",
+      "topic": "yoga",
+      "url": "https://www.fitsri.com/feed",
+      "publisher": "fitsri.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-howsitflowin-com",
+      "topic": "yoga",
+      "url": "https://www.howsitflowin.com/blog-feed.xml",
+      "publisher": "howsitflowin.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-jbrownyoga-com",
+      "topic": "yoga",
+      "url": "https://www.jbrownyoga.com/blog?format=RSS",
+      "publisher": "jbrownyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-mauyoga-com",
+      "topic": "yoga",
+      "url": "https://mauyoga.com/feed/",
+      "publisher": "mauyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-mindbodygreen-com",
+      "topic": "yoga",
+      "url": "https://www.mindbodygreen.com/rss/feed.xml",
+      "publisher": "mindbodygreen.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-myyogablog-net",
+      "topic": "yoga",
+      "url": "https://www.myyogablog.net/blog?format=rss",
+      "publisher": "myyogablog.net",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-nytimes-com",
+      "topic": "yoga",
+      "url": "https://www.nytimes.com/svc/collections/v1/publish/http://www.nytimes.com/topic/subject/yoga/rss.xml",
+      "publisher": "nytimes.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-nexoye-com",
+      "topic": "yoga",
+      "url": "https://nexoye.com/feed",
+      "publisher": "nexoye.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-prenatalyogacenter-com",
+      "topic": "yoga",
+      "url": "https://prenatalyogacenter.com/feed/",
+      "publisher": "prenatalyogacenter.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogateachertrainingrishikesh-com",
+      "topic": "yoga",
+      "url": "https://www.yogateachertrainingrishikesh.com/blog/feed/",
+      "publisher": "yogateachertrainingrishikesh.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-runnersloveyoga-com",
+      "topic": "yoga",
+      "url": "https://www.runnersloveyoga.com/new-blog?format=RSS",
+      "publisher": "runnersloveyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-shreehariyoga-com",
+      "topic": "yoga",
+      "url": "https://shreehariyoga.com/feed/",
+      "publisher": "shreehariyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-sophiexsanders-com",
+      "topic": "yoga",
+      "url": "https://www.sophiexsanders.com/blog?format=RSS",
+      "publisher": "sophiexsanders.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-theshivyoga-com",
+      "topic": "yoga",
+      "url": "https://theshivyoga.com/feed",
+      "publisher": "theshivyoga.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-thewildessence-com",
+      "topic": "yoga",
+      "url": "https://thewildessence.com/feed/",
+      "publisher": "thewildessence.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-theyogalunchbox-co-nz",
+      "topic": "yoga",
+      "url": "https://theyogalunchbox.co.nz/feed",
+      "publisher": "theyogalunchbox.co.nz",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-theyoganomads-com",
+      "topic": "yoga",
+      "url": "https://www.theyoganomads.com/feed/",
+      "publisher": "theyoganomads.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogi-press",
+      "topic": "yoga",
+      "url": "https://www.yogi.press/home?format=RSS",
+      "publisher": "yogi.press",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-thirdeyeyogashala-com",
+      "topic": "yoga",
+      "url": "https://www.thirdeyeyogashala.com/blog-1?format=rss",
+      "publisher": "thirdeyeyogashala.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-wanderlust-com",
+      "topic": "yoga",
+      "url": "https://wanderlust.com/feed/",
+      "publisher": "wanderlust.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogabycandace-com",
+      "topic": "yoga",
+      "url": "https://www.yogabycandace.com/blog?format=RSS",
+      "publisher": "yogabycandace.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yoga-circles-com",
+      "topic": "yoga",
+      "url": "https://yoga-circles.com/feed/",
+      "publisher": "yoga-circles.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogalily-com",
+      "topic": "yoga",
+      "url": "https://yogalily.com/feed/",
+      "publisher": "yogalily.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogasynergy-com",
+      "topic": "yoga",
+      "url": "https://yogasynergy.com/feed/",
+      "publisher": "yogasynergy.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogawithadriene-com",
+      "topic": "yoga",
+      "url": "https://yogawithadriene.com/feed/",
+      "publisher": "yogawithadriene.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yoga2all-com",
+      "topic": "yoga",
+      "url": "https://yoga2all.com/feed/",
+      "publisher": "yoga2all.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-yogacurious-com",
+      "topic": "yoga",
+      "url": "https://www.yogacurious.com/blog/feed",
+      "publisher": "yogacurious.com",
+      "provenance": "https://www.rsscatalog.com/Yoga"
+    },
+    {
+      "key": "scd21-littleredtarot-com",
+      "topic": "tarot",
+      "url": "https://littleredtarot.com/feed/",
+      "publisher": "littleredtarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-owlsdaughter-com",
+      "topic": "tarot",
+      "url": "https://www.owlsdaughter.com/feed/",
+      "publisher": "owlsdaughter.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-chhavitarot-com",
+      "topic": "tarot",
+      "url": "https://www.chhavitarot.com/blog-feed.xml",
+      "publisher": "chhavitarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-sashagraham-com",
+      "topic": "tarot",
+      "url": "https://www.sashagraham.com/blog-feed.xml",
+      "publisher": "sashagraham.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-seatarot-com",
+      "topic": "tarot",
+      "url": "https://www.seatarot.com/blog-feed.xml",
+      "publisher": "seatarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-starcana-com",
+      "topic": "tarot",
+      "url": "https://www.starcana.com/horoscope?format=rss",
+      "publisher": "starcana.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-tarot-thrones-com",
+      "topic": "tarot",
+      "url": "https://www.tarot-thrones.com/feed/",
+      "publisher": "tarot-thrones.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-mitabhan-wordpress-com",
+      "topic": "tarot",
+      "url": "https://mitabhan.wordpress.com/feed/",
+      "publisher": "mitabhan.wordpress.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-tabi-org-uk",
+      "topic": "tarot",
+      "url": "https://tabi.org.uk/feed/",
+      "publisher": "tabi.org.uk",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-todaysjourneytarot-com",
+      "topic": "tarot",
+      "url": "https://todaysjourneytarot.com/feed/",
+      "publisher": "todaysjourneytarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-maddyelruna-co-uk",
+      "topic": "tarot",
+      "url": "https://www.maddyelruna.co.uk/blog-feed.xml",
+      "publisher": "maddyelruna.co.uk",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-lisasalvatore-com",
+      "topic": "tarot",
+      "url": "https://lisasalvatore.com/feed/",
+      "publisher": "lisasalvatore.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-thefoxandthetarot-com",
+      "topic": "tarot",
+      "url": "https://www.thefoxandthetarot.com/feed/",
+      "publisher": "thefoxandthetarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-angelorum-co",
+      "topic": "tarot",
+      "url": "https://angelorum.co/feed/",
+      "publisher": "angelorum.co",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-tarotguildaustralia-com",
+      "topic": "tarot",
+      "url": "https://www.tarotguildaustralia.com/blog?format=rss",
+      "publisher": "tarotguildaustralia.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-joyvernon-com",
+      "topic": "tarot",
+      "url": "https://joyvernon.com/feed/",
+      "publisher": "joyvernon.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-jackofwandstarot-wordpress-com",
+      "topic": "tarot",
+      "url": "https://jackofwandstarot.wordpress.com/feed/",
+      "publisher": "jackofwandstarot.wordpress.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-tarotcake-com",
+      "topic": "tarot",
+      "url": "https://tarotcake.com/feed/",
+      "publisher": "tarotcake.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-ethony-com",
+      "topic": "tarot",
+      "url": "https://ethony.com/feed/",
+      "publisher": "ethony.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-chrysalistarot-com",
+      "topic": "tarot",
+      "url": "https://chrysalistarot.com/feed/",
+      "publisher": "chrysalistarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-carriemallon-com",
+      "topic": "tarot",
+      "url": "https://carriemallon.com/feed/",
+      "publisher": "carriemallon.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-newagehipster-co",
+      "topic": "tarot",
+      "url": "https://www.newagehipster.co/blog?format=RSS",
+      "publisher": "newagehipster.co",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-traditionaltarot-wordpress-com",
+      "topic": "tarot",
+      "url": "https://traditionaltarot.wordpress.com/feed/",
+      "publisher": "traditionaltarot.wordpress.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-melissacynova-com",
+      "topic": "tarot",
+      "url": "https://melissacynova.com/feed/",
+      "publisher": "melissacynova.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-backyardbanshee-com",
+      "topic": "tarot",
+      "url": "https://backyardbanshee.com/feed/",
+      "publisher": "backyardbanshee.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-incandescenttarot-com",
+      "topic": "tarot",
+      "url": "https://www.incandescenttarot.com/blog?format=RSS",
+      "publisher": "incandescenttarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-jamesricklef-wordpress-com",
+      "topic": "tarot",
+      "url": "https://jamesricklef.wordpress.com/feed/",
+      "publisher": "jamesricklef.wordpress.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-sarahthepsychic-com",
+      "topic": "tarot",
+      "url": "https://sarahthepsychic.com/category/blog/feed/",
+      "publisher": "sarahthepsychic.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-mistertarot-com",
+      "topic": "tarot",
+      "url": "https://www.mistertarot.com/feed/",
+      "publisher": "mistertarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-interrobangtarot-com",
+      "topic": "tarot",
+      "url": "https://www.interrobangtarot.com/blog/feed",
+      "publisher": "interrobangtarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-innergoddesstarot-com",
+      "topic": "tarot",
+      "url": "https://innergoddesstarot.com/blog/feed/",
+      "publisher": "innergoddesstarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-thewillowpathtarot-com",
+      "topic": "tarot",
+      "url": "https://www.thewillowpathtarot.com/blog?format=rss",
+      "publisher": "thewillowpathtarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-calmoura-com",
+      "topic": "tarot",
+      "url": "https://calmoura.com/blogs/tarot.atom",
+      "publisher": "calmoura.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-marthastarot-com",
+      "topic": "tarot",
+      "url": "https://www.marthastarot.com/blog-feed.xml",
+      "publisher": "marthastarot.com",
+      "provenance": "https://rss.feedspot.com/tarot_rss_feeds/"
+    },
+    {
+      "key": "scd21-vedicastrologervaibhavgupta-blogspot-com",
+      "topic": "jyotish",
+      "url": "https://vedicastrologervaibhavgupta.blogspot.com/feeds/posts/default",
+      "publisher": "vedicastrologervaibhavgupta.blogspot.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-appliedvedicastrology-com",
+      "topic": "jyotish",
+      "url": "https://www.appliedvedicastrology.com/category/astro-blog/feed/",
+      "publisher": "appliedvedicastrology.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-ayurvedavancouver-com",
+      "topic": "jyotish",
+      "url": "https://www.ayurvedavancouver.com/vedicastrologyblog?format=rss",
+      "publisher": "ayurvedavancouver.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-blog-astrologylover-com",
+      "topic": "jyotish",
+      "url": "https://blog.astrologylover.com/feed/",
+      "publisher": "blog.astrologylover.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-vedastrology-blogspot-com",
+      "topic": "jyotish",
+      "url": "https://vedastrology.blogspot.com/feeds/posts/default",
+      "publisher": "vedastrology.blogspot.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-allthingsvedic-in",
+      "topic": "jyotish",
+      "url": "https://www.allthingsvedic.in/blog/feed/blog-feed.xml",
+      "publisher": "allthingsvedic.in",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-ashevillevedicastrology-wordpress-com",
+      "topic": "jyotish",
+      "url": "https://ashevillevedicastrology.wordpress.com/feed/",
+      "publisher": "ashevillevedicastrology.wordpress.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-lunarastro-org",
+      "topic": "jyotish",
+      "url": "https://lunarastro.org/feed/",
+      "publisher": "lunarastro.org",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-shicuki-com",
+      "topic": "jyotish",
+      "url": "https://www.shicuki.com/blog-feed.xml",
+      "publisher": "shicuki.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-northernlightsvedic-com",
+      "topic": "jyotish",
+      "url": "https://northernlightsvedic.com/blogs/astrology-by-lina-preston.atom",
+      "publisher": "northernlightsvedic.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-vedanet-com",
+      "topic": "jyotish",
+      "url": "https://www.vedanet.com/category/articles-on-vedic-astrology/feed/",
+      "publisher": "vedanet.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-ravindergrover-com",
+      "topic": "jyotish",
+      "url": "https://ravindergrover.com/category/vedic-astrology/feed/",
+      "publisher": "ravindergrover.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-therealjohnrfyfe-com",
+      "topic": "jyotish",
+      "url": "https://www.therealjohnrfyfe.com/blogs/news.atom",
+      "publisher": "therealjohnrfyfe.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-paulaeisenstein-com",
+      "topic": "jyotish",
+      "url": "https://www.paulaeisenstein.com/feed/rss2",
+      "publisher": "paulaeisenstein.com",
+      "provenance": "https://rss.feedspot.com/vedic_astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-holstee-com",
+      "topic": "meditation",
+      "url": "https://www.holstee.com/blogs/mindful-matter.atom",
+      "publisher": "holstee.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-rickhanson-com",
+      "topic": "meditation",
+      "url": "https://rickhanson.com/feed/",
+      "publisher": "rickhanson.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-positively-mindful-com",
+      "topic": "meditation",
+      "url": "https://www.positively-mindful.com/blog/feed",
+      "publisher": "positively-mindful.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-serenemindpsych-com",
+      "topic": "meditation",
+      "url": "https://www.serenemindpsych.com/mindfulness-therapy-blog?format=rss",
+      "publisher": "serenemindpsych.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-deepermindfulness-org",
+      "topic": "meditation",
+      "url": "https://deepermindfulness.org/feed/",
+      "publisher": "deepermindfulness.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-peaceinside-me",
+      "topic": "meditation",
+      "url": "https://peaceinside.me/rss.xml",
+      "publisher": "peaceinside.me",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-embracemindfulness-org",
+      "topic": "meditation",
+      "url": "https://embracemindfulness.org/feed/",
+      "publisher": "embracemindfulness.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-lizkinchen-com",
+      "topic": "meditation",
+      "url": "https://www.lizkinchen.com/blog?format=rss",
+      "publisher": "lizkinchen.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulchristianyear-com",
+      "topic": "meditation",
+      "url": "https://mindfulchristianyear.com/feed/",
+      "publisher": "mindfulchristianyear.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulnessbox-com",
+      "topic": "meditation",
+      "url": "https://mindfulnessbox.com/feed/",
+      "publisher": "mindfulnessbox.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-manhattanwellness-org",
+      "topic": "meditation",
+      "url": "https://manhattanwellness.org/feed/",
+      "publisher": "manhattanwellness.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-balancedlifemovement-com",
+      "topic": "meditation",
+      "url": "https://balancedlifemovement.com/bodymindblog?format=rss",
+      "publisher": "balancedlifemovement.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-caitflanders-substack-com",
+      "topic": "meditation",
+      "url": "https://caitflanders.substack.com/feed",
+      "publisher": "caitflanders.substack.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-annakaharris-com",
+      "topic": "meditation",
+      "url": "https://annakaharris.com/blog/feed/",
+      "publisher": "annakaharris.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-downtownbehavioralwellness-com",
+      "topic": "meditation",
+      "url": "https://downtownbehavioralwellness.com/feed/",
+      "publisher": "downtownbehavioralwellness.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-marlaneainsworth-com",
+      "topic": "meditation",
+      "url": "https://www.marlaneainsworth.com/blog-feed.xml",
+      "publisher": "marlaneainsworth.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulsurrey-co-uk",
+      "topic": "meditation",
+      "url": "https://www.mindfulsurrey.co.uk/blog-feed.xml",
+      "publisher": "mindfulsurrey.co.uk",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-breathworks-mindfulness-org-uk",
+      "topic": "meditation",
+      "url": "https://www.breathworks-mindfulness.org.uk/handlers/rss.ashx?feed=1&IDBlogGroup=10641441-022a-4a8f-9796-f59dff644077",
+      "publisher": "breathworks-mindfulness.org.uk",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-wonderingwaves-com",
+      "topic": "meditation",
+      "url": "https://wonderingwaves.com/blog?format=rss",
+      "publisher": "wonderingwaves.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-youaligned-com",
+      "topic": "meditation",
+      "url": "https://youaligned.com/feed/",
+      "publisher": "youaligned.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-whatswithinu-com",
+      "topic": "meditation",
+      "url": "https://www.whatswithinu.com/blog-feed.xml",
+      "publisher": "whatswithinu.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-move-mindfully-com",
+      "topic": "meditation",
+      "url": "https://move-mindfully.com/feed/",
+      "publisher": "move-mindfully.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulnessandhealthinstitute-org",
+      "topic": "meditation",
+      "url": "https://mindfulnessandhealthinstitute.org/blog.xml",
+      "publisher": "mindfulnessandhealthinstitute.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-blog-peacerevolution-net",
+      "topic": "meditation",
+      "url": "https://blog.peacerevolution.net/feed/",
+      "publisher": "blog.peacerevolution.net",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-gentwenty-com",
+      "topic": "meditation",
+      "url": "https://gentwenty.com/feed/",
+      "publisher": "gentwenty.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-instituteformindfulleadership-org",
+      "topic": "meditation",
+      "url": "https://instituteformindfulleadership.org/blog/feed/",
+      "publisher": "instituteformindfulleadership.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulfrontiers-net",
+      "topic": "meditation",
+      "url": "https://mindfulfrontiers.net/feed/",
+      "publisher": "mindfulfrontiers.net",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulnessforhealth-ca",
+      "topic": "meditation",
+      "url": "https://mindfulnessforhealth.ca/feed/",
+      "publisher": "mindfulnessforhealth.ca",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-drlisanapolitano-com",
+      "topic": "meditation",
+      "url": "https://drlisanapolitano.com/feed/",
+      "publisher": "drlisanapolitano.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulbalance-org",
+      "topic": "meditation",
+      "url": "https://mindfulbalance.org/feed/",
+      "publisher": "mindfulbalance.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulleader-org",
+      "topic": "meditation",
+      "url": "https://www.mindfulleader.org/blog.xml",
+      "publisher": "mindfulleader.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-mindfulness-for-life-org",
+      "topic": "meditation",
+      "url": "https://mindfulness-for-life.org/blog?format=rss",
+      "publisher": "mindfulness-for-life.org",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-theartofmondaymorning-com",
+      "topic": "meditation",
+      "url": "https://www.theartofmondaymorning.com/blog?format=rss",
+      "publisher": "theartofmondaymorning.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-aratipatel-com",
+      "topic": "meditation",
+      "url": "https://www.aratipatel.com/feed/",
+      "publisher": "aratipatel.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-rightbrainliaisons-com",
+      "topic": "meditation",
+      "url": "https://rightbrainliaisons.com/blog?format=rss",
+      "publisher": "rightbrainliaisons.com",
+      "provenance": "https://rss.feedspot.com/mindfulness_rss_feeds/"
+    },
+    {
+      "key": "scd21-thesoulenergy-com",
+      "topic": "vedic",
+      "url": "https://thesoulenergy.com/feed/",
+      "publisher": "thesoulenergy.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-indiaspirituality-blogspot-com",
+      "topic": "vedic",
+      "url": "https://indiaspirituality.blogspot.com/feeds/posts/default?alt=rss",
+      "publisher": "indiaspirituality.blogspot.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-blog-dadabhagwan-org",
+      "topic": "vedic",
+      "url": "https://blog.dadabhagwan.org/rss",
+      "publisher": "blog.dadabhagwan.org",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-thespiritualparrot-com",
+      "topic": "vedic",
+      "url": "https://thespiritualparrot.com/feed/",
+      "publisher": "thespiritualparrot.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-atmanirvana-com",
+      "topic": "vedic",
+      "url": "https://atmanirvana.com/feed/",
+      "publisher": "atmanirvana.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-yourspiritualrevolution-org",
+      "topic": "vedic",
+      "url": "https://yourspiritualrevolution.org/feed/",
+      "publisher": "yourspiritualrevolution.org",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-alotusinthemud-com",
+      "topic": "vedic",
+      "url": "https://alotusinthemud.com/feed/",
+      "publisher": "alotusinthemud.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-himalayanacademy-com",
+      "topic": "vedic",
+      "url": "https://www.himalayanacademy.com/feed/",
+      "publisher": "himalayanacademy.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-bhavinshukla-com",
+      "topic": "vedic",
+      "url": "https://bhavinshukla.com/category/spiritual-blogs/feed/",
+      "publisher": "bhavinshukla.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-kashishgambhir-com",
+      "topic": "vedic",
+      "url": "https://kashishgambhir.com/feed/",
+      "publisher": "kashishgambhir.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-anandmehrotra-in",
+      "topic": "vedic",
+      "url": "https://anandmehrotra.in/feed/",
+      "publisher": "anandmehrotra.in",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-hinduamerican-org",
+      "topic": "vedic",
+      "url": "https://www.hinduamerican.org/feed/",
+      "publisher": "hinduamerican.org",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-gospiritualindia-in",
+      "topic": "vedic",
+      "url": "https://gospiritualindia.in/feed/",
+      "publisher": "gospiritualindia.in",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-sanskritimagazine-com",
+      "topic": "vedic",
+      "url": "https://www.sanskritimagazine.com/feed/",
+      "publisher": "sanskritimagazine.com",
+      "provenance": "https://rss.feedspot.com/indian_spiritual_rss_feeds/"
+    },
+    {
+      "key": "scd21-sallykirkman-com",
+      "topic": "astrology",
+      "url": "https://sallykirkman.com/feed/",
+      "publisher": "sallykirkman.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrolutely-com",
+      "topic": "astrology",
+      "url": "https://www.astrolutely.com/feed/",
+      "publisher": "astrolutely.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-bohoastro-com",
+      "topic": "astrology",
+      "url": "https://bohoastro.com/feed/",
+      "publisher": "bohoastro.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrologybylauren-com",
+      "topic": "astrology",
+      "url": "https://www.astrologybylauren.com/new-blog?format=rss",
+      "publisher": "astrologybylauren.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-bigskyastrology-com",
+      "topic": "astrology",
+      "url": "https://www.bigskyastrology.com/blog/feed/",
+      "publisher": "bigskyastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrologyzone-com",
+      "topic": "astrology",
+      "url": "https://www.astrologyzone.com/feed/",
+      "publisher": "astrologyzone.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-gururattanablog-com",
+      "topic": "astrology",
+      "url": "https://gururattanablog.com/feed/",
+      "publisher": "gururattanablog.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrologynewsservice-com",
+      "topic": "astrology",
+      "url": "https://astrologynewsservice.com/feed/",
+      "publisher": "astrologynewsservice.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-askastrology-com",
+      "topic": "astrology",
+      "url": "https://askastrology.com/feed/",
+      "publisher": "askastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-elsaelsa-com",
+      "topic": "astrology",
+      "url": "https://elsaelsa.com/feed/?x=1",
+      "publisher": "elsaelsa.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-anneortelee-com",
+      "topic": "astrology",
+      "url": "https://anneortelee.com/feed/",
+      "publisher": "anneortelee.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-pandoraastrology-com",
+      "topic": "astrology",
+      "url": "https://pandoraastrology.com/feed/?x=1",
+      "publisher": "pandoraastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-starseedastrology-com",
+      "topic": "astrology",
+      "url": "https://www.starseedastrology.com/blog-feed.xml",
+      "publisher": "starseedastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-starsdanceastrology-com",
+      "topic": "astrology",
+      "url": "https://starsdanceastrology.com/blog/feed/",
+      "publisher": "starsdanceastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-yasminboland-com",
+      "topic": "astrology",
+      "url": "https://www.yasminboland.com/blog/feed/",
+      "publisher": "yasminboland.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-lunar-returns-com",
+      "topic": "astrology",
+      "url": "https://lunar-returns.com/feed/",
+      "publisher": "lunar-returns.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-darkstarastrology-com",
+      "topic": "astrology",
+      "url": "https://darkstarastrology.com/feed/",
+      "publisher": "darkstarastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-yourtango-com",
+      "topic": "astrology",
+      "url": "https://www.yourtango.com/rss/tag/23407",
+      "publisher": "yourtango.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-medium-com",
+      "topic": "astrology",
+      "url": "https://medium.com/feed/@hiddenoctave",
+      "publisher": "medium.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-gokulamastrology-com",
+      "topic": "astrology",
+      "url": "https://gokulamastrology.com/feed/",
+      "publisher": "gokulamastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-clickastro-com",
+      "topic": "astrology",
+      "url": "https://www.clickastro.com/blog/feed/",
+      "publisher": "clickastro.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-annabelgat-substack-com",
+      "topic": "astrology",
+      "url": "https://annabelgat.substack.com/feed",
+      "publisher": "annabelgat.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-alizakelly-substack-com",
+      "topic": "astrology",
+      "url": "https://alizakelly.substack.com/feed",
+      "publisher": "alizakelly.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-newsletter-freewillastrology-com",
+      "topic": "astrology",
+      "url": "https://newsletter.freewillastrology.com/feed",
+      "publisher": "newsletter.freewillastrology.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-alicebell-substack-com",
+      "topic": "astrology",
+      "url": "https://alicebell.substack.com/feed",
+      "publisher": "alicebell.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-themeghanrose-substack-com",
+      "topic": "astrology",
+      "url": "https://themeghanrose.substack.com/feed",
+      "publisher": "themeghanrose.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-astroloreastrology-substack-com",
+      "topic": "astrology",
+      "url": "https://astroloreastrology.substack.com/feed",
+      "publisher": "astroloreastrology.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-cosmiccannibal-substack-com",
+      "topic": "astrology",
+      "url": "https://cosmiccannibal.substack.com/feed",
+      "publisher": "cosmiccannibal.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-rosetheodora-substack-com",
+      "topic": "astrology",
+      "url": "https://rosetheodora.substack.com/feed",
+      "publisher": "rosetheodora.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-traceylrogers-substack-com",
+      "topic": "astrology",
+      "url": "https://traceylrogers.substack.com/feed",
+      "publisher": "traceylrogers.substack.com",
+      "provenance": "https://rss.feedspot.com/astrology_rss_feeds/"
+    },
+    {
+      "key": "scd21-liveboldandbloom-com",
+      "topic": "self-development",
+      "url": "https://liveboldandbloom.com/category/self-improvement/feed",
+      "publisher": "liveboldandbloom.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-tim-blog",
+      "topic": "self-development",
+      "url": "https://tim.blog/feed/",
+      "publisher": "tim.blog",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-gretchenrubin-com",
+      "topic": "self-development",
+      "url": "https://gretchenrubin.com/feed/",
+      "publisher": "gretchenrubin.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-seths-blog",
+      "topic": "self-development",
+      "url": "https://seths.blog/feed/atom/",
+      "publisher": "seths.blog",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-deanbokhari-com",
+      "topic": "self-development",
+      "url": "https://www.deanbokhari.com/feed/",
+      "publisher": "deanbokhari.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-gettingthingsdone-com",
+      "topic": "self-development",
+      "url": "https://gettingthingsdone.com/gtd-times/feed/",
+      "publisher": "gettingthingsdone.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-asianefficiency-com",
+      "topic": "self-development",
+      "url": "https://www.asianefficiency.com/blog/feed/",
+      "publisher": "asianefficiency.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-mikevardy-com",
+      "topic": "self-development",
+      "url": "https://mikevardy.com/feed/",
+      "publisher": "mikevardy.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-fullfocus-co",
+      "topic": "self-development",
+      "url": "https://fullfocus.co/feed/",
+      "publisher": "fullfocus.co",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-dariusforoux-com",
+      "topic": "self-development",
+      "url": "https://dariusforoux.com/feed/",
+      "publisher": "dariusforoux.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-morningupgrade-com",
+      "topic": "self-development",
+      "url": "https://morningupgrade.com/feed/",
+      "publisher": "morningupgrade.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-10x-assad-fr",
+      "topic": "self-development",
+      "url": "https://10x.assad.fr/index.xml",
+      "publisher": "10x.assad.fr",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-simplemindfulness-com",
+      "topic": "self-development",
+      "url": "https://www.simplemindfulness.com/feed/",
+      "publisher": "simplemindfulness.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-raptitude-com",
+      "topic": "self-development",
+      "url": "https://www.raptitude.com/feed/",
+      "publisher": "raptitude.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-stevenaitchison-co-uk",
+      "topic": "self-development",
+      "url": "https://www.stevenaitchison.co.uk/feed/",
+      "publisher": "stevenaitchison.co.uk",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-aha-now-com",
+      "topic": "self-development",
+      "url": "https://www.aha-now.com/blog/feed/",
+      "publisher": "aha-now.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-happierhuman-com",
+      "topic": "self-development",
+      "url": "https://www.happierhuman.com/feed/",
+      "publisher": "happierhuman.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-thepositiveblog-com",
+      "topic": "self-development",
+      "url": "https://thepositiveblog.com/feed/",
+      "publisher": "thepositiveblog.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-personalexcellence-co",
+      "topic": "self-development",
+      "url": "https://personalexcellence.co/feed/",
+      "publisher": "personalexcellence.co",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-feeds-megaphone-fm",
+      "topic": "self-development",
+      "url": "https://feeds.megaphone.fm/OLD5345909472",
+      "publisher": "feeds.megaphone.fm",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-embracingsimpleblog-com",
+      "topic": "self-development",
+      "url": "https://embracingsimpleblog.com/feed/",
+      "publisher": "embracingsimpleblog.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-pickthebrain-com",
+      "topic": "self-development",
+      "url": "https://www.pickthebrain.com/blog/category/self-improvement/feed/",
+      "publisher": "pickthebrain.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-dumblittleman-com",
+      "topic": "self-development",
+      "url": "https://www.dumblittleman.com/feed/",
+      "publisher": "dumblittleman.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-planetofsuccess-com",
+      "topic": "self-development",
+      "url": "https://www.planetofsuccess.com/blog/feed/",
+      "publisher": "planetofsuccess.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-forwardstepsblog-com",
+      "topic": "self-development",
+      "url": "https://www.forwardstepsblog.com/feed/",
+      "publisher": "forwardstepsblog.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-prepforum-wordpress-com",
+      "topic": "self-development",
+      "url": "https://prepforum.wordpress.com/feed/",
+      "publisher": "prepforum.wordpress.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-community-thriveglobal-com",
+      "topic": "self-development",
+      "url": "https://community.thriveglobal.com/feed/",
+      "publisher": "community.thriveglobal.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-thoughtcatalog-com",
+      "topic": "self-development",
+      "url": "https://thoughtcatalog.com/feed/",
+      "publisher": "thoughtcatalog.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-blog-mindvalley-com",
+      "topic": "self-development",
+      "url": "https://blog.mindvalley.com/feed/",
+      "publisher": "blog.mindvalley.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-lollydaskal-com",
+      "topic": "self-development",
+      "url": "https://www.lollydaskal.com/feed/",
+      "publisher": "lollydaskal.com",
+      "provenance": "https://rss.feedspot.com/personal_development_rss_feeds/"
+    },
+    {
+      "key": "scd21-space-com",
+      "topic": "astronomy",
+      "url": "https://www.space.com/feeds.xml",
+      "publisher": "space.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-physicsworld-com",
+      "topic": "astronomy",
+      "url": "https://physicsworld.com/c/astronomy-space/feed/",
+      "publisher": "physicsworld.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-armaghplanet-com",
+      "topic": "astronomy",
+      "url": "https://armaghplanet.com/feed",
+      "publisher": "armaghplanet.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-womeninastronomy-blogspot-com",
+      "topic": "astronomy",
+      "url": "https://womeninastronomy.blogspot.com/feeds/posts/default?alt=rss",
+      "publisher": "womeninastronomy.blogspot.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-public-nrao-edu",
+      "topic": "astronomy",
+      "url": "https://public.nrao.edu/feed/",
+      "publisher": "public.nrao.edu",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-clearskies-eu",
+      "topic": "astronomy",
+      "url": "https://clearskies.eu/feed/",
+      "publisher": "clearskies.eu",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astronomy-com",
+      "topic": "astronomy",
+      "url": "https://www.astronomy.com/feed/",
+      "publisher": "astronomy.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-fas37-org",
+      "topic": "astronomy",
+      "url": "https://www.fas37.org/wp/feed/",
+      "publisher": "fas37.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-nameastar-com",
+      "topic": "astronomy",
+      "url": "https://www.nameastar.com/feed/",
+      "publisher": "nameastar.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-telescoper-blog",
+      "topic": "astronomy",
+      "url": "https://telescoper.blog/feed/",
+      "publisher": "telescoper.blog",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-nasa-gov",
+      "topic": "astronomy",
+      "url": "https://www.nasa.gov/feed/",
+      "publisher": "nasa.gov",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-planetary-org",
+      "topic": "astronomy",
+      "url": "https://www.planetary.org/rss/articles",
+      "publisher": "planetary.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-thespacereview-com",
+      "topic": "astronomy",
+      "url": "https://www.thespacereview.com/articles.xml",
+      "publisher": "thespacereview.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrobites-org",
+      "topic": "astronomy",
+      "url": "https://astrobites.org/feed/",
+      "publisher": "astrobites.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-dailygalaxy-com",
+      "topic": "astronomy",
+      "url": "https://dailygalaxy.com/category/astronomy/feed/",
+      "publisher": "dailygalaxy.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astronomynow-com",
+      "topic": "astronomy",
+      "url": "https://astronomynow.com/feed/",
+      "publisher": "astronomynow.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-hobbyspace-com",
+      "topic": "astronomy",
+      "url": "https://hobbyspace.com/Blog/?feed=rss2",
+      "publisher": "hobbyspace.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-blog-galaxyzoo-org",
+      "topic": "astronomy",
+      "url": "https://blog.galaxyzoo.org/feed/",
+      "publisher": "blog.galaxyzoo.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-hirise-lpl-arizona-edu",
+      "topic": "astronomy",
+      "url": "https://hirise.lpl.arizona.edu/togo/rss.php",
+      "publisher": "hirise.lpl.arizona.edu",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astroceanomy-com",
+      "topic": "astronomy",
+      "url": "https://astroceanomy.com/feed/",
+      "publisher": "astroceanomy.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-deep-space-astronomy-ch",
+      "topic": "astronomy",
+      "url": "https://deep-space-astronomy.ch/en/feed/",
+      "publisher": "deep-space-astronomy.ch",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astrography-com",
+      "topic": "astronomy",
+      "url": "https://astrography.com/blogs/news.atom",
+      "publisher": "astrography.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-astronomyforchange-org",
+      "topic": "astronomy",
+      "url": "https://astronomyforchange.org/feed/",
+      "publisher": "astronomyforchange.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-sciencenews-org",
+      "topic": "astronomy",
+      "url": "https://www.sciencenews.org/topic/astronomy/feed",
+      "publisher": "sciencenews.org",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    },
+    {
+      "key": "scd21-rss-beehiiv-com",
+      "topic": "astronomy",
+      "url": "https://rss.beehiiv.com/feeds/t0Uscv6JDz.xml",
+      "publisher": "rss.beehiiv.com",
+      "provenance": "https://rss.feedspot.com/astronomy_rss_feeds/"
+    }
+  ]
+}

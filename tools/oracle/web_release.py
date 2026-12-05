@@ -31,14 +31,15 @@ def blob(data):
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
-def next_drop_name(property_value, target, name_limit):
+def next_drop_name(property_value, target, name_limit, installed_names=()):
     """Choose a new basename after every effective drop-in in systemd's byte order."""
     require(SHA.fullmatch(target), "Invalid override revision")
     paths = property_value["data"]
     require(property_value["type"] == "as" and isinstance(paths, list)
             and all(isinstance(p, str) and p.startswith("/") and p.endswith(".conf") for p in paths),
             "Unexpected systemd DropInPaths property")
-    last = max((os.fsencode(os.path.basename(p)) for p in paths), default=b"")
+    names = [os.path.basename(p) for p in paths] + list(installed_names)
+    last = max(map(os.fsencode, names), default=b"")
     owned = re.fullmatch(rb"(.+)-([0-9]{8})-web-[a-f0-9]{12}\.conf", last)
     if owned and int(owned[2]) < 99_999_999:
         prefix, serial = owned[1], int(owned[2]) + 1
@@ -53,6 +54,23 @@ def next_drop_name(property_value, target, name_limit):
             f"No available override name after {last!r} within {name_limit} bytes")
     print(f"systemd web drop-in: {last!r} -> {name!r}", file=sys.stderr)
     return os.fsdecode(name)
+
+
+def pinned_web_node(property_value, active_root):
+    """Keep relative launchers inherited. Recognize the absolute launcher used by SCD releases."""
+    commands = property_value["data"]
+    require(property_value["type"] == "a(sasasttttuii)" and isinstance(commands, list) and commands,
+            "Unexpected systemd ExecStartEx property")
+    for executable, argv, flags, *_ in commands:
+        if len(argv) == 3 and argv[2] == "start" and argv[1].endswith("/tools/next-launch.mjs"):
+            require(len(commands) == 1 and not flags and argv[0] == executable
+                    and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", executable)
+                    and Path(argv[1]).resolve() == Path(active_root, "tools/next-launch.mjs").resolve(),
+                    "Unrecognized pinned web launcher or active source directory")
+            return executable
+        require(not any(active_root + "/" in arg for arg in argv),
+                "Unrecognized web command references the previous release")
+    return ""
 
 
 def source_path(path):
@@ -361,7 +379,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name"],
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -374,7 +392,13 @@ if __name__ == "__main__":
         if args.action == "check-repo":
             check_repo(plan, args.arg2, args.arg)
         elif args.action == "drop-name":
-            print(next_drop_name(json.load(sys.stdin), args.arg, int(args.arg2)))
+            # A configuration already on disk will also participate at daemon-reload.
+            # Each source is NUL-delimited to preserve literal whitespace in paths.
+            properties, *names = sys.stdin.buffer.read().split(b"\0")
+            print(next_drop_name(json.loads(properties), args.arg, int(args.arg2),
+                                 (os.fsdecode(name) for name in names if name)))
+        elif args.action == "pinned-node":
+            print(pinned_web_node(json.load(sys.stdin), args.arg))
         elif args.action == "overlay":
             overlay(plan, args.arg, args.arg2)
         elif args.action == "smoke":

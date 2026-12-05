@@ -13,6 +13,7 @@ import {composeSkyArticle,nextEventFor} from '../../../lib/news-sky';
 import {composeRubric,type RubricData} from '../../../lib/news-rubric';
 import {rubricArt} from '../../../lib/news-rubric-art';
 import NewsDiscuss from './NewsDiscuss';
+import {storyContextTerms} from '../../../lib/news-topic-context';
 
 /** Short, honest context per topic: what Galaxiora offers around such news. */
 const CONTEXT:Record<string,{uk:string;en:string;links:{href:string;uk:string;en:string}[]}>={
@@ -20,7 +21,7 @@ const CONTEXT:Record<string,{uk:string;en:string;links:{href:string;uk:string;en
   links:[{href:'panchanga',uk:'Панчанга на сьогодні',en:'Today’s Panchanga'},{href:'pedia',uk:'Енциклопедія GalaxiPedia',en:'GalaxiPedia encyclopedia'}]},
  jyotish:{uk:'Ведична астрологія спирається на сидеричний зодіак і накшатри. Подивіться, як ці принципи працюють у вашій власній карті.',en:'Vedic astrology rests on the sidereal zodiac and the nakshatras. See how these principles work in your own chart.',
   links:[{href:'astrology/jyotish',uk:'Натальна карта Джйотиш',en:'Jyotish birth chart'},{href:'nakshatra',uk:'27 накшатр',en:'The 27 nakshatras'}]},
- astrology:{uk:'Galaxiora рахує положення планет у сидеричному зодіаку, тому дати транзитів відрізняються від західних гороскопів приблизно на 24 дні.',en:'Galaxiora calculates planets in the sidereal zodiac, so transit dates differ from Western horoscopes by about 24 days.',
+ astrology:{uk:'Galaxiora рахує положення планет у сидеричному зодіаку. Дати переходів між знаками можуть відрізнятися від тропічної системи.',en:'Galaxiora calculates planets in the sidereal zodiac. Dates of sign ingresses can differ from the tropical system.',
   links:[{href:'horoscope',uk:'Гороскоп за знаком Місяця',en:'Moon-sign horoscope'},{href:'astrology/moon-sign-vs-sun-sign',uk:'Знак Місяця чи Сонця?',en:'Moon sign or Sun sign?'}]},
  astronomy:{uk:'Фази Місяця, затемнення й переходи планет Galaxiora розраховує за Swiss Ephemeris для вашого міста.',en:'Galaxiora calculates Moon phases, eclipses and planetary ingresses with Swiss Ephemeris for your city.',
   links:[{href:'panchanga',uk:'Календар неба',en:'Sky calendar'},{href:'eclipses/2027',uk:'Затемнення 2027',en:'Eclipses 2027'}]},
@@ -47,6 +48,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
  const storyFor=(e:SkyEvent)=>{const hit=ownItems.find(i=>i.event&&i.event.kind===e.kind&&Math.abs(Date.parse(i.event.atUtc)-Date.parse(e.atUtc))<120000);return hit?storyPath(hit,locale):undefined;};
  const rubric=own&&item.rubric&&rubricData?composeRubric(rubricData,storyFor,now):null;
  const title=article?article.headline[locale]:newsTitle(item,locale)||item.title;
+ const specificContext=own?[]:storyContextTerms(item,locale);
  const crumbs=<nav className={styles.crumbs} aria-label={locale==='uk'?'Хлібні крихти':'Breadcrumbs'}>
   <Link href={'/'+locale+'/news'}>GalaxiNews</Link> <span aria-hidden="true">/</span> <Link href={topicPath(item.topic,locale)}>{locale==='uk'?topic.uk:topic.en}</Link></nav>;
  const tg='https://t.me/share/url?url='+encodeURIComponent(shareUrl)+'&text='+encodeURIComponent(title);
@@ -146,7 +148,10 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
       </div>
       <a className={styles.button} href={item.url} target="_blank" rel="noopener">{(locale==='uk'?'Читати повністю на ':'Read the full story at ')+sourceLabel(item,locale)}
        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3L4 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
-      {CONTEXT[item.topic]&&<section className={styles.context} aria-labelledby="story-context">
+      {specificContext.length>0?<section className={styles.context} aria-labelledby="story-context">
+       <h2 id="story-context">{locale==='uk'?'Контекст від Galaxiora':'Galaxiora context'}</h2>
+       {specificContext.map(t=><div key={t.key}><h3>{t.label[locale]}</h3><p>{t.note[locale]}</p><p><Link href={'/'+locale+'/'+t.href}>{t.link[locale]}</Link></p></div>)}
+      </section>:CONTEXT[item.topic]&&<section className={styles.context} aria-labelledby="story-context">
        <h2 id="story-context">{locale==='uk'?'Контекст від Galaxiora':'Galaxiora context'}</h2>
        <p>{CONTEXT[item.topic][locale]}</p>
        <p>{CONTEXT[item.topic].links.map((l,i)=><span key={l.href}>{i?' · ':''}<Link href={'/'+locale+'/'+l.href}>{l[locale]}</Link></span>)}</p>

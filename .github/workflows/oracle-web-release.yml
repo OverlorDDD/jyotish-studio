@@ -17,6 +17,13 @@ jobs:
           bash -n tools/oracle/release-web.sh
           python3 tools/oracle/test_web_release.py
           bash tools/oracle/test-switch.sh
+          # Exercise busctl's real property serialization on the Ubuntu runner.
+          manifest=deploy/oracle/releases/breathing-widget-inline.json
+          unit=/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice
+          busctl --system --json=short get-property org.freedesktop.systemd1 "$unit" org.freedesktop.systemd1.Unit DropInPaths |
+            python3 -I tools/oracle/web_release.py drop-name "$manifest" "$GITHUB_SHA" 255
+          busctl --system --json=short get-property org.freedesktop.systemd1 "$unit" org.freedesktop.systemd1.Service ExecStartEx |
+            python3 -I tools/oracle/web_release.py pinned-node "$manifest" /opt/galaxiora/releases/example
           for manifest in deploy/oracle/releases/*.json; do
             test -f "$manifest" || continue
             # An older profile describes its original commit; only check profiles introduced or edited in this change.
