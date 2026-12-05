@@ -274,8 +274,8 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          urlHash,url:c.url,title:c.title,source:c.source,language:c.language,topic:c.topic,
          tags:[...c.tags,...(job.archiveOnly?['scd:archive-link-only']:[]),...(job.metadataOnly?['scd21:metadata-only']:[])],score:c.score,summary:job.archiveOnly||job.metadataOnly?null:c.summary||null,
          feedDescription:job.metadataOnly||job.archiveOnly||headlineOnlyNewsSource(c.url,c.source)?null:item.description?.slice(0,1200)||null,
-         imageUrl:job.metadataOnly?null:c.imageUrl||null,imageCredit:job.metadataOnly?null:c.imageCredit||null,
-         imageLicense:!job.metadataOnly&&c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
+         imageUrl:job.metadataOnly||job.archiveOnly?null:c.imageUrl||null,imageCredit:job.metadataOnly||job.archiveOnly?null:c.imageCredit||null,
+         imageLicense:!job.metadataOnly&&!job.archiveOnly&&c.imageUrl&&c.imageLicense?c.imageLicense.slice(0,80):null,
          summaryUk:null,summaryEn:null,
          summaryKind:job.archiveOnly||job.metadataOnly?'no_context':c.summaryKind,publishedAccuracy:c.publishedAccuracy||'published',publishedAt:c.publishedAt
         }],skipDuplicates:true});
@@ -296,11 +296,11 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          const isNewContext=received.length>45&&received!==prior?.feedDescription;
          await this.prisma.newsArticle.updateMany({where:{urlHash},data:{
           lastSeenAt:new Date(),
-          ...(prior?.topic===c.topic&&c.tags.includes(SCD_TOPIC_EVIDENCE_TAG)&&!prior.tags.includes(SCD_TOPIC_EVIDENCE_TAG)?{tags:{push:SCD_TOPIC_EVIDENCE_TAG}}:{}),
+          ...(prior&&prior.topic===c.topic&&c.tags.includes(SCD_TOPIC_EVIDENCE_TAG)&&!prior.tags.includes(SCD_TOPIC_EVIDENCE_TAG)?{tags:{push:SCD_TOPIC_EVIDENCE_TAG}}:{}),
           ...(isNewContext?{feedDescription:received,summaryKind:'needs_editorial',
            editorialNextAttemptAt:null,editorialAttempts:0}:{}),
           // Never replace an openly licensed photo with a publisher preview.
-          ...(!job.metadataOnly&&c.imageUrl&&(!prior?.imageUrl||!prior.imageLicense)?{imageUrl:c.imageUrl,imageCredit:c.imageCredit,
+          ...(!job.metadataOnly&&!job.archiveOnly&&c.imageUrl&&(!prior?.imageUrl||!prior.imageLicense)?{imageUrl:c.imageUrl,imageCredit:c.imageCredit,
            imageLicense:c.imageLicense?.slice(0,80)||null}:{}),
           ...(!job.archiveOnly&&!job.metadataOnly&&c.summaryKind==='source_excerpt'&&prior?.summaryKind!=='ai_editorial'?
            {summary:c.summary,summaryKind:'source_excerpt'}:{})
