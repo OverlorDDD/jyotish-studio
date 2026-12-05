@@ -127,7 +127,8 @@ export async function TodayPanel({locale}:{locale:NewsLocale}){
    <dt>{locale==='uk'?'Місяць':'Moon'}</dt><dd>{(locale==='uk'?'у '+SIGN_UK[s.moonSign-1]:'in '+SIGN_EN[s.moonSign-1])+(moonChange?' · '+kyivTime(moonChange.atUtc)+' →':'')}</dd>
    <dt>{locale==='uk'?'День':'Day'}</dt><dd>{vara}</dd>
   </dl>
-  <Link className={styles.panelLink} href={'/'+locale+'/panchanga/kyiv'}>{locale==='uk'?'Уся Панчанга дня':'Full Panchanga for today'}</Link>
+  <Link className={styles.panelLink} href={'/'+locale+'/panchanga'}>{locale==='uk'?'Відкрити календар Панчанги':'Open the Panchanga calendar'}</Link>
+  <br/><Link className={styles.panelLink} href={'/'+locale+'/panchanga/kyiv'}>{locale==='uk'?'Панчанга дня для Києва':'Panchanga for Kyiv today'}</Link>
   <br/><Link className={styles.panelLink} href={'/'+locale+'/horoscope'}>{locale==='uk'?'Гороскоп на сьогодні за знаком Місяця':'Today’s Moon-sign horoscope'}</Link>
  </section>;
 }
