@@ -29,17 +29,33 @@ export function newsPageSample(rows:MetricRow[]){
  const buckets=(key:'language'|'category')=>Object.entries(pages.reduce((m,p)=>{const k=p[key]||'other',v=m[k]??={clicks:0,impressions:0};v.clicks+=p.clicks;v.impressions+=p.impressions;return m;},{} as Record<string,{clicks:number;impressions:number}>)).map(([key,v])=>({key,...v}));
  return {sampled:pages.length,pages:pages.sort((a,b)=>b.clicks-a.clicks||b.impressions-a.impressions).slice(0,5),byLanguage:buckets('language'),byCategory:buckets('category')};
 }
+/** Search Console may omit rows on a successful empty response. Preserve
+ * unavailable requests as null and report only observed, disclosed queries. */
+export function newsQueryEvidence(current:MetricRow[]|null,previous:MetricRow[]|null){
+ const collect=(rows:MetricRow[]|null)=>{
+  if(rows===null)return null;
+  const out=new Map<string,{query:string;impressions:number;clicks:number}>();
+  for(const row of rows){const query=row.keys?.[0];if(typeof query!=='string'||!query.trim())continue;
+   try{const impressions=count(row.impressions),clicks=count(row.clicks);if(!impressions||clicks>impressions)continue;
+    if(!out.has(query))out.set(query,{query,impressions,clicks});}catch{}
+  }
+  return out;
+ };
+ const a=collect(current),b=collect(previous);
+ const added=a&&b?[...a.values()].filter(r=>!b.has(r.query)).sort((x,y)=>y.impressions-x.impressions||x.query.localeCompare(y.query)):null;
+ return {newQueries:added?.slice(0,10)??null,querySample:{current:a?.size??null,previous:b?.size??null,newlyObserved:added?.length??null,limit:1000,
+  mayBeTruncated:(current?.length??0)>=1000||(previous?.length??0)>=1000}};
+}
 async function newsSearch(endpoint:string,bearer:string,from:string,end:string,prevStart:string,prevEnd:string,today:string){
  const query=(startDate:string,endDate:string,dimensions:string[]=[],dataState='final',rowLimit=1000)=>report(endpoint,bearer,{startDate,endDate,dimensions,dataState,type:'web',aggregationType:'auto',dimensionFilterGroups:[NEWS_PAGE_FILTER],rowLimit});
  const result=await Promise.allSettled([query(from,end),query(prevStart,prevEnd),query(from,end,['date']),query(from,end,['page']),query(from,end,['query']),query(prevStart,prevEnd,['query']),query(today,today,['date'],'all')]);
- const rows=(i:number):MetricRow[]|null=>{const x=result[i];return x?.status==='fulfilled'&&Array.isArray(x.value.rows)?x.value.rows:null;};
+ const rows=(i:number):MetricRow[]|null=>{const x=result[i];return x?.status==='fulfilled'&&x.value&&typeof x.value==='object'?(Array.isArray(x.value.rows)?x.value.rows:x.value.rows==null?[]:null):null;};
  const totals=(i:number)=>{try{const r=rows(i)?.[0];if(!r)return null;const clicks=count(r.clicks),impressions=count(r.impressions);if(clicks>impressions)return null;return {clicks,impressions,ctr:impressions?clicks/impressions:null,position:impressions?number(r.position):null};}catch{return null;}};
- const current=rows(4),past=rows(5),seen=new Set((past||[]).map(r=>r.keys?.[0]));
- const newQueries=current&&past?current.filter(r=>r.keys?.[0]&&!seen.has(r.keys[0])&&typeof r.impressions==='number'&&r.impressions>0).slice(0,10).map(r=>({query:r.keys![0],impressions:r.impressions,clicks:r.clicks})):null;
+ const queryEvidence=newsQueryEvidence(rows(4),rows(5));
  let daily:ReturnType<typeof parseSearchRows>|null=null,live:ReturnType<typeof parseSearchRows>[number]|null=null;
  try{if(rows(2))daily=parseSearchRows(rows(2)!,from,end);}catch{}
  try{if(rows(6))live=parseSearchRows(rows(6)!,today,today)[0]||null;}catch{}
- return {start:from,end,previousStart:prevStart,previousEnd:prevEnd,totals:totals(0),previous:totals(1),daily,live,sample:rows(3)?newsPageSample(rows(3)!):null,newQueries,querySample:{current:current?.length??null,previous:past?.length??null,limit:1000}};
+ return {start:from,end,previousStart:prevStart,previousEnd:prevEnd,totals:totals(0),previous:totals(1),daily,live,sample:rows(3)?newsPageSample(rows(3)!):null,...queryEvidence};
 }
 async function search(days:Days){
  const provider='google_search_console',key=process.env.GSC_SERVICE_ACCOUNT_KEY_FILE||process.env.GA4_SERVICE_ACCOUNT_KEY_FILE;
