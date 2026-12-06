@@ -22,10 +22,13 @@ export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
  const archive=(r:T)=>external(r)&&isArchiveImport(r)&&r.publishedAccuracy==='published'&&r.publishedAt.getTime()<since&&inWindow(r.discoveredAt,since);
  const unique=(items:T[])=>collapseNewsEvents(items);
  const f=unique(visible.filter(r=>fresh(r))),a=unique(visible.filter(archive)),own=unique(visible.filter(r=>!external(r)&&inWindow(r.publishedAt,since)));
+ // Current public bilingual availability among newly discovered records, not
+ // a measured first-publication event or a count of Azure translations.
+ const addedBoth=both.filter(r=>external(r)&&inWindow(r.discoveredAt,since));
  return {freshUk:uk.filter(r=>fresh(r)).length,freshEn:en.filter(r=>fresh(r)).length,
   freshBoth:both.filter(r=>fresh(r)).length,freshEither:f.length,
   freshToday:unique(visible.filter(r=>fresh(r,utc))).length,freshTodayKyiv:unique(visible.filter(r=>fresh(r,kyiv))).length,
-  evergreen:a.length,original:own.length,pendingTranslation:ranked.filter(r=>(fresh(r)||archive(r))&&(!publicTitleForLocale(r,'uk')||!publicTitleForLocale(r,'en'))).length,
+  evergreen:a.length,original:own.length,addedBoth24h:addedBoth.length,pendingTranslation:ranked.filter(r=>external(r)&&inWindow(r.discoveredAt,since)&&(!publicTitleForLocale(r,'uk')||!publicTitleForLocale(r,'en'))).length,
   candidates:rows.length,portalEligible:rows.filter(r=>portalEligible(r,end)).length,afterGrouping:ranked.length,
   visibleUk:uk.length,visibleEn:en.length,distinctPublishers:[...new Set(visible.filter(external).map(r=>r.source))]};
 }
@@ -37,11 +40,11 @@ export async function publicCoverageSnapshot(prisma:PrismaService,now=new Date()
   const metric=measurePortalTopic(rows,now);
   categories[topic]={...metric,activeSources:null,configuredRss:configured.rss.filter(s=>s.hint===topic).length,freshDeficit:Math.max(0,5-metric.freshBoth)};
  }
- const values=Object.values(categories),sum=(key:'freshEither'|'freshBoth'|'freshToday'|'freshTodayKyiv'|'evergreen'|'original')=>values.reduce((n,r)=>n+r[key],0);
+ const values=Object.values(categories),sum=(key:'freshEither'|'freshBoth'|'freshToday'|'freshTodayKyiv'|'evergreen'|'original'|'addedBoth24h')=>values.reduce((n,r)=>n+r[key],0);
  return {version:1 as const,window:'rolling24h' as const,generatedAt:now.toISOString(),freshToday:sum('freshToday'),freshTodayKyiv:sum('freshTodayKyiv'),
   fresh24h:sum('freshEither'),freshBoth24h:sum('freshBoth'),evergreen24h:sum('evergreen'),original24h:sum('original'),
   activeSources:null,activePublishers:null,configuredSources:configured.rss.length+configured.gdelt.length,
-  translated24h:null,available24h:null,medianDelayMinutes:null,
+  translated24h:null,available24h:sum('addedBoth24h'),medianDelayMinutes:null,
   translationBudgetUsed:budget?.spent??null,translationBudgetLimit:budget?.limit??null,categories,
-  scope:'category latest; same 600+600 candidate windows and 960 accessible rows per locale; evergreen date is discovery, not measured first visibility; freshToday UTC; freshTodayKyiv separate'};
+  scope:'category latest; same 600+600 candidate windows and 960 accessible rows per locale; available24h counts newly discovered external records currently visible in both category feeds; no first-visibility or successful-translation event ledger; evergreen date is discovery, not measured first visibility; freshToday UTC; freshTodayKyiv separate'};
 }
