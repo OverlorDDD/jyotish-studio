@@ -5,6 +5,6 @@ export async function GET(_request:Request,{params}:{params:Promise<{locale:stri
   if(!academyPreviewEnabled()||(await params).locale!=='en')return new Response(null,{status:404,headers});
   try{
     const bytes=await readAcademyNotes();
-    return new Response(new Uint8Array(bytes),{headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Galaxiora-Lesson-01-Notes.pdf"'}});
+    return new Response(new Uint8Array(bytes),{headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Galaxiora-Beginner-I-Reference-Guide.pdf"'}});
   }catch{return new Response(null,{status:404,headers});}
 }

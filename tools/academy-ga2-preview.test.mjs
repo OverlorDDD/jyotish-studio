@@ -13,7 +13,7 @@ test('changed bytes fail closed',()=>{
   assert.throws(()=>checkedBytes(Buffer.from('changed'),hash),/HASH_MISMATCH/);
 });
 test('only scripts, no origin, navigation, forms or popup permissions',()=>assert.equal(ACADEMY_PREVIEW_SANDBOX,'allow-scripts'));
-test('one review candidate and four planned lessons',()=>assert.deepEqual(ACADEMY_LESSONS_EN.map(x=>x.status),['review','planned','planned','planned','planned']));
+test('five reviewed lesson candidates',()=>assert.deepEqual(ACADEMY_LESSONS_EN.map(x=>x.status),['review','review','review','review','review']));
 test('invalid export rejected',()=>assert.throws(()=>extractPreview('<html/>'),/INVALID_EXPORT/));
 test('artifact access fails closed when flag disabled',async()=>{
   const old=process.env.ACADEMY_PREVIEW_ENABLED;delete process.env.ACADEMY_PREVIEW_ENABLED;
@@ -21,7 +21,7 @@ test('artifact access fails closed when flag disabled',async()=>{
 });
 
 test('partial narration is rejected even when scene count matches',()=>{
-  const scenes=Array.from({length:11},(_,i)=>({title:String(i),type:'slide',actions:i===0?Array.from({length:28},()=>({type:'speech',text:'example'})):[]}));
+  const scenes=Array.from({length:11},(_,i)=>({title:String(i),type:'slide',actions:i===0?Array.from({length:43},()=>({type:'speech',text:'example'})):[]}));
   const html='<script type="application/json" id="openmaic-classroom">'+JSON.stringify({stage:{language:'en'},scenes})+'</script><script type="application/json" id="openmaic-media">{}</script>';
   assert.throws(()=>extractPreview(html),/UNEXPECTED_REVISION/);
 });
