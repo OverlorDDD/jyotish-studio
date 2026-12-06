@@ -120,10 +120,11 @@ export class AcademyController{
   if(!proof)throw new BadRequestException('Invalid or expired verification code');if('old'in proof)return proof.old;
   const fields=validated(()=>authorizeCertificate(proof.e,userId,displayName,email,publicName,{userId,email,verifiedAt:proof.verifiedAt,expiresAt:proof.c.expiresAt}));
   const id=newCertificateId(),issuedAt=new Date(),bytes=await pdf({id,displayName:fields.displayName,issuedAt:issuedAt.toISOString().slice(0,10)});
+  const pdfBytes=new Uint8Array(bytes.byteLength);pdfBytes.set(bytes);
   const cert=await this.serial(async tx=>{
    const e=await this.qualified(tx,userId),existing=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:certSelect});if(existing)return existing;
    const c=await tx.academyEmailChallenge.findFirst({where:{id:challengeId,enrollmentId:e.id,email,expiresAt:{gt:new Date()},verifiedAt:{not:null}}});if(!c)throw new ForbiddenException('Email proof expired');
-   const created=await tx.academyCertificate.create({data:{id,enrollmentId:e.id,...fields,issuedAt,pdf:bytes},select:certSelect});
+   const created=await tx.academyCertificate.create({data:{id,enrollmentId:e.id,...fields,issuedAt,pdf:pdfBytes},select:certSelect});
    await tx.academyEmailChallenge.deleteMany({where:{enrollmentId:e.id}});return created;
   });
   try{await this.deliver(userId);}catch{/* Certificate remains issued even if delivery is unavailable. */}
