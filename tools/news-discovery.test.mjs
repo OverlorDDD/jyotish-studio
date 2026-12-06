@@ -200,7 +200,7 @@ test('SCD21 shadow snapshot reads same candidate windows, reports unknowns as nu
  assert.equal(queries.length,16);
  for(const q of queries){assert.equal(q.take,PORTAL_CANDIDATE_LIMIT);assert.equal(q.orderBy[1].id,'asc');}
  assert.equal(r.version,1);assert.equal(r.window,'rolling24h');assert.equal(r.fresh24h,0);
- assert.equal(r.translated24h,null);assert.equal(r.available24h,null);assert.equal(r.medianDelayMinutes,null);
+ assert.equal(r.translated24h,null);assert.equal(r.available24h,0);assert.equal(r.medianDelayMinutes,null);
  assert.equal(r.activeSources,null);assert.equal(r.translationBudgetUsed,123);
  assert.equal(Object.keys(r.categories).length,8);assert.equal(r.categories.yoga.freshDeficit,5);
 });
@@ -399,4 +399,38 @@ test('SCD22 keeps dated educational archives and rejects missing feed dates expl
  const diagnostics={};
  assert.equal(parseXml('<rss><channel><item><title>Tarot guide</title><link>https://example.org/tarot</link></item></channel></rss>','Fixture',diagnostics).length,0);
  assert.equal(diagnostics.feed_missing_date,1);
+});
+
+test('SCD23 retains Sanskrit transliteration and astronomy title evidence without relaxing date guards',()=>{
+ const c={title:'Vedānta commentary on the Bhagavad Gītā',description:'',curatedSource:true,hint:'vedic',publishedAccuracy:'published',publishedAt:new Date('2026-10-01T00:00:00Z'),source:'fixture',url:'https://example.org/verse',language:'en'};
+ assert.equal(smartNewsTopic(c)?.primary,'vedic');
+ assert.equal(smartEvergreen(c,Date.parse('2026-12-06T00:00:00Z')),true);
+ assert.equal(smartEvergreen({...c,title:'Vedānta workshop today'},Date.parse('2026-12-06T00:00:00Z')),false);
+ assert.equal(smartNewsTopic({...c,title:'Stellar evolution and white dwarfs',hint:'astronomy'})?.primary,'astronomy');
+ assert.equal(smartNewsTopic({...c,title:'Understanding Jyotiṣa and nakṣatra',hint:'jyotish'})?.primary,'jyotish');
+});
+test('SCD23 source remains inactive without a separate explicit approval',async()=>{
+ const {SCD23_CANDIDATE_FEEDS,selectedNewsSources,isScd21Feed}=await import('../apps/api/src/news-sources.ts');
+ const candidate=SCD23_CANDIDATE_FEEDS[0],env={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1'};
+ assert.equal(selectedNewsSources(env).rss.some(x=>x.key===candidate.key),false);
+ assert.equal(candidate.allowSnippet,false);assert.equal(isScd21Feed(candidate.key),true);
+ assert.equal(selectedNewsSources({...env,NEWS_SCD23_APPROVED_SOURCE_KEYS:candidate.key}).rss.some(x=>x.key===candidate.key),true);
+});
+test('SCD23 recorded headline translations count distinct articles and only the rolling window',async()=>{
+ const {hasRecordedHeadlineNmt}=await import('../apps/api/src/news-public-coverage.ts');
+ const now=new Date('2026-12-06T12:00:00Z');
+ assert.equal(hasRecordedHeadlineNmt(['scd:headline-nmt-v1:2026-12-06T01:00:00Z'],now),true);
+ for(const tags of [[],['scd:headline-nmt-v1:invalid'],['scd:headline-nmt-v1:2026-12-04T01:00:00Z'],['scd:headline-nmt-v1:2026-12-07T01:00:00Z']])assert.equal(hasRecordedHeadlineNmt(tags,now),false);
+ const db={newsArticle:{findMany:async args=>args.take===10001?[{tags:['scd:headline-nmt-v1:2026-12-06T01:00:00Z','scd:headline-nmt-v1:2026-12-06T02:00:00Z']},{tags:[]}]:[]}};
+ const r=await publicCoverageSnapshot(db,now,undefined,true);assert.equal(r.translated24h,1);assert.equal(r.available24h,0);
+});
+test('SCD23 permanent resources and video require genuine context',async()=>{
+ const {topicReferenceTerms}=await import('../apps/web/lib/news-topic-context.ts');
+ const {relatedNewsVideo}=await import('../apps/web/lib/news-video-context.ts');
+ for(const topic of SCD_TOPICS)assert.ok(topicReferenceTerms(topic).length>=2);
+ const item={topic:'astronomy',title:'Understanding a lunar eclipse',titleEn:'Understanding a lunar eclipse',titleUk:'Як відбувається місячне затемнення'};
+ assert.match(relatedNewsVideo(item,'en').url,/youtube\.com\/watch\?v=/);
+ assert.ok(relatedNewsVideo(item,'uk'));
+ assert.equal(relatedNewsVideo({...item,topic:'tarot'},'en'),null);
+ assert.equal(relatedNewsVideo({...item,title:'Solar eclipse',titleEn:'Solar eclipse',titleUk:'Сонячне затемнення'},'en'),null);
 });
