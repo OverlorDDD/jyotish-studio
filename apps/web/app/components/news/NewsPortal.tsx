@@ -17,6 +17,7 @@ import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
+import {LUNAR_ECLIPSE} from '../../../lib/news-video-context';
 import {activeNewsTopics,emergingNewsPhrases,topicReferenceTerms} from '../../../lib/news-topic-context';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
@@ -199,6 +200,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
      <TodayPanel locale={locale}/>
      {topic&&<section className={styles.panel} aria-labelledby="news-reference"><h2 id="news-reference">{locale==='uk'?'Довідник за темою':'Topic reference'}</h2><ul className={styles.mini}>{topicReferenceTerms(topic).map(term=><li key={term.key}><Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span></li>)}</ul></section>}
+     {topic==='astronomy'&&<section className={styles.panel} aria-labelledby="news-video"><h2 id="news-video">{locale==='uk'?'Як відбувається місячне затемнення':'How a lunar eclipse works'}</h2><p>{locale==='uk'?'Пояснення NASA англійською мовою.':'An explanation by NASA, in English.'}</p><a className={styles.panelLink} href={LUNAR_ECLIPSE.url} target="_blank" rel="noopener noreferrer">{LUNAR_ECLIPSE.title} · {LUNAR_ECLIPSE.publisher}</a></section>}
      {popular.length>=3&&<section className={styles.panel} aria-labelledby="news-popular">
       <h2 id="news-popular">{locale==='uk'?'Найчитаніше за тиждень':'Most read this week'}</h2>
       <ol className={styles.mini+' '+styles.popular}>{popular.map(i=><li key={i.id}><Link href={storyPath(i,locale)}>{(isOwn(i)&&i.event?composeSkyArticle(i.event)?.headline[locale]:null)||newsTitle(i,locale)}</Link>
