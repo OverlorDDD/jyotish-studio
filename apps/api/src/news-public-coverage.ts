@@ -32,7 +32,11 @@ export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
   candidates:rows.length,portalEligible:rows.filter(r=>portalEligible(r,end)).length,afterGrouping:ranked.length,
   visibleUk:uk.length,visibleEn:en.length,distinctPublishers:[...new Set(visible.filter(external).map(r=>r.source))]};
 }
-export async function publicCoverageSnapshot(prisma:PrismaService,now=new Date(),budget?:{spent:number;limit:number}){
+export function hasRecordedHeadlineNmt(tags:readonly string[],now:Date){
+ const prefix='scd:headline-nmt-v1:',end=now.getTime();
+ return tags.some(tag=>{if(!tag.startsWith(prefix))return false;const at=Date.parse(tag.slice(prefix.length));return Number.isFinite(at)&&at>=end-86400000&&at<=end;});
+}
+export async function publicCoverageSnapshot(prisma:PrismaService,now=new Date(),budget?:{spent:number;limit:number},includeNmtTelemetry=false){
  const configured=selectedNewsSources(),categories:Record<string,ReturnType<typeof measurePortalTopic>&{activeSources:null;configuredRss:number;freshDeficit:number}>={};
  // Sequential per topic to bound database concurrency; same candidate windows as public Latest.
  for(const topic of TOPICS){
@@ -40,11 +44,13 @@ export async function publicCoverageSnapshot(prisma:PrismaService,now=new Date()
   const metric=measurePortalTopic(rows,now);
   categories[topic]={...metric,activeSources:null,configuredRss:configured.rss.filter(s=>s.hint===topic).length,freshDeficit:Math.max(0,5-metric.freshBoth)};
  }
+ // Admin only; bounded distinct article count, never infer historical translation success.
+ const translated=includeNmtTelemetry?await prisma.newsArticle.findMany({where:{status:'PUBLISHED',editorialAttemptedAt:{gte:new Date(now.getTime()-86400000),lte:now}},select:{tags:true},take:10001}):null;
  const values=Object.values(categories),sum=(key:'freshEither'|'freshBoth'|'freshToday'|'freshTodayKyiv'|'evergreen'|'original'|'addedBoth24h')=>values.reduce((n,r)=>n+r[key],0);
  return {version:1 as const,window:'rolling24h' as const,generatedAt:now.toISOString(),freshToday:sum('freshToday'),freshTodayKyiv:sum('freshTodayKyiv'),
   fresh24h:sum('freshEither'),freshBoth24h:sum('freshBoth'),evergreen24h:sum('evergreen'),original24h:sum('original'),
   activeSources:null,activePublishers:null,configuredSources:configured.rss.length+configured.gdelt.length,
-  translated24h:null,available24h:sum('addedBoth24h'),medianDelayMinutes:null,
+  translated24h:translated&&translated.length<=10000?translated.filter(row=>hasRecordedHeadlineNmt(row.tags,now)).length:null,available24h:sum('addedBoth24h'),medianDelayMinutes:null,
   translationBudgetUsed:budget?.spent??null,translationBudgetLimit:budget?.limit??null,categories,
-  scope:'category latest; same 600+600 candidate windows and 960 accessible rows per locale; available24h counts newly discovered external records currently visible in both category feeds; no first-visibility or successful-translation event ledger; evergreen date is discovery, not measured first visibility; freshToday UTC; freshTodayKyiv separate'};
+  scope:'category latest; same 600+600 candidate windows and 960 accessible rows per locale; available24h counts newly discovered external records currently visible in both category feeds; no first-visibility event ledger; translated24h is a lower bound of records with a persisted successful headline translation since SCD23; evergreen date is discovery, not measured first visibility; freshToday UTC; freshTodayKyiv separate'};
 }
