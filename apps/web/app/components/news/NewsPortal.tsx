@@ -17,7 +17,7 @@ import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
-import {activeNewsTopics,emergingNewsPhrases} from '../../../lib/news-topic-context';
+import {activeNewsTopics,emergingNewsPhrases,topicReferenceTerms} from '../../../lib/news-topic-context';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
 const SIGN_UK=['Овні','Тельці','Близнюках','Раку','Леві','Діві','Терезах','Скорпіоні','Стрільці','Козерозі','Водолії','Рибах'];
@@ -198,6 +198,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </section>
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
      <TodayPanel locale={locale}/>
+     {topic&&<section className={styles.panel} aria-labelledby="news-reference"><h2 id="news-reference">{locale==='uk'?'Довідник за темою':'Topic reference'}</h2><ul className={styles.mini}>{topicReferenceTerms(topic).map(term=><li key={term.key}><Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span></li>)}</ul></section>}
      {popular.length>=3&&<section className={styles.panel} aria-labelledby="news-popular">
       <h2 id="news-popular">{locale==='uk'?'Найчитаніше за тиждень':'Most read this week'}</h2>
       <ol className={styles.mini+' '+styles.popular}>{popular.map(i=><li key={i.id}><Link href={storyPath(i,locale)}>{(isOwn(i)&&i.event?composeSkyArticle(i.event)?.headline[locale]:null)||newsTitle(i,locale)}</Link>
