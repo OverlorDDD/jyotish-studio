@@ -44,6 +44,7 @@ model PendingRegistration {
 }
 
 model User {
+ academyEnrollments AcademyEnrollment[]
  id String @id @default(uuid())
  createdAt DateTime @default(now())
  email String @unique
@@ -678,4 +679,58 @@ model VisitorAggregate {
  count Int @default(0)
  @@id([day, section, metric])
  @@index([metric, day])
+}
+
+model AcademyEnrollment {
+ id String @id @default(uuid())
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ revision String
+ completed String[] @default([])
+ lastLesson String?
+ passedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ attempts AcademyExamAttempt[]
+ challenges AcademyEmailChallenge[]
+ certificate AcademyCertificate?
+ @@unique([userId,revision])
+}
+model AcademyExamAttempt {
+ id String @id @default(uuid())
+ enrollmentId String
+ enrollment AcademyEnrollment @relation(fields:[enrollmentId],references:[id],onDelete:Cascade)
+ createdAt DateTime @default(now())
+ submittedAt DateTime?
+ correct Int?
+ @@index([enrollmentId,createdAt])
+}
+model AcademyEmailChallenge {
+ id String @id
+ enrollmentId String
+ enrollment AcademyEnrollment @relation(fields:[enrollmentId],references:[id],onDelete:Cascade)
+ email String @db.VarChar(150)
+ digest String @db.VarChar(64)
+ createdAt DateTime @default(now())
+ expiresAt DateTime
+ verifiedAt DateTime?
+ attempts Int @default(0)
+ @@index([enrollmentId,createdAt])
+ @@index([email,createdAt])
+}
+model AcademyCertificate {
+ id String @id
+ enrollmentId String @unique
+ enrollment AcademyEnrollment @relation(fields:[enrollmentId],references:[id],onDelete:Cascade)
+ displayName String
+ deliveryEmail String @db.VarChar(150)
+ publicName Boolean @default(false)
+ issuedAt DateTime
+ revokedAt DateTime?
+ pdf Bytes
+ deliveryState String @default("pending")
+ deliveryAttempts Int @default(0)
+ firstSendAt DateTime?
+ lastSendAt DateTime?
+ providerId String?
 }
