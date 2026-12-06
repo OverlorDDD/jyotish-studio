@@ -146,6 +146,20 @@ jobs:
         run: npm run security:check
       - name: Real API / PostgreSQL integration tests
         run: npm run test:integration
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Academy PDF renderer prerequisites
+        run: python -m pip install reportlab
+      - name: Repeat migration (must be no-op)
+        run: npm run db:migrate
+      - name: Academy domain and asset gate regressions
+        run: node --experimental-strip-types --test tools/academy-ga4-certification.test.mjs tools/academy-ga2-preview.test.mjs
+      - name: Academy HTTP end-to-end with disposable PostgreSQL and simulated mail
+        run: |
+          export ACADEMY_PDF_PYTHON="$(command -v python)"
+          node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/academy-ga43-integration.test.mjs
+
 
   browser:
     name: Chromium accessibility, SEO and user smoke

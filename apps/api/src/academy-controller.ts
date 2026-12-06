@@ -20,7 +20,8 @@ function body(req:ReqBody){if(!req.body||typeof req.body!=='object'||Array.isArr
 function actor(req:IncomingMessage,write=false){gate();const id=cookieUser(req);if(!id)throw new UnauthorizedException('Sign in to Academy');if(write){if(!sameOrigin(req))throw new ForbiddenException();if(!allowWrite(id))throw new HttpException('Too many requests',429);}return id;}
 function utcDay(){const d=new Date();d.setUTCHours(0,0,0,0);return d;}
 function validated<T>(fn:()=>T):T{try{return fn();}catch{throw new BadRequestException('Invalid Academy request');}}
-async function bank(){const p=process.env.ACADEMY_EXAM_BANK_PATH;if(!p||!isAbsolute(p))throw new ServiceUnavailableException('Exam is unavailable');try{return readExamBank(await readFile(p));}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
+export async function loadAcademyExamBank(){const p=process.env.ACADEMY_EXAM_BANK_PATH;if(!p||!isAbsolute(p))throw new ServiceUnavailableException('Exam is unavailable');try{return readExamBank(await readFile(p));}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
+export const ACADEMY_EXAM_SOURCE=Symbol('ACADEMY_EXAM_SOURCE');
 function digest(id:string,email:string,code:string){const secret=process.env.AUTH_SECRET;if(!secret||secret.length<32)throw new ServiceUnavailableException('Verification unavailable');return createHmac('sha256',secret).update('academy-email-v1:'+id+':'+email+':'+code).digest('hex');}
 function equalCode(a:string,b:string){return a.length===64&&b.length===64&&timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));}
 async function pdf(data:{id:string;displayName:string;issuedAt:string}):Promise<Buffer>{
@@ -40,9 +41,9 @@ async function pdf(data:{id:string;displayName:string;issuedAt:string}):Promise<
 }
 @Controller('api/v1/academy')
 export class AcademyController{
- constructor(@Inject(PrismaService)private readonly prisma:PrismaService){}
+ constructor(@Inject(PrismaService)private readonly prisma:PrismaService,@Inject(ACADEMY_EXAM_SOURCE)private readonly examSource:typeof loadAcademyExamBank){}
  private async serial<T>(fn:(tx:Prisma.TransactionClient)=>Promise<T>):Promise<T>{
-  for(let i=0;i<3;i++)try{return await this.prisma.$transaction(fn,{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});}catch(e){if(!(e instanceof Prisma.PrismaClientKnownRequestError)||e.code!=='P2034')throw e;}
+  for(let i=0;i<3;i++)try{return await this.prisma.$transaction(fn,{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});}catch(e){if(!(e instanceof Prisma.PrismaClientKnownRequestError)||!['P2034','P2002'].includes(e.code))throw e;}
   throw new ConflictException('Please retry');
  }
  private async enrolled(tx:Prisma.TransactionClient,userId:string){
@@ -69,7 +70,7 @@ export class AcademyController{
  }
  @Post('exam/start') @Header('Cache-Control','private, no-store')
  async start(@Req()req:ReqBody){
-  const id=actor(req,true),exam=await bank();
+  const id=actor(req,true),exam=await this.examSource();
   const attempt=await this.serial(async tx=>{const e=await this.enrolled(tx,id);if(!completeCourse(e.completed)||e.passedAt)throw new ConflictException('Complete all lessons before an unfinished exam');
    const prior=await tx.academyExamAttempt.findFirst({where:{enrollmentId:e.id,submittedAt:null,createdAt:{gte:new Date(Date.now()-3600000)}},orderBy:{createdAt:'desc'}});if(prior)return prior;
    if(await tx.academyExamAttempt.count({where:{enrollmentId:e.id,createdAt:{gte:utcDay()}}})>=5)throw new HttpException('Five free attempts per UTC day',429);
@@ -79,7 +80,7 @@ export class AcademyController{
  @Post('exam/submit') @Header('Cache-Control','private, no-store')
  async submit(@Req()req:ReqBody){
   const id=actor(req,true),b=body(req);if(typeof b.attemptId!=='string'||b.attemptId.length>60)throw new BadRequestException();
-  const attemptId=b.attemptId,exam=await bank(),score=validated(()=>gradeExam(exam,b.answers));
+  const attemptId=b.attemptId,exam=await this.examSource(),score=validated(()=>gradeExam(exam,b.answers));
   return this.serial(async tx=>{
    const e=await this.enrolled(tx,id);if(!completeCourse(e.completed))throw new ForbiddenException();
    const attempt=await tx.academyExamAttempt.findFirst({where:{id:attemptId,enrollmentId:e.id}});if(!attempt)throw new NotFoundException();
