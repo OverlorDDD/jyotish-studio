@@ -15,7 +15,7 @@ export const ACADEMY_LANGUAGES=[{id:'en',label:'English',available:true},{id:'uk
 export function academyCourseLanguage(value:unknown):'en'|null{return value==='en'?'en':null;}
 export function academyLessonHref(locale:'uk'|'en',id:string){return '/'+locale+'/academy?language=en&lesson='+encodeURIComponent(id);}
 export function academyProductionEnabled(env:NodeJS.ProcessEnv=process.env){
- return env.NODE_ENV==='production'&&env.ACADEMY_PUBLIC_ENABLED==='1'&&env.ACADEMY_MEDIA_ORIGIN===ACADEMY_MEDIA_ORIGIN&&typeof env.ACADEMY_PREVIEW_DIR==='string'&&isAbsolute(env.ACADEMY_PREVIEW_DIR);
+ return env.NODE_ENV==='production'&&env.ACADEMY_PUBLIC_ENABLED==='1'&&env.NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED==='1'&&env.ACADEMY_MEDIA_ORIGIN===ACADEMY_MEDIA_ORIGIN&&typeof env.ACADEMY_PREVIEW_DIR==='string'&&isAbsolute(env.ACADEMY_PREVIEW_DIR);
 }
 export function academyMediaUrl(file:string){if(!ACADEMY_LESSONS_EN.some(l=>l.file===file))throw new Error('ACADEMY_UNKNOWN_LESSON');return ACADEMY_MEDIA_ORIGIN+'/beginner-i/en/'+file;}
 

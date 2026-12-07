@@ -32,8 +32,15 @@ test('course language independent of UI locale; only English is available',()=>{
  assert.deepEqual(ACADEMY_LANGUAGES.filter(l=>l.available).map(l=>l.id),['en']);
 });
 test('production requires explicit flag, exact isolated origin and absolute private directory',()=>{
- const env={NODE_ENV:'production',ACADEMY_PUBLIC_ENABLED:'1',ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com',ACADEMY_PREVIEW_DIR:'/srv/private'};
- assert.equal(academyProductionEnabled(env),true);for(const patch of [{ACADEMY_PUBLIC_ENABLED:'0'},{ACADEMY_MEDIA_ORIGIN:'https://galaxiora.com'},{ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com.evil.test'},{ACADEMY_PREVIEW_DIR:'relative'}])assert.equal(academyProductionEnabled({...env,...patch}),false);
+ const env={NODE_ENV:'production',ACADEMY_PUBLIC_ENABLED:'1',NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED:'1',ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com',ACADEMY_PREVIEW_DIR:'/srv/private'};
+ assert.equal(academyProductionEnabled(env),true);for(const patch of [{NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED:'0'},{ACADEMY_PUBLIC_ENABLED:'0'},{ACADEMY_MEDIA_ORIGIN:'https://galaxiora.com'},{ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com.evil.test'},{ACADEMY_PREVIEW_DIR:'relative'}])assert.equal(academyProductionEnabled({...env,...patch}),false);
  assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01.html');
  assert.throws(()=>academyMediaUrl('beginner-i-exam-private.json'),/UNKNOWN_LESSON/);
+});
+
+test('shared portal shell has no import of server asset loader',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../apps/web/app/components/PortalShell.tsx',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/from\s+['"][^'"]*academy-preview['"]/);
+ assert.match(source,/NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED/);
 });
