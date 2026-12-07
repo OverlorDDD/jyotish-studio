@@ -1,12 +1,13 @@
 import {LAG_METRICS,HOUR_BUCKETS,type LagMetric} from './visitor-aggregate.ts';
-const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool'] as const;
+const metrics=['browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool','academy_enroll','academy_lesson_01','academy_lesson_02','academy_lesson_03','academy_lesson_04','academy_lesson_05','academy_exam_pass','academy_exam_fail','academy_certificate_issued','academy_next_level_interest'] as const;
 export type BrowserMetric=typeof metrics[number];
-const sections=['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra'];
+const sections=['home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses','horoscope','yoga','learn','news','community','methodology','aura','partners','nakshatra','academy'];
 const tools=['jyotish','tarot','panchanga','aura','yoga'];
 export function validBrowserEvent(input:unknown):{section:string;metric:BrowserMetric|LagMetric}|null{
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const e=input as Record<string,unknown>;
  if(Object.keys(e).length!==2||typeof e.section!=='string'||!sections.includes(e.section)||typeof e.metric!=='string'||!((metrics as readonly string[]).includes(e.metric)||LAG_METRICS.includes(e.metric)))return null;
+ if(e.metric.startsWith('academy_')&&e.section!=='academy')return null;
  if(e.metric.startsWith('browser_news_')&&e.section!=='news')return null;
  if(e.metric.startsWith('tool_')&&!tools.includes(e.section))return null;
  if(e.metric==='tool_export_intent'&&e.section!=='aura')return null;
@@ -23,12 +24,13 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  const toolsMap:Record<string,{starts:number;successes:number;failures:number;authRequired:number;exports:number}>={};
  const viewMap:Record<string,number>={},liveBySection:Record<string,number>={};
  const liveTools:typeof toolsMap={};
+ const academy:Record<string,number>={},academyToday:Record<string,number>={};
  const start=shift(today,-days),prevStart=shift(today,-days*2),todayKey=iso(today);
  const first=firstObserved?iso(firstObserved):null;
  for(let i=0;i<=days*2;i++)dayMap.set(iso(shift(prevStart,i)),base());
  for(const r of rows){
   const d=iso(r.day),v=dayMap.get(d);if(!v||!Number.isSafeInteger(r.count)||r.count<0)continue;
-  const n=r.count;if(r.metric==='browser_view'&&n>0)observed.add(d);const inPeriod=d>=iso(start)&&d<todayKey;
+  const n=r.count;if(r.section==='academy'&&r.metric.startsWith('academy_')&&(d===todayKey||d>=iso(start)&&d<todayKey)){const counts=d===todayKey?academyToday:academy;counts[r.metric]=(counts[r.metric]||0)+n;}if(r.metric==='browser_view'&&n>0)observed.add(d);const inPeriod=d>=iso(start)&&d<todayKey;
   switch(r.metric){
    case 'browser_view':v.views+=n;if(inPeriod)viewMap[r.section]=(viewMap[r.section]||0)+n;if(d===todayKey)liveBySection[r.section]=(liveBySection[r.section]||0)+n;break;
    case 'browser_interaction':v.interactions+=n;break;
@@ -76,7 +78,7 @@ export function growthSummary(rows:Row[],days:number,today:Date,firstObserved:Da
  if(complete&&returnRate!==null&&returnRate<.2)insights.push({code:'low_return_share',observed:totals.returning,denominator:totals.browserDays});
  if(totals.browserDays<20)insights.push({code:'return_sample_small',observed:totals.browserDays,denominator:20});
  return {version:2,firstObserved:first,liveDate:todayKey,liveObserved:observed.has(todayKey),observedDays:currentKeys.filter(d=>observed.has(d)).length,liveBySection,liveTools,start:iso(start),end:iso(shift(today,-1)),complete,comparable,totals,previous,live,viewChange:change(totals.views,previous.views),returnRate,
-  daily:currentKeys.map(date=>({date,values:first&&date>=first&&observed.has(date)?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,insights};
+  daily:currentKeys.map(date=>({date,values:first&&date>=first&&observed.has(date)?dayMap.get(date):null})),bySection:viewMap,tools:toolsMap,academy,academyToday,insights};
 }
 
 /** Distinct opt-in browser observations, using only the previous successful UTC day lag.

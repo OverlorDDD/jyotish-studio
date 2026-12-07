@@ -113,8 +113,8 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
    const verify='verify?number='+certificate.id;const pub=await get(verify);assert.equal(pub.status,'valid');assert.equal(pub.displayName,undefined);assert.equal(pub.deliveryEmail,undefined);assert.equal(pub.userId,undefined);
    await prisma.academyCertificate.update({where:{id:certificate.id},data:{publicName:true}});assert.equal((await get(verify)).displayName,'Alex Test');
    assert.equal((await get('verify?number=GA-JY-I-'+'0'.repeat(32))).status,'not_found');
-   await prisma.academyCertificate.update({where:{id:certificate.id},data:{revokedAt:new Date()}});assert.equal((await get(verify)).status,'revoked');await get('certificate/pdf',a,404);
-   assert.equal((await prisma.user.findUnique({where:{id:a.id}})).role,'MEMBER');
+   await post('admin/revoke',a,{number:certificate.id},403);await post('admin/cleanup-challenges',a,{},403);await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});await post('admin/revoke',b,{number:certificate.id});await post('admin/revoke',b,{number:certificate.id});assert.equal((await get(verify)).status,'revoked');await get('certificate/pdf',a,404);
+   assert.equal((await prisma.user.findUnique({where:{id:a.id}})).role,'MEMBER');const result=await post('admin/cleanup-challenges',b);assert.equal(typeof result.deleted,'number');
   });
   await t.test('account deletion cascades only its Academy records',async()=>{
    await prisma.user.delete({where:{id:a.id}});assert.equal(await prisma.academyCertificate.count({where:{id:certificate.id}}),0);assert.equal((await get('state',b)).enrollment.completed.length,5);
