@@ -5,6 +5,7 @@ import {BRAND,moduleTitle,portalPath,type PortalLocale} from '../../lib/brand';
 import GlobalAccount from './GlobalAccount';
 import StarSky from './StarSky';
 import PartnerMenu from './aura/PartnerMenu';
+import {academyPreviewEnabled} from '../../lib/academy-preview';
 import SkipToContent from './SkipToContent';
 
 type Props={locale:PortalLocale;children:React.ReactNode;active?:string;languagePath?:string};
@@ -26,7 +27,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
      <span><strong>{BRAND.name}</strong><small>ASTROLOGY · TAROT · COSMIC WISDOM</small></span>
     </Link>
     <nav className="as-main-nav" aria-label={locale==='uk'?'Основна навігація':'Main navigation'}>
-     {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
+     {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale} academy={academyPreviewEnabled()}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
      <Link href={portalPath(locale,'horoscope')} aria-current={active==='horoscope'?'page':undefined}>{t.horoscope}</Link>
      <Link href={portalPath(locale,'panchanga')} aria-current={active==='panchanga'?'page':undefined}>{t.panchanga}</Link>
      {SECTIONS.map(s=><Link key={s} href={portalPath(locale,s)} aria-current={active===s?'page':undefined}>{t[s]}</Link>)}
@@ -46,6 +47,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
     {process.env.GAURA_PREVIEW_ENABLED==='1'&&<Link href={portalPath(locale,'about-me')}>{t.aboutMe}</Link>}
     <Link href={'/'+locale+'/about'}>{locale==='uk'?'Про Galaxiora':'About Galaxiora'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/methodology'}>{locale==='uk'?'Методологія й точність':'Methods and accuracy'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
+    {academyPreviewEnabled()&&<Link href={'/'+locale+'/academy'}>Galaxiora Academy</Link>}
     <Link href={'/'+locale+'/partners'}>{locale==='uk'?'Співпраця':'Partnerships'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={portalPath(locale,'astrology/jyotish')}>{moduleTitle('jyotish')} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/panchanga#cities'}>{locale==='uk'?'Панчанга по містах':'Panchanga by city'}</Link>

@@ -12,7 +12,11 @@ import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {REVISION,LESSON_IDS,readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
 type ReqBody=IncomingMessage&{body?:unknown};
-const enabled=()=>process.env.NODE_ENV==='development'&&process.env.ACADEMY_PREVIEW_ENABLED==='1';
+export function academyApiEnabled(env:NodeJS.ProcessEnv=process.env){
+ return (env.NODE_ENV==='development'&&env.ACADEMY_PREVIEW_ENABLED==='1')||
+ (env.NODE_ENV==='production'&&env.ACADEMY_PUBLIC_ENABLED==='1'&&env.ACADEMY_MEDIA_ORIGIN==='https://academy-media.galaxiora.com'&&!!env.ACADEMY_EXAM_BANK_PATH&&isAbsolute(env.ACADEMY_EXAM_BANK_PATH)&&!!env.ACADEMY_PDF_PYTHON&&isAbsolute(env.ACADEMY_PDF_PYTHON)&&academyMailReady(env)&&(env.AUTH_SECRET?.trim().length||0)>=32);
+}
+const enabled=()=>academyApiEnabled();
 const allowVerify=createHourlyLimiter(300),allowWrite=createKeyedHourlyLimiter(90);
 const certSelect={id:true,displayName:true,deliveryEmail:true,publicName:true,issuedAt:true,revokedAt:true,deliveryState:true} as const;
 function gate(){if(!enabled())throw new NotFoundException();}
@@ -151,6 +155,18 @@ export class AcademyController{
  async download(@Req()req:IncomingMessage,@Res()res:ServerResponse){
   const userId=actor(req);const c=await this.prisma.academyCertificate.findFirst({where:{enrollment:{userId,revision:REVISION},revokedAt:null},select:{id:true,pdf:true}});if(!c)throw new NotFoundException();
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="'+c.id+'.pdf"');res.end(Buffer.from(c.pdf));
+ }
+ private async requireAdmin(req:IncomingMessage){const id=actor(req,true);const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(user?.role!=='ADMIN')throw new ForbiddenException();return id;}
+ @Post('admin/revoke') @Header('Cache-Control','private, no-store')
+ async revoke(@Req()req:ReqBody){
+  await this.requireAdmin(req);const id=body(req).number;if(!validCertificateId(id))throw new BadRequestException();
+  const changed=await this.prisma.academyCertificate.updateMany({where:{id,revokedAt:null},data:{revokedAt:new Date()}});
+  if(!changed.count&&!await this.prisma.academyCertificate.findUnique({where:{id},select:{id:true}}))throw new NotFoundException();return {status:'revoked'};
+ }
+ @Post('admin/cleanup-challenges') @Header('Cache-Control','private, no-store')
+ async cleanup(@Req()req:ReqBody){
+  await this.requireAdmin(req);const cutoff=new Date(Date.now()-48*3600000);
+  const result=await this.prisma.academyEmailChallenge.deleteMany({where:{createdAt:{lt:cutoff},expiresAt:{lt:cutoff}}});return {deleted:result.count};
  }
  @Get('verify') @Header('Cache-Control','no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async verify(@Query('number')number:unknown){

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {academyPreviewEnabled,checkedBytes,ACADEMY_PREVIEW_SANDBOX,ACADEMY_LESSONS_EN,readAcademyPreview,extractPreview} from '../apps/web/lib/academy-preview.ts';
+import {academyPreviewEnabled,checkedBytes,ACADEMY_PREVIEW_SANDBOX,ACADEMY_LESSONS_EN,readAcademyPreview,extractPreview,academyProductionEnabled,academyCourseLanguage,academyLessonHref,academyMediaUrl,ACADEMY_LANGUAGES} from '../apps/web/lib/academy-preview.ts';
 test('preview is opt-in development only',()=>{
   for(const NODE_ENV of ['production','test',undefined])assert.equal(academyPreviewEnabled({NODE_ENV,ACADEMY_PREVIEW_ENABLED:'1'}),false);
   assert.equal(academyPreviewEnabled({NODE_ENV:'development'}),false);
@@ -24,4 +24,16 @@ test('partial narration is rejected even when scene count matches',()=>{
   const scenes=Array.from({length:11},(_,i)=>({title:String(i),type:'slide',actions:i===0?Array.from({length:43},()=>({type:'speech',text:'example'})):[]}));
   const html='<script type="application/json" id="openmaic-classroom">'+JSON.stringify({stage:{language:'en'},scenes})+'</script><script type="application/json" id="openmaic-media">{}</script>';
   assert.throws(()=>extractPreview(html),/UNEXPECTED_REVISION/);
+});
+
+test('course language independent of UI locale; only English is available',()=>{
+ assert.equal(academyCourseLanguage('en'),'en');for(const value of ['uk','es','EN',undefined,['en']])assert.equal(academyCourseLanguage(value),null);
+ assert.equal(academyLessonHref('uk','signs-and-grahas'),'/uk/academy?language=en&lesson=signs-and-grahas');
+ assert.deepEqual(ACADEMY_LANGUAGES.filter(l=>l.available).map(l=>l.id),['en']);
+});
+test('production requires explicit flag, exact isolated origin and absolute private directory',()=>{
+ const env={NODE_ENV:'production',ACADEMY_PUBLIC_ENABLED:'1',ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com',ACADEMY_PREVIEW_DIR:'/srv/private'};
+ assert.equal(academyProductionEnabled(env),true);for(const patch of [{ACADEMY_PUBLIC_ENABLED:'0'},{ACADEMY_MEDIA_ORIGIN:'https://galaxiora.com'},{ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com.evil.test'},{ACADEMY_PREVIEW_DIR:'relative'}])assert.equal(academyProductionEnabled({...env,...patch}),false);
+ assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01.html');
+ assert.throws(()=>academyMediaUrl('beginner-i-exam-private.json'),/UNKNOWN_LESSON/);
 });

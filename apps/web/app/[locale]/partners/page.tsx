@@ -135,7 +135,7 @@ export default async function PartnersPage({params}:Props){
   ]}
  ]).replace(/</g,'\\u003c'):null;
  return <PortalShell locale={loc} languagePath="partners">
-  {academyPreviewEnabled()&&<section className={styles.section}><h2>Galaxiora Academy</h2><Link href={'/'+loc+'/academy'}>{loc==='uk'?'Локальний попередній перегляд':'Open local Academy preview'}</Link></section>}
+  {academyPreviewEnabled()&&<section className={styles.section}><h2>Galaxiora Academy</h2><Link href={'/'+loc+'/academy'}>{loc==='uk'?'Перейти до навчання':'Explore free courses'}</Link></section>}
   {process.env.GAURA_PREVIEW_ENABLED==='1'&&<section className={styles.section}><h2>{loc==='uk'?'Партнерські інтеграції':'Partner integrations'}</h2><p>GalaxiAura · Javier Scavino · El Holístico, Argentina</p><a href={'/'+loc+'/aura'}>{loc==='uk'?'Відкрити GalaxiAura':'Open GalaxiAura'}</a></section>}
   {jsonLd&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd}}/>}
   <article className={styles.page}>

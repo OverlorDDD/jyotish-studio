@@ -10,10 +10,19 @@ export const ACADEMY_LESSONS_EN = [
   {id:'first-chart-reading',title:'Reading Your First Chart',status:'review',file:'lesson-05.html',hash:'6d37a454e19d95117980ef7db9ca23f60f3b4f96d769165ca9189ebccf75dd44',speech:32},
 ] as const;
 
+export const ACADEMY_MEDIA_ORIGIN='https://academy-media.galaxiora.com';
+export const ACADEMY_LANGUAGES=[{id:'en',label:'English',available:true},{id:'uk',label:'Українська',available:false},{id:'es',label:'Español',available:false}] as const;
+export function academyCourseLanguage(value:unknown):'en'|null{return value==='en'?'en':null;}
+export function academyLessonHref(locale:'uk'|'en',id:string){return '/'+locale+'/academy?language=en&lesson='+encodeURIComponent(id);}
+export function academyProductionEnabled(env:NodeJS.ProcessEnv=process.env){
+ return env.NODE_ENV==='production'&&env.ACADEMY_PUBLIC_ENABLED==='1'&&env.ACADEMY_MEDIA_ORIGIN===ACADEMY_MEDIA_ORIGIN&&typeof env.ACADEMY_PREVIEW_DIR==='string'&&isAbsolute(env.ACADEMY_PREVIEW_DIR);
+}
+export function academyMediaUrl(file:string){if(!ACADEMY_LESSONS_EN.some(l=>l.file===file))throw new Error('ACADEMY_UNKNOWN_LESSON');return ACADEMY_MEDIA_ORIGIN+'/beginner-i/en/'+file;}
+
 export const ACADEMY_PREVIEW_SANDBOX='allow-scripts';
 export const ACADEMY_NOTES_HASH='24488713f76b539a1eaa5efd1240bffdfe13607f67b43c70990a8ff68ef48697';
 export function academyPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
-  return env.NODE_ENV==='development' && env.ACADEMY_PREVIEW_ENABLED==='1';
+  return (env.NODE_ENV==='development' && env.ACADEMY_PREVIEW_ENABLED==='1')||academyProductionEnabled(env);
 }
 export function checkedBytes(bytes:Buffer,expected:string){
   if(createHash('sha256').update(bytes).digest('hex')!==expected)throw new Error('ACADEMY_ARTIFACT_HASH_MISMATCH');
