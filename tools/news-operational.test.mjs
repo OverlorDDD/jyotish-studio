@@ -47,3 +47,10 @@ test('Admin and news status are private/no-store and avoid silent manual refresh
  assert.match(panel,/lastNewArticleAt/);
  assert.doesNotMatch(panel,/Редактор AI/);
 });
+
+test('SCD24 a ticking scheduler and archive activity cannot hide fresh supply deficit',()=>{
+ const status=newsOperationalHealth({...base,freshExternal24h:6});
+ assert.equal(status.state,'degraded');assert.equal(status.reason,'fresh_supply_below_target');
+ assert.equal(status.freshExternal24h,6);assert.equal(status.freshTarget24h,40);
+ assert.equal(newsOperationalHealth({...base,freshExternal24h:40}).state,'healthy');
+});
