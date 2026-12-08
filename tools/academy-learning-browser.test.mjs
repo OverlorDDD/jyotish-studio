@@ -27,7 +27,7 @@ function fixtureMedia(i){
  const id=LESSON_IDS[i],total=PRACTICE_TOTALS[i];
  return `<!doctype html><html><body><div id="openmaic-player"><div data-testid="scene" data-scene-index="0" data-scene-type="slide"><button id="advance">Advance to slide 4</button><button id="fullscreen">Fullscreen</button><button id="quiz">Go to quiz</button><button id="low">Submit low</button><button id="pass">Submit pass</button><div id="result"></div></div></div><script>
  const scene=document.querySelector('[data-testid="scene"]'),result=document.getElementById('result');function go(n){scene.dataset.sceneIndex=String(n-1);scene.dataset.sceneType=n===11?'quiz':'slide';result.replaceChildren();}function score(n){go(11);const x=document.createElement('span');x.dataset.testid='quiz-score';x.textContent='Score: '+n+' / '+${total};result.append(x);}
- go(Number(location.hash.match(/#scene-(\\d+)/)?.[1]||1));document.getElementById('fullscreen').onclick=()=>document.documentElement.requestFullscreen();document.getElementById('advance').onclick=()=>go(4);document.getElementById('quiz').onclick=()=>go(11);document.getElementById('low').onclick=()=>score(2);document.getElementById('pass').onclick=()=>score(${total});
+ go(Number(location.hash.match(/#scene-(\\d+)/)?.[1]||1));document.getElementById('fullscreen').onclick=()=>document.getElementById('openmaic-player').requestFullscreen();document.getElementById('advance').onclick=()=>go(4);document.getElementById('quiz').onclick=()=>go(11);document.getElementById('low').onclick=()=>score(2);document.getElementById('pass').onclick=()=>score(${total});
  </script><script>${bridgeSource(id,total)}</script></body></html>`;
 }
 test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, low/pass, failure/retry, return, continue, mobile', {timeout:90000},async()=>{
@@ -66,8 +66,10 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
   await frame.getByRole('button',{name:'Submit low'}).click();await expect(finish).toContainText('2/8');assert.equal(enrollment.completed.length,0);
   failNext=true;await frame.getByRole('button',{name:'Submit pass'}).click();await expect(finish).toContainText('Could not save');assert.equal(enrollment.completed.length,0);
   await finish.getByRole('button',{name:'Retry saving'}).click();await expect(header).toContainText('1 / 5');await expect(finish).toContainText('8/8');await expect(finish).toContainText('Progress saved');
+  const returnAction=frame.getByTestId('academy-return-to-course');await expect(returnAction).toHaveAccessibleName('Return to course — next step →');await expect(returnAction).toBeVisible();
   await frame.getByRole('button',{name:'Fullscreen',exact:true}).click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
-  await frame.getByRole('button',{name:'Return to course — next step →'}).click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);await expect(finish).toBeFocused();
+  await expect.poll(()=>returnAction.evaluate(b=>!!document.fullscreenElement?.contains(b))).toBe(true);
+  await returnAction.click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);await expect(finish).toBeFocused();
   await page.reload();await expect(header).toContainText('1 / 5');await expect(page.locator('iframe')).toHaveAttribute('src',/#scene-11$/);await expect(finish).toContainText('8/8');
   await expect(page.getByRole('navigation',{name:'Course outline'})).toContainText('Completed · Quiz 8/8');
   await finish.getByRole('button',{name:'Next unfinished lesson →'}).click();await expect(page).toHaveURL(site+lessonHref('en',LESSON_IDS[1]));
