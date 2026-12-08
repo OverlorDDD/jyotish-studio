@@ -92,14 +92,14 @@ export function eligibleEvergreenArchive(c:Candidate,now=Date.now()):boolean{
  * No source-name-only classification for global index hits. Curated source
  * hints break ties only when actual topical evidence is present. */
 const smartTerms:Record<Topic,RegExp>={
- jyotish:/\b(?:jyoti(?:sh|s)[a]?|vedic astrolog\w*|sidereal zodiac|nak(?:sh|s)atras?|vimshottari|navam[sh]+a|navamsa|dashas?|grahas?|bhavas?|lagna|ayanamsh?a|kundal[il]i?|gochar[a]?|panchang[a]?|rahu|ketu|ashtakavarga|divisional charts?)\b|джйотіш|накшатр/i,
+ jyotish:/\b(?:jyoti(?:sh|s)[a]?|vedic astrolog\w*|sidereal zodiac|nak(?:sh|s)atras?|vimshottari|navam[sh]+a|navamsa|dashas?|grahas?|bhavas?|lagna|ayanamsh?a|kundal[il]i?|gochar[a]?|panchang[a]?|muhurat[a]?|muhurta[m]?|amavasya|purnima|sankranti|ekadashi|rahu|ketu|ashtakavarga|divisional charts?)\b|джйотіш|накшатр/i,
  astrology:/\b(?:astrolog\w*|horoscopes?|zodiac|birth charts?|natal charts?|retrograde|rising sign|planetary transits?)\b|астролог|гороскоп|натальн/i,
  tarot:/\b(?:tarot|rider.waite|major arcana|minor arcana|court cards?|tarot spreads?|(?:ace|two|three|four|five|six|seven|eight|nine|ten|page|knight|queen|king) of (?:cups|swords|wands|pentacles))\b|таро|аркан/i,
  yoga:/\b(?:yoga|yogic|asanas?|pranayama|hatha|ashtanga|vinyasa|yoga nidra|sun salutation)\b|йог|пранаям/i,
  meditation:/\b(?:meditat\w*|mindfulness|mindful breathing|mantras?|zazen|vipassana|loving.kindness|mindful awareness)\b|медитац|мантр/i,
- vedic:/\b(?:vedic|vedanta|upanishads?|bhagavad.gita|hinduism|hindu tradition|sanatana dharma|sanskrit|advaita|atman|brahman|satsang|bhakti)\b|ведичн|ведант|упанішад|індуїзм/i,
- 'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness|how to say no|stop comparing|being yourself|personal values|make better decisions|emotional health)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
- astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox|mars rover|planetary science|space telescope|spacecraft|supernovae?|neutron stars?|cosmic rays|solar system|lunar surface|star formation|white dwarfs?|stellar evolution|planetary nebulae?)\b|астроном|телескоп|затемнен|метеорн/i
+ vedic:/\b(?:vedic|vedanta|upanishads?|bhagavad.gita|hinduism|hindu tradition|sanatana dharma|sanskrit|advaita|atman|brahman|satsang|bhakti|ekadashi|sankranti|amavasya|purnima)\b|ведичн|ведант|упанішад|індуїзм/i,
+ 'self-development':/\b(?:self[ -](?:development|improvement|awareness|compassion|esteem|worth|discovery|acceptance|respect|care|love)|personal growth|habits?|healthy boundaries|boundaries|people.pleasing|perfectionism|procrastination|overthinking|confidence|resilience|letting go|emotional (?:regulation|intelligence|resilience)|gratitude|purpose in life|inner peace|life lessons|decision.making|mental models|meaningful life|forgiveness|how to say no|stop comparing|being yourself|personal values|make better decisions|emotional health|reclaim your no|say yes to yourself|(?:unlock|process|understand|regulate|release) (?:deeply buried |buried |difficult |suppressed )?emotions)\b|саморозвит|самосвідом|особистісн.{0,10}розвит|особист.{0,10}кордон/i,
+ astronomy:/\b(?:astronom\w*|telescope|eclipses?|meteor showers?|night sky|moon phases?|supermoon|sunspots?|solar flares?|aurora|comets?|asteroids?|meteors?|galaxies|galaxy|nebula|star clusters?|constellations?|exoplanets?|black holes?|space mission|solstice|equinox|mars rover|planetary science|space telescope|spacecraft|supernovae?|neutron stars?|cosmic rays|solar system|lunar surface|star formation|white dwarfs?|stellar evolution|planetary nebulae?|(?:nancy grace )?roman space telescope|nancy grace roman|low[ -]earth orbit|geomagnetic storms?|space weather|pulsars?|heliophysics|orbital debris)\b|астроном|телескоп|затемнен|метеорн/i
 };
 export function isAstrologicalYogaTitle(title:string):boolean{return /\b(?:ravi\s+pushya|guru\s+pushya|shukla|shukra|siddha|sarvartha\s+siddhi|amrita\s+siddhi|raj[a]?|gaja\s+kesari|dhan[a]?|vyatipata|vaidhriti)\s+yoga\b/i.test(title);}
 // Fold Sanskrit transliteration marks only on Latin characters, retaining Ukrainian letters.
@@ -183,7 +183,19 @@ export function expiredDatedEvent(title:string,now=Date.now()):boolean{
  const parsed=new Date(iso+'T00:00:00Z');
  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso&&iso<kyivNewsDay(now);
 }
+/** A dated report of a completed astronomical release/discovery is not a
+ * daily prediction. Narrow positive evidence; no future viewing advice,
+ * live event, forecast, archive import or observed-date index hit qualifies. */
+export function isCompletedSkyReport(c:Candidate):boolean{
+ const title=cleanDescription(c.title);
+ return c.curatedSource===true&&c.hint==='astronomy'&&c.publishedAccuracy==='published'&&
+  smartTerms.astronomy.test(title)&&
+  /\b(?:images?|data|observations?|findings?|results?)\b/i.test(title)&&
+  /\b(?:released|published|revealed|unveiled|captured|discovered)\b/i.test(title)&&
+  !/\b(?:forecast|horoscopes?|predictions?|watch|viewing|how to see|will|tomorrow|tonight|livestream|live stream|webinar|workshop)\b/i.test(title);
+}
 export function scdContentKind(c:Candidate,now=Date.now()):'time-sensitive'|'evergreen'|'unknown'{
+ if(isCompletedSkyReport(c))return 'unknown';
  if(timeSensitiveTitle(cleanDescription(c.title)))return 'time-sensitive';
  return smartEvergreen(c,now)?'evergreen':'unknown';
 }
@@ -210,7 +222,7 @@ export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  const age=(now-c.publishedAt.getTime())/86400000;
  if(!Number.isFinite(age)||age<0||age>SCD_MAX_ARCHIVE_DAYS)return false;
  const title=foldLatin(cleanDescription(c.title));
- if(timeSensitiveTitle(title))return false;
+ if(timeSensitiveTitle(title)||isCompletedSkyReport(c))return false;
  const desc=cleanPublisherExcerpt(c.description||'').slice(0,600);
  // A trailing RSS footer or a copyright year is not an event deadline.
  // Still refuse descriptions with explicit timed forecasts, offers or events.
