@@ -154,7 +154,7 @@ jobs:
       - name: Repeat migration (must be no-op)
         run: npm run db:migrate
       - name: Academy domain and asset gate regressions
-        run: node --experimental-strip-types --test tools/academy-ga4-certification.test.mjs tools/academy-ga2-preview.test.mjs
+        run: node --experimental-strip-types --test tools/academy-ga4-certification.test.mjs tools/academy-ga2-preview.test.mjs tools/academy-learning-progress.test.mjs
       - name: Academy HTTP end-to-end with disposable PostgreSQL and simulated mail
         run: |
           export ACADEMY_PDF_PYTHON="$(command -v python)"
@@ -213,6 +213,8 @@ jobs:
         run: npm run build
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
+      - name: Academy learning workspace and sandbox message browser regression
+        run: node --experimental-strip-types --test tools/academy-learning-browser.test.mjs
       - name: Start production web and API
         run: |
           printf 'DATABASE_URL=%s\nAUTH_SECRET=%s\nAI_MODE=local\nSITE_NOINDEX=0\nNEXT_PUBLIC_SITE_URL=https://galaxiora.example\n' "$DATABASE_URL" "$AUTH_SECRET" > .env
