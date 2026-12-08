@@ -22,6 +22,10 @@ export function sourceIntervalMs(fresh7d:number,accepted7d:number,deficit:number
  if(fresh7d>=14)return deficit>0?30*60000:HOUR;
  if(fresh7d>=5)return deficit>0?HOUR:2*HOUR;
  if(fresh7d>=1)return deficit>0?2*HOUR:4*HOUR;
+ // A low accepted yield may be a classifier failure, not a quiet publisher.
+ // Give every deficit-topic source a bounded discovery floor; existing
+ // provider cooldown and per-host/per-cycle limits remain authoritative.
+ if(deficit>0)return 4*HOUR;
  if(archiveDeficit>0&&accepted7d>0)return 4*HOUR;
  return 12*HOUR;
 }

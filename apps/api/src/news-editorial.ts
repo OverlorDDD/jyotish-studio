@@ -16,7 +16,7 @@ import {excerptSource,teaserNeedsWork,teaserLocaleReady,teaserNmtCharacterCost,
 
 type Draft={id:string;title:string;titleUk?:string|null;titleEn?:string|null;summaryUk?:string|null;summaryEn?:string|null;
  feedDescription:string|null;summary:string|null;summaryKind:string;language:string};
-type Output={id:string;titleUk:string;titleEn?:string;summaryUk:string;summaryEn:string};
+type Output={headlineNmt?:true;id:string;titleUk:string;titleEn?:string;summaryUk:string;summaryEn:string};
 export const NEWS_TRANSLATION_MODE='local_nmt_only';
 /** Stop repeated billed attempts on permanently untranslatable publisher titles. */
 export const MAX_NEWS_TRANSLATION_ATTEMPTS=NEWS_HEADLINE_RETRY_LIMIT;
@@ -47,18 +47,19 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
  for(const article of items){
   const title=cleanDescription(article.title).slice(0,240);
   if(!title)continue;
+  let headlineNmt=false;
   if(scope==='headlines'){
    let titleUk=isLocalizedNewsTitle(article.titleUk,'uk')?article.titleUk!.trim():'';
    let titleEn=isLocalizedNewsTitle(article.titleEn,'en')?article.titleEn!.trim():'';
    const canReuseEnglish=isLocalizedNewsTitle(title,'en');
    try{
-    if(!titleUk)titleUk=await translateLocalizedHeadline(title,'uk',fetcher);
-    if(!titleEn&&!canReuseEnglish)titleEn=await translateLocalizedHeadline(title,'en',fetcher);
-    outputs.push({id:article.id,titleUk,titleEn,summaryUk:article.summaryUk?.trim()||'',
+    if(!titleUk){titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
+    if(!titleEn&&!canReuseEnglish){titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
+    outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,summaryUk:article.summaryUk?.trim()||'',
      summaryEn:''});
    }catch(error){
     console.warn('[news-nmt] Unverified bilingual headline',article.id,error instanceof Error?error.message:String(error));
-    if(titleUk||titleEn)outputs.push({id:article.id,titleUk,titleEn,
+    if(titleUk||titleEn)outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,
      summaryUk:article.summaryUk?.trim()||'',summaryEn:''});
    }
    continue;
@@ -70,13 +71,13 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
    if(!uk&&!isEnglish(article.language))continue;
    let titleUk=article.titleUk?.trim()||'';
    try{
-    if(!titleUk)titleUk=uk?title:await translateNewsText(title,fetcher);
+    if(!titleUk){if(uk)titleUk=title;else{titleUk=await translateNewsText(title,fetcher);headlineNmt=true;}}
     const src=extractSourceTeaser(article);
     const summaryUk=article.summaryUk?.trim()||(src?(uk?src:await translateNewsText(src,fetcher)):'');
-    outputs.push({id:article.id,titleUk,summaryUk,summaryEn:!uk&&src?src:''});
+    outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,summaryUk,summaryEn:!uk&&src?src:''});
    }catch(error){
     console.warn('[news-nmt] legacy local NMT unavailable',article.id,String(error));
-    if(titleUk)outputs.push({id:article.id,titleUk,summaryUk:'',summaryEn:''});
+    if(titleUk)outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,summaryUk:'',summaryEn:''});
    }
    continue;
   }
@@ -92,11 +93,11 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
   // Each locale is independent: preserve valid UK even if EN fails, and vice versa.
   if(!titleUk){
    if(sourceUkrainian)titleUk=title;
-   else try{titleUk=await translateLocalizedHeadline(title,'uk',fetcher);}
+   else try{titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
    catch(error){console.warn('[news-nmt] UK title pending',article.id,String(error));}
   }
   if(!titleEn&&!sourceEnglish){
-   try{titleEn=await translateLocalizedHeadline(title,'en',fetcher);}
+   try{titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
    catch(error){console.warn('[news-nmt] EN title pending',article.id,String(error));}
   }
   if(sourceExcerpt){
@@ -111,7 +112,7 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
     catch(error){console.warn('[news-nmt] EN excerpt pending',article.id,String(error));}
    }
   }
-  outputs.push({id:article.id,titleUk,titleEn,summaryUk,summaryEn});
+  outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,summaryUk,summaryEn});
  }
  return outputs;
 }
@@ -232,13 +233,22 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  }
  // SCD22: fill all topics with bilingual headlines before spending quota on optional excerpts.
  if(scd&&balanced&&scope==='full'){
-  const headlines=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+  const headlineSince=new Date(now.getTime()-7*86400000);
+  const headlineWhere={AND:[where,{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]};
+  const headlineEligible=(row:QueueRow)=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
+   url:row.url||'',source:row.source||'',language:row.language,curatedSource:true,hint:TOPICS.find(t=>t===row.topic)
+  },now.getTime()));
+  const freshHeadlines=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+   where:{AND:[headlineWhere,{topic,publishedAt:{gte:headlineSince,lte:now},publishedAccuracy:'published'}]},select,
+   orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
+  }),row=>row.publishedAt>=headlineSince&&row.publishedAt<=now&&row.publishedAccuracy==='published'&&headlineEligible(row));
+  const freshIds=new Set(freshHeadlines.map(row=>row.id));
+  const remaining=freshHeadlines.length===limit?[]:await balancedNewsQueue<QueueRow>(limit-freshHeadlines.length,now,async(topic,cursor)=>prisma.newsArticle.findMany({
    where:{AND:[where,{topic},{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]},select,
    orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
-  }),row=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
-   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
-   url:row.url||'',source:row.source||'',language:row.language
-  },now.getTime())));
+  }),row=>!freshIds.has(row.id)&&headlineEligible(row));
+  const headlines=[...freshHeadlines,...remaining];
   if(headlines.length){rows=headlines;scope='headlines';}
  }
  if(!rows.length)return {processed:0,
@@ -304,6 +314,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   const success=titleReady&&englishReady&&teaserReady;
   const nextAttempts=original.editorialAttempts+1;
   const update={
+   ...(output?.headlineNmt&&((!existingTitle&&titleReady)||(!existingEnglish&&isLocalizedNewsTitle(output.titleEn,'en')))?{tags:{push:'scd:headline-nmt-v1:'+now.toISOString()}}:{}),
    editorialAttempts:success&&configuredScope==='full'&&scope==='headlines'?0:nextAttempts,editorialAttemptedAt:now,
    editorialNextAttemptAt:success?null:new Date(now.getTime()+
     (nextAttempts>=3?24:3)*3600000),

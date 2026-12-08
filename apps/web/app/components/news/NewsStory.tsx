@@ -13,6 +13,7 @@ import {composeSkyArticle,nextEventFor} from '../../../lib/news-sky';
 import {composeRubric,type RubricData} from '../../../lib/news-rubric';
 import {rubricArt} from '../../../lib/news-rubric-art';
 import NewsDiscuss from './NewsDiscuss';
+import {relatedNewsVideo} from '../../../lib/news-video-context';
 import {storyContextTerms} from '../../../lib/news-topic-context';
 
 /** Short, honest context per topic: what Galaxiora offers around such news. */
@@ -49,6 +50,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
  const rubric=own&&item.rubric&&rubricData?composeRubric(rubricData,storyFor,now):null;
  const title=article?article.headline[locale]:newsTitle(item,locale)||item.title;
  const specificContext=own?[]:storyContextTerms(item,locale);
+ const video=relatedNewsVideo(item,locale);
  const crumbs=<nav className={styles.crumbs} aria-label={locale==='uk'?'Хлібні крихти':'Breadcrumbs'}>
   <Link href={'/'+locale+'/news'}>GalaxiNews</Link> <span aria-hidden="true">/</span> <Link href={topicPath(item.topic,locale)}>{locale==='uk'?topic.uk:topic.en}</Link></nav>;
  const tg='https://t.me/share/url?url='+encodeURIComponent(shareUrl)+'&text='+encodeURIComponent(title);
@@ -159,6 +161,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
       <p className={styles.method}>{locale==='uk'?'GalaxiNews добирає новини зі світових тематичних видань, перекладає заголовки й короткі описи та завжди веде до першоджерела. Права на текст і фото належать виданню. ':'GalaxiNews selects stories from subject publications worldwide, translates headlines and short summaries, and always links to the original. Text and photo rights belong to the publisher. '}
        <Link href={'/'+locale+'/methodology'}>{locale==='uk'?'Редакційні принципи':'Editorial principles'}</Link></p>
      </>}
+    {video&&<section className={styles.panel} aria-labelledby="story-video"><h2 id="story-video">{locale==='uk'?'Відео за темою':'Related video'}</h2><p>{locale==='uk'?'Як відбувається місячне затемнення: пояснення, а не запис конкретної події.':'How a lunar eclipse works: an explanation, not footage of this specific event.'}</p><a className={styles.panelLink} href={video.url} target="_blank" rel="noopener noreferrer">{video.title} · {video.publisher} ({locale==='uk'?'англійською':'English'})</a></section>}
     </article>
     <aside className={styles.aside} aria-label={locale==='uk'?'Пов’язане':'Related'}>
      {own&&visibleEvents.length>0&&<SkyStrip events={visibleEvents} own={ownItems} locale={locale} now={now}/>}

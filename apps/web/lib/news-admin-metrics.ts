@@ -1,8 +1,8 @@
 /** Optional SCD 2.1 read contract. Ingestion owns the underlying definitions and publication lifecycle. */
 export const NEWS_TOPICS=[['jyotish','Джйотіш','Jyotish'],['astrology','Астрологія','Astrology'],['tarot','Таро','Tarot'],['yoga','Йога','Yoga'],['meditation','Медитація','Meditation'],['vedic','Ведична культура','Vedic culture'],['self-development','Саморозвиток','Self-development'],['astronomy','Астрономія','Astronomy']] as const;
 type Topic=typeof NEWS_TOPICS[number][0];
-const keys=['freshToday','fresh24h','evergreen24h','original24h','activeSources','activePublishers','translated24h','available24h','medianDelayMinutes','translationBudgetUsed','translationBudgetLimit'] as const;
-const categoryKeys=['freshUk','freshEn','freshBoth','evergreen','activeSources','pendingTranslation'] as const;
+const keys=['freshToday','freshTodayBothKyiv','fresh24h','freshBoth24h','evergreen24h','original24h','activeSources','activePublishers','translated24h','available24h','medianDelayMinutes','translationBudgetUsed','translationBudgetLimit'] as const;
+const categoryKeys=['freshUk','freshEn','freshBoth','freshTodayBothKyiv','evergreen','addedBoth24h','activeSources','pendingTranslation'] as const;
 type Category=Record<typeof categoryKeys[number],number|null>;
 type Snapshot=Record<typeof keys[number],number|null>&{categories:Partial<Record<Topic,Category>>};
 const obj=(v:unknown):Record<string,unknown>|null=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:null;
