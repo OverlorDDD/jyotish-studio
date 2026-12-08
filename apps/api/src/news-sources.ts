@@ -91,7 +91,9 @@ const SCD21_RIGHTS_HOLD=new Set(['scd21-askastrology-com','scd21-dailygalaxy-com
 export const isScd21RightsHeld=(key:string)=>SCD21_RIGHTS_HOLD.has(key);
 // Publisher-documented endpoint; raw feed and Oracle qualification still required.
 export const SCD23_CANDIDATE_FEEDS:readonly RssSource[]=[
- {key:'scd23-nasa-photojournal',name:'NASA Photojournal',url:'https://science.nasa.gov/feed/photojournal/latest-content/',hint:'astronomy',allowSnippet:false,kind:'news'}
+ {key:'scd23-nasa-photojournal',name:'NASA Photojournal',url:'https://science.nasa.gov/feed/photojournal/latest-content/',hint:'astronomy',allowSnippet:false,kind:'news'},
+ // NASA official basic feed; 2026-12-08 dated Carina Nebula item verified externally. Metadata/link only; APOD images may have third-party copyright.
+ {key:'scd24-nasa-apod',name:'NASA APOD',url:'https://science.nasa.gov/feed/apod-basic/',hint:'astronomy',allowSnippet:false,kind:'news'}
 ];
 const scd21Keys=new Set([...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS].map(x=>x.key));
 export const isScd21Feed=(key:string)=>scd21Keys.has(key);
