@@ -1,3 +1,4 @@
+import {TOPICS} from './news-domain.ts';
 /** GalaxiNews translation pipeline v2. No cloud LLM calls or AI summarization.
  * Factual publisher metadata only, never full article bodies or headline speculation.
  */
@@ -233,13 +234,22 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  }
  // SCD22: fill all topics with bilingual headlines before spending quota on optional excerpts.
  if(scd&&balanced&&scope==='full'){
-  const headlines=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+  const headlineSince=new Date(now.getTime()-7*86400000);
+  const headlineWhere={AND:[where,{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]};
+  const headlineEligible=(row:QueueRow)=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
+   url:row.url||'',source:row.source||'',language:row.language,curatedSource:true,hint:TOPICS.find(t=>t===row.topic)
+  },now.getTime()));
+  const freshHeadlines=await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>prisma.newsArticle.findMany({
+   where:{AND:[headlineWhere,{topic,publishedAt:{gte:headlineSince,lte:now},publishedAccuracy:'published'}]},select,
+   orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
+  }),row=>row.publishedAt>=headlineSince&&row.publishedAt<=now&&row.publishedAccuracy==='published'&&headlineEligible(row));
+  const freshIds=new Set(freshHeadlines.map(row=>row.id));
+  const remaining=freshHeadlines.length===limit?[]:await balancedNewsQueue<QueueRow>(limit-freshHeadlines.length,now,async(topic,cursor)=>prisma.newsArticle.findMany({
    where:{AND:[where,{topic},{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]},select,
    orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:200,...(cursor?{cursor:{id:cursor},skip:1}:{})
-  }),row=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
-   title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
-   url:row.url||'',source:row.source||'',language:row.language
-  },now.getTime())));
+  }),row=>!freshIds.has(row.id)&&headlineEligible(row));
+  const headlines=[...freshHeadlines,...remaining];
   if(headlines.length){rows=headlines;scope='headlines';}
  }
  if(!rows.length)return {processed:0,
