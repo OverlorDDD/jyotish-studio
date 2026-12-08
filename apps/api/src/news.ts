@@ -4,7 +4,7 @@ import {ArrayMaxSize,IsArray,IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,timeSensitiveTitle} from './news-domain.ts';
+import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,timeSensitiveTitle,kyivNewsDayStart} from './news-domain.ts';
 import {skyEventFromTags} from './news-astronomy.ts';
 import {rubricData,rubricFromTags,validRubricKey,type RubricKind} from './news-rubrics.ts';
 import {NEWS_STORY_SECTION} from './visitor-aggregate.ts';
@@ -134,6 +134,12 @@ export class NewsController {
   // not hide an already localized version of the same event.
   ranked=selectPublicNewsRows(ranked,lang);
   if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
+  const kyivStart=kyivNewsDayStart(new Date(visibilityNow)).getTime();
+  const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
+  const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,
+   publisherDated24h:freshExternal.filter(a=>a.publishedAt.getTime()>=visibilityNow-86400000).length,
+   latestExternalPublishedAt:freshExternal.reduce<string|null>((best,a)=>!best||a.publishedAt.getTime()>Date.parse(best)?a.publishedAt.toISOString():best,null),
+   scope:'ranked locale-ready candidates before pagination'};
   const size=Number(limit),offset=(Number(page)-1)*size;
   const [lastScan,articleCount]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
@@ -143,7 +149,7 @@ export class NewsController {
   const repeated=repeatedPublisherPreviews(articles);
   return {items:ranked.slice(offset,offset+size).map(({score,...rest})=>publicNewsItem(rest,repeated)),
    total:ranked.length,articleCount,page:Number(page),limit:size,lastScan,
-   personalized:personalEnabled,sort};
+   personalized:personalEnabled,sort,freshness};
  }
  /** Public story page: one published item by the first 8 hex chars of its id,
   * plus same-topic stories. Read-only, no cookies, cacheable. */
