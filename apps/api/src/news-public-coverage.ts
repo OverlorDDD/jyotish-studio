@@ -9,7 +9,7 @@ type Row=QualityArticle&{url:string;language:string;tags:string[];discoveredAt:D
 const DAY=86400000;
 export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
  const end=now.getTime(),since=end-DAY,utc=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),kyiv=kyivNewsDayStart(now).getTime();
- const eligible=rows.filter(r=>portalEligible(r,end)).sort(compareLatestPortalRows);
+ const eligible=rows.filter(r=>portalEligible(r,end)).sort((a,b)=>compareLatestPortalRows(a,b,end));
  const ranked=selectPublicNewsRows(eligible,'all');
  const uk=selectPublicNewsRows(eligible,'uk').slice(0,PORTAL_PUBLIC_PAGE_LIMIT);
  const en=selectPublicNewsRows(eligible,'en').slice(0,PORTAL_PUBLIC_PAGE_LIMIT);
