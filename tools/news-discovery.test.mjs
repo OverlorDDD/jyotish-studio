@@ -262,7 +262,8 @@ test('SCD21 adapts by real yield; no rapid polling of zero-yield feeds; provider
  const productive=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map(),0,now,new Map([['universe-today',24]]),new Map());
  assert.equal(productive.some(x=>x.key==='universe-today'),true);
  assert.equal(productive.some(x=>x.isGdelt),false);
- assert.equal(sourceIntervalMs(0,0,5,5),12*H);
+ assert.equal(sourceIntervalMs(0,0,5,5),4*H);
+ assert.equal(sourceIntervalMs(0,0,0,0),12*H);
  assert.equal(sourceIntervalMs(14,0,5,5),30*60000);
  const allDue=buildAdaptiveDiscoveryPlan(sources,coverage,[],new Map(),new Map(),0,now,new Map(),new Map());
  const rss=allDue.filter(x=>x.source&&!x.page);
@@ -433,4 +434,54 @@ test('SCD23 permanent resources and video require genuine context',async()=>{
  assert.ok(relatedNewsVideo(item,'uk'));
  assert.equal(relatedNewsVideo({...item,topic:'tarot'},'en'),null);
  assert.equal(relatedNewsVideo({...item,title:'Solar eclipse',titleEn:'Solar eclipse',titleUk:'Сонячне затемнення'},'en'),null);
+});
+
+test('SCD24 replay audited December 8 topical false negatives and keep negative fixture rejected',t=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-08T11:37:47Z')});
+ const cases=[
+  ['This Week Brings Dhanu Sankranti And Mokshada Ekadashi! How Will It Be For You?','jyotish','2026-12-08T09:04:01Z','jyotish'],
+  ['Margashirsha Amavasya 2026: Know the Date, Muhurat, and Religious Significance!','jyotish','2026-12-07T18:30:00Z','jyotish'],
+  ["Nancy Grace Roman's First Images: Surprises and Discoveries Everywhere",'astronomy','2026-12-07T22:19:27Z','astronomy'],
+  ['Taming the Chaos in Low-Earth Orbit With Better Data','astronomy','2026-12-07T16:50:20Z','astronomy'],
+  ['Reclaim Your No—and Say Yes to Yourself','meditation','2026-12-07T23:00:00Z','self-development'],
+  ['How Awe Can Help Us Unlock Deeply Buried Emotions','self-development','2026-12-07T14:55:42Z','self-development'],
+  ['The tarsier looks like a little visitor from outer space','astronomy','2026-12-07T18:00:00Z',null]
+ ];
+ for(const [title,hint,date,expected] of cases){
+  const item={url:'https://example.org/story',title,description:'',publishedAt:new Date(date),source:'Fixture',language:'en',hint,curatedSource:true,smartDiscovery:true,publishedAccuracy:'published'};
+  assert.equal(classify(item)?.topic??null,expected,title);
+ }
+});
+test('SCD24 completed sky release remains visible next Kyiv day but daily forecast does not',()=>{
+ const now=new Date('2026-12-08T11:37:47Z');
+ const row={id:'release',url:'https://earthsky.org/space/roman/',title:'Nancy Grace Roman space telescope 1st images released today!',source:'EarthSky',language:'en',topic:'astronomy',publishedAt:new Date('2026-12-07T15:19:36Z'),discoveredAt:new Date('2026-12-07T16:00:00Z'),publishedAccuracy:'published',tags:['astronomy'],titleUk:'Перші знімки космічного телескопа Роман'};
+ assert.equal(portalEligible(row,+now),true);
+ assert.equal(portalEligible({...row,title:'Watch the lunar eclipse tonight'},+now),false);
+ assert.equal(portalEligible({...row,title:'Daily horoscope for December 7, 2026',topic:'astrology'},+now),false);
+ assert.equal(portalEligible(row,+now+8*86400000),false);
+});
+test('SCD24 recent publisher dates outrank later archive imports without rewriting timestamps',()=>{
+ const now=new Date('2026-12-08T11:37:47Z');
+ const fresh={id:'f',url:'https://example.org/f',source:'Fixture',publishedAt:new Date('2026-12-07T22:19:27Z'),publishedAccuracy:'published',tags:[],discoveredAt:new Date('2026-12-08T01:00:00Z')};
+ const archive={...fresh,id:'a',publishedAt:new Date('2024-01-01T00:00:00Z'),discoveredAt:now,tags:['scd:evergreen-v2']};
+ assert.equal([archive,fresh].sort((a,b)=>compareLatestPortalRows(a,b,+now))[0].id,'f');
+ assert.equal(portalDate(archive).toISOString(),now.toISOString());
+});
+test('SCD24 seven-day deficit scheduler has a bounded RSS floor and respects backoff',()=>{
+ const H=3600000,start=Date.parse('2026-12-08T00:00:00Z');
+ const rss=Array.from({length:40},(_,i)=>({key:'test-'+i,name:'Source '+i,url:'https://source-'+i+'.example.org/feed',hint:SCD_TOPICS[i%8],allowSnippet:false,kind:'magazine'}));
+ const sources={rss,gdelt:[],disabled:[]},coverage=SCD_TOPICS.map(topic=>({topic,total:100,deficit:5,archiveDeficit:0}));
+ const history=[],last=new Map(),maxGap=new Map(),retry=new Map([['test-0',start+24*H]]);
+ for(let ms=start;ms<start+7*24*H;ms+=15*60000){
+  const plan=buildAdaptiveDiscoveryPlan(sources,coverage,history,new Map(),retry,0,new Date(ms),new Map(),new Map());
+  assert.ok(plan.length<=12);
+  assert.equal(new Set(plan.map(x=>new URL(x.url).host)).size,plan.length);
+  for(const j of plan){
+   if(j.key==='test-0')assert.ok(ms>=start+24*H);
+   if(last.has(j.key))maxGap.set(j.key,Math.max(maxGap.get(j.key)||0,ms-last.get(j.key)));
+   last.set(j.key,ms);history.push({sourceKey:j.key,createdAt:new Date(ms),status:'ok',accepted:0,candidates:10,duplicates:10});
+  }
+  while(history.length&&+history[0].createdAt<ms-24*H)history.shift();
+ }
+ assert.equal(last.size,40);assert.ok([...maxGap.values()].every(gap=>gap<=5*H));
 });
