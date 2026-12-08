@@ -1,4 +1,3 @@
-import {TOPICS} from './news-domain.ts';
 /** GalaxiNews translation pipeline v2. No cloud LLM calls or AI summarization.
  * Factual publisher metadata only, never full article bodies or headline speculation.
  */
