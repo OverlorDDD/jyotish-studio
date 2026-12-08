@@ -146,7 +146,7 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
  const [top,latest,own,events,popular]=await Promise.all([
-  topic?fetchNewsFeed({locale,topic,limit:24,sort:'relevance'}):Promise.resolve({items:[] as NewsItem[],total:0,lastScan:undefined}),
+  fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
@@ -154,10 +154,10 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  ]);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
- const world=topic?top.items.filter(i=>!isOwn(i)&&newsTitle(i,locale)):[];
+ const world=top.items.filter(i=>!isOwn(i)&&!i.portalPublishedAt&&i.publishedAccuracy==='published'&&Date.parse(i.publishedAt)<=now&&Date.parse(i.publishedAt)>=now-86400000&&newsTitle(i,locale));
  const leadItem=leads[0]||null;
  const sideOwn=leads.slice(1,2);
- const sideWorld=[...world.filter(i=>i.thumbUrl),...world.filter(i=>!i.thumbUrl)].slice(0,3-sideOwn.length);
+ const sideWorld=world.slice(0,topic?3:8);
  const shown=new Set([leadItem?.id,...sideOwn.map(i=>i.id),...sideWorld.map(i=>i.id)].filter(Boolean) as string[]);
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
  const copy=topic?TOPIC_COPY[topic]:null;
@@ -174,20 +174,19 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
      <p>{copy?(locale==='uk'?copy.leadUk:copy.leadEn):(locale==='uk'?'Новини неба, Джйотиш, Таро, йоги й ведичної традиції — щодня.':'Daily news of the sky, Jyotish, Tarot, yoga and the Vedic tradition.')}</p>
     </div>
     <div className={styles.status}>
-     {scan&&<span className={styles.live}>{(locale==='uk'?'Оновлено ':'Updated ')+relativeAge(scan,locale,now)}</span>}
+     {scan&&<span className={styles.meta}>{(locale==='uk'?'Перевірено джерела ':'Sources checked ')+relativeAge(scan,locale,now)}</span>}
+     {top.freshness&&<span className={styles.meta}>{locale==='uk'?'Свіжі сьогодні: ':'Fresh today: '}{top.freshness.publisherDatedToday}</span>}
      <NewsFresh locale={locale}/>
      <NewsLive locale={locale} topic={topic} newestAt={newestAt}/>
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
 
-   {(leadItem||sideWorld.length>0)&&<section className={styles.lead} aria-label={locale==='uk'?'Головне':'Top stories'}>
-    {leadItem?<OwnCard item={leadItem} locale={locale} big/>:sideWorld[0]?<WorldCard item={sideWorld[0]} locale={locale} now={now}/>:null}
-    <div className={styles.leadSide}>
-     {sideOwn.map(i=><OwnCard key={i.id} item={i} locale={locale}/>)}
-     {(leadItem?sideWorld:sideWorld.slice(1)).map(i=><WorldCard key={i.id} item={i} locale={locale} now={now}/>)}
-    </div>
-   </section>}
+   <section className={styles.freshSection} aria-labelledby="news-fresh-day">
+    <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2></div>
+    {sideWorld.length?<div className={styles.freshGrid}>{sideWorld.map(i=><WorldCard key={i.id} item={i} locale={locale} now={now}/>)}</div>:
+     <p className={styles.empty}>{locale==='uk'?'У цій стрічці поки немає підтверджених свіжих публікацій за 24 години. Нижче — інші матеріали.':'No confirmed fresh publisher stories in this feed over the past 24 hours yet. Other stories are below.'}</p>}
+   </section>
 
    <div className={styles.cols+(topic?'':' '+styles.balancedCols)}>
     <section className={styles.colMain} aria-labelledby="news-latest">
@@ -221,6 +220,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
    </div>
 
    <div className={styles.skyAfter}>
+    {(leadItem||sideOwn.length>0)&&<section className={styles.lead} aria-label={locale==='uk'?'Події неба':'Sky events'}>{leadItem&&<OwnCard item={leadItem} locale={locale} big/>}{sideOwn.length>0&&<div className={styles.leadSide}>{sideOwn.map(i=><OwnCard key={i.id} item={i} locale={locale}/>)}</div>}</section>}
     <SkyStrip events={visibleEvents} own={own.items} locale={locale} now={now}/>
     {(!topic||topic==='astrology'||topic==='jyotish'||topic==='astronomy')&&<Rubrics own={own.items} locale={locale}/>}
    </div>
