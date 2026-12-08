@@ -77,7 +77,7 @@ export function AcademyStudentPanel({lessonId,canMark,locale,outline,frame,child
  function goAssessment(){const el=document.getElementById('academy-assessment');if(el){el.focus({preventScroll:true});el.scrollIntoView({behavior:'smooth',block:'start'});}}
  async function continueCourse(){
   if(!lessonId||!canMark||!stateRef.current?.enrollment)return;
-  cancelTimer();if(pendingPractice.current)await sendEvent(pendingPractice.current);const {action,...data}=lastEvent.current||{};const result=await saveProgress({complete:true,...data});
+  cancelTimer();if(pendingPractice.current)await sendEvent(pendingPractice.current);const data=lastEvent.current;const result=await saveProgress({complete:true,...(data?{scene:data.scene,...(data.practice?{practice:data.practice}:{})}:{})});
   const following=nextLesson(result.completed,lessonId);if(following)router.push(lessonHref(locale,following));else goAssessment();
  }
  function personalize(ev:FormEvent<HTMLFormElement>){ev.preventDefault();void run(async()=>{
