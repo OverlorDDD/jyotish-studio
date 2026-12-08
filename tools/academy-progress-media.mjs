@@ -15,7 +15,7 @@ export function bridgeSource(lesson,total){
  Object.assign(button.style,{position:'fixed',right:'12px',bottom:'76px',zIndex:'100',maxWidth:'calc(100% - 24px)',border:'1px solid #ded6ff',borderRadius:'9px',padding:'12px 16px',background:'#5b21b6',color:'#fff',font:'600 15px system-ui',boxShadow:'0 3px 12px #0003',cursor:'pointer'});document.body.append(button);
  button.addEventListener('click',()=>{if(lastPractice){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});send(11,lastPractice,'continue');}});
  const send=(scene,practice,action)=>{const message={type:'galaxiora:academy-progress:v1',lesson,scene,...(practice?{practice}:{}),...(action?{action}:{})};
- for(const origin of ['https://galaxiora.com','https://www.galaxiora.com'])window.parent.postMessage(message,origin);};
+ const origin=location.ancestorOrigins?.[0]==='https://www.galaxiora.com'?'https://www.galaxiora.com':'https://galaxiora.com';window.parent.postMessage(message,origin);};
  function scan(){scheduled=false;const element=root.querySelector('[data-testid="scene"]');if(!element)return;
  const raw=element.getAttribute('data-scene-index');if(raw===null||!/^\\d+$/.test(raw))return;const scene=Number(raw)+1;if(!Number.isInteger(scene)||scene<1||scene>11)return;
  const score=scene===11&&element.getAttribute('data-scene-type')==='quiz'&&root.querySelector('[data-testid="quiz-score"]');
