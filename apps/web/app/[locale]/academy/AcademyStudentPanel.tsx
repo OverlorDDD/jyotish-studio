@@ -1,13 +1,15 @@
 'use client';
-import {useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {LESSON_IDS,lessonHref,resumeLesson,nextLesson,parsePlayerProgress,type LearningState,type ProgressEvent} from '../../../lib/academy-learning';
 import styles from './Academy.module.css';
 import {emitAcademyMetric} from '../../../lib/first-party-analytics';
 const lessonMetrics={'your-first-birth-chart':'academy_lesson_01','signs-and-grahas':'academy_lesson_02','lagna-and-houses':'academy_lesson_03','moon-and-nakshatras':'academy_lesson_04','first-chart-reading':'academy_lesson_05'} as const;
 export function AcademyInterest({locale}:{locale:string}){const [clicked,setClicked]=useState(false);return <div><button type="button" disabled={clicked} onClick={()=>{emitAcademyMetric('academy_next_level_interest');setClicked(true);}}>{clicked?(locale==='uk'?'Дякуємо за інтерес!':'Thank you for your interest!'):(locale==='uk'?'Мене цікавлять наступні рівні':'I’m interested in future levels')}</button></div>;}
 
 type Certificate={id:string;displayName:string;deliveryEmail:string;issuedAt:string;revokedAt:string|null;deliveryState:string;publicName:boolean};
-type State={email:string;enrollment:null|{completed:string[];lastLesson:string|null;passedAt:string|null;certificate:Certificate|null}};
+type State={email:string;enrollment:null|{completed:string[];lastLesson:string|null;learningState?:LearningState;passedAt:string|null;certificate:Certificate|null}};
 type Exam={attemptId:string;version:string;questions:{id:string;prompt:string;options:{id:string;text:string}[]}[]};
 type Grade={correct:number;total:number;percent:number;passed:boolean};
 const API='/api/v1/academy';
@@ -17,26 +19,101 @@ async function api<T>(path:string,data?:object):Promise<T>{
  if(!r.ok){if(r.status===401)throw new Error('SIGN_IN_REQUIRED');const err=await r.json().catch(()=>null);throw new Error(typeof err?.message==='string'?err.message:'Academy request failed. Please try again.');}
  return r.json() as Promise<T>;
 }
-export function AcademyStudentPanel({lessonId,canMark,locale='en'}:{lessonId:string;canMark:boolean;locale?:string}){
+type Frame={title:string;src?:string;srcDoc?:string;tracked:boolean};
+type CourseProps={lessonId?:string;canMark:boolean;locale:'en'|'uk';outline:{id:string;title:string}[];frame?:Frame;children:ReactNode;future:ReactNode;resources:ReactNode};
+type ProgressResponse={completed:string[];lastLesson:string;learningState:LearningState};
+export function AcademyStudentPanel({lessonId,canMark,locale,outline,frame,children,future,resources}:CourseProps){
+ const uk=locale==='uk',router=useRouter(),tr=(u:string,e:string)=>uk?u:e;
  const [state,setState]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [exam,setExam]=useState<Exam|null>(null),[answers,setAnswers]=useState<Record<string,string>>({}),[grade,setGrade]=useState<Grade|null>(null);
  const [displayName,setDisplayName]=useState(''),[email,setEmail]=useState(''),[publicName,setPublicName]=useState(false),[challenge,setChallenge]=useState(''),[code,setCode]=useState('');
- async function load(){const s=await api<State>('/state');setState(s);setEmail(old=>old||s.email);}
- useEffect(()=>{let active=true;api<State>('/state').then(s=>{if(active){setState(s);setEmail(s.email);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);
- async function run(task:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await task();}catch(e){setError(e instanceof Error?e.message:'Request failed');}finally{setBusy(false);}}
- const e=state?.enrollment,cert=e?.certificate;
+ const [ready,setReady]=useState(false),[initialScene,setInitialScene]=useState(1),[viewScene,setViewScene]=useState(1),[saveStatus,setSaveStatus]=useState<'idle'|'saving'|'saved'|'error'>('idle');
+ const frameRef=useRef<HTMLIFrameElement>(null),stateRef=useRef<State|null>(null),queue=useRef<Promise<unknown>>(Promise.resolve()),lastEvent=useRef<ProgressEvent|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),lastVisit=useRef(false),writeCount=useRef(0),alive=useRef(true),manualBusy=useRef(false);
+ const e=state?.enrollment,cert=e?.certificate,completed=e?.completed||[],idx=lessonId?LESSON_IDS.findIndex(id=>id===lessonId):-1,currentDone=!!lessonId&&completed.includes(lessonId),next=lessonId?nextLesson(completed,lessonId):null;
+ const allDone=LESSON_IDS.every(id=>completed.includes(id)),resume=resumeLesson(completed,e?.lastLesson||null),practice=lessonId?e?.learningState?.[lessonId]?.practice:undefined;
+ function updateState(s:State){stateRef.current=s;setState(s);setEmail(old=>old||s.email);}
+ async function load(){const s=await api<State>('/state');if(alive.current)updateState(s);return s;}
+ function cancelTimer(){if(timer.current){clearTimeout(timer.current);timer.current=null;}}
+ function saveProgress(data:{complete:boolean;scene?:number;practice?:ProgressEvent['practice']}){
+  if(!lessonId||!canMark)return Promise.reject(Error('Lesson unavailable'));
+  const lesson=lessonId;writeCount.current++;if(alive.current)setSaveStatus('saving');
+  const task=queue.current.then(async()=>{
+   const p=await api<ProgressResponse>('/progress/'+encodeURIComponent(lesson),data);
+   const current=stateRef.current;if(current?.enrollment&&alive.current){const was=current.enrollment.completed.includes(lesson);updateState({...current,enrollment:{...current.enrollment,...p}});if(!was&&p.completed.includes(lesson)){const metric=lessonMetrics[lesson as keyof typeof lessonMetrics];if(metric)emitAcademyMetric(metric);}}
+   return p;
+  });
+  queue.current=task.catch(()=>{});
+  void task.then(()=>{if(--writeCount.current===0&&alive.current)setSaveStatus('saved');},()=>{--writeCount.current;if(alive.current)setSaveStatus('error');});
+  return task;
+ }
+ function sendEvent(event:ProgressEvent){return saveProgress({complete:false,...event});}
+ useEffect(()=>{alive.current=true;let active=true;
+  api<State>('/state').then(s=>{if(active){const scene=lessonId?s.enrollment?.learningState?.[lessonId]?.scene||1:1;setInitialScene(scene);setViewScene(scene);updateState(s);}}).catch(err=>{if(active)setError(err instanceof Error?err.message:'Request failed');}).finally(()=>{if(active)setReady(true);});
+  return()=>{active=false;alive.current=false;cancelTimer();};
+ },[lessonId]);
+ useEffect(()=>{
+  if(!frame?.tracked||!lessonId)return;
+  const receive=(event:MessageEvent)=>{
+   if(!frameRef.current||event.source!==frameRef.current.contentWindow||event.origin!=='null')return;
+   const data=parsePlayerProgress(event.data,lessonId);if(!data)return;
+   setViewScene(data.scene);
+   const old=lastEvent.current;lastEvent.current=data;
+   if(!stateRef.current?.enrollment||!canMark)return;
+   if(old&&old.scene===data.scene&&old.practice?.correct===data.practice?.correct&&old.practice?.total===data.practice?.total)return;
+   cancelTimer();if(data.practice){void sendEvent(data).catch(()=>{});}
+   else timer.current=setTimeout(()=>{timer.current=null;void sendEvent(data).catch(()=>{});},350);
+  };
+  window.addEventListener('message',receive);return()=>{window.removeEventListener('message',receive);cancelTimer();};
+ },[lessonId,canMark,frame?.tracked]);
+ useEffect(()=>{
+  if(!ready||!lessonId||!canMark||!e||lastVisit.current)return;
+  lastVisit.current=true;if(e.lastLesson!==lessonId&&!lastEvent.current)void saveProgress({complete:false}).catch(()=>{});
+ },[ready,lessonId,canMark,e]);
+ async function run(task:()=>Promise<void>){if(manualBusy.current)return;manualBusy.current=true;setBusy(true);setError('');setMessage('');try{await task();}catch(err){setError(err instanceof Error?err.message:'Request failed');}finally{manualBusy.current=false;setBusy(false);}}
+ async function enroll(){await api('/enroll',{});emitAcademyMetric('academy_enroll');await load();if(lastEvent.current&&lessonId&&canMark)await sendEvent(lastEvent.current);}
+ async function retrySave(){if(lastEvent.current)await sendEvent(lastEvent.current);else await saveProgress({complete:false});}
+ function goAssessment(){const el=document.getElementById('academy-assessment');if(el){el.focus({preventScroll:true});el.scrollIntoView({behavior:'smooth',block:'start'});}}
+ async function continueCourse(){
+  if(!lessonId||!canMark||!stateRef.current?.enrollment)return;
+  cancelTimer();let done=stateRef.current.enrollment.completed;
+  if(!done.includes(lessonId)||lastEvent.current&&saveStatus!=='saved'){const data=lastEvent.current||{};const result=await saveProgress({complete:true,...data});done=result.completed;}
+  else await queue.current;
+  const following=nextLesson(done,lessonId);if(following)router.push(lessonHref(locale,following));else goAssessment();
+ }
  function personalize(ev:FormEvent<HTMLFormElement>){ev.preventDefault();void run(async()=>{
   if(!challenge){const result=await api<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setMessage('Check your inbox for the six-digit verification code.');}
   else{await api('/certificate/claim',{displayName,email,publicName,challengeId:challenge,code});emitAcademyMetric('academy_certificate_issued');await load();setChallenge('');setCode('');setMessage('Your certificate is ready.');}
  });}
- return <section className={styles.studentPanel} aria-label="My Academy progress">
-  <h2>My learning progress</h2>
-  {error==='SIGN_IN_REQUIRED'?<p><Link href={'/'+locale+'/account'}>Sign in to save progress and earn your certificate.</Link></p>:!state?<><p>{error?'Academy service is unavailable.':'Loading your progress…'}</p>{error&&<button disabled={busy} onClick={()=>void run(load)}>Retry</button>}</>:!e?<><p>Enroll for free to track your lessons and take the final exam.</p><button disabled={busy} onClick={()=>void run(async()=>{await api('/enroll',{});emitAcademyMetric('academy_enroll');await load();})}>Enroll for free</button></>:<>
-   <label>Lessons completed: {e.completed.length} / 5</label><progress max={5} value={e.completed.length}/>
-   <div className={styles.actionRow}><button disabled={busy||!canMark} onClick={()=>void run(async()=>{await api('/progress/'+encodeURIComponent(lessonId),{complete:false});await load();setMessage('Your place has been saved.');})}>Save my place</button><button disabled={busy||!canMark||e.completed.includes(lessonId)} onClick={()=>void run(async()=>{await api('/progress/'+encodeURIComponent(lessonId),{complete:true});const metric=lessonMetrics[lessonId as keyof typeof lessonMetrics];if(metric)emitAcademyMetric(metric);await load();setMessage('Lesson marked complete.');})}>{e.completed.includes(lessonId)?'Lesson completed':'Mark lesson complete'}</button></div>
-   <p className={styles.small}>Completion is your own confirmation that you have studied the lesson. The official assessment is graded on the server.</p>
+ const resumeHref=lessonHref(locale,resume)+(allDone?'#academy-assessment':'');
+ const signIn=error==='SIGN_IN_REQUIRED';
+ const actionLabel=currentDone?(next?tr('Наступний незавершений урок →','Next unfinished lesson →'):tr('Перейти до іспиту та сертифіката →','Go to exam and certificate →')):(next?tr('Завершити урок і продовжити →','Finish lesson and continue →'):tr('Завершити урок і перейти до іспиту →','Finish lesson and go to exam →'));
+ const accountAction=signIn?<Link className={styles.startLink} href={'/'+locale+'/account'}>{tr('Увійти, щоб зберігати прогрес','Sign in to save progress and earn your certificate.')}</Link>:!ready?<p role="status">{tr('Завантажуємо прогрес…','Loading your progress…')}</p>:!state?<button type="button" disabled={busy} onClick={()=>void run(async()=>{await load();})}>{tr('Повторити завантаження прогресу','Retry loading progress')}</button>:!e?<button type="button" disabled={busy} onClick={()=>void run(enroll)}>{tr('Записатися безкоштовно','Enroll for free')}</button>:null;
+ return <section className={styles.courseWorkspace} aria-label={tr('Мій прогрес Академії','My Academy progress')}>
+  <section className={styles.progressHeader} aria-label={tr('Прогрес курсу','Course progress')}>
+   <div className={styles.progressHeading}><h2>{tr('Мій прогрес навчання','My learning progress')}</h2>{e&&<strong>{tr('Завершено уроків','Lessons completed')}: {completed.length} / 5 · {completed.length*20}%</strong>}</div>
+   {e?<><progress aria-label={tr('Прогрес курсу','Course progress')} max={5} value={completed.length}/><div className={styles.actionRow}><span>{allDone?tr('Усі уроки завершено.','All lessons complete.'):tr('Прогрес зберігається в обліковому записі.','Progress is saved in your account.')}</span><Link className={styles.startLink} href={resumeHref}>{allDone?tr('Іспит та сертифікат','Exam and certificate'):tr('Продовжити навчання','Resume learning')}</Link></div></>:<><p>{tr('Після входу й запису на курс зможеш зберігати уроки та отримати сертифікат.','Sign in and enroll to save lessons and earn your certificate.')}</p>{accountAction}{!lessonId&&<Link className={styles.startLink} href={lessonHref(locale,LESSON_IDS[0])}>{tr('Переглянути перший урок','Explore first lesson')}</Link>}</>}
+  </section>
+  <div className={styles.layout}>
+   <nav className={styles.syllabus} aria-label={tr('Програма курсу','Course outline')}><h2>{tr('Програма курсу','Course outline')}</h2><ol>{outline.map((item,i)=>{const done=completed.includes(item.id),record=e?.learningState?.[item.id],score=record?.practice,active=lessonId===item.id;return <li key={item.id} className={active?styles.activeLesson:undefined}><span aria-hidden="true">{done?'✓':String(i+1).padStart(2,'0')}</span><div><Link href={lessonHref(locale,item.id)} aria-current={active?'page':undefined}>{item.title}</Link><small className={done?styles.completedLabel:undefined}>{done?tr('Завершено','Completed'):record||active?tr('У процесі','In progress'):tr('Не розпочато','Not started')}{score?' · '+tr('Тест','Quiz')+' '+score.correct+'/'+score.total:''}</small>{active&&<small>{tr('Поточний урок','Current lesson')}</small>}</div></li>})}</ol>{future}</nav>
+   <section className={styles.lesson}>{children}
+    {frame&&lessonId&&<>
+     <div className={styles.lessonTop}><strong>{tr('Урок','Lesson')} {idx+1} / 5</strong>{frame.tracked&&<span>{tr('Слайд','Slide')} {viewScene} / 11</span>}{currentDone&&<span className={styles.completedLabel}>✓ {tr('Завершено','Completed')}</span>}</div>
+     <p className={styles.lessonInstruction}>{tr('Переглянь презентацію та виконай Knowledge check на останньому слайді. Потім скористайся кнопкою під плеєром, щоб перейти далі.','Study the presentation and submit the Knowledge check on the last slide. Then use the button below the player to continue.')}</p>
+     {ready?<iframe ref={frameRef} title={frame.title} className={styles.player} sandbox="allow-scripts" referrerPolicy="no-referrer" allowFullScreen {...(frame.src?{src:frame.src+(initialScene>1?'#scene-'+initialScene:'')}:{srcDoc:frame.srcDoc})}/>:<div className={styles.playerPlaceholder} role="status">{tr('Відновлюємо урок…','Restoring lesson…')}</div>}
+     <section className={styles.completionCard} aria-label={tr('Завершення уроку','Finish lesson')}>
+      <h3>{tr('Наступний крок','Next step')}</h3>
+      {practice&&<p className={styles.completedLabel}>{tr('Збережений найкращий результат тесту','Best saved practice score')}: {practice.correct}/{practice.total} ({Math.round(practice.correct/practice.total*100)}%)</p>}
+      {frame.tracked?<p>{tr('Після відправлення тесту його результат зберігається автоматично. Рекомендований бал — 80%; можна повторити тест або підтвердити завершення вручну.','After submitting the quiz, its result is saved automatically. The recommended score is 80%; retry or confirm completion manually.')}</p>:<p>{tr('Ця версія плеєра не передає оцінку. Підтвердь завершення уроку та практичного тесту вручну.','This player version does not report a score. Confirm that you finished the lesson and practice quiz manually.')}</p>}
+      {e?<><p className={styles.saveStatus} role="status">{saveStatus==='saving'?tr('Зберігаємо…','Saving…'):saveStatus==='error'?tr('Не вдалося зберегти. Не закривай сторінку; повтори.','Could not save. Keep this page open and retry.'):saveStatus==='saved'?tr('✓ Прогрес збережено','✓ Progress saved'):currentDone?tr('✓ Урок збережено','✓ Lesson saved'):tr('Після завершення натисни кнопку нижче.','After finishing, use the button below.')}</p>{saveStatus==='error'&&<button type="button" disabled={busy} onClick={()=>void run(retrySave)}>{tr('Повторити збереження','Retry saving')}</button>}<button className={styles.primaryContinue} type="button" disabled={busy||!canMark||saveStatus==='saving'} onClick={()=>void run(continueCourse)}>{actionLabel}</button><p className={styles.small}>{tr('Натискання підтверджує завершення уроку. Практичний тест не замінює фінальний іспит.','The button confirms lesson completion. The practice quiz does not replace the final assessment.')}</p></>:accountAction}
+      {idx>0&&<Link href={lessonHref(locale,LESSON_IDS[idx-1])}>{tr('← Попередній урок','← Previous lesson')}</Link>}
+     </section>
+    </>}
+    {resources}
+   </section>
+  </div>
+  {e&&<section id="academy-assessment" tabIndex={-1} className={styles.studentPanel} aria-label={tr('Фінальний іспит і сертифікат','Final assessment and certificate')}>
    {!e.passedAt&&<><h3>Final assessment</h3><p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>
-    {!exam?<button disabled={busy||e.completed.length!==5} onClick={()=>void run(async()=>{setExam(await api<Exam>('/exam/start',{}));setAnswers({});setGrade(null);})}>{e.completed.length===5?'Start final exam':'Complete all five lessons first'}</button>:<form onSubmit={ev=>{ev.preventDefault();void run(async()=>{const g=await api<Grade>('/exam/submit',{attemptId:exam.attemptId,answers:exam.questions.map(q=>({id:q.id,option:answers[q.id]}))});setGrade(g);emitAcademyMetric(g.passed?'academy_exam_pass':'academy_exam_fail');setExam(null);await load();});}}>
+    {!exam?<button disabled={busy||!allDone} onClick={()=>void run(async()=>{setExam(await api<Exam>('/exam/start',{}));setAnswers({});setGrade(null);})}>{allDone?'Start final exam':'Complete all five lessons first'}</button>:<form onSubmit={ev=>{ev.preventDefault();void run(async()=>{const g=await api<Grade>('/exam/submit',{attemptId:exam.attemptId,answers:exam.questions.map(q=>({id:q.id,option:answers[q.id]}))});setGrade(g);emitAcademyMetric(g.passed?'academy_exam_pass':'academy_exam_fail');setExam(null);await load();});}}>
      <p>{Object.keys(answers).length} / {exam.questions.length} answered</p>
      {exam.questions.map((q,i)=><fieldset key={q.id}><legend>{i+1}. {q.prompt}</legend>{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/>{o.text}</label>)}</fieldset>)}
      <button type="submit" disabled={busy||Object.keys(answers).length!==exam.questions.length}>Submit final assessment</button>
@@ -54,13 +131,13 @@ export function AcademyStudentPanel({lessonId,canMark,locale='en'}:{lessonId:str
     </form></>:<><p>{cert.displayName} · Beginner I</p><p>Certificate number: <strong className={styles.breakWord}>{cert.id}</strong></p><p>{cert.revokedAt?'Revoked':cert.deliveryState==='accepted'?'Email accepted by the mail provider. Check your inbox.':'Your PDF is available even if email delivery has not succeeded.'}</p>{!cert.revokedAt&&<div className={styles.actionRow}><a href={API+'/certificate/pdf'}>Download certificate (PDF)</a><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(cert.id)}>Verify certificate</Link>{cert.deliveryState!=='accepted'&&<button disabled={busy} onClick={()=>void run(async()=>{await api('/certificate/send',{});await load();})}>Retry email delivery</button>}</div>}</>}
     <p>{notice}</p><p>Levels II–V · Coming soon</p>
    </section>}
-  </>}
-  {message&&<p role="status">{message}</p>}{error&&error!=='SIGN_IN_REQUIRED'&&<p role="alert">{error}</p>}
+  </section>}
+  {message&&<p role="status">{message}</p>}{error&&!signIn&&<p className={styles.errorBanner} role="alert">{error}</p>}
  </section>;
 }
 export function AcademyAccountProgress({locale}:{locale:string}){
  const [state,setState]=useState<State|null>(null);
  useEffect(()=>{let active=true;api<State>('/state').then(s=>{if(active)setState(s);}).catch(()=>{});return()=>{active=false;};},[]);
  const e=state?.enrollment,uk=locale==='uk';if(!e)return null;
- return <section className={styles.studentPanel}><h2>Galaxiora Academy</h2><p>{uk?'Уроків завершено':'Lessons completed'}: {e.completed.length}/5</p><progress max={5} value={e.completed.length}/><p>{e.passedAt?(uk?'Іспит складено':'Final exam passed'):(uk?'Навчання триває':'Learning in progress')}</p><Link href={'/'+locale+'/academy?language=en'+(e.lastLesson?'&lesson='+encodeURIComponent(e.lastLesson):'')}>{uk?'Продовжити навчання':'Resume learning'}</Link>{e.certificate&&!e.certificate.revokedAt&&<p><a href={API+'/certificate/pdf'}>{uk?'Завантажити сертифікат':'Download certificate'}</a></p>}</section>;
+ return <section className={styles.studentPanel}><h2>Galaxiora Academy</h2><p>{uk?'Уроків завершено':'Lessons completed'}: {e.completed.length}/5</p><progress max={5} value={e.completed.length}/><p>{e.passedAt?(uk?'Іспит складено':'Final exam passed'):(uk?'Навчання триває':'Learning in progress')}</p><Link href={lessonHref(locale,resumeLesson(e.completed,e.lastLesson))+(LESSON_IDS.every(id=>e.completed.includes(id))?'#academy-assessment':'')}>{uk?'Продовжити навчання':'Resume learning'}</Link>{e.certificate&&!e.certificate.revokedAt&&<p><a href={API+'/certificate/pdf'}>{uk?'Завантажити сертифікат':'Download certificate'}</a></p>}</section>;
 }

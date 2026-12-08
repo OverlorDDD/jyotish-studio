@@ -17,7 +17,7 @@ export function academyLessonHref(locale:'uk'|'en',id:string){return '/'+locale+
 export function academyProductionEnabled(env:NodeJS.ProcessEnv=process.env){
  return env.NODE_ENV==='production'&&env.ACADEMY_PUBLIC_ENABLED==='1'&&env.NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED==='1'&&env.ACADEMY_MEDIA_ORIGIN===ACADEMY_MEDIA_ORIGIN&&typeof env.ACADEMY_PREVIEW_DIR==='string'&&isAbsolute(env.ACADEMY_PREVIEW_DIR);
 }
-export function academyMediaUrl(file:string){if(!ACADEMY_LESSONS_EN.some(l=>l.file===file))throw new Error('ACADEMY_UNKNOWN_LESSON');return ACADEMY_MEDIA_ORIGIN+'/beginner-i/en/'+file;}
+export function academyMediaUrl(file:string,progress=false){if(!ACADEMY_LESSONS_EN.some(l=>l.file===file))throw new Error('ACADEMY_UNKNOWN_LESSON');return ACADEMY_MEDIA_ORIGIN+'/beginner-i/en/'+(progress?file.replace('.html','-progress-v1.html'):file);}
 
 export const ACADEMY_PREVIEW_SANDBOX='allow-scripts';
 export const ACADEMY_NOTES_HASH='24488713f76b539a1eaa5efd1240bffdfe13607f67b43c70990a8ff68ef48697';
