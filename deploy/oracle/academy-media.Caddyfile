@@ -1,0 +1,19 @@
+# Candidate only. Add as a separate site; never overwrite active Caddyfile.
+academy-media.galaxiora.com {
+  @reviewed path /beginner-i/en/lesson-01.html /beginner-i/en/lesson-02.html /beginner-i/en/lesson-03.html /beginner-i/en/lesson-04.html /beginner-i/en/lesson-05.html /licenses/openmaic.txt
+  handle @reviewed {
+    root * /srv/galaxiora-academy/media
+    header {
+      -Set-Cookie
+      X-Content-Type-Options nosniff
+      Referrer-Policy no-referrer
+      X-Robots-Tag "noindex, nofollow"
+      Cache-Control "public, max-age=300"
+      Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors https://galaxiora.com https://www.galaxiora.com"
+    }
+    file_server
+  }
+  handle {
+    respond 404
+  }
+}

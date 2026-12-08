@@ -100,6 +100,10 @@ modules:
     quiz: "apps/web/app/components/AcademyQuiz.tsx"
     detail: "apps/web/app/[locale]/learn/[slug]/page.tsx"
     privacy: "quiz answers in React memory, no account/DB"
+    course_preview: "apps/web/app/[locale]/academy/page.tsx; apps/web/lib/academy-preview.ts; bilingual catalog; explicit gated production candidate; separate from GalaxiPedia"
+    course_api: "apps/api/src/academy-controller.ts; additive Prisma Academy models; certification and email; candidate only"
+    media_candidate: "deploy/oracle/academy-media.Caddyfile; separate origin; not deployed"
+    course_preview_contract: "docs/academy/ga2-development-preview.md"
   editorial:
     status: "A6 versioned CMS, additive migration, SUPPORT drafts and ADMIN approvals"
     policy: "apps/api/src/editorial-policy.ts"

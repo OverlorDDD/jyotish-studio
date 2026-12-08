@@ -1,0 +1,45 @@
+"""Private JSON on stdin, PDF on stdout. No file paths supplied by learners."""
+import io,json,os,re,sys,datetime
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4,landscape
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics import renderPDF
+
+def render(data):
+    number,name,date=data['id'],data['displayName'],data['issuedAt']
+    if not re.fullmatch(r'GA-JY-I-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
+    datetime.date.fromisoformat(date)
+    font=TTFont('Academy',os.environ.get('ACADEMY_PDF_FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+    if any(ord(c) not in font.face.charToGlyph for c in name):raise ValueError('name glyph not supported')
+    pdfmetrics.registerFont(font)
+    b=io.BytesIO();w,h=landscape(A4);c=canvas.Canvas(b,pagesize=(w,h),invariant=1)
+    navy=HexColor('#101a30');gold=HexColor('#a77c35');muted=HexColor('#52627a')
+    c.setTitle('Galaxiora Academy Beginner I');c.setAuthor('Galaxiora Academy');c.setFillColor(HexColor('#faf7ee'));c.rect(0,0,w,h,fill=1,stroke=0);c.setStrokeColor(gold);c.setLineWidth(2);c.rect(29,29,w-58,h-58,fill=0,stroke=1);c.setLineWidth(.6);c.rect(36,36,w-72,h-72,fill=0,stroke=1)
+    def center(t,y,size,color):
+        c.setFont('Academy',size);c.setFillColor(color);c.drawCentredString(w/2,y,t)
+    for a in (0,60,120):
+        c.saveState();c.translate(w/2,h-90);c.rotate(a);c.setStrokeColor(gold);c.ellipse(-22,-8,22,8,stroke=1,fill=0);c.restoreState()
+    center('GALAXIORA ACADEMY',h-135,13,gold);center('Certificate of Achievement',h-188,30,navy);center('This certifies that',h-230,13,muted)
+    size=36
+    while size>11 and pdfmetrics.stringWidth(name,'Academy',size)>w-140:size-=1
+    if pdfmetrics.stringWidth(name,'Academy',size)>w-140:
+        split=min(range(1,len(name)),key=lambda i:abs(i-len(name)/2)+(0 if name[i-1]==' ' else len(name)))
+        lines=[name[:split].strip(),name[split:].strip()];size=24
+        while size>10 and any(pdfmetrics.stringWidth(line,'Academy',size)>w-140 for line in lines):size-=1
+        if any(pdfmetrics.stringWidth(line,'Academy',size)>w-140 for line in lines):raise ValueError('name too wide')
+        for i,line in enumerate(lines):center(line,h-260-i*28,size,navy)
+    else:center(name,h-280,size,navy)
+    c.setStrokeColor(gold);c.line(150,h-297,w-150,h-297)
+    center('has successfully completed the course',h-331,12,muted);center('Foundations of Vedic Astrology',h-361,21,navy);center('BEGINNER I',h-391,15,gold);center('Internal course completion certificate • Final assessment passed',h-418,10,muted)
+    url='https://galaxiora.com/en/academy/verify?number='+number
+    c.setFont('Academy',9);c.setFillColor(navy);c.drawString(62,107,'Certificate number: '+number);c.drawString(62,89,'Issued: '+date);c.drawString(62,71,'Verify at galaxiora.com/en/academy/verify');c.linkURL(url,(60,63,440,80),relative=0,thickness=0)
+    q=QrCodeWidget(url);x0,y0,x1,y1=q.getBounds();scale=65/(x1-x0);d=Drawing(65,65,transform=[scale,0,0,scale,0,0]);d.add(q);renderPDF.draw(d,c,w-131,60)
+    c.showPage();c.save();return b.getvalue()
+
+if __name__=='__main__':
+    try:sys.stdout.buffer.write(render(json.loads(sys.stdin.read(8192))))
+    except Exception:sys.stderr.write('ACADEMY_PDF_RENDER_FAILED\n');sys.exit(1)

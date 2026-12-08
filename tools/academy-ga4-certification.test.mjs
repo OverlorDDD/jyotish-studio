@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as a from '../apps/api/src/academy-certification-policy.ts';
+const bankPath=process.env.ACADEMY_EXAM_BANK_PATH;
+// Public CI uses synthetic questions. Actual bank is an optional private acceptance fixture.
+const bytes=bankPath?readFileSync(bankPath):null;
+const bank=bytes?a.readExamBank(bytes):{version:a.REVISION,questions:Array.from({length:25},(_,i)=>({id:'fixture-'+i,lesson:Math.floor(i/5)+1,scene:1,prompt:'Synthetic test question '+i,options:['A','B','C','D'].map(id=>({id,text:id})),answer:'B',explanation:'fixture'}))};
+const answers=bank.questions.map(q=>({id:q.id,option:q.answer}));
+const grade=n=>a.gradeExam(bank,answers.map((v,i)=>i<n?v:{id:v.id,option:bank.questions[i].options.find(o=>o.id!==v.option).id}));
+const now=new Date('2026-12-06T12:00:00Z');const actor='student-a';const enrollment={userId:actor,revision:a.REVISION,completed:[...a.LESSON_IDS],passedAt:now};const proof={userId:actor,email:'student@example.com',verifiedAt:now,expiresAt:new Date(now.getTime()+60_000)};
+const cert={id:a.newCertificateId(),displayName:'Student Example',publicName:false,issuedAt:now,revokedAt:null,revision:a.REVISION,deliveryEmail:proof.email,userId:actor};
+test('private exam bank integrity, coverage, 25 questions',()=>{assert.equal(bank.questions.length,25);assert.throws(()=>a.readExamBank(Buffer.from('{}')),/BANK_INTEGRITY/);});
+test('student exam never contains key or explanations',()=>{const p=a.publicExam(bank);assert.equal(p.questions.length,25);assert.deepEqual(Object.keys(p.questions[0]),['id','prompt','options']);assert.ok(p.questions.every(q=>!('answer'in q)&&!('explanation'in q)));});
+test('19/25 fails and 20/25 passes exactly',()=>{assert.deepEqual(grade(19),{correct:19,total:25,percent:76,passed:false});assert.deepEqual(grade(20),{correct:20,total:25,percent:80,passed:true});assert.equal(grade(25).percent,100);assert.equal(grade(0).passed,false);});
+test('reject missing duplicate invalid and forged answers',()=>{for(const x of [[],answers.slice(1),[...answers.slice(1),answers[1]],[{id:'fake',option:'A'},...answers.slice(1)],[{id:answers[0].id,option:'X'},...answers.slice(1)],{score:100}])assert.throws(()=>a.gradeExam(bank,x),/ANSWERS_INVALID/);});
+test('all five distinct lesson identifiers required',()=>{assert.equal(a.completeCourse(a.LESSON_IDS),true);assert.equal(a.completeCourse(Array(5).fill(a.LESSON_IDS[0])),false);});
+test('certificate requires owned completed passed revision',()=>{const call=(e=enrollment,who=actor)=>a.authorizeCertificate(e,who,'Student Example',proof.email,false,proof,now);assert.equal(call().displayName,'Student Example');for(const e of [{...enrollment,passedAt:null},{...enrollment,completed:[]},{...enrollment,revision:'other'}])assert.throws(()=>call(e),/NOT_ELIGIBLE/);assert.throws(()=>call(enrollment,'student-b'),/NOT_ELIGIBLE/);});
+test('certificate email requires matching live proof and actor',()=>{for(const p of [{...proof,userId:'student-b'},{...proof,email:'else@example.com'},{...proof,expiresAt:now}])assert.throws(()=>a.authorizeCertificate(enrollment,actor,'Student Example',proof.email,false,p,now),/NOT_VERIFIED/);});
+test('normalize international names, reject controls and markup',()=>{assert.equal(a.certificateName('  Марія  О’Браєн  '),'Марія О’Браєн');assert.equal(a.certificateName('José García'),'José García');for(const n of ['<script>','A\nB','123','A'.repeat(101)])assert.throws(()=>a.certificateName(n),/NAME_INVALID/);});
+test('ID is random and format checked',()=>{const ids=Array.from({length:1000},()=>a.newCertificateId());assert.equal(new Set(ids).size,1000);assert.ok(ids.every(a.validCertificateId));assert.equal(a.validCertificateId('GA-JY-I-DEMO'),false);});
+test('public lookup discloses only consented fields; revoked and absent distinct',()=>{let p=a.publicCertificate(cert);assert.equal(p.status,'valid');assert.equal('displayName'in p,false);assert.equal('deliveryEmail'in p,false);assert.equal('userId'in p,false);assert.equal(a.publicCertificate({...cert,publicName:true}).displayName,cert.displayName);assert.equal(a.publicCertificate({...cert,revokedAt:now}).status,'revoked');assert.equal(a.publicCertificate(null).status,'not_found');});
+test('mail includes private attachment and verification link, free/paid notice',()=>{const pdf=Buffer.from('%PDF-test fixture');const m=a.certificateMail(cert,proof.email,pdf);assert.equal(m.to[0],proof.email);assert.ok(m.text.includes(cert.id)&&m.text.includes(a.NEXT_LEVEL_NOTICE));assert.equal(m.attachments[0].content,pdf.toString('base64'));assert.throws(()=>a.certificateMail({...cert,revokedAt:now},proof.email,pdf),/MAIL_INVALID/);});

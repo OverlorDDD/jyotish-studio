@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {usePathname} from 'next/navigation';
-import {allowed,ownChoice,privacySignal,publicSection,browserDayLag,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,type OwnMode} from '../../lib/first-party-analytics';
+import {allowed,ownChoice,privacySignal,publicSection,browserDayLag,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,ACADEMY_METRICS,type OwnMode} from '../../lib/first-party-analytics';
 const eventMap:Record<string,string>={public_tool_started:'tool_start',public_tool_completed:'tool_success',public_tool_failed:'tool_failure',public_tool_auth_required:'tool_auth_required'};
 async function send(section:string,metric:string,mode:OwnMode){
  const choice=ownChoice();if(!allowed(mode,choice,privacySignal()))return false;
@@ -35,11 +35,12 @@ export default function FirstPartyAnalytics({mode}:{mode:OwnMode}){
   const touch=(e:Event)=>{if(!e.isTrusted||document.hidden||interaction.current===pathname||last.current!==pathname||!allowed(mode,ownChoice(),privacySignal()))return;interaction.current=pathname;void send(section,'browser_interaction',mode);};
   const growth=(e:Event)=>{const d=(e as CustomEvent).detail,m=eventMap[d?.name];if(m&&d?.tool===section&&['jyotish','panchanga','tarot'].includes(section))void send(section,m,mode);};
   const own=(e:Event)=>{const d=(e as CustomEvent).detail;if(d?.section===section&&['aura','yoga'].includes(section)&&['tool_start','tool_success','tool_failure','tool_export_intent'].includes(d?.metric))void send(section,d.metric,mode);};
+  const academy=(e:Event)=>{const metric=(e as CustomEvent).detail;if(section==='academy'&&ownChoice()==='accepted'&&(ACADEMY_METRICS as readonly string[]).includes(metric))void send('academy',metric,mode);};
   const click=(e:MouseEvent)=>{if(!e.isTrusted||document.hidden||!(e.target instanceof Element))return;const a=e.target.closest('a[href]');if(!(a instanceof HTMLAnchorElement)||a.origin!==location.origin||a.pathname===pathname)return;if(publicSection(a.pathname,navigator.userAgent))void send(section,'browser_internal_click',mode);};
   view();window.addEventListener('pageshow',pageShow);document.addEventListener('visibilitychange',view);window.addEventListener(OWN_EVENT,view);window.addEventListener('storage',view);
   document.addEventListener('pointerdown',touch,{passive:true});document.addEventListener('keydown',touch);document.addEventListener('click',click);
-  window.addEventListener('galaxiora:growth',growth);window.addEventListener('galaxiora:own-tool',own);
-  return()=>{live=false;window.removeEventListener('pageshow',pageShow);document.removeEventListener('visibilitychange',view);window.removeEventListener(OWN_EVENT,view);window.removeEventListener('storage',view);document.removeEventListener('pointerdown',touch);document.removeEventListener('keydown',touch);document.removeEventListener('click',click);window.removeEventListener('galaxiora:growth',growth);window.removeEventListener('galaxiora:own-tool',own);};
+  window.addEventListener('galaxiora:growth',growth);window.addEventListener('galaxiora:own-tool',own);window.addEventListener('galaxiora:academy-metric',academy);
+  return()=>{live=false;window.removeEventListener('pageshow',pageShow);document.removeEventListener('visibilitychange',view);window.removeEventListener(OWN_EVENT,view);window.removeEventListener('storage',view);document.removeEventListener('pointerdown',touch);document.removeEventListener('keydown',touch);document.removeEventListener('click',click);window.removeEventListener('galaxiora:growth',growth);window.removeEventListener('galaxiora:own-tool',own);window.removeEventListener('galaxiora:academy-metric',academy);};
  },[pathname,mode]);
  return null;
 }

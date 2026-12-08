@@ -3,6 +3,7 @@ import type {PrismaService} from './prisma.ts';
 export const VISITOR_METRICS=[
  'public_html_request','jyotish_chart_completed','tarot_spread_completed','panchanga_calculation_completed',
  'browser_view','browser_interaction','browser_day_first','browser_day_next','browser_day_return','tool_start','tool_success','tool_failure','tool_auth_required','tool_export_intent','browser_internal_click','browser_entry','browser_navigation','browser_other_view','browser_news_navigation','browser_news_tool',
+ 'academy_enroll','academy_lesson_01','academy_lesson_02','academy_lesson_03','academy_lesson_04','academy_lesson_05','academy_exam_pass','academy_exam_fail','academy_certificate_issued','academy_next_level_interest',
  'ref_google','ref_other_search','ref_social','ref_partner_tag','ref_other_referral','ref_internal','ref_unknown'
 ] as const;
 export type VisitorMetric=typeof VISITOR_METRICS[number];
@@ -14,7 +15,7 @@ export function validReferralBucket(input:unknown):input is ReferralBucket{
 export function referralMetric(input:ReferralBucket):VisitorMetric{return ('ref_'+input) as VisitorMetric;}
 export const VISITOR_SECTIONS=[
  'home','about','astrology','jyotish','tarot','tarot_cards','panchanga','eclipses',
- 'horoscope','yoga','learn','news','community','methodology','tools','aura','partners','nakshatra'
+ 'horoscope','yoga','learn','news','community','methodology','tools','aura','partners','nakshatra','academy'
 ] as const;
 export function validSection(x:unknown):x is typeof VISITOR_SECTIONS[number]{
  return typeof x==='string'&&(VISITOR_SECTIONS as readonly string[]).includes(x);

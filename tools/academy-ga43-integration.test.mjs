@@ -1,0 +1,126 @@
+import 'reflect-metadata';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {Module} from '@nestjs/common';
+import {NestFactory} from '@nestjs/core';
+import {PrismaService} from '../apps/api/src/prisma.ts';
+import {AcademyController,ACADEMY_EXAM_SOURCE,loadAcademyExamBank} from '../apps/api/src/academy-controller.ts';
+import {REVISION,LESSON_IDS} from '../apps/api/src/academy-certification-policy.ts';
+import {sessionToken} from '../apps/api/src/auth.ts';
+
+const db=new URL(process.env.DATABASE_URL||'invalid:');
+if(process.env.GALAXIORA_INTEGRATION_TEST!=='1'||!['postgres:','postgresql:'].includes(db.protocol)||!['localhost','127.0.0.1'].includes(db.hostname)||db.pathname!=='/galaxiora_a1_test')throw Error('Only disposable localhost galaxiora_a1_test is allowed');
+if(!process.env.ACADEMY_PDF_PYTHON)throw Error('PDF renderer prerequisite required');
+const source=process.env.ACADEMY_EXAM_BANK_PATH?await loadAcademyExamBank():{version:REVISION,questions:Array.from({length:25},(_,i)=>({id:'fixture-'+i,lesson:Math.floor(i/5)+1,scene:1,prompt:'Synthetic item '+i,options:['A','B','C','D'].map(id=>({id,text:id})),answer:'B',explanation:'test only'}))};
+const env={NODE_ENV:'development',ACADEMY_PREVIEW_ENABLED:'1',ACADEMY_MAIL_ENABLED:'1',RESEND_API_KEY:'mock-only-not-a-real-key',RESEND_FROM_EMAIL:'Academy <academy@example.invalid>',AUTH_SECRET:'academy-disposable-test-signing-secret-2026'};
+Object.assign(process.env,env);
+const originalFetch=globalThis.fetch;
+const sent=[];let failCertificate=true;
+globalThis.fetch=async(input,init)=>{
+ const url=String(input);
+ if(url==='https://api.resend.com/emails'){
+  const payload=JSON.parse(init.body);
+  assert.equal(init.headers.Authorization,'Bearer '+env.RESEND_API_KEY);
+  assert.ok(payload.to.every(x=>x.endsWith('@example.invalid')));
+  sent.push({payload,key:init.headers['Idempotency-Key']});
+  if(payload.attachments&&failCertificate)return new Response('{}',{status:503});
+  return new Response(JSON.stringify({id:'mock-'+sent.length}),{status:200});
+ }
+ if(!/^http:\/\/127\.0\.0\.1:\d+\//.test(url))throw Error('Unexpected network request blocked');
+ return originalFetch(input,init);
+};
+class TestModule{}
+Module({controllers:[AcademyController],providers:[PrismaService,{provide:ACADEMY_EXAM_SOURCE,useValue:async()=>source}]})(TestModule);
+test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:120000},async t=>{
+ let app,prisma;const ids=[];const nonce=randomUUID().slice(0,8);
+ try{
+  app=await NestFactory.create(TestModule,{logger:false});await app.listen(0,'127.0.0.1');prisma=app.get(PrismaService);
+  const base='http://127.0.0.1:'+app.getHttpServer().address().port;
+  async function user(label){const u=await prisma.user.create({data:{email:'ga43-'+label+'-'+nonce+'@example.invalid'},select:{id:true,email:true}});ids.push(u.id);return {...u,cookie:'jyotish_session='+sessionToken(u.id)};}
+  const a=await user('a'),b=await user('b');
+  async function req(path,u,data,origin=base){
+   const headers={};if(u)headers.Cookie=u.cookie;
+   if(data!==undefined){headers['Content-Type']='application/json';headers.Origin=origin;}
+   const r=await fetch(base+'/api/v1/academy/'+path,{headers,method:data===undefined?'GET':'POST',body:data===undefined?undefined:JSON.stringify(data)});
+   const raw=Buffer.from(await r.arrayBuffer());let result;try{result=JSON.parse(raw.toString());}catch{result=null;}
+   return {status:r.status,data:result,raw,headers:r.headers};
+  }
+  const post=async(path,u,data={},status=201)=>{const r=await req(path,u,data);assert.equal(r.status,status,'Unexpected HTTP status at '+path);return r.data;};
+  const get=async(path,u,status=200)=>{const r=await req(path,u);assert.equal(r.status,status,'Unexpected HTTP status at '+path);return r.data;};
+  let attempt,certificate;
+  const answers=n=>source.questions.map((q,i)=>({id:q.id,option:i<n?q.answer:q.options.find(o=>o.id!==q.answer).id}));
+  await t.test('signed session, CSRF, production gate, enrollment and locked level',async()=>{
+   await get('state',undefined,401);assert.equal((await req('enroll',a,{},'https://evil.example')).status,403);
+   process.env.NODE_ENV='production';try{await get('state',a,404);}finally{process.env.NODE_ENV='development';}
+   await post('enroll',a);await post('enroll',a);await post('enroll',b);
+   assert.equal(await prisma.academyEnrollment.count({where:{userId:a.id}}),1);
+   await post('progress/level-ii',a,{complete:true},400);
+   await post('exam/start',a,{},409);await post('certificate/code',a,{email:a.email},403);
+  });
+  await t.test('all five progress records, concurrent completion, ownership and resume',async()=>{
+   await Promise.all(LESSON_IDS.slice(0,2).map(id=>post('progress/'+id,a,{complete:true})));
+   for(const id of LESSON_IDS.slice(2))await post('progress/'+id,a,{complete:true});
+   const state=await get('state',a);assert.equal(state.enrollment.completed.length,5);assert.equal(state.enrollment.lastLesson,LESSON_IDS[4]);
+   assert.equal((await get('state',b)).enrollment.completed.length,0);
+   for(const id of LESSON_IDS)await post('progress/'+id,b,{complete:true});
+  });
+  await t.test('25 questions, no answer key, forged score and cross-account denial',async()=>{
+   attempt=await post('exam/start',a);assert.equal(attempt.questions.length,25);
+   assert.ok(attempt.questions.every(q=>!('answer'in q)&&!('explanation'in q)));
+   assert.equal((await post('exam/start',a)).attemptId,attempt.attemptId);
+   await post('exam/submit',a,{attemptId:attempt.attemptId,score:100},400);
+   await post('exam/submit',b,{attemptId:attempt.attemptId,answers:answers(25)},404);
+  });
+  await t.test('19/25 fails; retry does not overwrite grade; 20/25 passes',async()=>{
+   const first=await post('exam/submit',a,{attemptId:attempt.attemptId,answers:answers(19)});
+   assert.deepEqual(first,{correct:19,total:25,percent:76,passed:false});
+   assert.deepEqual(await post('exam/submit',a,{attemptId:attempt.attemptId,answers:answers(25)}),first);
+   await post('certificate/code',a,{email:a.email},403);
+   const next=await post('exam/start',a);
+   assert.deepEqual(await post('exam/submit',a,{attemptId:next.attemptId,answers:answers(20)}),{correct:20,total:25,percent:80,passed:true});
+   assert.ok((await get('state',a)).enrollment.passedAt);
+  });
+  await t.test('email proof: wrong code, wrong recipient, foreign owner and expiry',async()=>{
+   const challenge=await post('certificate/code',a,{email:a.email});
+   const code=sent.at(-1).payload.text.match(/\b\d{6}\b/)[0];
+   const fields={displayName:'Alex Test',email:a.email,publicName:false,challengeId:challenge.challengeId,code};
+   await post('certificate/claim',a,{...fields,code:code==='000000'?'111111':'000000'},400);
+   await post('certificate/claim',a,{...fields,email:b.email},400);
+   await post('certificate/claim',b,fields,403);
+   await prisma.academyEmailChallenge.update({where:{id:challenge.challengeId},data:{expiresAt:new Date(0),createdAt:new Date(Date.now()-61000)}});
+   await post('certificate/claim',a,fields,400);
+  });
+  await t.test('concurrent certificate claims; PDF persists even if mail fails',async()=>{
+   const challenge=await post('certificate/code',a,{email:a.email});
+   const code=sent.at(-1).payload.text.match(/\b\d{6}\b/)[0];
+   const fields={displayName:'Alex Test',email:a.email,publicName:false,challengeId:challenge.challengeId,code};
+   const results=await Promise.all([post('certificate/claim',a,fields),post('certificate/claim',a,fields)]);
+   assert.equal(results[0].id,results[1].id);certificate=await prisma.academyCertificate.findUnique({where:{id:results[0].id}});
+   assert.equal(await prisma.academyCertificate.count({where:{enrollmentId:certificate.enrollmentId}}),1);
+   assert.equal(certificate.deliveryState,'failed');assert.equal(certificate.deliveryAttempts,1);
+   assert.equal(sent.filter(x=>x.payload.attachments).length,1);
+   const r=await req('certificate/pdf',a);assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.equal(r.raw.subarray(0,5).toString(),'%PDF-');assert.deepEqual(r.raw,Buffer.from(certificate.pdf));
+   await get('certificate/pdf',b,404);await get('certificate/pdf',undefined,401);
+  });
+  await t.test('idempotent email retry, attachment byte identity, public verification and revocation',async()=>{
+   const first=sent.find(x=>x.payload.attachments);assert.equal(first.payload.to[0],a.email);assert.deepEqual(Buffer.from(first.payload.attachments[0].content,'base64'),Buffer.from(certificate.pdf));
+   await post('certificate/send',a,{},429);failCertificate=false;
+   await prisma.academyCertificate.update({where:{id:certificate.id},data:{lastSendAt:new Date(Date.now()-61000)}});
+   assert.equal((await post('certificate/send',a)).deliveryState,'accepted');
+   assert.equal((await post('certificate/send',a)).deliveryState,'accepted');
+   const mails=sent.filter(x=>x.payload.attachments);assert.equal(mails.length,2);assert.equal(mails[0].key,mails[1].key);assert.deepEqual(mails[0].payload,mails[1].payload);
+   const verify='verify?number='+certificate.id;const pub=await get(verify);assert.equal(pub.status,'valid');assert.equal(pub.displayName,undefined);assert.equal(pub.deliveryEmail,undefined);assert.equal(pub.userId,undefined);
+   await prisma.academyCertificate.update({where:{id:certificate.id},data:{publicName:true}});assert.equal((await get(verify)).displayName,'Alex Test');
+   assert.equal((await get('verify?number=GA-JY-I-'+'0'.repeat(32))).status,'not_found');
+   await post('admin/revoke',a,{number:certificate.id},403);await post('admin/cleanup-challenges',a,{},403);await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});await post('admin/revoke',b,{number:certificate.id});await post('admin/revoke',b,{number:certificate.id});assert.equal((await get(verify)).status,'revoked');await get('certificate/pdf',a,404);
+   assert.equal((await prisma.user.findUnique({where:{id:a.id}})).role,'MEMBER');const result=await post('admin/cleanup-challenges',b);assert.equal(typeof result.deleted,'number');
+  });
+  await t.test('account deletion cascades only its Academy records',async()=>{
+   await prisma.user.delete({where:{id:a.id}});assert.equal(await prisma.academyCertificate.count({where:{id:certificate.id}}),0);assert.equal((await get('state',b)).enrollment.completed.length,5);
+  });
+ }finally{
+  if(prisma&&ids.length)await prisma.user.deleteMany({where:{id:{in:ids}}});
+  if(app)await app.close();globalThis.fetch=originalFetch;
+ }
+});

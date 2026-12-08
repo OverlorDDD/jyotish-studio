@@ -40,3 +40,6 @@ export function newsNavigationMetric(previous:string|null,referrer:string,origin
  if(!source||publicSection(source,agent)!=='news'||destination==='news')return null;
  return ['jyotish','panchanga','tarot','aura','yoga','horoscope','eclipses','nakshatra'].includes(destination)?'browser_news_tool':'browser_news_navigation';
 }
+
+export const ACADEMY_METRICS=['academy_enroll','academy_lesson_01','academy_lesson_02','academy_lesson_03','academy_lesson_04','academy_lesson_05','academy_exam_pass','academy_exam_fail','academy_certificate_issued','academy_next_level_interest'] as const;
+export function emitAcademyMetric(metric:typeof ACADEMY_METRICS[number]){if(ACADEMY_METRICS.includes(metric)&&ownChoice()==='accepted'&&!privacySignal())window.dispatchEvent(new CustomEvent('galaxiora:academy-metric',{detail:metric}));}
