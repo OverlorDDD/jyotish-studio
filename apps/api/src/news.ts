@@ -330,20 +330,22 @@ export class NewsController {
  }
  @Get('status') @Header('Cache-Control','public,no-store')
  async status(){
-  const [last,articles,sources,topics,lastNew,lastPublished]=await Promise.all([
+  const now=new Date(),confirmedExternal={status:'PUBLISHED',publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
+  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
    this.prisma.newsArticle.count({where:{status:'PUBLISHED'}}),
    this.prisma.newsArticle.groupBy({by:['source'],where:{status:'PUBLISHED'},_count:{_all:true}}),
    this.prisma.newsArticle.groupBy({by:['topic'],where:{status:'PUBLISHED'},_count:{_all:true}}),
    this.prisma.newsArticle.findFirst({where:{status:'PUBLISHED'},orderBy:{discoveredAt:'desc'},select:{discoveredAt:true}}),
-   this.prisma.newsArticle.findFirst({where:{status:'PUBLISHED'},orderBy:{publishedAt:'desc'},select:{publishedAt:true}})
+   this.prisma.newsArticle.findFirst({where:{...confirmedExternal,publishedAt:{lte:now}},orderBy:{publishedAt:'desc'},select:{publishedAt:true}}),
+   this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:new Date(now.getTime()-86400000),lte:now}}})
   ]);
   return {lastScan:last,articleCount:articles,activePublishers:sources.length,
    byTopic:topics.map(t=>({topic:t.topic,count:t._count._all})),intervalMinutes:15,
    running:newsIngestionEnabled(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0})};
+    recentErrors:last?.errors??0,freshExternal24h,now})};
  }
  @Patch('admin/:id/status') @Header('Cache-Control','private,no-store')
  async moderate(@Req()req:IncomingMessage,@Param('id')id:string,@Body()body:ModerateDto){
@@ -396,7 +398,7 @@ export class NewsController {
   return {smartDiscovery,scd21,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0}),
+    recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),
    runtime:this.ingestion.runtimeStatus(),
    editorial:{translationEnabled:process.env.NEWS_TRANSLATION_ENABLED!=='0',
     scope:translationScope,qualityApproved:translationApproved,
