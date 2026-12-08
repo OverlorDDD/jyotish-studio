@@ -38,5 +38,7 @@
 .primaryContinue{display:block;width:100%;min-height:48px;margin:10px 0;text-align:center}
 .saveStatus{font-weight:600}.playerPlaceholder{min-height:160px;display:grid;place-items:center;color:#b6c5db}
 .errorBanner{background:#472835;border:1px solid #df9e9e;padding:12px;border-radius:8px;overflow-wrap:anywhere}
-#academy-assessment{scroll-margin-top:96px}
+.studentPanel,.completionCard{scroll-margin-top:96px}
 @media(max-width:760px){.courseWorkspace .layout>.lesson{order:-1}.progressHeader .actionRow{align-items:stretch;flex-direction:column}.progressHeader .startLink{text-align:center}.courseWorkspace .syllabus{margin-top:0}.completionCard{padding:14px}}
+
+.slideProgress{display:block;width:100%;height:9px;accent-color:#e8c47e}.completionCard:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
