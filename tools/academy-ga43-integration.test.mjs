@@ -58,6 +58,16 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
    await post('progress/level-ii',a,{complete:true},400);
    await post('exam/start',a,{},409);await post('certificate/code',a,{email:a.email},403);
   });
+  await t.test('persist scene and practice score across state fetch, legacy completion, owner isolation and input rejection',async()=>{
+   const id=LESSON_IDS[0];const route='progress/'+id;
+   await post(route,a,{complete:false,scene:6});let state=await get('state',a);assert.equal(state.enrollment.learningState[id].scene,6);assert.equal(state.enrollment.completed.length,0);
+   await post(route,a,{complete:false,scene:11,practice:{correct:6,total:8}});state=await get('state',a);assert.equal(state.enrollment.learningState[id].practice.correct,6);assert.equal(state.enrollment.completed.length,0);
+   for(const input of [{complete:false,scene:12},{complete:false,scene:10,practice:{correct:8,total:8}},{complete:false,scene:11,practice:{correct:8,total:9}},{complete:false,scene:11,practice:{correct:9,total:8}},{complete:false,passedAt:'forged'}])await post(route,a,input,400);
+   await post(route,a,{complete:false,scene:11,practice:{correct:7,total:8}});await post(route,a,{complete:false,scene:11,practice:{correct:1,total:8}});
+   await post(route,a,{complete:false,scene:3});state=await get('state',a);assert.deepEqual(state.enrollment.learningState[id],{scene:3,practice:{correct:7,total:8}});assert.deepEqual(state.enrollment.completed,[id]);assert.equal(state.enrollment.passedAt,null);
+   const other=await get('state',b);assert.deepEqual(other.enrollment.learningState,{});assert.equal(other.enrollment.completed.length,0);
+   await post('exam/start',a,{},409);
+  });
   await t.test('all five progress records, concurrent completion, ownership and resume',async()=>{
    await Promise.all(LESSON_IDS.slice(0,2).map(id=>post('progress/'+id,a,{complete:true})));
    for(const id of LESSON_IDS.slice(2))await post('progress/'+id,a,{complete:true});

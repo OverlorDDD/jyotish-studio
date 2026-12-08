@@ -55,3 +55,9 @@ test('Academy is the first partner link when enabled; other links remain in orde
  const routes=[...panel.matchAll(/<a href=\{'\/'\+locale\+'([^']+)'\}/g)].map(m=>m[1]);
  assert.deepEqual(routes,['/academy','/aura','/partners','/partners#contact']);
 });
+
+test('versioned practice media is separate from original and never accepts arbitrary paths',()=>{
+ assert.equal(academyMediaUrl('lesson-01.html',true),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01-progress-v1.html');
+ assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01.html');
+ assert.throws(()=>academyMediaUrl('beginner-i-exam-private.json',true),/UNKNOWN_LESSON/);
+});
