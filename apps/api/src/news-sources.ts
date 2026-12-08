@@ -89,7 +89,13 @@ export const SCD2_CANDIDATE_FEEDS:readonly RssSource[]=[
 // alone does not lift these holds; written permission and code review required.
 const SCD21_RIGHTS_HOLD=new Set(['scd21-askastrology-com','scd21-dailygalaxy-com','scd21-fitsri-com']);
 export const isScd21RightsHeld=(key:string)=>SCD21_RIGHTS_HOLD.has(key);
-const scd21Keys=new Set(SCD21_QUALIFIED.map(x=>x.key));
+// Publisher-documented endpoint; raw feed and Oracle qualification still required.
+export const SCD23_CANDIDATE_FEEDS:readonly RssSource[]=[
+ {key:'scd23-nasa-photojournal',name:'NASA Photojournal',url:'https://science.nasa.gov/feed/photojournal/latest-content/',hint:'astronomy',allowSnippet:false,kind:'news'},
+ // NASA official basic feed; 2026-12-08 dated Carina Nebula item verified externally. Metadata/link only; APOD images may have third-party copyright.
+ {key:'scd24-nasa-apod',name:'NASA APOD',url:'https://science.nasa.gov/feed/apod-basic/',hint:'astronomy',allowSnippet:false,kind:'news'}
+];
+const scd21Keys=new Set([...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS].map(x=>x.key));
 export const isScd21Feed=(key:string)=>scd21Keys.has(key);
 const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
 const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
@@ -109,7 +115,7 @@ export function archiveFeedUrl(source:RssSource,page:number):string|null{
 export function isBalancedFeed(key:string){return expansionKeys.has(key);}
 export function headlineOnlyNewsSource(url:string,source=''){
  const host=hostOf(url);
- return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url))||SCD21_QUALIFIED.some(s=>s.name===source||host===hostOf(s.url));
+ return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url))||[...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS].some(s=>s.name===source||host===hostOf(s.url));
 }
 export const RSS_SOURCES:readonly RssSource[]=[...[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand' as SourceKind})),...SCD2_CANDIDATE_FEEDS];
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
@@ -119,7 +125,7 @@ export function sourceKindFor(article:{url:string;source:string}):SourceKind|'ow
  if(/^Galaxiora\b/.test(article.source))return 'own';
  const host=hostOf(article.url);
  // Several feeds share a host (hinduismtoday.com hosts HPI and the magazine).
- const known=[...RSS_SOURCES,...SCD21_QUALIFIED];
+ const known=[...RSS_SOURCES,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS];
  const byName=known.find(s=>s.name===article.source);
  if(byName)return byName.kind;
  const byHost=known.find(s=>hostOf(s.url)===host);
@@ -147,8 +153,10 @@ export function selectedNewsSources(env=process.env){
  const scd2Approved=new Set((env.NEWS_SCD2_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
  const scd21Approved=new Set((env.NEWS_SCD21_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
 
+ const scd23Approved=new Set((env.NEWS_SCD23_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
+ const newCandidates=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD23_CANDIDATE_FEEDS.filter(s=>scd23Approved.has(s.key)):[];
  const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)&&!isScd21RightsHeld(s.key)):[];
- return {rss:[...RSS_SOURCES,...qualified].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
+ return {rss:[...RSS_SOURCES,...qualified,...newCandidates].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }

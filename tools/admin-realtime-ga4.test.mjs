@@ -76,3 +76,11 @@ test('news recommendations use measured gaps only, not unavailable fields or sma
  assert.deepEqual(signals.map(x=>[x.code,x.topic]),[['fresh_gap','jyotish'],['fresh_gap','tarot']]);
  assert.ok(newsPrioritySignals(scd,{totals:{impressions:120,clicks:0,ctr:0,position:8},previous:{impressions:300,clicks:2}}).some(x=>x.code==='search_decline'));
 });
+
+test('SCD23 GSC newly observed queries distinguish empty and unavailable prior samples',async()=>{
+ const {newsQueryEvidence}=await import('../apps/api/src/admin-growth-performance.ts');
+ const rows=[{keys:['moon phase'],impressions:8,clicks:0},{keys:['lunar eclipse'],impressions:2,clicks:1},{keys:['invalid'],impressions:1,clicks:2}];
+ assert.equal(newsQueryEvidence(rows,[]).querySample.newlyObserved,2);
+ assert.equal(newsQueryEvidence(rows,null).querySample.newlyObserved,null);
+ assert.equal(newsQueryEvidence(rows,[rows[0]]).newQueries[0].query,'lunar eclipse');
+});

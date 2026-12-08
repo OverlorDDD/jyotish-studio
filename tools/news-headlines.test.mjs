@@ -73,6 +73,7 @@ test('explicit headline approval publishes only title, charges title characters,
   assert.equal(meter.characters,title.length);
   assert.equal(writes.length,1);
   assert.equal(writes[0].data.titleUk,'Меркурій увійшов у Скорпіон у 2026 році');
+  assert.equal(writes[0].data.tags.push,'scd:headline-nmt-v1:2026-12-15T12:00:00.000Z');
   assert.equal(writes[0].data.summaryUk,undefined);
   assert.equal(writes[0].data.summaryKind,undefined);
  });

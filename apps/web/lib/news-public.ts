@@ -10,7 +10,7 @@ export type NewsItem={id:string;url:string;title:string;source:string;language:s
  imageUrl?:string|null;thumbUrl?:string|null;imageKind?:'licensed'|'publisher'|null;imageCredit?:string|null;
  imageLicense?:string|null;imageLicenseUrl?:string|null;imagePageUrl?:string|null;
  sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
-export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null};
+export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null;freshness?:{publisherDatedToday:number;publisherDated24h:number;latestExternalPublishedAt:string|null;scope:string}};
 
 export const NEWS_TOPICS:readonly NewsTopic[]=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
 export const TOPIC_COPY:Record<NewsTopic,{uk:string;en:string;color:string;leadUk:string;leadEn:string}>={

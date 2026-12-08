@@ -41,7 +41,7 @@ export function buildDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources
   if(archive.length>=2)break;
   if((info.get(source.hint)?.archiveDeficit??deficit(source.hint))<=0||latest.get(source.key)?.status!=='ok'||(retry.get(source.key)||0)>ms)continue;
   // Persisted scan timestamps ensure page rotation survives restart.
-  const pages=Array.from({length:4},(_,i)=>i+2).flatMap(page=>{
+  const pages=Array.from({length:12},(_,i)=>i+2).flatMap(page=>{
    const url=archiveFeedUrl(source,page),key='scd-archive:'+source.key+':'+page;
    return url?[{key,page,url,last:archiveHistory.get(key)||0}]:[];
   });
@@ -95,7 +95,7 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
   const n=count(total,topic),added=count(new24h,topic),fresh=count(fresh24h,topic),evergreen=count(evergreen24h,topic);
   // Search freshness regardless of archive volume or remaining translation quota.
   const freshTarget=5;
-  return {topic,total:n,new24h:added,fresh24h:fresh,freshTodayKyiv:count(freshTodayKyiv,topic),observed24h:count(observed24h,topic),evergreen24h:evergreen,sampled:rows.length,truncated:n>rows.length,target,freshTarget,deficit:Math.max(0,freshTarget-fresh),archiveDeficit:Math.max(0,Math.min(3-evergreen,8-fresh-evergreen)),
+  return {topic,total:n,new24h:added,fresh24h:fresh,freshTodayKyiv:count(freshTodayKyiv,topic),observed24h:count(observed24h,topic),evergreen24h:evergreen,sampled:rows.length,truncated:n>rows.length,target,freshTarget,deficit:Math.max(0,freshTarget-fresh),archiveDeficit:Math.max(0,Math.min(80,target)-Math.max(fresh,Math.max(0,added-evergreen))-evergreen),
    readyUk:rows.filter(r=>Boolean(publicTitleForLocale(r,'uk'))).length,
    readyEn:rows.filter(r=>Boolean(publicTitleForLocale(r,'en'))).length,
    headlinePending:rows.filter(headlineNeedsWork).length,teaserPending:rows.filter(teaserNeedsWork).length};

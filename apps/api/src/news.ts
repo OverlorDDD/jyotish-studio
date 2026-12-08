@@ -4,7 +4,7 @@ import {ArrayMaxSize,IsArray,IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,timeSensitiveTitle} from './news-domain.ts';
+import {TOPICS,TOPIC_LABELS,INTEREST_TAGS,EXTRA_INTEREST_LABELS,rank,diversify,safeImageUrl,publisherThumbUrl,timeSensitiveTitle,kyivNewsDayStart} from './news-domain.ts';
 import {skyEventFromTags} from './news-astronomy.ts';
 import {rubricData,rubricFromTags,validRubricKey,type RubricKind} from './news-rubrics.ts';
 import {NEWS_STORY_SECTION} from './visitor-aggregate.ts';
@@ -110,7 +110,7 @@ export class NewsController {
   });
   const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
   const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
-   .sort((a,b)=>sort==='latest'||sort==='balanced'?compareLatestPortalRows(a,b):
+   .sort((a,b)=>sort==='latest'||sort==='balanced'?compareLatestPortalRows(a,b,visibilityNow):
     b.relevance-a.relevance||date(b)-date(a)||a.id.localeCompare(b.id));
   let ranked=sort==='relevance'&&topic==='all'&&!tag?diversify(ordered,3):ordered;
   let personalEnabled=sort==='personal';
@@ -134,6 +134,12 @@ export class NewsController {
   // not hide an already localized version of the same event.
   ranked=selectPublicNewsRows(ranked,lang);
   if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
+  const kyivStart=kyivNewsDayStart(new Date(visibilityNow)).getTime();
+  const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
+  const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,
+   publisherDated24h:freshExternal.filter(a=>a.publishedAt.getTime()>=visibilityNow-86400000).length,
+   latestExternalPublishedAt:freshExternal.reduce<string|null>((best,a)=>!best||a.publishedAt.getTime()>Date.parse(best)?a.publishedAt.toISOString():best,null),
+   scope:'ranked locale-ready candidates before pagination'};
   const size=Number(limit),offset=(Number(page)-1)*size;
   const [lastScan,articleCount]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
@@ -143,7 +149,7 @@ export class NewsController {
   const repeated=repeatedPublisherPreviews(articles);
   return {items:ranked.slice(offset,offset+size).map(({score,...rest})=>publicNewsItem(rest,repeated)),
    total:ranked.length,articleCount,page:Number(page),limit:size,lastScan,
-   personalized:personalEnabled,sort};
+   personalized:personalEnabled,sort,freshness};
  }
  /** Public story page: one published item by the first 8 hex chars of its id,
   * plus same-topic stories. Read-only, no cookies, cacheable. */
@@ -324,20 +330,22 @@ export class NewsController {
  }
  @Get('status') @Header('Cache-Control','public,no-store')
  async status(){
-  const [last,articles,sources,topics,lastNew,lastPublished]=await Promise.all([
+  const now=new Date(),confirmedExternal={status:'PUBLISHED',publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
+  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
    this.prisma.newsArticle.count({where:{status:'PUBLISHED'}}),
    this.prisma.newsArticle.groupBy({by:['source'],where:{status:'PUBLISHED'},_count:{_all:true}}),
    this.prisma.newsArticle.groupBy({by:['topic'],where:{status:'PUBLISHED'},_count:{_all:true}}),
    this.prisma.newsArticle.findFirst({where:{status:'PUBLISHED'},orderBy:{discoveredAt:'desc'},select:{discoveredAt:true}}),
-   this.prisma.newsArticle.findFirst({where:{status:'PUBLISHED'},orderBy:{publishedAt:'desc'},select:{publishedAt:true}})
+   this.prisma.newsArticle.findFirst({where:{...confirmedExternal,publishedAt:{lte:now}},orderBy:{publishedAt:'desc'},select:{publishedAt:true}}),
+   this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:new Date(now.getTime()-86400000),lte:now}}})
   ]);
   return {lastScan:last,articleCount:articles,activePublishers:sources.length,
    byTopic:topics.map(t=>({topic:t.topic,count:t._count._all})),intervalMinutes:15,
    running:newsIngestionEnabled(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0})};
+    recentErrors:last?.errors??0,freshExternal24h,now})};
  }
  @Patch('admin/:id/status') @Header('Cache-Control','private,no-store')
  async moderate(@Req()req:IncomingMessage,@Param('id')id:string,@Body()body:ModerateDto){
@@ -386,11 +394,11 @@ export class NewsController {
    titleOnly:qualitySample.length-sourceBacked.length};
   const smartDiscovery=smartDiscoveryEnabled()?await discoverySnapshot(this.prisma):null;
   const configured=selectedNewsSources();
-  const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota).catch(()=>null):null;
+  const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota,true).catch(()=>null):null;
   return {smartDiscovery,scd21,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0}),
+    recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),
    runtime:this.ingestion.runtimeStatus(),
    editorial:{translationEnabled:process.env.NEWS_TRANSLATION_ENABLED!=='0',
     scope:translationScope,qualityApproved:translationApproved,
