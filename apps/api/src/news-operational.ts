@@ -13,7 +13,7 @@ export function newsIngestionEnabled(env:NodeJS.ProcessEnv=process.env,args:stri
 export type NewsOperationalState='healthy'|'disabled'|'never_scanned'|'scan_stale'|'feed_stale'|'degraded';
 export function newsOperationalHealth(input:{
  enabled:boolean;lastScanAt:Date|string|null;lastDiscoveredAt:Date|string|null;
- lastPublishedAt:Date|string|null;recentErrors?:number;
+ lastPublishedAt:Date|string|null;recentErrors?:number;freshExternal24h?:number;
  now?:Date;scanWarnMinutes?:number;feedWarnHours?:number
 }){
  const now=(input.now??new Date()).getTime();
@@ -30,14 +30,15 @@ export function newsOperationalHealth(input:{
  const state:NewsOperationalState=!input.enabled?'disabled':scan===null?'never_scanned':
   scanAgeMinutes!==null&&scanAgeMinutes>scanWarnMinutes?'scan_stale':
   discovered===null||lastNewArticleAgeMinutes!==null&&lastNewArticleAgeMinutes>feedWarnMinutes?'feed_stale':
-  (input.recentErrors??0)>0?'degraded':'healthy';
+  (input.recentErrors??0)>0||(input.freshExternal24h!=null&&input.freshExternal24h<40)?'degraded':'healthy';
  return {state,generatedAt:new Date(now).toISOString(),scanAgeMinutes,lastNewArticleAgeMinutes,
   lastScanAt:scan===null?null:new Date(scan).toISOString(),
   lastNewArticleAt:discovered===null?null:new Date(discovered).toISOString(),
   latestPublisherDate:published===null?null:new Date(published).toISOString(),
+  freshExternal24h:input.freshExternal24h??null,freshTarget24h:40,
   scanWarnMinutes,feedWarnHours:input.feedWarnHours??36,
   // A recent scan can be empty/duplicate-only even when the scheduler is alive.
   reason:state==='disabled'?'ingestion_disabled':state==='never_scanned'?'no_completed_scan':
    state==='scan_stale'?'scheduler_missing_or_blocked':state==='feed_stale'?'no_new_accepted_articles':
-   state==='degraded'?'source_errors':'updating'};
+   state==='degraded'?((input.recentErrors??0)>0?'source_errors':'fresh_supply_below_target'):'updating'};
 }
