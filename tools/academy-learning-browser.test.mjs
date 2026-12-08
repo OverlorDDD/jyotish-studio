@@ -25,7 +25,7 @@ async function bundle(){
 }
 function fixtureMedia(i){
  const id=LESSON_IDS[i],total=PRACTICE_TOTALS[i];
- return `<!doctype html><html><body><div id="openmaic-player"><div data-testid="scene" data-scene-index="0" data-scene-type="slide"><button id="advance">Advance to slide 4</button><button id="fullscreen">Fullscreen</button><button id="quiz">Go to quiz</button><button id="low">Submit low</button><button id="pass">Submit pass</button><div id="result"></div></div></div><script>
+ return `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="openmaic-player"><div data-testid="scene" data-scene-index="0" data-scene-type="slide"><button id="advance">Advance to slide 4</button><button id="fullscreen">Fullscreen</button><button id="quiz">Go to quiz</button><button id="low">Submit low</button><button id="pass">Submit pass</button><div id="result"></div></div></div><script>
  const scene=document.querySelector('[data-testid="scene"]'),result=document.getElementById('result');function go(n){scene.dataset.sceneIndex=String(n-1);scene.dataset.sceneType=n===11?'quiz':'slide';result.replaceChildren();}function score(n){go(11);const x=document.createElement('span');x.dataset.testid='quiz-score';x.textContent='Score: '+n+' / '+${total};result.append(x);}
  go(Number(location.hash.match(/#scene-(\\d+)/)?.[1]||1));document.getElementById('fullscreen').onclick=()=>document.getElementById('openmaic-player').requestFullscreen();document.getElementById('advance').onclick=()=>go(4);document.getElementById('quiz').onclick=()=>go(11);document.getElementById('low').onclick=()=>score(2);document.getElementById('pass').onclick=()=>score(${total});
  </script><script>${bridgeSource(id,total)}</script></body></html>`;
@@ -37,9 +37,9 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
   let signedIn=false,enrollment=null,failNext=false,writes=0;const id=LESSON_IDS[0];
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url()),path=u.pathname;
-   if(u.origin===media){const match=/^\/beginner-i\/en\/lesson-0([1-5])-progress-v1\.html$/.exec(path);if(match)return route.fulfill({contentType:'text/html',headers:{'Content-Security-Policy':"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"},body:fixtureMedia(Number(match[1])-1)});return route.abort();}
+   if(u.origin===media){const match=/^\/beginner-i\/en\/lesson-0([1-5])-progress-v1\.html$/.exec(path);if(match)return route.fulfill({contentType:'text/html; charset=utf-8',headers:{'Content-Security-Policy':"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"},body:fixtureMedia(Number(match[1])-1)});return route.abort();}
    if(u.origin!==site)return route.abort();
-   if(path==='/fixture.js')return route.fulfill({contentType:'application/javascript',body:assets.js});
+   if(path==='/fixture.js')return route.fulfill({contentType:'application/javascript; charset=utf-8',body:assets.js});
    if(path==='/fixture.css')return route.fulfill({contentType:'text/css',body:assets.css});
    if(path==='/api/v1/academy/state')return route.fulfill({status:signedIn?200:401,json:signedIn?{email:'fixture@example.invalid',enrollment}:{message:'Sign in'}});
    if(path==='/api/v1/academy/enroll'){assert.ok(signedIn);enrollment={completed:[],lastLesson:null,learningState:{},passedAt:null,certificate:null};return route.fulfill({status:201,json:{ok:true}});}
@@ -49,7 +49,7 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
     enrollment={...enrollment,lastLesson:lesson,learningState:r.progress,completed:r.complete?[...new Set([...enrollment.completed,lesson])]:enrollment.completed};
     return route.fulfill({status:201,json:{completed:enrollment.completed,lastLesson:lesson,learningState:enrollment.learningState}});
    }
-   if(/^\/(?:en|uk)\/academy$/.test(path))return route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body style="margin:0;background:#101a30;color:#f4efe3"><main style="max-width:1200px;margin:auto;padding:12px"><div id="root"></div></main><script src="/fixture.js"></script></body></html>'});
+   if(/^\/(?:en|uk)\/academy$/.test(path))return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body style="margin:0;background:#101a30;color:#f4efe3"><main style="max-width:1200px;margin:auto;padding:12px"><div id="root"></div></main><script src="/fixture.js"></script></body></html>'});
    return route.abort();
   });
   const url=site+lessonHref('en',id);await page.goto(url);
@@ -66,6 +66,7 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
   await frame.getByRole('button',{name:'Submit low'}).click();await expect(finish).toContainText('2/8');assert.equal(enrollment.completed.length,0);
   failNext=true;await frame.getByRole('button',{name:'Submit pass'}).click();await expect(finish).toContainText('Could not save');assert.equal(enrollment.completed.length,0);
   await finish.getByRole('button',{name:'Retry saving'}).click();await expect(header).toContainText('1 / 5');await expect(finish).toContainText('8/8');await expect(finish).toContainText('Progress saved');
+  await expect.poll(()=>frame.locator('html').evaluate(()=>document.characterSet)).toBe('UTF-8');
   const returnAction=frame.getByTestId('academy-return-to-course');await expect(returnAction).toHaveAccessibleName('Return to course — next step →');await expect(returnAction).toBeVisible();
   await frame.getByRole('button',{name:'Fullscreen',exact:true}).click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
   await expect.poll(()=>returnAction.evaluate(b=>!!document.fullscreenElement?.contains(b))).toBe(true);

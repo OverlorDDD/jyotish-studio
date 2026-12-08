@@ -25,10 +25,10 @@ test('all five actual reviewed media derivatives: restore, practice score and re
    const ctx=await browser.newContext({viewport,serviceWorkers:'block'});
    await ctx.route('**/*',async route=>{
     const u=new URL(route.request().url());
-    if(u.origin===media){const m=/^\/beginner-i\/en\/lesson-0([1-5])-progress-v1\.html$/.exec(u.pathname);if(m)return route.fulfill({contentType:'text/html',headers:{'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors https://galaxiora.com"},body:assets[Number(m[1])-1].derived});return route.abort();}
+    if(u.origin===media){const m=/^\/beginner-i\/en\/lesson-0([1-5])-progress-v1\.html$/.exec(u.pathname);if(m)return route.fulfill({contentType:'text/html; charset=utf-8',headers:{'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors https://galaxiora.com"},body:assets[Number(m[1])-1].derived});return route.abort();}
     if(u.origin===site&&u.pathname==='/academy-fixture'){
      const i=Number(u.searchParams.get('lesson')),scene=Number(u.searchParams.get('scene'));assert.ok(Number.isInteger(i)&&i>=1&&i<=5&&[4,11].includes(scene));
-     return route.fulfill({contentType:'text/html',body:`<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><script>window.received=[];addEventListener('message',e=>{if(e.origin==='null'&&e.source===document.querySelector('iframe')?.contentWindow)received.push(e.data)})</script><iframe title="Reviewed OpenMAIC" sandbox="allow-scripts" referrerpolicy="no-referrer" allowfullscreen src="${media}/beginner-i/en/lesson-0${i}-progress-v1.html#scene-${scene}" style="width:100%;height:80vh;border:0"></iframe></body></html>`});
+     return route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><script>window.received=[];addEventListener('message',e=>{if(e.origin==='null'&&e.source===document.querySelector('iframe')?.contentWindow)received.push(e.data)})</script><iframe title="Reviewed OpenMAIC" sandbox="allow-scripts" referrerpolicy="no-referrer" allowfullscreen src="${media}/beginner-i/en/lesson-0${i}-progress-v1.html#scene-${scene}" style="width:100%;height:80vh;border:0"></iframe></body></html>`});
     }
     return route.abort();
    });
@@ -44,7 +44,8 @@ test('all five actual reviewed media derivatives: restore, practice score and re
     for(const q of questions){const choice=frame.locator('input[type=radio][name='+JSON.stringify(q.id)+'][value='+JSON.stringify(q.answer[0])+']');await choice.check();}
     await frame.getByTestId('quiz-submit').click();await expect(frame.getByTestId('quiz-score')).toContainText(PRACTICE_TOTALS[i]+' / '+PRACTICE_TOTALS[i]);
     await expect.poll(()=>page.evaluate(({id,total})=>received.some(x=>x.lesson===id&&x.scene===11&&x.practice?.correct===total&&x.practice?.total===total),{id:lesson.id,total:PRACTICE_TOTALS[i]})).toBe(true);
-    await frame.getByRole('button',{name:'Return to course — next step →'}).click();
+    await expect.poll(()=>frame.locator('html').evaluate(()=>document.characterSet)).toBe('UTF-8');
+    const returnAction=frame.getByTestId('academy-return-to-course');await expect(returnAction).toHaveAccessibleName('Return to course — next step →');await returnAction.click();
     await expect.poll(()=>page.evaluate(id=>received.some(x=>x.lesson===id&&x.action==='continue'),lesson.id)).toBe(true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
     console.log('PASS: REAL_REVIEWED_MEDIA_PROGRESS '+lesson.file+' '+viewport.width);

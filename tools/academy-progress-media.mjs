@@ -11,7 +11,7 @@ export function bridgeSource(lesson,total){
  if(window.parent===window)return;
  const root=document.getElementById('openmaic-player');if(!root)return;
  let lastScene=0,lastScore='',scheduled=false,lastPractice=null;
- const button=document.createElement('button');button.type='button';button.dataset.testid='academy-return-to-course';button.textContent='Return to course — next step →';button.hidden=true;
+ const button=document.createElement('button');button.type='button';button.dataset.testid='academy-return-to-course';button.textContent='Return to course \\u2014 next step \\u2192';button.hidden=true;
  Object.assign(button.style,{position:'fixed',right:'12px',bottom:'76px',zIndex:'100',maxWidth:'calc(100% - 24px)',border:'1px solid #ded6ff',borderRadius:'9px',padding:'12px 16px',background:'#5b21b6',color:'#fff',font:'600 15px system-ui',boxShadow:'0 3px 12px #0003',cursor:'pointer'});document.body.append(button);
  const placeButton=()=>{const host=document.fullscreenElement||document.body;if(button.parentElement!==host)host.append(button);};
  document.addEventListener('fullscreenchange',placeButton);
