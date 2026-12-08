@@ -34,8 +34,15 @@ export function portalEligible(row:{url:string;source:string;title:string;topic:
 }
 export const PORTAL_CANDIDATE_LIMIT=600;
 export const PORTAL_PUBLIC_PAGE_LIMIT=20*48;
-export function compareLatestPortalRows(a:DatedRow&{id:string;publishedAt:Date},b:DatedRow&{id:string;publishedAt:Date}){
- return (portalDate(b)||b.publishedAt).getTime()-(portalDate(a)||a.publishedAt).getTime()||a.id.localeCompare(b.id);
+type LatestRow=DatedRow&{id:string;publishedAt:Date;publishedAccuracy?:string|null;source?:string;url?:string};
+/** Current confirmed publisher news precedes archive imports regardless of
+ * their discovery timestamp. Preserve prior ordering inside each cohort. */
+export function recentPublisherPriority(row:LatestRow,now:number){
+ const age=now-row.publishedAt.getTime();
+ return Boolean(row.source&&sourceKindFor({url:row.url||'',source:row.source})!=='own'&&row.publishedAccuracy==='published'&&!isArchiveImport(row)&&age>=0&&age<=7*86400000)?1:0;
+}
+export function compareLatestPortalRows(a:LatestRow,b:LatestRow,now=Date.now()){
+ return recentPublisherPriority(b,now)-recentPublisherPriority(a,now)|| (portalDate(b)||b.publishedAt).getTime()-(portalDate(a)||a.publishedAt).getTime()||a.id.localeCompare(b.id);
 }
 export async function loadPublicNewsCandidates(prisma:PrismaService,where:Prisma.NewsArticleWhereInput,limit=PORTAL_CANDIDATE_LIMIT){
  const [original,evergreen]=await Promise.all([
