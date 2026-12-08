@@ -27,7 +27,7 @@ export function measurePortalTopic<T extends Row>(rows:readonly T[],now:Date){
  const addedBoth=both.filter(r=>external(r)&&inWindow(r.discoveredAt,since));
  return {freshUk:uk.filter(r=>fresh(r)).length,freshEn:en.filter(r=>fresh(r)).length,
   freshBoth:both.filter(r=>fresh(r)).length,freshEither:f.length,
-  freshToday:unique(visible.filter(r=>fresh(r,utc))).length,freshTodayKyiv:unique(visible.filter(r=>fresh(r,kyiv))).length,
+  freshToday:unique(visible.filter(r=>fresh(r,utc))).length,freshTodayKyiv:unique(visible.filter(r=>fresh(r,kyiv))).length,freshTodayBothKyiv:both.filter(r=>fresh(r,kyiv)).length,
   evergreen:a.length,original:own.length,addedBoth24h:addedBoth.length,pendingTranslation:ranked.filter(r=>external(r)&&inWindow(r.discoveredAt,since)&&(!publicTitleForLocale(r,'uk')||!publicTitleForLocale(r,'en'))).length,
   candidates:rows.length,portalEligible:rows.filter(r=>portalEligible(r,end)).length,afterGrouping:ranked.length,
   visibleUk:uk.length,visibleEn:en.length,distinctPublishers:[...new Set(visible.filter(external).map(r=>r.source))]};
@@ -46,8 +46,8 @@ export async function publicCoverageSnapshot(prisma:PrismaService,now=new Date()
  }
  // Admin only; bounded distinct article count, never infer historical translation success.
  const translated=includeNmtTelemetry?await prisma.newsArticle.findMany({where:{status:'PUBLISHED',editorialAttemptedAt:{gte:new Date(now.getTime()-86400000),lte:now}},select:{tags:true},take:10001}):null;
- const values=Object.values(categories),sum=(key:'freshEither'|'freshBoth'|'freshToday'|'freshTodayKyiv'|'evergreen'|'original'|'addedBoth24h')=>values.reduce((n,r)=>n+r[key],0);
- return {version:1 as const,window:'rolling24h' as const,generatedAt:now.toISOString(),freshToday:sum('freshToday'),freshTodayKyiv:sum('freshTodayKyiv'),
+ const values=Object.values(categories),sum=(key:'freshEither'|'freshBoth'|'freshToday'|'freshTodayKyiv'|'freshTodayBothKyiv'|'evergreen'|'original'|'addedBoth24h')=>values.reduce((n,r)=>n+r[key],0);
+ return {version:1 as const,window:'rolling24h' as const,generatedAt:now.toISOString(),freshToday:sum('freshToday'),freshTodayKyiv:sum('freshTodayKyiv'),freshTodayBothKyiv:sum('freshTodayBothKyiv'),
   fresh24h:sum('freshEither'),freshBoth24h:sum('freshBoth'),evergreen24h:sum('evergreen'),original24h:sum('original'),
   activeSources:null,activePublishers:null,configuredSources:configured.rss.length+configured.gdelt.length,
   translated24h:translated&&translated.length<=10000?translated.filter(row=>hasRecordedHeadlineNmt(row.tags,now)).length:null,available24h:sum('addedBoth24h'),medianDelayMinutes:null,
