@@ -27,5 +27,5 @@ export default function NewsFresh({locale}:{locale:'uk'|'en'}){
   setCount(n);
  },[]);
  if(!count)return null;
- return <span className={styles.fresh}>{locale==='uk'?count+' '+(count===1?'нова':count<5?'нові':'нових')+' з вашого візиту':count+' new since your last visit'}</span>;
+ return <span className={styles.fresh}>{locale==='uk'?count+' '+(count===1?'матеріал':count<5?'матеріали':'матеріалів')+' у цій стрічці з вашого візиту':count+' items in this feed since your last visit'}</span>;
 }
