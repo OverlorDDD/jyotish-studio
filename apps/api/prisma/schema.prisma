@@ -687,6 +687,7 @@ model AcademyEnrollment {
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  revision String
  completed String[] @default([])
+ learningState Json @default("{}")
  lastLesson String?
  passedAt DateTime?
  createdAt DateTime @default(now())

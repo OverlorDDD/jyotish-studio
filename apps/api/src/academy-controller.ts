@@ -10,6 +10,7 @@ import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {REVISION,LESSON_IDS,readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
+import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
 type ReqBody=IncomingMessage&{body?:unknown};
 export function academyApiEnabled(env:NodeJS.ProcessEnv=process.env){
@@ -59,7 +60,7 @@ export class AcademyController{
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
   const id=actor(req);const user=await this.prisma.user.findUnique({where:{id},select:{email:true}});if(!user)throw new UnauthorizedException();
-  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:REVISION}},select:{completed:true,lastLesson:true,passedAt:true,certificate:{select:certSelect}}});
+  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:REVISION}},select:{completed:true,lastLesson:true,learningState:true,passedAt:true,certificate:{select:certSelect}}});
   return {email:user.email,enrollment:e};
  }
  @Post('enroll') @Header('Cache-Control','private, no-store')
@@ -70,7 +71,7 @@ export class AcademyController{
  @Post('progress/:lesson') @Header('Cache-Control','private, no-store')
  async progress(@Param('lesson')lesson:string,@Req()req:ReqBody){
   const id=actor(req,true),b=body(req);if(!LESSON_IDS.some(x=>x===lesson)||typeof b.complete!=='boolean')throw new BadRequestException();
-  return this.serial(async tx=>{const e=await this.enrolled(tx,id);const completed=b.complete?[...new Set([...e.completed,lesson])]:e.completed;return tx.academyEnrollment.update({where:{id:e.id},data:{completed,lastLesson:lesson},select:{completed:true,lastLesson:true}});});
+  return this.serial(async tx=>{const e=await this.enrolled(tx,id);const update=validated(()=>updateLearningProgress(e.learningState,lesson,b));const completed=update.complete?[...new Set([...e.completed,lesson])]:e.completed;return tx.academyEnrollment.update({where:{id:e.id},data:{completed,lastLesson:lesson,learningState:update.progress},select:{completed:true,lastLesson:true,learningState:true}});});
  }
  @Post('exam/start') @Header('Cache-Control','private, no-store')
  async start(@Req()req:ReqBody){
