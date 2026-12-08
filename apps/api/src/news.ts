@@ -110,7 +110,7 @@ export class NewsController {
   });
   const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
   const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
-   .sort((a,b)=>sort==='latest'||sort==='balanced'?compareLatestPortalRows(a,b):
+   .sort((a,b)=>sort==='latest'||sort==='balanced'?compareLatestPortalRows(a,b,visibilityNow):
     b.relevance-a.relevance||date(b)-date(a)||a.id.localeCompare(b.id));
   let ranked=sort==='relevance'&&topic==='all'&&!tag?diversify(ordered,3):ordered;
   let personalEnabled=sort==='personal';
