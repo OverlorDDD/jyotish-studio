@@ -44,3 +44,14 @@ test('shared portal shell has no import of server asset loader',async()=>{
  assert.doesNotMatch(source,/from\s+['"][^'"]*academy-preview['"]/);
  assert.match(source,/NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED/);
 });
+
+
+test('Academy is the first partner link when enabled; other links remain in order',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../apps/web/app/components/aura/PartnerMenu.tsx',import.meta.url),'utf8');
+ const panel=source.slice(source.indexOf('<div id="gaura-partner-menu"'));
+ assert.ok(panel.startsWith('<div id="gaura-partner-menu"'));
+ assert.match(panel,/\{academy&&<a href=\{[^}]+\/academy[^}]+\}>Galaxiora Academy/);
+ const routes=[...panel.matchAll(/<a href=\{'\/'\+locale\+'([^']+)'\}/g)].map(m=>m[1]);
+ assert.deepEqual(routes,['/academy','/aura','/partners','/partners#contact']);
+});

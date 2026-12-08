@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "base": "725af0aee3a5fbabcef036a856ce733fd9d204c4",
+  "files": [
+    {
+      "path": "apps/web/app/components/aura/PartnerMenu.tsx",
+      "before": "7e5eed42cb6d4b2f1535252910eb1a15219b365f",
+      "after": "eb67c27390e741a718b2c801b365a2967eade625"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/uk/academy",
+      "text": [
+        "GALAXIORA ACADEMY · BEGINNER I"
+      ],
+      "bundle": [
+        "Galaxiora Academy",
+        "GalaxiAura"
+      ]
+    },
+    {
+      "path": "/uk/partners",
+      "bundle": [
+        "gaura-partner-menu"
+      ]
+    },
+    {
+      "path": "/en/academy",
+      "text": [
+        "GALAXIORA ACADEMY · BEGINNER I"
+      ],
+      "bundle": [
+        "Galaxiora Academy",
+        "GalaxiAura"
+      ]
+    },
+    {
+      "path": "/en/partners",
+      "bundle": [
+        "gaura-partner-menu"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/aura",
+    "/en/aura",
+    "/uk/news",
+    "/en/news",
+    "/uk/astrology/jyotish",
+    "/en/astrology/jyotish",
+    "/uk/panchanga",
+    "/en/panchanga"
+  ]
+}
