@@ -9,7 +9,9 @@ import {spawn} from 'node:child_process';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
-import {REVISION,LESSON_IDS,readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
+import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
+import {courseFromRequestUrl,permitsCourse,type AcademyCourse} from './academy-courses.ts';
+import {levelIIFlag,requireLevelIIAssets,loadLevelIIExam,readLevelIILesson,levelIIMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
 type ReqBody=IncomingMessage&{body?:unknown};
@@ -51,43 +53,59 @@ export class AcademyController{
   for(let i=0;i<3;i++)try{return await this.prisma.$transaction(fn,{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});}catch(e){if(!(e instanceof Prisma.PrismaClientKnownRequestError)||!['P2034','P2002'].includes(e.code))throw e;}
   throw new ConflictException('Please retry');
  }
- private async enrolled(tx:Prisma.TransactionClient,userId:string){
-  const e=await tx.academyEnrollment.findUnique({where:{userId_revision:{userId,revision:REVISION}}});if(!e)throw new ConflictException('Enroll first');return e;
+ private async courseActor(req:IncomingMessage,write=false){
+  const id=actor(req,write),course=courseFromRequestUrl(req.url);if(!course)throw new NotFoundException();
+  if(course.adminOnly){if(!levelIIFlag())throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException();try{await requireLevelIIAssets();}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
+  return {id,course};
  }
- private async qualified(tx:Prisma.TransactionClient,userId:string){
-  const e=await this.enrolled(tx,userId);if(!e.passedAt||!completeCourse(e.completed))throw new ForbiddenException('Pass the final exam first');return e;
+ private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadLevelIIExam();}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
+ private async enrolled(tx:Prisma.TransactionClient,userId:string,course:AcademyCourse){
+  const e=await tx.academyEnrollment.findUnique({where:{userId_revision:{userId,revision:course.revision}}});if(!e)throw new ConflictException('Enroll first');return e;
+ }
+ private async qualified(tx:Prisma.TransactionClient,userId:string,course:AcademyCourse){
+  const e=await this.enrolled(tx,userId,course);if(!e.passedAt||!completeCourse(e.completed,course))throw new ForbiddenException('Pass the final exam first');return e;
+ }
+ @Get('private/lesson/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
+ async privateLesson(@Req()req:IncomingMessage,@Param('lesson')lesson:string,@Res()res:ServerResponse){
+  const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();
+  let html:string;try{html=(await readLevelIILesson(lesson)).html;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',PRIVATE_PLAYER_CSP);res.setHeader('X-Robots-Tag','noindex, nofollow');res.end(html);
+ }
+ @Get('private/transcript/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
+ async privateTranscript(@Req()req:IncomingMessage,@Param('lesson')lesson:string){
+  const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();try{return (await readLevelIILesson(lesson)).transcript;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
  }
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
-  const id=actor(req);const user=await this.prisma.user.findUnique({where:{id},select:{email:true}});if(!user)throw new UnauthorizedException();
-  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:REVISION}},select:{completed:true,lastLesson:true,learningState:true,passedAt:true,certificate:{select:certSelect}}});
+  const {id,course}=await this.courseActor(req);const user=await this.prisma.user.findUnique({where:{id},select:{email:true}});if(!user)throw new UnauthorizedException();
+  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:course.revision}},select:{completed:true,lastLesson:true,learningState:true,passedAt:true,certificate:{select:certSelect}}});
   return {email:user.email,enrollment:e};
  }
  @Post('enroll') @Header('Cache-Control','private, no-store')
  async enroll(@Req()req:ReqBody){
-  const userId=actor(req,true);if(!await this.prisma.user.findUnique({where:{id:userId},select:{id:true}}))throw new UnauthorizedException();
-  await this.prisma.academyEnrollment.upsert({where:{userId_revision:{userId,revision:REVISION}},create:{userId,revision:REVISION},update:{}});return {ok:true};
+  const {id:userId,course}=await this.courseActor(req,true);if(!await this.prisma.user.findUnique({where:{id:userId},select:{id:true}}))throw new UnauthorizedException();
+  await this.prisma.academyEnrollment.upsert({where:{userId_revision:{userId,revision:course.revision}},create:{userId,revision:course.revision},update:{}});return {ok:true};
  }
  @Post('progress/:lesson') @Header('Cache-Control','private, no-store')
  async progress(@Param('lesson')lesson:string,@Req()req:ReqBody){
-  const id=actor(req,true),b=body(req);if(!LESSON_IDS.some(x=>x===lesson)||typeof b.complete!=='boolean')throw new BadRequestException();
-  return this.serial(async tx=>{const e=await this.enrolled(tx,id);const update=validated(()=>updateLearningProgress(e.learningState,lesson,b));const completed=update.complete?[...new Set([...e.completed,lesson])]:e.completed;return tx.academyEnrollment.update({where:{id:e.id},data:{completed,lastLesson:lesson,learningState:update.progress},select:{completed:true,lastLesson:true,learningState:true}});});
+  const {id,course}=await this.courseActor(req,true),b=body(req);if(!course.lessonIds.some(x=>x===lesson)||typeof b.complete!=='boolean')throw new BadRequestException();
+  return this.serial(async tx=>{const e=await this.enrolled(tx,id,course);const update=validated(()=>updateLearningProgress(e.learningState,lesson,b,course));const completed=update.complete?[...new Set([...e.completed,lesson])]:e.completed;return tx.academyEnrollment.update({where:{id:e.id},data:{completed,lastLesson:lesson,learningState:update.progress},select:{completed:true,lastLesson:true,learningState:true}});});
  }
  @Post('exam/start') @Header('Cache-Control','private, no-store')
  async start(@Req()req:ReqBody){
-  const id=actor(req,true),exam=await this.examSource();
-  const attempt=await this.serial(async tx=>{const e=await this.enrolled(tx,id);if(!completeCourse(e.completed)||e.passedAt)throw new ConflictException('Complete all lessons before an unfinished exam');
+  const {id,course}=await this.courseActor(req,true),exam=await this.bank(course);
+  const attempt=await this.serial(async tx=>{const e=await this.enrolled(tx,id,course);if(!completeCourse(e.completed,course)||e.passedAt)throw new ConflictException('Complete all lessons before an unfinished exam');
    const prior=await tx.academyExamAttempt.findFirst({where:{enrollmentId:e.id,submittedAt:null,createdAt:{gte:new Date(Date.now()-3600000)}},orderBy:{createdAt:'desc'}});if(prior)return prior;
    if(await tx.academyExamAttempt.count({where:{enrollmentId:e.id,createdAt:{gte:utcDay()}}})>=5)throw new HttpException('Five free attempts per UTC day',429);
    return tx.academyExamAttempt.create({data:{enrollmentId:e.id}});
-  });return {attemptId:attempt.id,...publicExam(exam)};
+  });return {attemptId:attempt.id,...publicExam(exam,course.adminOnly?attempt.id:undefined)};
  }
  @Post('exam/submit') @Header('Cache-Control','private, no-store')
  async submit(@Req()req:ReqBody){
-  const id=actor(req,true),b=body(req);if(typeof b.attemptId!=='string'||b.attemptId.length>60)throw new BadRequestException();
-  const attemptId=b.attemptId,exam=await this.examSource(),score=validated(()=>gradeExam(exam,b.answers));
+  const {id,course}=await this.courseActor(req,true),b=body(req);if(typeof b.attemptId!=='string'||b.attemptId.length>60)throw new BadRequestException();
+  const attemptId=b.attemptId,exam=await this.bank(course),score=validated(()=>gradeExam(exam,b.answers));
   return this.serial(async tx=>{
-   const e=await this.enrolled(tx,id);if(!completeCourse(e.completed))throw new ForbiddenException();
+   const e=await this.enrolled(tx,id,course);if(!completeCourse(e.completed,course))throw new ForbiddenException();
    const attempt=await tx.academyExamAttempt.findFirst({where:{id:attemptId,enrollmentId:e.id}});if(!attempt)throw new NotFoundException();
    if(attempt.submittedAt&&attempt.correct!==null)return {correct:attempt.correct,total:25,percent:attempt.correct*4,passed:attempt.correct>=20};
    if(Date.now()-attempt.createdAt.getTime()>3600000)throw new ConflictException('Attempt expired');
@@ -98,9 +116,9 @@ export class AcademyController{
  }
  @Post('certificate/code') @Header('Cache-Control','private, no-store')
  async code(@Req()req:ReqBody){
-  const userId=actor(req,true),email=validated(()=>certificateEmail(body(req).email));if(!academyMailReady()||!process.env.ACADEMY_PDF_PYTHON)throw new ServiceUnavailableException('Certificate service not enabled');
+  const {id:userId,course}=await this.courseActor(req,true),email=validated(()=>certificateEmail(body(req).email));if(!academyMailReady()||!process.env.ACADEMY_PDF_PYTHON)throw new ServiceUnavailableException('Certificate service not enabled');
   const id=randomUUID(),code=String(randomInt(0,1000000)).padStart(6,'0'),now=new Date();
-  await this.serial(async tx=>{const e=await this.qualified(tx,userId);if(await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:{id:true}}))throw new ConflictException('Certificate already issued');
+  await this.serial(async tx=>{const e=await this.qualified(tx,userId,course);if(await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:{id:true}}))throw new ConflictException('Certificate already issued');
    const prior=await tx.academyEmailChallenge.findFirst({where:{enrollmentId:e.id},orderBy:{createdAt:'desc'}});if(prior&&now.getTime()-prior.createdAt.getTime()<60000)throw new HttpException('Wait before requesting another code',429);
    if(await tx.academyEmailChallenge.count({where:{enrollmentId:e.id,createdAt:{gte:utcDay()}}})>=3||await tx.academyEmailChallenge.count({where:{email,createdAt:{gte:utcDay()}}})>=5)throw new HttpException('Daily verification limit reached',429);
    await tx.academyEmailChallenge.updateMany({where:{enrollmentId:e.id,expiresAt:{gt:now}},data:{expiresAt:now}});
@@ -112,49 +130,49 @@ export class AcademyController{
  }
  @Post('certificate/claim') @Header('Cache-Control','private, no-store')
  async claim(@Req()req:ReqBody){
-  const userId=actor(req,true),b=body(req);
+  const {id:userId,course}=await this.courseActor(req,true),b=body(req);
   const displayName=validated(()=>certificateName(b.displayName)),email=validated(()=>certificateEmail(b.email));
   if(typeof b.challengeId!=='string'||b.challengeId.length>60||typeof b.code!=='string'||!/^[0-9]{6}$/.test(b.code)||typeof b.publicName!=='boolean')throw new BadRequestException();
   const challengeId=b.challengeId,code=b.code,publicName=b.publicName;
   const proof=await this.serial(async tx=>{
-   const e=await this.qualified(tx,userId);
+   const e=await this.qualified(tx,userId,course);
    const old=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:certSelect});if(old)return {old} as const;
    const c=await tx.academyEmailChallenge.findFirst({where:{id:challengeId,enrollmentId:e.id,email,expiresAt:{gt:new Date()},attempts:{lt:5}}});if(!c)return null;
    if(!equalCode(c.digest,digest(c.id,email,code))){await tx.academyEmailChallenge.update({where:{id:c.id},data:{attempts:{increment:1}}});return null;}
    const verifiedAt=new Date();await tx.academyEmailChallenge.update({where:{id:c.id},data:{verifiedAt}});return {e,c,verifiedAt} as const;
   });
   if(!proof)throw new BadRequestException('Invalid or expired verification code');if('old'in proof)return proof.old;
-  const fields=validated(()=>authorizeCertificate(proof.e,userId,displayName,email,publicName,{userId,email,verifiedAt:proof.verifiedAt,expiresAt:proof.c.expiresAt}));
-  const id=newCertificateId(),issuedAt=new Date(),bytes=await pdf({id,displayName:fields.displayName,issuedAt:issuedAt.toISOString().slice(0,10)});
+  const fields=validated(()=>authorizeCertificate(proof.e,userId,displayName,email,publicName,{userId,email,verifiedAt:proof.verifiedAt,expiresAt:proof.c.expiresAt},new Date(),course));
+  const id=newCertificateId(course),issuedAt=new Date(),bytes=await pdf({id,displayName:fields.displayName,issuedAt:issuedAt.toISOString().slice(0,10)});
   const pdfBytes=new Uint8Array(bytes.byteLength);pdfBytes.set(bytes);
   const cert=await this.serial(async tx=>{
-   const e=await this.qualified(tx,userId),existing=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:certSelect});if(existing)return existing;
+   const e=await this.qualified(tx,userId,course),existing=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:certSelect});if(existing)return existing;
    const c=await tx.academyEmailChallenge.findFirst({where:{id:challengeId,enrollmentId:e.id,email,expiresAt:{gt:new Date()},verifiedAt:{not:null}}});if(!c)throw new ForbiddenException('Email proof expired');
    const created=await tx.academyCertificate.create({data:{id,enrollmentId:e.id,...fields,issuedAt,pdf:pdfBytes},select:certSelect});
    await tx.academyEmailChallenge.deleteMany({where:{enrollmentId:e.id}});return created;
   });
-  try{await this.deliver(userId);}catch{/* Certificate remains issued even if delivery is unavailable. */}
+  try{await this.deliver(userId,course);}catch{/* Certificate remains issued even if delivery is unavailable. */}
   return this.prisma.academyCertificate.findUnique({where:{id:cert.id},select:certSelect});
  }
- private async deliver(userId:string){
+ private async deliver(userId:string,course:AcademyCourse){
   if(!academyMailReady())throw new ServiceUnavailableException('Email disabled');
   const cert=await this.serial(async tx=>{
-   const e=await this.qualified(tx,userId),c=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id}});
+   const e=await this.qualified(tx,userId,course),c=await tx.academyCertificate.findUnique({where:{enrollmentId:e.id}});
    if(!c||c.revokedAt)throw new NotFoundException();
    if(c.deliveryState==='accepted')return null;
    const now=new Date();if(c.deliveryAttempts>=3||(c.lastSendAt&&now.getTime()-c.lastSendAt.getTime()<60000)||(c.firstSendAt&&now.getTime()-c.firstSendAt.getTime()>23*3600000))throw new HttpException('Email retry limit reached; download the PDF instead',429);
    return tx.academyCertificate.update({where:{id:c.id},data:{deliveryState:'sending',deliveryAttempts:{increment:1},firstSendAt:c.firstSendAt||now,lastSendAt:now}});
   });
   if(!cert)return {deliveryState:'accepted'};
-  try{const providerId=await sendAcademyMail(certificateMail({...cert,revision:REVISION},cert.deliveryEmail,Buffer.from(cert.pdf)),'academy-cert-'+cert.id);
+  try{const providerId=await sendAcademyMail(certificateMail({...cert,revision:course.revision},cert.deliveryEmail,Buffer.from(cert.pdf)),'academy-cert-'+cert.id);
    await this.prisma.academyCertificate.update({where:{id:cert.id},data:{deliveryState:'accepted',providerId}});return {deliveryState:'accepted'};
   }catch{await this.prisma.academyCertificate.update({where:{id:cert.id},data:{deliveryState:'failed'}});return {deliveryState:'failed'};}
  }
  @Post('certificate/send') @Header('Cache-Control','private, no-store')
- async resend(@Req()req:ReqBody){return this.deliver(actor(req,true));}
+ async resend(@Req()req:ReqBody){const {id,course}=await this.courseActor(req,true);return this.deliver(id,course);}
  @Get('certificate/pdf')
  async download(@Req()req:IncomingMessage,@Res()res:ServerResponse){
-  const userId=actor(req);const c=await this.prisma.academyCertificate.findFirst({where:{enrollment:{userId,revision:REVISION},revokedAt:null},select:{id:true,pdf:true}});if(!c)throw new NotFoundException();
+  const {id:userId,course}=await this.courseActor(req);const c=await this.prisma.academyCertificate.findFirst({where:{enrollment:{userId,revision:course.revision},revokedAt:null},select:{id:true,pdf:true}});if(!c)throw new NotFoundException();
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="'+c.id+'.pdf"');res.end(Buffer.from(c.pdf));
  }
  private async requireAdmin(req:IncomingMessage){const id=actor(req,true);const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(user?.role!=='ADMIN')throw new ForbiddenException();return id;}
@@ -173,6 +191,6 @@ export class AcademyController{
  async verify(@Query('number')number:unknown){
   gate();if(!allowVerify())throw new HttpException('Too many requests',429);const id=typeof number==='string'?number.trim().toUpperCase():null;if(!validCertificateId(id))return publicCertificate(null);
   const c=await this.prisma.academyCertificate.findUnique({where:{id},select:{id:true,displayName:true,publicName:true,issuedAt:true,revokedAt:true,enrollment:{select:{revision:true}}}});
-  return publicCertificate(c&&c.enrollment.revision===REVISION?{...c,revision:c.enrollment.revision}:null);
+  return publicCertificate(c?{...c,revision:c.enrollment.revision}:null);
  }
 }
