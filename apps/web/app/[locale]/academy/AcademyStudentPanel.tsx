@@ -120,7 +120,7 @@ export function AcademyStudentPanel({lessonId,canMark,locale,outline,frame,child
    {!e.passedAt&&<><h3>Final assessment</h3><p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>
     {!exam?<button disabled={busy||!allDone} onClick={()=>void run(async()=>{setExam(await api<Exam>('/exam/start',{}));setAnswers({});setGrade(null);})}>{allDone?'Start final exam':'Complete all five lessons first'}</button>:<form onSubmit={ev=>{ev.preventDefault();void run(async()=>{const g=await api<Grade>('/exam/submit',{attemptId:exam.attemptId,answers:exam.questions.map(q=>({id:q.id,option:answers[q.id]}))});setGrade(g);emitAcademyMetric(g.passed?'academy_exam_pass':'academy_exam_fail');setExam(null);await load();});}}>
      <p>{Object.keys(answers).length} / {exam.questions.length} answered</p>
-     {exam.questions.map((q,i)=><fieldset key={q.id}><legend>{i+1}. {q.prompt}</legend>{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/>{o.text}</label>)}</fieldset>)}
+     {exam.questions.map((q,i)=><fieldset key={q.id}><legend>{i+1}. {q.prompt}</legend>{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/><span>{o.text}</span></label>)}</fieldset>)}
      <button type="submit" disabled={busy||Object.keys(answers).length!==exam.questions.length}>Submit final assessment</button>
     </form>}
    </>}
@@ -129,7 +129,7 @@ export function AcademyStudentPanel({lessonId,canMark,locale,outline,frame,child
     {!cert?<><p>You have passed the official Beginner I assessment. Personalize your free certificate.</p><form onSubmit={personalize}>
      <label>Full name as it should appear on your certificate<input autoComplete="name" maxLength={100} required value={displayName} onChange={ev=>setDisplayName(ev.target.value)}/></label>
      <label>Email address<input type="email" autoComplete="email" maxLength={150} required value={email} onChange={ev=>{setEmail(ev.target.value);setChallenge('');setCode('');}}/></label>
-     <label className={styles.choice}><input type="checkbox" checked={publicName} onChange={ev=>setPublicName(ev.target.checked)}/>Allow my name to appear on the public certificate verification page.</label>
+     <label className={styles.choice}><input type="checkbox" checked={publicName} onChange={ev=>setPublicName(ev.target.checked)}/><span>Allow my name to appear on the public certificate verification page.</span></label>
      <div className={styles.certificatePreview}><small>GALAXIORA ACADEMY</small><p>Certificate of Achievement</p><strong>{displayName.trim()||'Your name'}</strong><p>Foundations of Vedic Astrology<br/>BEGINNER I</p><small>Preview — not a credential</small></div>
      {challenge&&<label>Email verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={ev=>setCode(ev.target.value)}/></label>}
      <div className={styles.actionRow}><button disabled={busy} type="submit">{challenge?'Verify email & issue certificate':'Send verification code'}</button>{challenge&&<button type="button" disabled={busy} onClick={()=>void run(async()=>{const result=await api<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setCode('');setMessage('A new code was requested.');})}>Request new code</button>}</div>
