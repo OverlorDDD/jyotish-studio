@@ -52,3 +52,28 @@ test('Academy migration is additive; no rewritten existing completion or credent
  assert.match(sql,/ALTER TABLE "AcademyEnrollment" ADD COLUMN "learningState" JSONB NOT NULL DEFAULT '\{\}';/);
  assert.doesNotMatch(sql,/\b(?:DROP|DELETE|TRUNCATE|UPDATE)\b/i);
 });
+
+import {LEVEL_II_IDS,LEVEL_II_TOTALS,lessonHref} from '../apps/web/lib/academy-learning.ts';
+import {LEVEL_II} from '../apps/api/src/academy-courses.ts';
+import {levelIIFlag,levelIIMediaLesson,requireLevelIIAssets,readLevelIILesson,PRIVATE_PLAYER_CSP} from '../apps/api/src/academy-level-ii-private.ts';
+test('GA5.1 client and server use independent synchronized lesson IDs and totals',()=>{
+ assert.deepEqual(LEVEL_II_IDS,LEVEL_II.lessonIds);assert.deepEqual(LEVEL_II_TOTALS,LEVEL_II.practiceTotals);
+ const id=LEVEL_II_IDS[0],data={type:'galaxiora:academy-progress:v1',lesson:id,scene:11,practice:{correct:8,total:10}};
+ assert.equal(parsePlayerProgress(data,id),null);
+ assert.deepEqual(parsePlayerProgress(data,id,'beginner-ii'),{scene:11,practice:{correct:8,total:10}});
+ assert.equal(parsePlayerProgress({...data,practice:{correct:8,total:8}},id,'beginner-ii'),null);
+ assert.throws(()=>updateLearningProgress({},id,{complete:true}),/PROGRESS_INVALID/);
+ assert.equal(updateLearningProgress({},id,{complete:false,scene:11,practice:{correct:8,total:10}},LEVEL_II).complete,true);
+ assert.equal(updateLearningProgress({},id,{complete:false,scene:11,practice:{correct:7,total:10}},LEVEL_II).complete,false);
+ assert.equal(nextLesson([id],id,'beginner-ii'),LEVEL_II_IDS[1]);
+ assert.equal(resumeLesson([id],id,'beginner-ii'),LEVEL_II_IDS[1]);
+ assert.ok(lessonHref('en',id,'beginner-ii').includes('course=beginner-ii'));
+ assert.equal(lessonHref('en',LESSON_IDS[0]),'/en/academy?language=en&lesson='+LESSON_IDS[0]);
+});
+test('GA5.1 private asset gate defaults closed and accepts only fixed IDs',async()=>{
+ assert.equal(levelIIFlag({}),false);assert.equal(levelIIFlag({ACADEMY_LEVEL_II_ENABLED:'1'}),true);
+ for(const id of ['../lesson-01.html','lesson-01.html','beginner-ii-exam-private.json',LESSON_IDS[0],''])assert.equal(levelIIMediaLesson(id),undefined);
+ await assert.rejects(requireLevelIIAssets({}),/PREVIEW_DISABLED/);
+ await assert.rejects(readLevelIILesson('../lesson-01.html',{}),/LESSON_UNKNOWN/);
+ assert.match(PRIVATE_PLAYER_CSP,/sandbox allow-scripts;/);assert.doesNotMatch(PRIVATE_PLAYER_CSP,/allow-same-origin/);
+});
