@@ -58,6 +58,32 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
    await post('progress/level-ii',a,{complete:true},400);
    await post('exam/start',a,{},409);await post('certificate/code',a,{email:a.email},403);
   });
+
+  await t.test('GA5.1 real HTTP denies private preview to guests and members and missing assets to admins',async()=>{
+   const q='?course=beginner-ii',paths=['state','private/lesson/planetary-dignity','private/transcript/planetary-dignity','certificate/pdf'];
+   const posts=['enroll','progress/planetary-dignity','exam/start','exam/submit','certificate/code','certificate/claim','certificate/send'];
+   const flag=process.env.ACADEMY_LEVEL_II_ENABLED,dir=process.env.ACADEMY_LEVEL_II_DIR;
+   try{
+    delete process.env.ACADEMY_LEVEL_II_ENABLED;delete process.env.ACADEMY_LEVEL_II_DIR;
+    for(const p of paths)await get(p+q,a,404);
+    process.env.ACADEMY_LEVEL_II_ENABLED='1';
+    for(const p of paths){await get(p+q,undefined,401);await get(p+q,a,403);}
+    for(const p of posts)await post(p+q,a,{},403);
+    await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});
+    for(const p of paths)await get(p+q,b,503);
+    await post('enroll'+q,b,{},503);
+    await get('state?course=beginner-iii',b,404);
+    await get('state?course=beginner-i&course=beginner-ii',b,404);
+    await prisma.user.update({where:{id:b.id},data:{role:'MEMBER'}});
+    await get('state'+q,b,403);
+    assert.equal(await prisma.academyEnrollment.count({where:{userId:{in:[a.id,b.id]}}}),2);
+    assert.equal((await get('state',a)).enrollment.completed.length,0);
+   }finally{
+    if(flag===undefined)delete process.env.ACADEMY_LEVEL_II_ENABLED;else process.env.ACADEMY_LEVEL_II_ENABLED=flag;
+    if(dir===undefined)delete process.env.ACADEMY_LEVEL_II_DIR;else process.env.ACADEMY_LEVEL_II_DIR=dir;
+    await prisma.user.update({where:{id:b.id},data:{role:'MEMBER'}});
+   }
+  });
   await t.test('persist scene and practice score across state fetch, legacy completion, owner isolation and input rejection',async()=>{
    const id=LESSON_IDS[0];const route='progress/'+id;
    await post(route,a,{complete:false,scene:6});let state=await get('state',a);assert.equal(state.enrollment.learningState[id].scene,6);assert.equal(state.enrollment.completed.length,0);
