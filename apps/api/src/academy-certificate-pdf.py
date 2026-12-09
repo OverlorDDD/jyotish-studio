@@ -11,14 +11,15 @@ from reportlab.graphics import renderPDF
 
 def render(data):
     number,name,date=data['id'],data['displayName'],data['issuedAt']
-    if not re.fullmatch(r'GA-JY-I-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
+    if not re.fullmatch(r'GA-JY-(?:I|II)-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
     datetime.date.fromisoformat(date)
+    level,title=('Beginner II','Planetary Strength & Chart Interpretation') if number.startswith('GA-JY-II-') else ('Beginner I','Foundations of Vedic Astrology')
     font=TTFont('Academy',os.environ.get('ACADEMY_PDF_FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
     if any(ord(c) not in font.face.charToGlyph for c in name):raise ValueError('name glyph not supported')
     pdfmetrics.registerFont(font)
     b=io.BytesIO();w,h=landscape(A4);c=canvas.Canvas(b,pagesize=(w,h),invariant=1)
     navy=HexColor('#101a30');gold=HexColor('#a77c35');muted=HexColor('#52627a')
-    c.setTitle('Galaxiora Academy Beginner I');c.setAuthor('Galaxiora Academy');c.setFillColor(HexColor('#faf7ee'));c.rect(0,0,w,h,fill=1,stroke=0);c.setStrokeColor(gold);c.setLineWidth(2);c.rect(29,29,w-58,h-58,fill=0,stroke=1);c.setLineWidth(.6);c.rect(36,36,w-72,h-72,fill=0,stroke=1)
+    c.setTitle('Galaxiora Academy '+level);c.setAuthor('Galaxiora Academy');c.setFillColor(HexColor('#faf7ee'));c.rect(0,0,w,h,fill=1,stroke=0);c.setStrokeColor(gold);c.setLineWidth(2);c.rect(29,29,w-58,h-58,fill=0,stroke=1);c.setLineWidth(.6);c.rect(36,36,w-72,h-72,fill=0,stroke=1)
     def center(t,y,size,color):
         c.setFont('Academy',size);c.setFillColor(color);c.drawCentredString(w/2,y,t)
     for a in (0,60,120):
@@ -34,7 +35,7 @@ def render(data):
         for i,line in enumerate(lines):center(line,h-260-i*28,size,navy)
     else:center(name,h-280,size,navy)
     c.setStrokeColor(gold);c.line(150,h-297,w-150,h-297)
-    center('has successfully completed the course',h-331,12,muted);center('Foundations of Vedic Astrology',h-361,21,navy);center('BEGINNER I',h-391,15,gold);center('Internal course completion certificate • Final assessment passed',h-418,10,muted)
+    center('has successfully completed the course',h-331,12,muted);center(title,h-361,21,navy);center(level.upper(),h-391,15,gold);center('Internal course completion certificate • Final assessment passed',h-418,10,muted)
     url='https://galaxiora.com/en/academy/verify?number='+number
     c.setFont('Academy',9);c.setFillColor(navy);c.drawString(62,107,'Certificate number: '+number);c.drawString(62,89,'Issued: '+date);c.drawString(62,71,'Verify at galaxiora.com/en/academy/verify');c.linkURL(url,(60,63,440,80),relative=0,thickness=0)
     q=QrCodeWidget(url);x0,y0,x1,y1=q.getBounds();scale=65/(x1-x0);d=Drawing(65,65,transform=[scale,0,0,scale,0,0]);d.add(q);renderPDF.draw(d,c,w-131,60)
