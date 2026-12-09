@@ -5,6 +5,8 @@ import {LEVEL_II,LEVEL_II_MEDIA} from './academy-courses.ts';
 import {readExamBank} from './academy-certification-policy.ts';
 import {bridgeSource} from './academy-player-bridge.ts';
 const BANK='beginner-ii-exam-private.json';
+const GUIDE='beginner-ii-reference-guide.pdf';
+export const LEVEL_II_GUIDE_SHA256='7e54e47803d023f6fa1dc36a21fabe4f10db86b79f2325d798f4441cecf52c3c';
 export const PRIVATE_PLAYER_CSP="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors 'self'";
 export function levelIIFlag(env:NodeJS.ProcessEnv=process.env){return env.ACADEMY_LEVEL_II_ENABLED==='1';}
 async function directory(env:NodeJS.ProcessEnv){
@@ -43,14 +45,20 @@ export async function readLevelIILesson(id:string,env:NodeJS.ProcessEnv=process.
  return {html,transcript};
 }
 export async function loadLevelIIExam(env:NodeJS.ProcessEnv=process.env){return readExamBank(await privateFile(await directory(env),BANK,LEVEL_II.bankHash),LEVEL_II);}
+export async function readLevelIIGuide(env:NodeJS.ProcessEnv=process.env){
+ const bytes=await privateFile(await directory(env),GUIDE,LEVEL_II_GUIDE_SHA256);
+ if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('PRIVATE_GUIDE_INVALID');
+ return bytes;
+}
 // Cache only validated asset readiness for unchanged file identity. Never cache role or HTTP response.
 // Every media/bank read independently revalidates its exact bytes.
 let readySignature='';
 export async function requireLevelIIAssets(env:NodeJS.ProcessEnv=process.env){
- const root=await directory(env),names=[...LEVEL_II_MEDIA.map(l=>l.file),BANK];
+ const root=await directory(env),names=[...LEVEL_II_MEDIA.map(l=>l.file),BANK,GUIDE];
  const identities=await Promise.all(names.map(async file=>{const path=join(root,file);if(await realpath(path)!==resolve(path))throw Error('PRIVATE_FILE_SYMLINK');const s=await stat(path);if(!s.isFile())throw Error('PRIVATE_FILE_INVALID');return [s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs];}));
  const sig=JSON.stringify([root,identities]);if(sig===readySignature)return;
  await loadLevelIIExam(env);
+ await readLevelIIGuide(env);
  for(const lesson of LEVEL_II_MEDIA)await readLevelIILesson(lesson.id,env);
  readySignature=sig;
 }
