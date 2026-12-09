@@ -77,3 +77,30 @@ test('GA5.1 private asset gate defaults closed and accepts only fixed IDs',async
  await assert.rejects(readLevelIILesson('../lesson-01.html',{}),/LESSON_UNKNOWN/);
  assert.match(PRIVATE_PLAYER_CSP,/sandbox allow-scripts;/);assert.doesNotMatch(PRIVATE_PLAYER_CSP,/allow-same-origin/);
 });
+
+import {mkdtemp,copyFile,writeFile,rm,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {LEVEL_II_MEDIA} from '../apps/api/src/academy-courses.ts';
+import {readLevelIIGuide,loadLevelIIExam,LEVEL_II_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
+import {gradeExam,publicExam} from '../apps/api/src/academy-certification-policy.ts';
+test('GA5.2 exact private files, tamper/missing/symlink denial and stable real-bank grading', {skip:!process.env.ACADEMY_LEVEL_II_DIR?'Private fixtures intentionally absent in public CI':false},async()=>{
+ const root=await mkdtemp(join(tmpdir(),'ga52-asset-test-')),env={NODE_ENV:'development',ACADEMY_LEVEL_II_ENABLED:'1',ACADEMY_LEVEL_II_DIR:root};
+ const names=[...LEVEL_II_MEDIA.map(x=>x.file),'beginner-ii-exam-private.json','beginner-ii-reference-guide.pdf'];
+ const guide=join(root,'beginner-ii-reference-guide.pdf');
+ try{
+  for(const name of names)await copyFile(join(process.env.ACADEMY_LEVEL_II_DIR,name),join(root,name));
+  await requireLevelIIAssets(env);
+  assert.equal(createHash('sha256').update(await readLevelIIGuide(env)).digest('hex'),LEVEL_II_GUIDE_SHA256);
+  for(const l of LEVEL_II_MEDIA){const v=await readLevelIILesson(l.id,env),old=(await readFile(join(root,l.file))).toString('utf8');assert.equal(v.html.replace('<script>'+bridgeSource(l.id,10)+'</script>',''),old);assert.equal(v.transcript.length,10);}
+  const bank=await loadLevelIIExam(env),a=publicExam(bank,'private-fixture-a'),b=publicExam(bank,'private-fixture-b');
+  assert.deepEqual(a,publicExam(bank,'private-fixture-a'));assert.notDeepEqual(a,b);
+  assert.ok(a.questions.every(x=>!('answer'in x)&&!('explanation'in x)));
+  for(const n of [0,19,20,25]){const score=gradeExam(bank,bank.questions.map((x,i)=>({id:x.id,option:i<n?x.answer:x.options.find(o=>o.id!==x.answer).id})));assert.equal(score.correct,n);assert.equal(score.passed,n>=20);}
+  await writeFile(guide,Buffer.from('%PDF-tampered'));await assert.rejects(requireLevelIIAssets(env),/PRIVATE_ASSET_INTEGRITY/);
+  await rm(guide);await assert.rejects(requireLevelIIAssets(env),/ENOENT/);
+  await symlink(join(process.env.ACADEMY_LEVEL_II_DIR,'beginner-ii-reference-guide.pdf'),guide);await assert.rejects(requireLevelIIAssets(env),/PRIVATE_FILE_SYMLINK/);
+  await rm(guide);await copyFile(join(process.env.ACADEMY_LEVEL_II_DIR,'beginner-ii-reference-guide.pdf'),guide);await requireLevelIIAssets(env);
+  await assert.rejects(requireLevelIIAssets({...env,ACADEMY_LEVEL_II_ENABLED:'0'}),/PREVIEW_DISABLED/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
