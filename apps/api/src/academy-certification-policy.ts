@@ -1,21 +1,24 @@
 import {createHash,randomBytes} from 'node:crypto';
-export const REVISION='jyotish-beginner-i-en-v1';
-export const LESSON_IDS=['your-first-birth-chart','signs-and-grahas','lagna-and-houses','moon-and-nakshatras','first-chart-reading'] as const;
-export const BANK_SHA256='9f5a9133bbe80935cf379b6813d2892df251b88371ff0f553d9cb5914dd8babe';
+import {LEVEL_I,courseByRevision,type AcademyCourse} from './academy-courses.ts';
+export const REVISION=LEVEL_I.revision;
+export const LESSON_IDS=LEVEL_I.lessonIds;
+export const BANK_SHA256=LEVEL_I.bankHash;
 export const NEXT_LEVEL_NOTICE='Beginner I and its certificate are free. Subsequent levels and their certificates will be paid. Prices will be announced when they become available.';
 type Option={id:string;text:string};
 type Question={id:string;lesson:number;scene:number;prompt:string;options:Option[];answer:string;explanation:string};
 type Bank={version:string;questions:Question[]};
-export function readExamBank(bytes:Buffer):Bank{
- if(createHash('sha256').update(bytes).digest('hex')!==BANK_SHA256)throw new Error('BANK_INTEGRITY');
+export function readExamBank(bytes:Buffer,course:AcademyCourse=LEVEL_I):Bank{
+ if(createHash('sha256').update(bytes).digest('hex')!==course.bankHash)throw new Error('BANK_INTEGRITY');
  const bank=JSON.parse(bytes.toString('utf8')) as Bank;
- if(bank.version!==REVISION||bank.questions.length!==25||new Set(bank.questions.map(q=>q.id)).size!==25)throw new Error('BANK_INVALID');
+ if(bank.version!==course.revision||bank.questions.length!==25||new Set(bank.questions.map(q=>q.id)).size!==25)throw new Error('BANK_INVALID');
  for(let l=1;l<=5;l++)if(bank.questions.filter(q=>q.lesson===l).length!==5)throw new Error('BANK_COVERAGE');
  for(const q of bank.questions)if(q.scene<1||q.scene>10||q.options.length!==4||new Set(q.options.map(o=>o.id)).size!==4||!q.options.some(o=>o.id===q.answer))throw new Error('BANK_INVALID');
  return bank;
 }
-export function publicExam(bank:Bank){return {version:bank.version,questions:bank.questions.map(q=>({id:q.id,prompt:q.prompt,options:q.options.map(o=>({id:o.id,text:o.text}))}))};}
-export function completeCourse(completed:readonly string[]){return LESSON_IDS.every(id=>completed.includes(id));}
+// Stable per attempt; never sort by correct answer or expose answer/explanation.
+function order<T extends {id:string}>(values:readonly T[],seed:string):T[]{const key=(v:T)=>createHash('sha256').update(JSON.stringify([seed,v.id])).digest('hex');return [...values].sort((a,b)=>key(a).localeCompare(key(b))||a.id.localeCompare(b.id));}
+export function publicExam(bank:Bank,attemptId?:string){const questions=attemptId?order(bank.questions,attemptId):bank.questions;return {version:bank.version,questions:questions.map(q=>({id:q.id,prompt:q.prompt,options:(attemptId?order(q.options,JSON.stringify([attemptId,q.id])):q.options).map(o=>({id:o.id,text:o.text}))}))};}
+export function completeCourse(completed:readonly string[],course:AcademyCourse=LEVEL_I){return course.lessonIds.every(id=>completed.includes(id));}
 export function gradeExam(bank:Bank,answers:unknown){
  if(!Array.isArray(answers)||answers.length!==25)throw new Error('ANSWERS_INVALID');
  const map=new Map<string,string>();
@@ -30,12 +33,12 @@ export function certificateName(value:unknown){
  if([...name].length<2||[...name].length>100||!/[\p{L}]/u.test(name)||!/^[-\p{L}\p{M} .’'·]+$/u.test(name))throw new Error('NAME_INVALID');return name;
 }
 export function certificateEmail(value:unknown){if(typeof value!=='string')throw new Error('EMAIL_INVALID');const email=value.trim().toLowerCase();if(email.length>150||!/^[-a-z0-9.!#$%&'*+/=?^_`{|}~]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(email)||email.includes('..'))throw new Error('EMAIL_INVALID');return email;}
-export function newCertificateId(){return 'GA-JY-I-'+randomBytes(16).toString('hex').toUpperCase();}
-export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-I-[0-9A-F]{32}$/.test(value);}
+export function newCertificateId(course:AcademyCourse=LEVEL_I){return course.certificatePrefix+randomBytes(16).toString('hex').toUpperCase();}
+export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-(?:I|II)-[0-9A-F]{32}$/.test(value);}
 type Enrollment={userId:string;revision:string;completed:readonly string[];passedAt:Date|null};
 type EmailProof={userId:string;email:string;verifiedAt:Date;expiresAt:Date};
-export function authorizeCertificate(enrollment:Enrollment,actor:string,name:unknown,email:unknown,publicName:unknown,proof:EmailProof,now=new Date()){
- if(enrollment.userId!==actor||enrollment.revision!==REVISION||!completeCourse(enrollment.completed)||!enrollment.passedAt)throw new Error('CERTIFICATE_NOT_ELIGIBLE');
+export function authorizeCertificate(enrollment:Enrollment,actor:string,name:unknown,email:unknown,publicName:unknown,proof:EmailProof,now=new Date(),course:AcademyCourse=LEVEL_I){
+ if(enrollment.userId!==actor||enrollment.revision!==course.revision||!completeCourse(enrollment.completed,course)||!enrollment.passedAt)throw new Error('CERTIFICATE_NOT_ELIGIBLE');
  const deliveryEmail=certificateEmail(email),displayName=certificateName(name);
  if(proof.userId!==actor||proof.email!==deliveryEmail||proof.verifiedAt>now||proof.expiresAt<=now)throw new Error('EMAIL_NOT_VERIFIED');
  if(typeof publicName!=='boolean')throw new Error('CONSENT_REQUIRED');
@@ -43,12 +46,14 @@ export function authorizeCertificate(enrollment:Enrollment,actor:string,name:unk
 }
 type Certificate={id:string;displayName:string;publicName:boolean;issuedAt:Date;revokedAt:Date|null;revision:string};
 export function publicCertificate(cert:Certificate|null){
- if(!cert)return {status:'not_found'} as const;
+ const course=cert&&courseByRevision(cert.revision);
+ if(!cert||!course||!validCertificateId(cert.id)||!cert.id.startsWith(course.certificatePrefix))return {status:'not_found'} as const;
  if(cert.revokedAt)return {status:'revoked',id:cert.id} as const;
- return {status:'valid',id:cert.id,issuer:'Galaxiora Academy',course:'Foundations of Vedic Astrology',level:'Beginner I',issuedAt:cert.issuedAt.toISOString().slice(0,10),...(cert.publicName?{displayName:cert.displayName}:{})} as const;
+ return {status:'valid',id:cert.id,issuer:'Galaxiora Academy',course:course.title,level:course.level,issuedAt:cert.issuedAt.toISOString().slice(0,10),...(cert.publicName?{displayName:cert.displayName}:{})} as const;
 }
 export function certificateMail(cert:Certificate,recipient:string,pdf:Buffer){
- if(!validCertificateId(cert.id)||cert.revokedAt||cert.revision!==REVISION||pdf.length>2_000_000||pdf.subarray(0,5).toString()!=='%PDF-')throw new Error('MAIL_INVALID');
+ const course=courseByRevision(cert.revision);
+ if(!course||!validCertificateId(cert.id)||!cert.id.startsWith(course.certificatePrefix)||cert.revokedAt||pdf.length>2_000_000||pdf.subarray(0,5).toString()!=='%PDF-')throw new Error('MAIL_INVALID');
  const url='https://galaxiora.com/en/academy/verify?number='+encodeURIComponent(cert.id);
- return {to:[certificateEmail(recipient)],subject:'Your Galaxiora Academy Beginner I certificate',text:'Congratulations, '+certificateName(cert.displayName)+'!\n\nYou have completed Foundations of Vedic Astrology and passed the Beginner I final assessment. Your personal certificate is attached.\n\nCertificate number: '+cert.id+'\nVerify your certificate: '+url+'\n\n'+NEXT_LEVEL_NOTICE+'\n\nThank you for learning with us.\nGalaxiora Academy',attachments:[{filename:'Galaxiora-Beginner-I-'+cert.id+'.pdf',content:pdf.toString('base64')}]};
+ return {to:[certificateEmail(recipient)],subject:'Your Galaxiora Academy '+course.level+' certificate',text:'Congratulations, '+certificateName(cert.displayName)+'!\n\nYou have completed '+course.title+' and passed the '+course.level+' final assessment. Your personal certificate is attached.\n\nCertificate number: '+cert.id+'\nVerify your certificate: '+url+'\n\n'+(course.adminOnly?'This certificate was earned in the private Academy preview.':NEXT_LEVEL_NOTICE)+'\n\nThank you for learning with us.\nGalaxiora Academy',attachments:[{filename:'Galaxiora-'+course.level.replace(' ','-')+'-'+cert.id+'.pdf',content:pdf.toString('base64')}]};
 }

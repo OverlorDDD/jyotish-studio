@@ -21,3 +21,40 @@ test('normalize international names, reject controls and markup',()=>{assert.equ
 test('ID is random and format checked',()=>{const ids=Array.from({length:1000},()=>a.newCertificateId());assert.equal(new Set(ids).size,1000);assert.ok(ids.every(a.validCertificateId));assert.equal(a.validCertificateId('GA-JY-I-DEMO'),false);});
 test('public lookup discloses only consented fields; revoked and absent distinct',()=>{let p=a.publicCertificate(cert);assert.equal(p.status,'valid');assert.equal('displayName'in p,false);assert.equal('deliveryEmail'in p,false);assert.equal('userId'in p,false);assert.equal(a.publicCertificate({...cert,publicName:true}).displayName,cert.displayName);assert.equal(a.publicCertificate({...cert,revokedAt:now}).status,'revoked');assert.equal(a.publicCertificate(null).status,'not_found');});
 test('mail includes private attachment and verification link, free/paid notice',()=>{const pdf=Buffer.from('%PDF-test fixture');const m=a.certificateMail(cert,proof.email,pdf);assert.equal(m.to[0],proof.email);assert.ok(m.text.includes(cert.id)&&m.text.includes(a.NEXT_LEVEL_NOTICE));assert.equal(m.attachments[0].content,pdf.toString('base64'));assert.throws(()=>a.certificateMail({...cert,revokedAt:now},proof.email,pdf),/MAIL_INVALID/);});
+
+import {LEVEL_I,LEVEL_II,academyCourse,courseFromRequestUrl,permitsCourse} from '../apps/api/src/academy-courses.ts';
+test('GA5.1 explicit course allowlist and ADMIN-only entitlement',()=>{
+ assert.equal(courseFromRequestUrl('/api/v1/academy/state'),LEVEL_I);
+ assert.equal(courseFromRequestUrl('/api/v1/academy/state?course=beginner-ii'),LEVEL_II);
+ for(const input of ['','beginner-iii','../../beginner-i','BEGINNER-II'])assert.equal(academyCourse(input),null);
+ assert.equal(courseFromRequestUrl('/state?course=beginner-i&course=beginner-ii'),null);
+ for(const role of [undefined,'MEMBER','EXPERT','SUPPORT','admin'])assert.equal(permitsCourse(LEVEL_II,role),false);
+ assert.equal(permitsCourse(LEVEL_II,'ADMIN'),true);
+ assert.equal(permitsCourse(LEVEL_I,'MEMBER'),true);
+ assert.equal(a.completeCourse(LEVEL_I.lessonIds,LEVEL_II),false);
+ assert.equal(a.completeCourse(LEVEL_II.lessonIds,LEVEL_II),true);
+ assert.equal(a.completeCourse(LEVEL_II.lessonIds),false);
+});
+test('GA5.1 question and option order stable per attempt and graded by IDs',()=>{
+ const second={...bank,version:LEVEL_II.revision};
+ const first=a.publicExam(second,'attempt-a'),same=a.publicExam(second,'attempt-a'),different=a.publicExam(second,'attempt-b');
+ assert.deepEqual(first,same);assert.notDeepEqual(first,different);
+ assert.equal(first.questions.length,25);
+ assert.ok(first.questions.every(q=>!('answer'in q)&&!('explanation'in q)&&q.options.length===4));
+ const keys=new Map(second.questions.map(q=>[q.id,q.answer]));
+ const responses=first.questions.map(q=>({id:q.id,option:keys.get(q.id)}));
+ assert.equal(a.gradeExam(second,responses).correct,25);
+ assert.equal(a.gradeExam(second,responses.reverse()).correct,25);
+});
+test('GA5.1 course-specific certificate cannot use Level I progress or identity',()=>{
+ const second={...enrollment,revision:LEVEL_II.revision,completed:[...LEVEL_II.lessonIds]};
+ assert.throws(()=>a.authorizeCertificate(second,actor,'Student Example',proof.email,false,proof,now),/NOT_ELIGIBLE/);
+ assert.equal(a.authorizeCertificate(second,actor,'Student Example',proof.email,false,proof,now,LEVEL_II).displayName,'Student Example');
+ assert.throws(()=>a.authorizeCertificate({...second,completed:[...LEVEL_I.lessonIds]},actor,'Student Example',proof.email,false,proof,now,LEVEL_II),/NOT_ELIGIBLE/);
+ const id=a.newCertificateId(LEVEL_II),c={...cert,id,revision:LEVEL_II.revision};
+ assert.match(id,/^GA-JY-II-[0-9A-F]{32}$/);
+ assert.equal(a.publicCertificate(c).course,LEVEL_II.title);
+ assert.equal(a.publicCertificate(c).level,LEVEL_II.level);
+ assert.equal(a.publicCertificate({...c,id:cert.id}).status,'not_found');
+ assert.ok(a.certificateMail(c,proof.email,Buffer.from('%PDF-test')).subject.includes('Beginner II'));
+});

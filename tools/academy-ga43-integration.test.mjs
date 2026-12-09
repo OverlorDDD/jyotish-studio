@@ -6,6 +6,9 @@ import {Module} from '@nestjs/common';
 import {NestFactory} from '@nestjs/core';
 import {PrismaService} from '../apps/api/src/prisma.ts';
 import {AcademyController,ACADEMY_EXAM_SOURCE,loadAcademyExamBank} from '../apps/api/src/academy-controller.ts';
+import {LEVEL_II} from '../apps/api/src/academy-courses.ts';
+import {createHash} from 'node:crypto';
+import {loadLevelIIExam,LEVEL_II_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
 import {REVISION,LESSON_IDS} from '../apps/api/src/academy-certification-policy.ts';
 import {sessionToken} from '../apps/api/src/auth.ts';
 
@@ -57,6 +60,32 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
    assert.equal(await prisma.academyEnrollment.count({where:{userId:a.id}}),1);
    await post('progress/level-ii',a,{complete:true},400);
    await post('exam/start',a,{},409);await post('certificate/code',a,{email:a.email},403);
+  });
+
+  await t.test('GA5.1 real HTTP denies private preview to guests and members and missing assets to admins',async()=>{
+   const q='?course=beginner-ii',paths=['state','private/lesson/planetary-dignity','private/transcript/planetary-dignity','private/guide','certificate/pdf'];
+   const posts=['enroll','progress/planetary-dignity','exam/start','exam/submit','certificate/code','certificate/claim','certificate/send'];
+   const flag=process.env.ACADEMY_LEVEL_II_ENABLED,dir=process.env.ACADEMY_LEVEL_II_DIR;
+   try{
+    delete process.env.ACADEMY_LEVEL_II_ENABLED;delete process.env.ACADEMY_LEVEL_II_DIR;
+    for(const p of paths)await get(p+q,a,404);
+    process.env.ACADEMY_LEVEL_II_ENABLED='1';
+    for(const p of paths){await get(p+q,undefined,401);await get(p+q,a,403);}
+    for(const p of posts)await post(p+q,a,{},403);
+    await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});
+    for(const p of paths)await get(p+q,b,503);
+    await post('enroll'+q,b,{},503);
+    await get('state?course=beginner-iii',b,404);
+    await get('state?course=beginner-i&course=beginner-ii',b,404);
+    await prisma.user.update({where:{id:b.id},data:{role:'MEMBER'}});
+    await get('state'+q,b,403);
+    assert.equal(await prisma.academyEnrollment.count({where:{userId:{in:[a.id,b.id]}}}),2);
+    assert.equal((await get('state',a)).enrollment.completed.length,0);
+   }finally{
+    if(flag===undefined)delete process.env.ACADEMY_LEVEL_II_ENABLED;else process.env.ACADEMY_LEVEL_II_ENABLED=flag;
+    if(dir===undefined)delete process.env.ACADEMY_LEVEL_II_DIR;else process.env.ACADEMY_LEVEL_II_DIR=dir;
+    await prisma.user.update({where:{id:b.id},data:{role:'MEMBER'}});
+   }
   });
   await t.test('persist scene and practice score across state fetch, legacy completion, owner isolation and input rejection',async()=>{
    const id=LESSON_IDS[0];const route='progress/'+id;
@@ -125,6 +154,57 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
    assert.equal((await get('verify?number=GA-JY-I-'+'0'.repeat(32))).status,'not_found');
    await post('admin/revoke',a,{number:certificate.id},403);await post('admin/cleanup-challenges',a,{},403);await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});await post('admin/revoke',b,{number:certificate.id});await post('admin/revoke',b,{number:certificate.id});assert.equal((await get(verify)).status,'revoked');await get('certificate/pdf',a,404);
    assert.equal((await prisma.user.findUnique({where:{id:a.id}})).role,'MEMBER');const result=await post('admin/cleanup-challenges',b);assert.equal(typeof result.deleted,'number');
+  });
+
+  await t.test('GA5.1 positive private-asset HTTP, two courses/accounts, exact exam and certificate', {skip:!process.env.ACADEMY_LEVEL_II_DIR?'Private asset directory not installed in public CI':false},async()=>{
+   const q='?course=beginner-ii',oldFlag=process.env.ACADEMY_LEVEL_II_ENABLED;
+   const oldA=await get('state',a),oldB=await get('state',b);
+   try{
+    process.env.ACADEMY_LEVEL_II_ENABLED='1';
+    await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});
+    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);
+    await prisma.user.update({where:{id:a.id},data:{role:'ADMIN'}});
+    await get('private/guide'+q,undefined,401);await get('private/guide',a,404);
+    const guide=await req('private/guide'+q,a);assert.equal(guide.status,200);assert.equal(guide.headers.get('content-type'),'application/pdf');assert.match(guide.headers.get('content-disposition'),/attachment/);assert.match(guide.headers.get('cache-control'),/private, no-store/);assert.match(guide.headers.get('x-robots-tag'),/noindex/);assert.equal(createHash('sha256').update(guide.raw).digest('hex'),LEVEL_II_GUIDE_SHA256);
+    await post('enroll'+q,a);await post('enroll'+q,b);
+    assert.equal((await get('state'+q,a)).enrollment.completed.length,0);
+    for(const id of LEVEL_II.lessonIds){
+     const m=await req('private/lesson/'+id+q,a);assert.equal(m.status,200);
+     assert.match(m.headers.get('content-type'),/text\/html; charset=utf-8/i);
+     assert.match(m.headers.get('cache-control'),/private, no-store/i);
+     assert.equal(m.headers.get('x-frame-options'),'SAMEORIGIN');assert.match(m.headers.get('content-security-policy'),/sandbox allow-scripts;/);
+     assert.doesNotMatch(m.headers.get('content-security-policy'),/allow-same-origin/);
+     assert.ok(m.raw.includes(Buffer.from('galaxiora:academy-progress:v1')));
+     const transcript=await get('private/transcript/'+id+q,a);assert.equal(transcript.length,10);
+     await post('progress/'+id+q,a,{complete:false,scene:11,practice:{correct:8,total:10}});
+    }
+    await get('private/lesson/beginner-ii-exam-private.json'+q,a,404);
+    await post('progress/'+LESSON_IDS[0]+q,a,{complete:true},400);
+    assert.equal((await get('state'+q,a)).enrollment.completed.length,5);
+    assert.equal((await get('state'+q,b)).enrollment.completed.length,0);
+    await post('exam/start'+q,b,{},409);
+    const realBank=await loadLevelIIExam();
+    const answersII=n=>realBank.questions.map((item,i)=>({id:item.id,option:i<n?item.answer:item.options.find(o=>o.id!==item.answer).id}));
+    const exam=await post('exam/start'+q,a);assert.equal(exam.questions.length,25);assert.ok(exam.questions.every(x=>!('answer'in x)&&!('explanation'in x)));
+    assert.deepEqual(await post('exam/start'+q,a),exam);
+    const fail=await post('exam/submit'+q,a,{attemptId:exam.attemptId,answers:answersII(19)});assert.equal(fail.passed,false);assert.equal(fail.correct,19);
+    const next=await post('exam/start'+q,a);assert.notEqual(next.attemptId,exam.attemptId);
+    const pass=await post('exam/submit'+q,a,{attemptId:next.attemptId,answers:answersII(20)});assert.equal(pass.passed,true);assert.equal(pass.correct,20);
+    const challenge=await post('certificate/code'+q,a,{email:a.email});
+    const code=sent.at(-1).payload.text.match(/\b\d{6}\b/)[0];
+    const c=await post('certificate/claim'+q,a,{displayName:'Level Two Fixture',email:a.email,publicName:false,challengeId:challenge.challengeId,code});
+    assert.match(c.id,/^GA-JY-II-[0-9A-F]{32}$/);
+    const pdf=await req('certificate/pdf'+q,a);assert.equal(pdf.status,200);assert.equal(pdf.raw.subarray(0,5).toString(),'%PDF-');
+    const mail=sent.find(x=>x.payload.attachments?.[0]?.filename.includes(c.id));assert.ok(mail);assert.deepEqual(Buffer.from(mail.payload.attachments[0].content,'base64'),pdf.raw);
+    const verified=await get('verify?number='+c.id);assert.equal(verified.course,LEVEL_II.title);assert.equal(verified.level,LEVEL_II.level);assert.equal(verified.displayName,undefined);
+    await get('certificate/pdf'+q,b,404);
+    assert.deepEqual(await get('state',a),oldA);assert.deepEqual(await get('state',b),oldB);
+    await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
+    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);await get('certificate/pdf'+q,a,403);await get('private/guide'+q,a,403);
+   }finally{
+    if(oldFlag===undefined)delete process.env.ACADEMY_LEVEL_II_ENABLED;else process.env.ACADEMY_LEVEL_II_ENABLED=oldFlag;
+    await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
+   }
   });
   await t.test('account deletion cascades only its Academy records',async()=>{
    await prisma.user.delete({where:{id:a.id}});assert.equal(await prisma.academyCertificate.count({where:{id:certificate.id}}),0);assert.equal((await get('state',b)).enrollment.completed.length,5);
