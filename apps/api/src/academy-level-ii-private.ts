@@ -6,7 +6,7 @@ import {readExamBank} from './academy-certification-policy.ts';
 import {bridgeSource} from './academy-player-bridge.ts';
 const BANK='beginner-ii-exam-private.json';
 const GUIDE='beginner-ii-reference-guide.pdf';
-export const LEVEL_II_GUIDE_SHA256='7e54e47803d023f6fa1dc36a21fabe4f10db86b79f2325d798f4441cecf52c3c';
+export const LEVEL_II_GUIDE_SHA256='efc9f47af6e0b178519bcd38b0118ed0b580fc74433dce02493b17f1b5fc8601';
 export const PRIVATE_PLAYER_CSP="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors 'self'";
 export function levelIIFlag(env:NodeJS.ProcessEnv=process.env){return env.ACADEMY_LEVEL_II_ENABLED==='1';}
 async function directory(env:NodeJS.ProcessEnv){
