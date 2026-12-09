@@ -13,7 +13,7 @@
 
 .studentPanel{background:#101a30;color:#f4efe3;border:1px solid #43536b;border-radius:16px;padding:clamp(14px,3vw,28px);margin:20px auto;max-width:1200px;min-width:0;overflow-wrap:anywhere}
 .studentPanel form{display:grid;gap:14px}.studentPanel label{display:grid;gap:6px;font-weight:500}.studentPanel input:not([type=radio]):not([type=checkbox]){width:100%;box-sizing:border-box;border:1px solid #72819a;border-radius:7px;padding:12px;color:#101a30;background:#faf7ee;font:inherit}.studentPanel fieldset{border:1px solid #43536b;padding:14px;border-radius:9px;min-width:0}
-.studentPanel legend{padding:0 6px;max-width:100%;font-weight:600}.studentPanel .choice{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:400}.studentPanel .choice input{flex-shrink:0;accent-color:#e8c47e;margin-top:4px}
+.studentPanel legend{padding:0 6px;max-width:100%;font-weight:600}
 .studentPanel button{border:1px solid #e8c47e;border-radius:8px;padding:11px 16px;background:#e8c47e;color:#101a30;font:inherit;font-weight:600;cursor:pointer}.studentPanel button:disabled{opacity:.5;cursor:not-allowed}.studentPanel button:focus-visible,.studentPanel input:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}.studentPanel a{color:#e8c47e;text-decoration:underline}.studentPanel progress{width:100%;height:14px;accent-color:#e8c47e}.small{font-size:13px;color:#b6c5db}.actionRow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
 .certPanel{background:#1b2a44;padding:clamp(12px,3vw,22px);border-radius:12px;border:1px solid #43536b;margin-top:16px}.certificatePreview{border:2px solid #a77c35;background:#faf7ee;color:#101a30;border-radius:4px;text-align:center;padding:20px;overflow-wrap:anywhere}.certificatePreview strong{display:block;font-size:clamp(20px,4vw,32px);font-family:Georgia,serif}.certificatePreview small{color:#a77c35}.breakWord{overflow-wrap:anywhere;word-break:break-word}
 
@@ -42,3 +42,11 @@
 @media(max-width:760px){.courseWorkspace .layout>.lesson{order:-1}.progressHeader .actionRow{align-items:stretch;flex-direction:column}.progressHeader .startLink{text-align:center}.courseWorkspace .syllabus{margin-top:0}.completionCard{padding:14px}}
 
 .slideProgress{display:block;width:100%;height:9px;accent-color:#e8c47e}.completionCard:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
+
+/* Keep native controls independent of the portal-wide 100% input rule. */
+.studentPanel fieldset{margin:0;min-inline-size:0;max-inline-size:100%}
+.studentPanel .choice{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;min-height:44px;padding:10px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer;line-height:1.5;font-weight:400}
+.studentPanel .choice input:is([type=radio],[type=checkbox]){appearance:auto;box-sizing:border-box;width:20px;height:20px;min-width:20px;max-width:20px;min-height:20px;max-height:20px;padding:0;margin:2px 0 0;accent-color:#e8c47e}
+.studentPanel .choice span{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.studentPanel .choice:has(input:checked){border-color:#e8c47e;background:#1b2a44}
+.studentPanel .choice:focus-within{outline:2px solid #e8c47e;outline-offset:2px}

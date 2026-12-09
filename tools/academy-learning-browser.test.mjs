@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {chromium,expect} from '@playwright/test';
 import {bridgeSource} from './academy-progress-media.mjs';
@@ -13,9 +14,12 @@ async function bundle(){
  const result=await build({stdin:{contents:`
  import React from 'react';import {createRoot} from 'react-dom/client';
  import {AcademyStudentPanel} from './apps/web/app/[locale]/academy/AcademyStudentPanel.tsx';
+ import academyStyles from './apps/web/app/[locale]/academy/Academy.module.css';
  import {LESSON_IDS} from './apps/web/lib/academy-learning.ts';
  const url=new URL(location.href),id=url.searchParams.get('lesson')||LESSON_IDS[0],i=LESSON_IDS.indexOf(id),locale=url.pathname.startsWith('/uk/')?'uk':'en';
- createRoot(document.getElementById('root')).render(<AcademyStudentPanel key={id} lessonId={id} canMark={true} locale={locale} outline={LESSON_IDS.map(id=>({id,title:id}))} frame={{title:'OpenMAIC fixture',tracked:true,src:'https://academy-media.galaxiora.com/beginner-i/en/lesson-0'+(i+1)+'-progress-v1.html'}} resources={null} future={null}><h2>{id}</h2></AcademyStudentPanel>);
+ const examLayout=url.searchParams.has('exam-layout');
+ const panel=<AcademyStudentPanel key={id} lessonId={examLayout?undefined:id} canMark={!examLayout} locale={locale} outline={LESSON_IDS.map(id=>({id,title:id}))} frame={examLayout?undefined:{title:'OpenMAIC fixture',tracked:true,src:'https://academy-media.galaxiora.com/beginner-i/en/lesson-0'+(i+1)+'-progress-v1.html'}} resources={null} future={null}><h2>{id}</h2></AcademyStudentPanel>;
+ createRoot(document.getElementById('root')).render(examLayout?<article className={academyStyles.page}>{panel}</article>:panel);
  `,resolveDir:process.cwd(),sourcefile:'academy-ui-fixture.tsx',loader:'tsx'},bundle:true,write:false,outdir:'academy-fixture-build',entryNames:'fixture',format:'iife',platform:'browser',jsx:'automatic',loader:{'.css':'local-css'},define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'fixture-only',setup(b){
   b.onResolve({filter:/^next\/(?:link|navigation)$/},args=>({path:args.path,namespace:'fixture'}));
   b.onResolve({filter:/first-party-analytics$/},()=>({path:'analytics',namespace:'fixture'}));
@@ -79,5 +83,53 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
   await expect(page.getByRole('region',{name:'Прогрес курсу'})).toContainText('1 / 5');await expect(page.getByRole('navigation',{name:'Програма курсу'})).toContainText('Завершено · Тест 8/8');
   await expect(page.getByRole('button',{name:'Завершити урок і продовжити →'})).toBeVisible();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await context.close();
+ }finally{await browser.close();}
+});
+
+test('final assessment with actual global CSS: 25 readable questions, 100 native choices, four viewport widths and keyboard selection', {timeout:90000},async()=>{
+ const assets=await bundle(),globalCSS=await readFile(resolve('apps/web/app/globals.css'),'utf8'),browser=await chromium.launch({headless:true});
+ // Deliberately synthetic public payload; never expose the private bank or its keys.
+ const options=['Document the uncertainty and check the historical time-zone conversion before interpreting the chart.','Select a reference frame and verify the relevant birth information.','Treat an approximate time as exact when the chart looks plausible.','Use the chart as a traditional interpretive framework rather than a guaranteed prediction.'];
+ const questions=Array.from({length:25},(_,i)=>({id:'fixture-'+i,prompt:'A recorded local time is uncertain by an hour. What should you do first?',options:options.map((text,j)=>({id:String(j),text}))}));
+ const enrollment={completed:[...LESSON_IDS],lastLesson:LESSON_IDS[4],learningState:{},passedAt:null,certificate:null};
+ try{
+  for(const [width,height,locale] of [[1440,900,'en'],[768,900,'uk'],[390,844,'en'],[320,720,'uk']]){
+   const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block'}),page=await context.newPage();
+   try{
+    await context.route('**/*',async route=>{
+     const u=new URL(route.request().url()),path=u.pathname;
+     if(u.origin!==site)return route.abort();
+     if(path==='/fixture.js')return route.fulfill({contentType:'application/javascript; charset=utf-8',body:assets.js});
+     if(path==='/fixture.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:assets.css});
+     if(path==='/global.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:globalCSS});
+     if(path==='/api/v1/academy/state')return route.fulfill({json:{email:'fixture@example.invalid',enrollment}});
+     if(path==='/api/v1/academy/exam/start')return route.fulfill({json:{attemptId:'fixture',version:'fixture',questions}});
+     if(path==='/'+locale+'/academy')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/global.css"><link rel="stylesheet" href="/fixture.css"></head><body><div class="as-shell"><main class="as-main"><div id="root"></div></main></div><script src="/fixture.js"></script></body></html>'});
+     return route.abort();
+    });
+    await page.goto(site+'/'+locale+'/academy?exam-layout=1');
+    const panel=page.locator('#academy-assessment');
+    await panel.getByRole('button',{name:'Start final exam'}).click();
+    await expect(panel.locator('fieldset')).toHaveCount(25);
+    await expect(panel.getByRole('radio')).toHaveCount(100);
+    const geometry=await panel.locator('fieldset label').evaluateAll(rows=>rows.map(row=>{
+     const a=row.querySelector('input').getBoundingClientRect(),span=row.querySelector('span'),t=span.getBoundingClientRect(),r=row.getBoundingClientRect();
+     return {radioWidth:a.width,radioHeight:a.height,textWidth:t.width,rowWidth:r.width,rowHeight:r.height,gap:t.left-a.right,rightOverflow:t.right-r.right,textScroll:span.scrollWidth-span.clientWidth};
+    }));
+    assert.equal(geometry.length,100);
+    for(const g of geometry){
+     assert.ok(g.radioWidth>=18&&g.radioWidth<=22&&g.radioHeight>=18&&g.radioHeight<=22,JSON.stringify({width,g}));
+     assert.ok(g.textWidth>=g.rowWidth*.6&&g.rowHeight>=44&&g.gap>=8&&g.rightOverflow<=1&&g.textScroll<=1,JSON.stringify({width,g}));
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow at '+width);
+    const first=panel.locator('fieldset').first(),last=panel.locator('fieldset').last();
+    await first.locator('label span').first().click();await expect(first.getByRole('radio').first()).toBeChecked();
+    await first.getByRole('radio').first().focus();await page.keyboard.press('ArrowDown');await expect(first.getByRole('radio').nth(1)).toBeChecked();
+    await last.locator('label span').last().click();await expect(last.getByRole('radio').last()).toBeChecked();
+    await expect(panel).toContainText('2 / 25 answered');
+    await expect(panel.getByRole('button',{name:'Submit final assessment'})).toBeDisabled();
+    console.log('PASS: FINAL_ASSESSMENT_GEOMETRY_100_CHOICES '+locale+' '+width);
+   }finally{await context.close();}
+  }
  }finally{await browser.close();}
 });
