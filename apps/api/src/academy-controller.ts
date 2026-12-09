@@ -55,7 +55,7 @@ export class AcademyController{
  }
  private async courseActor(req:IncomingMessage,write=false){
   const id=actor(req,write),course=courseFromRequestUrl(req.url);if(!course)throw new NotFoundException();
-  if(course.adminOnly){if(!levelIIFlag())throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException();try{await requireLevelIIAssets();}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
+  if(course.adminOnly){if(!levelIIFlag())throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException('Course access denied');try{await requireLevelIIAssets();}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
   return {id,course};
  }
  private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadLevelIIExam();}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
@@ -69,7 +69,7 @@ export class AcademyController{
  async privateLesson(@Req()req:IncomingMessage,@Param('lesson')lesson:string,@Res()res:ServerResponse){
   const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();
   let html:string;try{html=(await readLevelIILesson(lesson)).html;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',PRIVATE_PLAYER_CSP);res.setHeader('X-Robots-Tag','noindex, nofollow');res.end(html);
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',PRIVATE_PLAYER_CSP);res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('X-Robots-Tag','noindex, nofollow');res.end(html);
  }
  @Get('private/transcript/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async privateTranscript(@Req()req:IncomingMessage,@Param('lesson')lesson:string){
