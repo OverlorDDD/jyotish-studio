@@ -7,7 +7,8 @@ import {NestFactory} from '@nestjs/core';
 import {PrismaService} from '../apps/api/src/prisma.ts';
 import {AcademyController,ACADEMY_EXAM_SOURCE,loadAcademyExamBank} from '../apps/api/src/academy-controller.ts';
 import {LEVEL_II} from '../apps/api/src/academy-courses.ts';
-import {loadLevelIIExam} from '../apps/api/src/academy-level-ii-private.ts';
+import {createHash} from 'node:crypto';
+import {loadLevelIIExam,LEVEL_II_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
 import {REVISION,LESSON_IDS} from '../apps/api/src/academy-certification-policy.ts';
 import {sessionToken} from '../apps/api/src/auth.ts';
 
@@ -62,7 +63,7 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
   });
 
   await t.test('GA5.1 real HTTP denies private preview to guests and members and missing assets to admins',async()=>{
-   const q='?course=beginner-ii',paths=['state','private/lesson/planetary-dignity','private/transcript/planetary-dignity','certificate/pdf'];
+   const q='?course=beginner-ii',paths=['state','private/lesson/planetary-dignity','private/transcript/planetary-dignity','private/guide','certificate/pdf'];
    const posts=['enroll','progress/planetary-dignity','exam/start','exam/submit','certificate/code','certificate/claim','certificate/send'];
    const flag=process.env.ACADEMY_LEVEL_II_ENABLED,dir=process.env.ACADEMY_LEVEL_II_DIR;
    try{
@@ -163,6 +164,8 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
     await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});
     await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);
     await prisma.user.update({where:{id:a.id},data:{role:'ADMIN'}});
+    await get('private/guide'+q,undefined,401);await get('private/guide',a,404);
+    const guide=await req('private/guide'+q,a);assert.equal(guide.status,200);assert.equal(guide.headers.get('content-type'),'application/pdf');assert.match(guide.headers.get('content-disposition'),/attachment/);assert.match(guide.headers.get('cache-control'),/private, no-store/);assert.match(guide.headers.get('x-robots-tag'),/noindex/);assert.equal(createHash('sha256').update(guide.raw).digest('hex'),LEVEL_II_GUIDE_SHA256);
     await post('enroll'+q,a);await post('enroll'+q,b);
     assert.equal((await get('state'+q,a)).enrollment.completed.length,0);
     for(const id of LEVEL_II.lessonIds){
@@ -197,7 +200,7 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
     await get('certificate/pdf'+q,b,404);
     assert.deepEqual(await get('state',a),oldA);assert.deepEqual(await get('state',b),oldB);
     await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
-    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);await get('certificate/pdf'+q,a,403);
+    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);await get('certificate/pdf'+q,a,403);await get('private/guide'+q,a,403);
    }finally{
     if(oldFlag===undefined)delete process.env.ACADEMY_LEVEL_II_ENABLED;else process.env.ACADEMY_LEVEL_II_ENABLED=oldFlag;
     await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
