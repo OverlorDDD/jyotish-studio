@@ -11,7 +11,7 @@ import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
 import {courseFromRequestUrl,permitsCourse,type AcademyCourse} from './academy-courses.ts';
-import {levelIIFlag,requireLevelIIAssets,loadLevelIIExam,readLevelIILesson,levelIIMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
+import {levelIIFlag,requireLevelIIAssets,loadLevelIIExam,readLevelIILesson,readLevelIIGuide,levelIIMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
 type ReqBody=IncomingMessage&{body?:unknown};
@@ -74,6 +74,12 @@ export class AcademyController{
  @Get('private/transcript/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async privateTranscript(@Req()req:IncomingMessage,@Param('lesson')lesson:string){
   const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();try{return (await readLevelIILesson(lesson)).transcript;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
+ }
+ @Get('private/guide') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
+ async privateGuide(@Req()req:IncomingMessage,@Res()res:ServerResponse){
+  const {course}=await this.courseActor(req);if(!course.adminOnly)throw new NotFoundException();
+  let bytes:Buffer;try{bytes=await readLevelIIGuide();}catch{throw new ServiceUnavailableException('Guide unavailable');}
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-Level-II-Reference-Guide.pdf"');res.end(bytes);
  }
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
