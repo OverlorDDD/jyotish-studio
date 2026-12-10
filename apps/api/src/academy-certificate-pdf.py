@@ -11,9 +11,9 @@ from reportlab.graphics import renderPDF
 
 def render(data):
     number,name,date=data['id'],data['displayName'],data['issuedAt']
-    if not re.fullmatch(r'GA-JY-(?:I|II)-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
+    if not re.fullmatch(r'GA-JY-(?:I|II|III)-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
     datetime.date.fromisoformat(date)
-    level,title=('Beginner II','Planetary Strength & Chart Interpretation') if number.startswith('GA-JY-II-') else ('Beginner I','Foundations of Vedic Astrology')
+    level,title=('Practitioner III','Planetary Yogas & Divisional Chart Practice') if number.startswith('GA-JY-III-') else (('Beginner II','Planetary Strength & Chart Interpretation') if number.startswith('GA-JY-II-') else ('Beginner I','Foundations of Vedic Astrology'))
     font=TTFont('Academy',os.environ.get('ACADEMY_PDF_FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
     if any(ord(c) not in font.face.charToGlyph for c in name):raise ValueError('name glyph not supported')
     pdfmetrics.registerFont(font)
