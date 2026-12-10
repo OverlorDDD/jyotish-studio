@@ -80,6 +80,25 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             w.academy_build_env({}, "http://127.0.0.1:4000")
 
+    def test_academy_preview_preserves_aura_route_and_indexing_flags(self):
+        config = {"ACADEMY_PUBLIC_ENABLED": "1", "NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED": "1",
+                  "ACADEMY_MEDIA_ORIGIN": "https://academy-media.galaxiora.com",
+                  "ACADEMY_PREVIEW_DIR": "/srv/academy", "GAURA_API_KEY": "PRIVATE",
+                  "GAURA_UNRELATED_SECRET": "PRIVATE"}
+        for enabled in (None, "0", "1"):
+            for indexed in (None, "0", "1"):
+                with self.subTest(enabled=enabled, indexed=indexed):
+                    source = dict(config)
+                    for key, value in (("GAURA_PREVIEW_ENABLED", enabled), ("GAURA_PUBLIC_INDEXING", indexed)):
+                        if value is not None:
+                            source[key] = value
+                    env = w.academy_build_env(source, "http://127.0.0.1:4000")
+                    self.assertEqual(env.get("GAURA_PREVIEW_ENABLED"), enabled)
+                    self.assertEqual(env.get("GAURA_PUBLIC_INDEXING"), indexed)
+                    self.assertNotIn("GAURA_API_KEY", env)
+                    self.assertNotIn("GAURA_UNRELATED_SECRET", env)
+                    self.assertEqual(env["ACADEMY_LEVEL_III_ENABLED"], "0")
+
     def test_install_mode_follows_the_reviewed_lockfile(self):
         def mode(path, after):
             return w.dependency_install({"files": [{"path": path, "after": after}]})
