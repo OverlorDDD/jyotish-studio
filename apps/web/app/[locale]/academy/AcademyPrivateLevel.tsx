@@ -2,34 +2,43 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {AcademyStudentPanel} from './AcademyStudentPanel';
-import {LEVEL_II_IDS,lessonHref} from '../../../lib/academy-learning';
+import {LEVEL_II_IDS,LEVEL_III_IDS,lessonHref} from '../../../lib/academy-learning';
 import styles from './Academy.module.css';
-const API='/api/v1/academy',query='?course=beginner-ii';
+const API='/api/v1/academy';
+type PrivateCourse='beginner-ii'|'practitioner-iii';
 const titles=['Planetary dignity: the condition of a graha','House roles, dispositor chains and planetary relationships','Planetary aspects and conjunctions','Planetary condition beyond sign dignity','Putting it together: an evidence-led D1 reading'];
-const ukTitles=['Гідність планет','Ролі будинків, диспозитори та відносини планет','Аспекти та з’єднання планет','Стан планет поза гідністю знака','Комплексне читання карти D1'];
+const ukTitles=['Стан планет у знаках','Ролі будинків, диспозитори та відносини планет','Аспекти та з’єднання планет','Стан планет та інші чинники сили','Комплексне читання карти D1'];
+const III_TITLES=['From house roles to yogakaraka','Testing planetary yogas in D1','Navamsa D9: from longitude to meaning','Dashamsa D10 and choosing relevant vargas','Integrated practice: a defensible D1–D9–D10 reading'];
+const III_UK=['Від управителів будинків до йога-карак','Перевірка планетарних йог у D1','Навамша D9: від розрахунку до значення','Дашамша D10 та вибір відповідних варг','Комплексна практика D1–D9–D10'];
+function config(course:PrivateCourse,uk:boolean){
+ const third=course==='practitioner-iii';
+ return {level:third?'III':'II',label:third?'PRACTITIONER III':'BEGINNER II',ids:third?LEVEL_III_IDS:LEVEL_II_IDS,titles:third?III_TITLES:titles,ukTitles:third?III_UK:ukTitles,title:third?(uk?'Планетарні йоги та практика дробових карт':'Planetary Yogas & Divisional Chart Practice'):(uk?'Сила планет та інтерпретація карти':'Planetary Strength & Chart Interpretation')};
+}
 type Transcript={title:string;paragraphs:string[]}[];
-function usePrivateAccess(){
+function usePrivateAccess(course:PrivateCourse){
+ const query='?course='+course;
  const [access,setAccess]=useState<'loading'|'allowed'|'denied'>('loading');
- useEffect(()=>{const c=new AbortController();setAccess('loading');fetch(API+'/state'+query,{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(r=>{if(!c.signal.aborted)setAccess(r.ok?'allowed':'denied');}).catch(()=>{if(!c.signal.aborted)setAccess('denied');});return()=>c.abort();},[]);
+ useEffect(()=>{const c=new AbortController();setAccess('loading');fetch(API+'/state'+query,{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(r=>{if(!c.signal.aborted)setAccess(r.ok?'allowed':'denied');}).catch(()=>{if(!c.signal.aborted)setAccess('denied');});return()=>c.abort();},[query]);
  return access;
 }
-export function AcademyLevelIIEntry({locale}:{locale:'uk'|'en'}){
- const access=usePrivateAccess(),uk=locale==='uk';
- return <li><span aria-hidden="true">{access==='allowed'?'→':'🔒'}</span><div><strong>{access==='allowed'?<Link href={'/'+locale+'/academy?course=beginner-ii'}>Level II: {uk?'Сила планет та інтерпретація карти':'Planetary Strength & Chart Interpretation'}</Link>:<>Level II: {uk?'Сила планет та інтерпретація карти':'Planetary Strength & Chart Interpretation'}</>}</strong><small>{access==='allowed'?(uk?'Приватний перегляд адміністратора · Безкоштовно':'Private admin preview · Free'):(uk?'Coming soon · Платний':'Coming soon · Paid')}</small></div></li>;
+export function AcademyPrivateEntry({locale,course}:{locale:'uk'|'en';course:PrivateCourse}){
+ const access=usePrivateAccess(course),uk=locale==='uk',cfg=config(course,uk);
+ return <li><span aria-hidden="true">{access==='allowed'?'→':'🔒'}</span><div><strong>{access==='allowed'?<Link href={'/'+locale+'/academy?course='+course}>Level {cfg.level}: {cfg.title}</Link>:<>Level {cfg.level}: {cfg.title}</>}</strong><small>{access==='allowed'?(uk?'Приватний перегляд адміністратора · Безкоштовно':'Private admin preview · Free'):(uk?'Coming soon · Платний':'Coming soon · Paid')}</small></div></li>;
 }
-export function AcademyPrivateLevel({locale,lessonId}:{locale:'uk'|'en';lessonId?:string}){
- const access=usePrivateAccess(),uk=locale==='uk';
+export function AcademyLevelIIEntry({locale}:{locale:'uk'|'en'}){return <AcademyPrivateEntry locale={locale} course="beginner-ii"/>;}
+export function AcademyPrivateLevel({locale,lessonId,course='beginner-ii'}:{locale:'uk'|'en';lessonId?:string;course?:PrivateCourse}){
+ const access=usePrivateAccess(course),uk=locale==='uk',cfg=config(course,uk),query='?course='+course;
  const [transcript,setTranscript]=useState<Transcript|null>(null);
  const [transcriptFailed,setTranscriptFailed]=useState(false);
- useEffect(()=>{setTranscript(null);setTranscriptFailed(false);if(access!=='allowed'||!lessonId)return;const c=new AbortController();fetch(API+'/private/transcript/'+encodeURIComponent(lessonId)+query,{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(async r=>{if(!r.ok)throw Error();const value=await r.json() as Transcript;if(!c.signal.aborted)setTranscript(value);}).catch(()=>{if(!c.signal.aborted)setTranscriptFailed(true);});return()=>c.abort();},[access,lessonId]);
- const i=lessonId?LEVEL_II_IDS.findIndex(id=>id===lessonId):-1;
+ useEffect(()=>{setTranscript(null);setTranscriptFailed(false);if(access!=='allowed'||!lessonId)return;const c=new AbortController();fetch(API+'/private/transcript/'+encodeURIComponent(lessonId)+query,{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(async r=>{if(!r.ok)throw Error();const value=await r.json() as Transcript;if(!c.signal.aborted)setTranscript(value);}).catch(()=>{if(!c.signal.aborted)setTranscriptFailed(true);});return()=>c.abort();},[access,lessonId,query]);
+ const i=lessonId?cfg.ids.findIndex(id=>id===lessonId):-1;
  return <article className={styles.page}><div className={styles.actionRow}><Link href={'/'+locale+'/academy'}>{uk?'← До Академії':'← Academy'}</Link><Link href={'/'+locale+'/academy/verify'}>{uk?'Перевірити сертифікат':'Verify certificate'}</Link></div>
- <header className={styles.hero}><p className={styles.eyebrow}>GALAXIORA ACADEMY · BEGINNER II</p><h1>{uk?'Сила планет та інтерпретація карти':'Planetary Strength & Chart Interpretation'}</h1>{access==='allowed'&&<p>{uk?'5 уроків англійською · Приватний перегляд адміністратора · Безкоштовно':'5 English lessons · Private admin preview · Free'}</p>}</header>
- {access==='loading'?<p role="status">{uk?'Перевіряємо доступ…':'Checking access…'}</p>:access!=='allowed'?<p role="status">{uk?'🔒 Курс поки закритий або недоступний.':'🔒 This course is not yet available.'}</p>:<AcademyStudentPanel course="beginner-ii" lessonId={lessonId} canMark={i>=0} locale={locale} outline={LEVEL_II_IDS.map((id,i)=>({id,title:uk?ukTitles[i]:titles[i]}))}
- frame={lessonId&&i>=0?{title:'OpenMAIC — '+titles[i],src:API+'/private/lesson/'+encodeURIComponent(lessonId)+query,tracked:true}:undefined}
- future={<><h2>{uk?'Наступні рівні':'Next levels'}</h2><p>🔒 Level III–V · Coming soon</p></>}
- resources={<><div className={styles.actions}><a href={API+'/private/guide'+query}>{uk?'Завантажити довідник Level II (EN, PDF)':'Download Level II Reference Guide (EN, PDF)'}</a><Link href={'/'+locale+'/astrology/jyotish'}>{uk?'Відкрити натальну карту':'Open birth chart calculator'}</Link></div>{transcript?<details className={styles.transcript} lang="en"><summary>Read the full lesson transcript</summary>{transcript.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}</section>)}</details>:transcriptFailed?<p role="status">Transcript unavailable.</p>:null}</>}>
- {i>=0?<><p className={styles.eyebrow}>LESSON {String(i+1).padStart(2,'0')} · ENGLISH</p><h2 lang="en">{titles[i]}</h2></>:<><h2>{uk?'Програма другого рівня':'Level II syllabus'}</h2><p>{uk?'П’ять уроків, практичні тести та фінальний іспит.':'Five lessons, practice quizzes and a final assessment.'}</p><Link href={lessonHref(locale,LEVEL_II_IDS[0],'beginner-ii')}>{uk?'Почати навчання':'Start learning'}</Link></>}
+ <header className={styles.hero}><p className={styles.eyebrow}>GALAXIORA ACADEMY · {cfg.label}</p><h1>{cfg.title}</h1>{access==='allowed'&&<p>{uk?'5 уроків англійською · Приватний перегляд адміністратора · Безкоштовно':'5 English lessons · Private admin preview · Free'}</p>}</header>
+ {access==='loading'?<p role="status">{uk?'Перевіряємо доступ…':'Checking access…'}</p>:access!=='allowed'?<p role="status">{uk?'🔒 Курс поки закритий або недоступний.':'🔒 This course is not yet available.'}</p>:<AcademyStudentPanel course={course} lessonId={lessonId} canMark={i>=0} locale={locale} outline={cfg.ids.map((id,i)=>({id,title:uk?cfg.ukTitles[i]:cfg.titles[i]}))}
+ frame={lessonId&&i>=0?{title:'OpenMAIC — '+cfg.titles[i],src:API+'/private/lesson/'+encodeURIComponent(lessonId)+query,tracked:true}:undefined}
+ future={<><h2>{uk?'Наступні рівні':'Next levels'}</h2>{course==='beginner-ii'&&<ol><AcademyPrivateEntry locale={locale} course="practitioner-iii"/></ol>}<p>🔒 Level IV–V · Coming soon</p></>}
+ resources={<><div className={styles.actions}><a href={API+'/private/guide'+query}>{uk?'Завантажити довідник Level '+cfg.level+' (EN, PDF)':'Download Level '+cfg.level+' Reference Guide (EN, PDF)'}</a><Link href={'/'+locale+'/astrology/jyotish'}>{uk?'Відкрити натальну карту':'Open birth chart calculator'}</Link></div>{transcript?<details className={styles.transcript} lang="en"><summary>Read the full lesson transcript</summary>{transcript.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}</section>)}</details>:transcriptFailed?<p role="status">Transcript unavailable.</p>:null}</>}>
+ {i>=0?<><p className={styles.eyebrow}>LESSON {String(i+1).padStart(2,'0')} · ENGLISH</p><h2 lang="en">{cfg.titles[i]}</h2></>:<><h2>{uk?'Програма рівня '+cfg.level:'Level '+cfg.level+' syllabus'}</h2><p>{uk?'П’ять уроків, практичні тести та фінальний іспит.':'Five lessons, practice quizzes and a final assessment.'}</p><Link href={lessonHref(locale,cfg.ids[0],course)}>{uk?'Почати навчання':'Start learning'}</Link></>}
  </AcademyStudentPanel>}
  </article>;
 }
