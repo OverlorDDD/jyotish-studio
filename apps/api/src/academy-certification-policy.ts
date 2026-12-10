@@ -57,7 +57,7 @@ export function gradeExam(bank:Bank,answers:unknown){
  if(bank.version===LEVEL_III.revision)validateCaseBank(bank);
  if(!Array.isArray(answers)||answers.length!==25)throw new Error('ANSWERS_INVALID');
  const map=new Map<string,string>();
- for(const a of answers){if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.option!=='string'||map.has(a.id))throw new Error('ANSWERS_INVALID');map.set(a.id,a.option);}
+ for(const a of answers){if(!a||typeof a!=='object'||(bank.version===LEVEL_III.revision&&Object.keys(a).some(k=>k!=='id'&&k!=='option'))||typeof a.id!=='string'||typeof a.option!=='string'||map.has(a.id))throw new Error('ANSWERS_INVALID');map.set(a.id,a.option);}
  let score=0;
  for(const q of bank.questions){const choice=map.get(q.id);if(!q.options.some(o=>o.id===choice))throw new Error('ANSWERS_INVALID');if(choice===q.answer)score++;}
  return {correct:score,total:25,percent:score*4,passed:score>=20};
