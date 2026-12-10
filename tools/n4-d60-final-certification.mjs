@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-const EXPECTED='3a4f2dec84a0ed13cb692f52a76612e0de1306e6';
+const EXPECTED='ebdef4337f307dd322625c15a0db13b976d523e5';
 function sourceBlob(){
  const file=readFileSync(new URL('../packages/jyotish-core/src/vargas.ts',import.meta.url));
  const src=Buffer.from(file.toString('utf8').replace(/\r\n/g,'\n'));

@@ -94,7 +94,9 @@ jobs:
           python -c "from importlib.metadata import version; assert version('PyJHora')=='4.8.7'; from jhora.horoscope.chart import charts; print('N4_NEW12_EXTERNAL_ORACLE_AVAILABLE')"
       - name: Compare ALL 12 new server-exported vargas to independent PyJHora; D30 boundaries and Sun Moon Hora
         run: |
+          python tools/varga-precision-oracle.py --verify-table
           node --experimental-strip-types tools/n4-rc-new12-pyjhora-compare.mjs
+          node --experimental-strip-types tools/n4-d60-pyjhora-parity.mjs
 
   candidate-visual:
     needs: [candidate-unit-build, candidate-new12-independent-parity]
