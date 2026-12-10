@@ -3,13 +3,15 @@ export const LESSON_IDS=['your-first-birth-chart','signs-and-grahas','lagna-and-
 export const PRACTICE_TOTALS=[8,9,10,10,10] as const;
 export const LEVEL_II_IDS=['planetary-dignity','planetary-relationships','planetary-aspects','planetary-strength','integrated-chart-interpretation'] as const;
 export const LEVEL_II_TOTALS=[10,10,10,10,10] as const;
-export type CourseSlug='beginner-i'|'beginner-ii';
-export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
-export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
+export const LEVEL_III_IDS=['house-roles-yogakaraka','planetary-yogas','navamsa-d9','dashamsa-d10','integrated-varga-reading'] as const;
+export const LEVEL_III_TOTALS=[10,10,10,10,10] as const;
+export type CourseSlug='beginner-i'|'beginner-ii'|'practitioner-iii';
+export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
+export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='practitioner-iii'?LEVEL_III_TOTALS:course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
 export type Practice={correct:number;total:number};
 export type LearningState=Record<string,{scene?:number;practice?:Practice}>;
 export type ProgressEvent={scene:number;practice?:Practice;action?:'continue'};
-export function lessonHref(locale:string,id:string,course:CourseSlug='beginner-i'){return '/'+locale+'/academy?language=en&lesson='+encodeURIComponent(id)+(course==='beginner-ii'?'&course=beginner-ii':'');}
+export function lessonHref(locale:string,id:string,course:CourseSlug='beginner-i'){return '/'+locale+'/academy?language=en&lesson='+encodeURIComponent(id)+(course==='beginner-i'?'':'&course='+course);}
 export function resumeLesson(completed:readonly string[],last:string|null,course:CourseSlug='beginner-i'){const ids=courseLessonIds(course);return ids.find(id=>id===last&&!completed.includes(id))||ids.find(id=>!completed.includes(id))||ids[4];}
 export function nextLesson(completed:readonly string[],id:string,course:CourseSlug='beginner-i'){const ids=courseLessonIds(course),remaining=ids.filter(x=>x!==id&&!completed.includes(x));return remaining.find(x=>ids.indexOf(x)>ids.findIndex(y=>y===id))||remaining[0]||null;}
 export function parsePlayerProgress(data:unknown,lessonId:string,course:CourseSlug='beginner-i'):ProgressEvent|null{
