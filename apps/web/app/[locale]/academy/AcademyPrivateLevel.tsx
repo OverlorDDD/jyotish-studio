@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {AcademyStudentPanel} from './AcademyStudentPanel';
-import {LEVEL_II_IDS,LEVEL_III_IDS,lessonHref} from '../../../lib/academy-learning';
+import {LEVEL_II_IDS,LEVEL_III_IDS} from '../../../lib/academy-learning';
 import styles from './Academy.module.css';
 const API='/api/v1/academy';
 type PrivateCourse='beginner-ii'|'practitioner-iii';
@@ -38,7 +38,7 @@ export function AcademyPrivateLevel({locale,lessonId,course='beginner-ii'}:{loca
  frame={lessonId&&i>=0?{title:'OpenMAIC — '+cfg.titles[i],src:API+'/private/lesson/'+encodeURIComponent(lessonId)+query,tracked:true}:undefined}
  future={<><h2>{uk?'Наступні рівні':'Next levels'}</h2>{course==='beginner-ii'&&<ol><AcademyPrivateEntry locale={locale} course="practitioner-iii"/></ol>}<p>🔒 Level IV–V · Coming soon</p></>}
  resources={<><div className={styles.actions}><a href={API+'/private/guide'+query}>{uk?'Завантажити довідник Level '+cfg.level+' (EN, PDF)':'Download Level '+cfg.level+' Reference Guide (EN, PDF)'}</a><Link href={'/'+locale+'/astrology/jyotish'}>{uk?'Відкрити натальну карту':'Open birth chart calculator'}</Link></div>{transcript?<details className={styles.transcript} lang="en"><summary>Read the full lesson transcript</summary>{transcript.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}</section>)}</details>:transcriptFailed?<p role="status">Transcript unavailable.</p>:null}</>}>
- {i>=0?<><p className={styles.eyebrow}>LESSON {String(i+1).padStart(2,'0')} · ENGLISH</p><h2 lang="en">{cfg.titles[i]}</h2></>:<><h2>{uk?'Програма рівня '+cfg.level:'Level '+cfg.level+' syllabus'}</h2><p>{uk?'П’ять уроків, практичні тести та фінальний іспит.':'Five lessons, practice quizzes and a final assessment.'}</p><Link href={lessonHref(locale,cfg.ids[0],course)}>{uk?'Почати навчання':'Start learning'}</Link></>}
+ {i>=0?<><p className={styles.eyebrow}>LESSON {String(i+1).padStart(2,'0')} · ENGLISH</p><h2 lang="en">{cfg.titles[i]}</h2></>:<><h2>{uk?'Програма рівня '+cfg.level:'Level '+cfg.level+' syllabus'}</h2><p>{uk?'П’ять уроків, практичні тести та фінальний іспит.':'Five lessons, practice quizzes and a final assessment.'}</p></>}
  </AcademyStudentPanel>}
  </article>;
 }

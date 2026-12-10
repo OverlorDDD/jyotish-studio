@@ -7,12 +7,25 @@ param(
     [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\galaxiora-oracle.key')
 )
 $ErrorActionPreference = 'Stop'
+# GitHub read-only checks can transiently fail while CI is running.
+function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        try { return Invoke-RestMethod -Uri $Url -Headers $Headers -TimeoutSec 30 }
+        catch {
+            $status = 0
+            if ($_.Exception.Response -and $_.Exception.Response.StatusCode) { $status = [int]$_.Exception.Response.StatusCode }
+            if ($attempt -eq 5 -or $status -notin @(429,502,503,504)) { throw }
+            Write-Host "GitHub HTTP $status; retrying read-only CI check"
+            Start-Sleep -Seconds ([Math]::Min(16,[Math]::Pow(2,$attempt)))
+        }
+    }
+}
 function Confirm-MainCI([string]$Sha) {
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
     $deadline = [DateTime]::UtcNow.AddMinutes(30)
     do {
-        $runs = (Invoke-RestMethod -Uri $url -Headers $headers -TimeoutSec 30).workflow_runs
+        $runs = (Invoke-GitHubRuns $url $headers).workflow_runs
         $pending = @()
         foreach ($name in @('Jyotish Core CI','Canonical main integration — SEO, Privacy, Panchanga, Build')) {
             $run = $runs | Where-Object { $_.head_sha -eq $Sha -and $_.head_branch -eq 'main' -and $_.name -eq $name } | Sort-Object id -Descending | Select-Object -First 1

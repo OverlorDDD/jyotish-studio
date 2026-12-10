@@ -66,7 +66,7 @@ try{
  step='admin_catalog';await signIn(c,admin);await page.reload();await page.getByRole('link',{name:/Level II:/}).click();
  await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('Private admin preview · Free',{exact:false})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
- await page.getByRole('button',{name:'Enroll for free'}).click();await expect(page.getByRole('region',{name:'Course progress'})).toContainText('0 / 5');
+ const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level II Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
  pass('ADMIN_CATALOG_ENROLL_AND_PRIVATE_GUIDE');
  step='native_quizzes';for(let i=0;i<ids.length;i++){

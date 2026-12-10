@@ -50,3 +50,14 @@
 .studentPanel .choice span{min-width:0;overflow-wrap:anywhere;word-break:normal}
 .studentPanel .choice:has(input:checked){border-color:#e8c47e;background:#1b2a44}
 .studentPanel .choice:focus-within{outline:2px solid #e8c47e;outline-offset:2px}
+
+/* Course actions and case assessment: shared across all levels, scoped to Academy. */
+.progressHeader .actionRow{gap:12px;margin:14px 0 0;align-items:center}
+.progressHeader .actionRow button,.progressHeader .actionRow .startLink{display:inline-flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;height:auto;white-space:normal;text-align:center;line-height:1.4;margin:0}
+.studentPanel .choice span{font-size:clamp(15px,1.5vw,17px);line-height:1.5;color:#f4efe3;letter-spacing:normal;text-transform:none}
+.studentPanel .choice{align-items:center;min-height:48px}
+.examCase{display:grid;gap:14px;min-width:0;border:1px solid #43536b;border-radius:12px;padding:clamp(10px,2vw,18px);margin:8px 0 14px}
+.caseHeader{background:#1b2a44;border-left:3px solid #e8c47e;border-radius:6px;padding:clamp(12px,2vw,18px);overflow-wrap:anywhere}
+.caseHeader h4{font-size:clamp(17px,2vw,22px);margin:6px 0 10px;color:#f4efe3;line-height:1.35}
+.caseHeader p{margin:0;line-height:1.6}.caseHeader .eyebrow{margin:0}
+@media(max-width:760px){.progressHeader .actionRow{align-items:stretch}.progressHeader .actionRow button,.progressHeader .actionRow .startLink{width:100%}.examCase{padding:8px;gap:12px}.studentPanel fieldset{padding:10px}.studentPanel .choice{gap:10px;padding:9px 5px}}
