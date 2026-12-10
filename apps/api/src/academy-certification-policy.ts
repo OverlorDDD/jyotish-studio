@@ -1,25 +1,60 @@
 import {createHash,randomBytes} from 'node:crypto';
-import {LEVEL_I,courseByRevision,type AcademyCourse} from './academy-courses.ts';
+import {LEVEL_I,LEVEL_III,courseByRevision,type AcademyCourse} from './academy-courses.ts';
 export const REVISION=LEVEL_I.revision;
 export const LESSON_IDS=LEVEL_I.lessonIds;
 export const BANK_SHA256=LEVEL_I.bankHash;
 export const NEXT_LEVEL_NOTICE='Beginner I and its certificate are free. Subsequent levels and their certificates will be paid. Prices will be announced when they become available.';
 type Option={id:string;text:string};
-type Question={id:string;lesson:number;scene:number;prompt:string;options:Option[];answer:string;explanation:string};
-type Bank={version:string;questions:Question[]};
+type Question={id:string;lesson:number;scene:number;prompt:string;options:Option[];answer:string;explanation:string;caseId?:string;step?:number};
+type Case={id:string;title:string;context:string;questionIds:string[]};
+type Bank={version:string;questions:Question[];mode?:string;cases?:Case[]};
+type PublicQuestion={id:string;prompt:string;options:Option[];case?:{id:string;title:string;context:string;step:number}};
 export function readExamBank(bytes:Buffer,course:AcademyCourse=LEVEL_I):Bank{
  if(createHash('sha256').update(bytes).digest('hex')!==course.bankHash)throw new Error('BANK_INTEGRITY');
  const bank=JSON.parse(bytes.toString('utf8')) as Bank;
  if(bank.version!==course.revision||bank.questions.length!==25||new Set(bank.questions.map(q=>q.id)).size!==25)throw new Error('BANK_INVALID');
  for(let l=1;l<=5;l++)if(bank.questions.filter(q=>q.lesson===l).length!==5)throw new Error('BANK_COVERAGE');
  for(const q of bank.questions)if(q.scene<1||q.scene>10||q.options.length!==4||new Set(q.options.map(o=>o.id)).size!==4||!q.options.some(o=>o.id===q.answer))throw new Error('BANK_INVALID');
+ if(course.revision===LEVEL_III.revision)validateCaseBank(bank);
  return bank;
 }
 // Stable per attempt; never sort by correct answer or expose answer/explanation.
 function order<T extends {id:string}>(values:readonly T[],seed:string):T[]{const key=(v:T)=>createHash('sha256').update(JSON.stringify([seed,v.id])).digest('hex');return [...values].sort((a,b)=>key(a).localeCompare(key(b))||a.id.localeCompare(b.id));}
-export function publicExam(bank:Bank,attemptId?:string){const questions=attemptId?order(bank.questions,attemptId):bank.questions;return {version:bank.version,questions:questions.map(q=>({id:q.id,prompt:q.prompt,options:(attemptId?order(q.options,JSON.stringify([attemptId,q.id])):q.options).map(o=>({id:o.id,text:o.text}))}))};}
+function validateCaseBank(bank:Bank):Case[]{
+ const fail=()=>{throw Error('CASE_BANK_INVALID');};
+ const cases=bank.cases;
+ if(bank.version!==LEVEL_III.revision||bank.mode!=='case-sequence-v1'||!Array.isArray(cases)||cases.length!==5||bank.questions.length!==25)throw Error('CASE_BANK_INVALID');
+ const id=(v:unknown)=>typeof v==='string'&&/^[a-z0-9-]{1,64}$/.test(v);
+ const str=(v:unknown)=>typeof v==='string'&&v.trim().length>0;
+ const map=new Map(bank.questions.map(q=>[q.id,q])),seen=new Set<string>(),caseIds=new Set<string>(),lessons=new Set<number>();
+ if(map.size!==25)fail();
+ for(const c of cases){
+  if(!id(c.id)||caseIds.has(c.id)||!str(c.title)||!str(c.context)||!Array.isArray(c.questionIds)||c.questionIds.length!==5)fail();
+  caseIds.add(c.id);let lesson:number|undefined;
+  for(const [i,qid] of c.questionIds.entries()){
+   const q=map.get(qid);
+   if(!q||!id(q.id)||seen.has(qid)||q.caseId!==c.id||q.step!==i+1||!Number.isInteger(q.lesson)||q.lesson<1||q.lesson>5||!Number.isInteger(q.scene)||q.scene<1||q.scene>10||!str(q.prompt)||!str(q.explanation)||!Array.isArray(q.options)||q.options.length!==4||new Set(q.options.map(o=>o.id)).size!==4||new Set(q.options.map(o=>o.text.trim().toLowerCase())).size!==4||q.options.some(o=>!/^[A-D]$/.test(o.id)||!str(o.text))||!q.options.some(o=>o.id===q.answer)||(lesson!==undefined&&lesson!==q.lesson))throw Error('CASE_BANK_INVALID');
+   lesson=q.lesson;seen.add(qid);
+  }
+  if(lesson===undefined||lessons.has(lesson))throw Error('CASE_BANK_INVALID');
+  lessons.add(lesson);
+ }
+ if(seen.size!==25||lessons.size!==5)fail();
+ return cases;
+}
+export function publicExam(bank:Bank,attemptId?:string):{version:string;questions:PublicQuestion[]}{
+ const publicQ=(q:Question)=>({id:q.id,prompt:q.prompt,options:(attemptId?order(q.options,JSON.stringify([attemptId,q.id])):q.options).map(o=>({id:o.id,text:o.text}))});
+ if(bank.version===LEVEL_III.revision){
+  const cases=validateCaseBank(bank);
+  if(!attemptId||attemptId.length>100)throw Error('ATTEMPT_INVALID');
+  const map=new Map(bank.questions.map(q=>[q.id,q]));
+  return {version:bank.version,questions:order(cases,JSON.stringify(['ga6-case-order-v1',attemptId])).flatMap(c=>c.questionIds.map((id,i)=>({...publicQ(map.get(id)!),case:{id:c.id,title:c.title,context:c.context,step:i+1}})))};
+ }
+ return {version:bank.version,questions:(attemptId?order(bank.questions,attemptId):bank.questions).map(publicQ)};
+}
 export function completeCourse(completed:readonly string[],course:AcademyCourse=LEVEL_I){return course.lessonIds.every(id=>completed.includes(id));}
 export function gradeExam(bank:Bank,answers:unknown){
+ if(bank.version===LEVEL_III.revision)validateCaseBank(bank);
  if(!Array.isArray(answers)||answers.length!==25)throw new Error('ANSWERS_INVALID');
  const map=new Map<string,string>();
  for(const a of answers){if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.option!=='string'||map.has(a.id))throw new Error('ANSWERS_INVALID');map.set(a.id,a.option);}
@@ -34,7 +69,7 @@ export function certificateName(value:unknown){
 }
 export function certificateEmail(value:unknown){if(typeof value!=='string')throw new Error('EMAIL_INVALID');const email=value.trim().toLowerCase();if(email.length>150||!/^[-a-z0-9.!#$%&'*+/=?^_`{|}~]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(email)||email.includes('..'))throw new Error('EMAIL_INVALID');return email;}
 export function newCertificateId(course:AcademyCourse=LEVEL_I){return course.certificatePrefix+randomBytes(16).toString('hex').toUpperCase();}
-export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-(?:I|II)-[0-9A-F]{32}$/.test(value);}
+export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-(?:I|II|III)-[0-9A-F]{32}$/.test(value);}
 type Enrollment={userId:string;revision:string;completed:readonly string[];passedAt:Date|null};
 type EmailProof={userId:string;email:string;verifiedAt:Date;expiresAt:Date};
 export function authorizeCertificate(enrollment:Enrollment,actor:string,name:unknown,email:unknown,publicName:unknown,proof:EmailProof,now=new Date(),course:AcademyCourse=LEVEL_I){
