@@ -11,7 +11,7 @@ import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
 import {courseFromRequestUrl,permitsCourse,type AcademyCourse} from './academy-courses.ts';
-import {levelIIFlag,requireLevelIIAssets,loadLevelIIExam,readLevelIILesson,readLevelIIGuide,levelIIMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
+import {privateCourseFlag,requirePrivateAssets,loadPrivateExam,readPrivateLesson,readPrivateGuide,privateMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
 type ReqBody=IncomingMessage&{body?:unknown};
@@ -55,10 +55,10 @@ export class AcademyController{
  }
  private async courseActor(req:IncomingMessage,write=false){
   const id=actor(req,write),course=courseFromRequestUrl(req.url);if(!course)throw new NotFoundException();
-  if(course.adminOnly){if(!levelIIFlag())throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException('Course access denied');try{await requireLevelIIAssets();}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
+  if(course.adminOnly){if(!privateCourseFlag(course))throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException('Course access denied');try{await requirePrivateAssets(course);}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
   return {id,course};
  }
- private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadLevelIIExam();}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
+ private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadPrivateExam(course);}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
  private async enrolled(tx:Prisma.TransactionClient,userId:string,course:AcademyCourse){
   const e=await tx.academyEnrollment.findUnique({where:{userId_revision:{userId,revision:course.revision}}});if(!e)throw new ConflictException('Enroll first');return e;
  }
@@ -67,19 +67,19 @@ export class AcademyController{
  }
  @Get('private/lesson/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async privateLesson(@Req()req:IncomingMessage,@Param('lesson')lesson:string,@Res()res:ServerResponse){
-  const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();
-  let html:string;try{html=(await readLevelIILesson(lesson)).html;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
+  const {course}=await this.courseActor(req);if(!course.adminOnly||!privateMediaLesson(course,lesson))throw new NotFoundException();
+  let html:string;try{html=(await readPrivateLesson(course,lesson)).html;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',PRIVATE_PLAYER_CSP);res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('X-Robots-Tag','noindex, nofollow');res.end(html);
  }
  @Get('private/transcript/:lesson') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async privateTranscript(@Req()req:IncomingMessage,@Param('lesson')lesson:string){
-  const {course}=await this.courseActor(req);if(!course.adminOnly||!levelIIMediaLesson(lesson))throw new NotFoundException();try{return (await readLevelIILesson(lesson)).transcript;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
+  const {course}=await this.courseActor(req);if(!course.adminOnly||!privateMediaLesson(course,lesson))throw new NotFoundException();try{return (await readPrivateLesson(course,lesson)).transcript;}catch{throw new ServiceUnavailableException('Lesson unavailable');}
  }
  @Get('private/guide') @Header('Cache-Control','private, no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async privateGuide(@Req()req:IncomingMessage,@Res()res:ServerResponse){
   const {course}=await this.courseActor(req);if(!course.adminOnly)throw new NotFoundException();
-  let bytes:Buffer;try{bytes=await readLevelIIGuide();}catch{throw new ServiceUnavailableException('Guide unavailable');}
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-Level-II-Reference-Guide.pdf"');res.end(bytes);
+  let bytes:Buffer;try{bytes=await readPrivateGuide(course);}catch{throw new ServiceUnavailableException('Guide unavailable');}
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-'+(course.slug==='practitioner-iii'?'Level-III':'Level-II')+'-Reference-Guide.pdf"');res.end(bytes);
  }
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
