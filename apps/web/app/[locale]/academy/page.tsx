@@ -6,8 +6,8 @@ import {academyPreviewEnabled,academyProductionEnabled,academyMediaUrl,academyCo
 import {indexRobots,publicSiteOrigin} from '../../../lib/site-indexing';
 import styles from './Academy.module.css';
 import {AcademyStudentPanel,AcademyInterest} from './AcademyStudentPanel';
-import {AcademyPrivateLevel,AcademyLevelIIEntry} from './AcademyPrivateLevel';
-import {LEVEL_II_IDS} from '../../../lib/academy-learning';
+import {AcademyPrivateLevel,AcademyLevelIIEntry,AcademyPrivateEntry} from './AcademyPrivateLevel';
+import {LEVEL_II_IDS,LEVEL_III_IDS} from '../../../lib/academy-learning';
 export const dynamic='force-dynamic';
 const futureLevels=[['Planetary Strength & Chart Interpretation','Сила планет та інтерпретація карти'],['Divisional Charts & Planetary Combinations','Дробові карти та планетні комбінації'],['Timing & Predictive Techniques','Періоди та прогностичні методи'],['Integrated Jyotish Practice','Комплексна практика Джйотіш']];
 const ukTitles=['Твоя перша натальна карта','Мова Джйотіш: знаки та грахи','Лагна та дванадцять будинків','Місяць та накшатри','Читаємо свою першу карту'];
@@ -18,9 +18,10 @@ export async function generateMetadata({params,searchParams}:{params:Promise<{lo
 export default async function AcademyPage({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{language?:string;lesson?:string;course?:string}>}){
  const {locale}=await params;if(!academyPreviewEnabled()||(locale!=='en'&&locale!=='uk'))notFound();
  const uk=locale==='uk',production=academyProductionEnabled(),query=await searchParams,language=academyCourseLanguage(query.language);
- if(query.course==='beginner-ii'){
-  if(query.lesson&&(!language||!LEVEL_II_IDS.some(id=>id===query.lesson)))notFound();
-  return <PortalShell locale={locale} languagePath="academy"><AcademyPrivateLevel key={query.lesson||'level-ii'} locale={locale} lessonId={query.lesson}/></PortalShell>;
+ if(query.course==='beginner-ii'||query.course==='practitioner-iii'){
+  const ids=query.course==='practitioner-iii'?LEVEL_III_IDS:LEVEL_II_IDS;
+  if(query.lesson&&(!language||!ids.some(id=>id===query.lesson)))notFound();
+  return <PortalShell locale={locale} languagePath="academy"><AcademyPrivateLevel key={query.course+'-'+(query.lesson||'catalog')} locale={locale} lessonId={query.lesson} course={query.course}/></PortalShell>;
  }
  if(query.course!==undefined&&query.course!=='beginner-i')notFound();
  const current=ACADEMY_LESSONS_EN.find(x=>x.id===query.lesson)||(!query.lesson?ACADEMY_LESSONS_EN[0]:null);
@@ -38,7 +39,7 @@ export default async function AcademyPage({params,searchParams}:{params:Promise<
  <AcademyStudentPanel key={language&&current?current.id:'catalog'} lessonId={language?current?.id:undefined} canMark={!!lesson} locale={locale}
  outline={ACADEMY_LESSONS_EN.map((item,i)=>({id:item.id,title:uk?ukTitles[i]:item.title}))}
  frame={lesson&&current?{title:'OpenMAIC — '+current.title,tracked:production&&process.env.ACADEMY_PROGRESS_MEDIA_ENABLED==='1',...(production?{src:academyMediaUrl(current.file,process.env.ACADEMY_PROGRESS_MEDIA_ENABLED==='1')}:{srcDoc:lesson.html})}:undefined}
- future={<><h2>{uk?'Наступні рівні':'Next levels'}</h2><ol><AcademyLevelIIEntry locale={locale}/>{futureLevels.slice(1).map((titles,i)=><li key={titles[0]}><span aria-hidden="true">🔒</span><div><strong>Level {i+3}: {titles[uk?1:0]}</strong><small>{uk?'Coming soon · Платний':'Coming soon · Paid'}</small></div></li>)}</ol><p>{uk?'Beginner I та його сертифікат безкоштовні. Наступні рівні та їхні сертифікати будуть платними. Ціни оголосимо після відкриття.':'Beginner I and its certificate are free. Subsequent levels and their certificates will be paid; pricing announced at launch.'}</p><AcademyInterest locale={locale}/></>}
+ future={<><h2>{uk?'Наступні рівні':'Next levels'}</h2><ol><AcademyLevelIIEntry locale={locale}/><AcademyPrivateEntry locale={locale} course="practitioner-iii"/>{futureLevels.slice(2).map((titles,i)=><li key={titles[0]}><span aria-hidden="true">🔒</span><div><strong>Level {i+4}: {titles[uk?1:0]}</strong><small>{uk?'Coming soon · Платний':'Coming soon · Paid'}</small></div></li>)}</ol><p>{uk?'Beginner I та його сертифікат безкоштовні. Наступні рівні та їхні сертифікати будуть платними. Ціни оголосимо після відкриття.':'Beginner I and its certificate are free. Subsequent levels and their certificates will be paid; pricing announced at launch.'}</p><AcademyInterest locale={locale}/></>}
  resources={lesson?<><div className={styles.actions}><a href={path+'/notes'}>{uk?'Завантажити довідник (EN, PDF)':'Download Level Reference Guide (PDF)'}</a><Link href={'/'+locale+'/astrology/jyotish'}>{uk?'Відкрити натальну карту':'Open birth chart calculator'}</Link></div><details className={styles.transcript} lang="en"><summary>Read the full lesson transcript</summary>{lesson.transcript.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}</section>)}</details></>:null}>
  {!language?<><h2>{uk?'Від першої карти до самостійного читання':'From your first chart to independent reading'}</h2><p>{uk?'П’ять послідовних занять, інтерактивні вправи, довідник та фінальний іспит з прохідним балом 80%.':'Five progressive lessons, interactive practice, reference guide and a final assessment with an 80% passing score.'}</p></>:current?<><p className={styles.eyebrow}>LESSON {String(index+1).padStart(2,'0')} · ENGLISH</p><h2 lang="en">{current.title}</h2>{!lesson&&<p role="status">{uk?'Матеріал тимчасово недоступний.':'The reviewed lesson is temporarily unavailable.'}</p>}</>:null}
  </AcademyStudentPanel>
