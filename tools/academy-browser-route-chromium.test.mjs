@@ -1,25 +1,33 @@
-// Real Chromium regression for the shared route lifecycle; only loopback fixture traffic.
+// Same isolated browser transport used by the private Academy acceptance suites.
 import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';
 import {chromium} from '@playwright/test';import {installAcademyRoute} from './academy-browser-route.mjs';
-test('real Chromium closes an active intercepted request without unhandled rejection', {timeout:45000},async()=>{
- const server=http.createServer((q,r)=>{const timer=setTimeout(()=>{if(!r.destroyed)r.end('fixture');},1000);r.on('close',()=>clearTimeout(timer));});
+function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};}
+async function bounded(promise,stage,ms=10000){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(stage)),ms);})]);}finally{clearTimeout(timer);}}
+test('real Chromium drains a confirmed active HTTP request before context close', {timeout:90000},async()=>{
+ let active;
+ const server=http.createServer((req,res)=>{
+  if(req.url==='/slow'&&active){const item=active;item.arrived.resolve();item.release.promise.then(()=>{if(!res.destroyed){res.writeHead(200,{'content-type':'text/plain','access-control-allow-origin':'*'});res.end('fixture');item.responded=true;}});return;}
+  res.writeHead(404);res.end();
+ });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
- let browser;const target='http://127.0.0.1:'+server.address().port,origin='https://academy-fixture.invalid';
+ let browser;const target='http://127.0.0.1:'+server.address().port,origin='https://galaxiora.com';
  try{
   browser=await chromium.launch({headless:true});
   for(let i=0;i<3;i++){
-   const context=await browser.newContext({serviceWorkers:'block'});
-   let start;const started=new Promise(r=>start=r);
-   // Only observe entry into the real Playwright fetch, never replace the request.
-   const adapter={route:(pattern,handler)=>context.route(pattern,route=>handler({
-    request:()=>route.request(),fetch:options=>{const p=route.fetch(options);start();return p;},
-    fulfill:options=>route.fulfill(options),abort:reason=>route.abort(reason)
-   })),close:()=>context.close()};
-   const lifecycle=await installAcademyRoute(adapter,{origin,target});
+   const context=await browser.newContext({serviceWorkers:'block'});let closed=false;
+   context.on('close',()=>{closed=true;});
+   const lifecycle=await installAcademyRoute(context,{origin,target});
    const page=await context.newPage();
-   const request=page.evaluate(url=>fetch(url).catch(()=>{}),origin+'/slow').catch(()=>{});
-   let timer;try{await Promise.race([started,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('ROUTE_DID_NOT_START')),10000);})]);}finally{clearTimeout(timer);}
-   await lifecycle.close();await request;lifecycle.assertHealthy();
+   try{
+    active={arrived:deferred(),release:deferred(),responded:false};
+    const request=page.evaluate(url=>fetch(url).catch(()=>{}),origin+'/slow').catch(()=>{});
+    await bounded(active.arrived.promise,'FIXTURE_HTTP_REQUEST_NOT_RECEIVED');
+    const shutdown=lifecycle.close();
+    assert.equal(closed,false);active.release.resolve();
+    await bounded(shutdown,'FIXTURE_DRAIN_NOT_COMPLETED',15000);await request;
+    assert.equal(active.responded,true);assert.equal(closed,true);lifecycle.assertHealthy();
+    console.log('PASS: REAL_HTTP_DRAIN_'+(i+1));
+   }finally{active?.release.resolve();if(!closed)await context.close();}
   }
- }finally{try{if(browser)await browser.close();}finally{server.closeAllConnections();await new Promise(r=>server.close(r));}}
+ }finally{active?.release.resolve();try{if(browser)await browser.close();}finally{server.closeAllConnections();await new Promise(r=>server.close(r));}}
 });
