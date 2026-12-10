@@ -67,7 +67,7 @@ try{
  await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Yogas & Divisional Chart Practice');await expect(page.getByText('Private admin preview · Free',{exact:false})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
  const oldII=await page.evaluate(async url=>{const r=await fetch(url);if(!r.ok)throw Error('II state unavailable');return r.json();},api+'/state?course=beginner-ii');assert.equal(oldII.enrollment,null);
- await page.getByRole('button',{name:'Enroll for free'}).click();await expect(page.getByRole('region',{name:'Course progress'})).toContainText('0 / 5');
+ const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level III Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
  pass('ADMIN_CATALOG_ENROLL_AND_PRIVATE_GUIDE');
  step='native_quizzes';for(let i=0;i<ids.length;i++){
@@ -96,7 +96,8 @@ try{
  step='exam';const panel=page.locator('#academy-assessment');
  async function exam(n){
   await panel.getByRole('button',{name:'Start final exam'}).click();await expect(panel.locator('fieldset')).toHaveCount(25);await expect(panel.getByRole('radio')).toHaveCount(100);
-  const ordering=await panel.locator('fieldset').evaluateAll(rows=>rows.map(r=>({id:r.getAttribute('data-case-id'),step:Number(r.getAttribute('data-case-step')),question:r.querySelector('input')?.name})));
+  const groups=panel.locator('[data-exam-case]');await expect(groups).toHaveCount(5);await expect(panel.locator('details')).toHaveCount(0);for(let i=0;i<5;i++){const group=groups.nth(i),caseId=await group.getAttribute('data-exam-case'),entry=bank.cases.find(c=>c.id===caseId);assert.ok(entry);await expect(group.getByText(entry.context,{exact:true})).toBeVisible();await expect(group.locator('fieldset')).toHaveCount(5);}
+   const ordering=await panel.locator('fieldset').evaluateAll(rows=>rows.map(r=>({id:r.getAttribute('data-case-id'),step:Number(r.getAttribute('data-case-step')),question:r.querySelector('input')?.name})));
   assert.equal(new Set(ordering.map(r=>r.id)).size,5);
   for(let i=0;i<25;i+=5){const group=ordering.slice(i,i+5),c=bank.cases.find(c=>c.id===group[0].id);assert.ok(c);assert.deepEqual(group.map(x=>x.step),[1,2,3,4,5]);assert.deepEqual(group.map(x=>x.question),c.questionIds);}
 
