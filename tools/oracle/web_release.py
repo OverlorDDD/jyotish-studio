@@ -70,7 +70,7 @@ def pinned_web_node(property_value, active_root):
                     and argv[3] in ("INTERNAL_API_ORIGIN=http://127.0.0.1:4000", "INTERNAL_API_ORIGIN=http://localhost:4000")
                     and argv[4] == "NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1"
                     and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", argv[5])
-                    and re.fullmatch(r"--env-file=/opt/galaxiora/releases/academy-level-(?:ii|iii)-[a-zA-Z0-9]+/\\.ga(?:53|62)-config/web\\.env", argv[6])
+                    and re.fullmatch(r"--env-file=/opt/galaxiora/releases/academy-level-(?:ii|iii)-[a-zA-Z0-9]+/\.ga(?:53|62)-config/web\.env", argv[6])
                     and argv[7:] == [active_root + "/node_modules/next/dist/bin/next", "start", active_root + "/apps/web", "-H", "127.0.0.1", "-p", "3000"]
                     and all(re.fullmatch(r"[A-Za-z0-9_./:=+@-]+", a) for a in argv),
                     "Unrecognized direct Academy web launcher")
