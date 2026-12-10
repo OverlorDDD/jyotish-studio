@@ -1,17 +1,23 @@
 import {createHash} from 'node:crypto';
 import {readFile,realpath,stat} from 'node:fs/promises';
 import {isAbsolute,join,resolve,sep} from 'node:path';
-import {LEVEL_II,LEVEL_II_MEDIA} from './academy-courses.ts';
+import {LEVEL_II,LEVEL_II_MEDIA,LEVEL_III,LEVEL_III_MEDIA,type AcademyCourse} from './academy-courses.ts';
 import {readExamBank} from './academy-certification-policy.ts';
 import {bridgeSource} from './academy-player-bridge.ts';
-const BANK='beginner-ii-exam-private.json';
-const GUIDE='beginner-ii-reference-guide.pdf';
+
 export const LEVEL_II_GUIDE_SHA256='efc9f47af6e0b178519bcd38b0118ed0b580fc74433dce02493b17f1b5fc8601';
 export const PRIVATE_PLAYER_CSP="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors 'self'";
-export function levelIIFlag(env:NodeJS.ProcessEnv=process.env){return env.ACADEMY_LEVEL_II_ENABLED==='1';}
-async function directory(env:NodeJS.ProcessEnv){
- const dir=env.ACADEMY_LEVEL_II_DIR;
- if(!dir||!isAbsolute(dir)||!levelIIFlag(env))throw Error('PREVIEW_DISABLED');
+export const LEVEL_III_GUIDE_SHA256='4b3b8e2b39dceecb656bd3a8681fdc5cbccba526d8d41c9817cf3a2392e58952';
+function profile(course:AcademyCourse){
+ if(course.revision===LEVEL_II.revision)return {flag:'ACADEMY_LEVEL_II_ENABLED',dir:'ACADEMY_LEVEL_II_DIR',bank:'beginner-ii-exam-private.json',guide:'beginner-ii-reference-guide.pdf',guideHash:LEVEL_II_GUIDE_SHA256,media:LEVEL_II_MEDIA};
+ if(course.revision===LEVEL_III.revision)return {flag:'ACADEMY_LEVEL_III_ENABLED',dir:'ACADEMY_LEVEL_III_DIR',bank:'practitioner-iii-exam-private.json',guide:'reference-guide.pdf',guideHash:LEVEL_III_GUIDE_SHA256,media:LEVEL_III_MEDIA};
+ throw Error('COURSE_UNKNOWN');
+}
+export function privateCourseFlag(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){return env[profile(course).flag]==='1';}
+export function levelIIFlag(env:NodeJS.ProcessEnv=process.env){return privateCourseFlag(LEVEL_II,env);}
+async function directory(course:AcademyCourse,env:NodeJS.ProcessEnv){
+ const dir=env[profile(course).dir];
+ if(!dir||!isAbsolute(dir)||!privateCourseFlag(course,env))throw Error('PREVIEW_DISABLED');
  const root=await realpath(dir);
  if(env.NODE_ENV==='production'&&!root.startsWith('/srv/galaxiora-academy/private'+sep))throw Error('PRIVATE_ROOT_REQUIRED');
  return root;
@@ -37,28 +43,30 @@ function inspect(html:string,speechCount:number){
  if(manifest.stage.language!=='en'||manifest.scenes.length!==11||!quiz||quiz.length!==10||quiz.some(q=>q.type!=='single'||q.points!==1||q.answer?.length!==1)||speech.length!==speechCount||new Set(speech.map(a=>a.audioRef)).size!==speechCount||speech.some(a=>!a.audioRef||!media[a.audioRef]?.embedded||media[a.audioRef]?.mimeType!=='audio/mpeg'||!html.includes('id="'+media[a.audioRef].embedded+'"')))throw Error('PLAYER_CONTRACT');
  return manifest.scenes.filter(s=>s.type==='slide').map(s=>({title:s.title,paragraphs:(s.actions??[]).filter(a=>a.type==='speech').map(a=>a.text??'')}));
 }
-export function levelIIMediaLesson(id:string){return LEVEL_II_MEDIA.find(l=>l.id===id);}
-export async function readLevelIILesson(id:string,env:NodeJS.ProcessEnv=process.env){
- const lesson=levelIIMediaLesson(id);if(!lesson)throw Error('LESSON_UNKNOWN');
- const root=await directory(env),original=(await privateFile(root,lesson.file,lesson.hash)).toString('utf8'),transcript=inspect(original,lesson.speech);
+export function privateMediaLesson(course:AcademyCourse,id:string){return profile(course).media.find(l=>l.id===id);}
+export function levelIIMediaLesson(id:string){return privateMediaLesson(LEVEL_II,id);}
+export async function readPrivateLesson(course:AcademyCourse,id:string,env:NodeJS.ProcessEnv=process.env){
+ const lesson=privateMediaLesson(course,id);if(!lesson)throw Error('LESSON_UNKNOWN');
+ const root=await directory(course,env),original=(await privateFile(root,lesson.file,lesson.hash)).toString('utf8'),transcript=inspect(original,lesson.speech);
  const html=original.replace(/<\/body>(\s*<\/html>\s*)$/i,(_match,end)=>'<script>'+bridgeSource(lesson.id,10)+'</script></body>'+end);
  return {html,transcript};
 }
-export async function loadLevelIIExam(env:NodeJS.ProcessEnv=process.env){return readExamBank(await privateFile(await directory(env),BANK,LEVEL_II.bankHash),LEVEL_II);}
-export async function readLevelIIGuide(env:NodeJS.ProcessEnv=process.env){
- const bytes=await privateFile(await directory(env),GUIDE,LEVEL_II_GUIDE_SHA256);
+export function readLevelIILesson(id:string,env:NodeJS.ProcessEnv=process.env){return readPrivateLesson(LEVEL_II,id,env);}
+export async function loadPrivateExam(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){return readExamBank(await privateFile(await directory(course,env),profile(course).bank,course.bankHash),course);}
+export function loadLevelIIExam(env:NodeJS.ProcessEnv=process.env){return loadPrivateExam(LEVEL_II,env);}
+export async function readPrivateGuide(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){
+ const p=profile(course),bytes=await privateFile(await directory(course,env),p.guide,p.guideHash);
  if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('PRIVATE_GUIDE_INVALID');
  return bytes;
 }
-// Cache only validated asset readiness for unchanged file identity. Never cache role or HTTP response.
-// Every media/bank read independently revalidates its exact bytes.
-let readySignature='';
-export async function requireLevelIIAssets(env:NodeJS.ProcessEnv=process.env){
- const root=await directory(env),names=[...LEVEL_II_MEDIA.map(l=>l.file),BANK,GUIDE];
+export function readLevelIIGuide(env:NodeJS.ProcessEnv=process.env){return readPrivateGuide(LEVEL_II,env);}
+const readySignatures=new Map<string,string>();
+export async function requirePrivateAssets(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){
+ const root=await directory(course,env),p=profile(course),names=[...p.media.map(l=>l.file),p.bank,p.guide];
  const identities=await Promise.all(names.map(async file=>{const path=join(root,file);if(await realpath(path)!==resolve(path))throw Error('PRIVATE_FILE_SYMLINK');const s=await stat(path);if(!s.isFile())throw Error('PRIVATE_FILE_INVALID');return [s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs];}));
- const sig=JSON.stringify([root,identities]);if(sig===readySignature)return;
- await loadLevelIIExam(env);
- await readLevelIIGuide(env);
- for(const lesson of LEVEL_II_MEDIA)await readLevelIILesson(lesson.id,env);
- readySignature=sig;
+ const sig=JSON.stringify([root,identities]);if(sig===readySignatures.get(course.revision))return;
+ await loadPrivateExam(course,env);await readPrivateGuide(course,env);
+ for(const lesson of p.media)await readPrivateLesson(course,lesson.id,env);
+ readySignatures.set(course.revision,sig);
 }
+export function requireLevelIIAssets(env:NodeJS.ProcessEnv=process.env){return requirePrivateAssets(LEVEL_II,env);}

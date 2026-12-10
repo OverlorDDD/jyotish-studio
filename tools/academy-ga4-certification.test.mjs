@@ -58,3 +58,20 @@ test('GA5.1 course-specific certificate cannot use Level I progress or identity'
  assert.equal(a.publicCertificate({...c,id:cert.id}).status,'not_found');
  assert.ok(a.certificateMail(c,proof.email,Buffer.from('%PDF-test')).subject.includes('Beginner II'));
 });
+
+import {LEVEL_III} from '../apps/api/src/academy-courses.ts';
+const syntheticIII={version:LEVEL_III.revision,mode:'case-sequence-v1',cases:[],questions:[]};
+for(let l=1;l<=5;l++){const cid='case-'+l,questionIds=[];for(let step=1;step<=5;step++){const id=cid+'-q'+step;questionIds.push(id);syntheticIII.questions.push({id,lesson:l,scene:step,caseId:cid,step,prompt:'Synthetic '+id,options:['A','B','C','D'].map(id=>({id,text:'Synthetic option '+id})),answer:'B',explanation:'Synthetic private key'});}syntheticIII.cases.push({id:cid,title:'Synthetic '+cid,context:'Synthetic context '+cid,questionIds});}
+function checkIII(bank){
+ const permutations=new Set(),options=new Set(),answers=bank.questions.map(q=>({id:q.id,option:q.answer}));
+ for(let i=0;i<128;i++){const seed='case-attempt-'+i,p=a.publicExam(bank,seed);assert.deepEqual(p,a.publicExam(bank,seed));assert.equal(p.questions.length,25);const caseIds=[];for(let j=0;j<25;j+=5){const group=p.questions.slice(j,j+5),c=bank.cases.find(c=>c.id===group[0].case.id);assert.ok(c);caseIds.push(c.id);assert.deepEqual(group.map(q=>q.id),c.questionIds);assert.deepEqual(group.map(q=>q.case.step),[1,2,3,4,5]);for(const q of group){assert.deepEqual(Object.keys(q).sort(),['case','id','options','prompt']);assert.deepEqual(Object.keys(q.case).sort(),['context','id','step','title']);assert.ok(q.options.every(o=>Object.keys(o).sort().join()==='id,text'));}}permutations.add(caseIds.join());options.add(p.questions.find(q=>q.id===bank.questions[0].id).options.map(o=>o.id).join());}
+ assert.ok(permutations.size>1&&options.size>1);
+ for(const n of [0,19,20,25])assert.deepEqual(a.gradeExam(bank,answers.map((x,i)=>i<n?x:{id:x.id,option:bank.questions[i].options.find(o=>o.id!==x.option).id})),{correct:n,total:25,percent:n*4,passed:n>=20});
+ for(let i=0;i<25;i++){const x=structuredClone(answers);x[i].option=bank.questions[i].options.find(o=>o.id!==x[i].option).id;assert.equal(a.gradeExam(bank,x).correct,24);}
+ assert.throws(()=>a.gradeExam(bank,answers.map((x,i)=>i===0?{...x,score:100}:x)),/ANSWERS_INVALID/);
+ assert.throws(()=>a.publicExam(bank),/ATTEMPT_INVALID/);
+}
+test('GA6.2 case order, private DTO and independent grading',()=>checkIII(syntheticIII));
+test('GA6.2 malformed case grouping rejected',()=>{for(const mutate of [b=>b.cases.pop(),b=>b.cases[0].questionIds.reverse(),b=>b.cases[0].questionIds[0]=b.cases[1].questionIds[0],b=>b.questions[0].step=5,b=>b.questions[0].answer='X',b=>b.questions[0].options[1].id=b.questions[0].options[0].id,b=>b.cases[0].context='']){const b=structuredClone(syntheticIII);mutate(b);assert.throws(()=>a.publicExam(b,'fixture'),/CASE_BANK_INVALID/);}});
+test('GA6.2 registered III independent roles, progress and certificate prefix',()=>{assert.equal(academyCourse('practitioner-iii'),LEVEL_III);assert.equal(courseFromRequestUrl('/state?course=practitioner-iii&course=beginner-ii'),null);assert.equal(permitsCourse(LEVEL_III,'ADMIN'),true);for(const role of ['MEMBER','EXPERT',undefined])assert.equal(permitsCourse(LEVEL_III,role),false);assert.equal(a.completeCourse(LEVEL_II.lessonIds,LEVEL_III),false);const third={...enrollment,revision:LEVEL_III.revision,completed:[...LEVEL_III.lessonIds]};assert.equal(a.authorizeCertificate(third,actor,'Student Example',proof.email,false,proof,now,LEVEL_III).displayName,'Student Example');const c={...cert,id:a.newCertificateId(LEVEL_III),revision:LEVEL_III.revision};assert.match(c.id,/^GA-JY-III-[0-9A-F]{32}$/);assert.equal(a.publicCertificate(c).course,LEVEL_III.title);assert.equal(a.publicCertificate({...c,revision:LEVEL_II.revision}).status,'not_found');});
+test('GA6.2 exact private case bank', {skip:!process.env.ACADEMY_LEVEL_III_DIR?'Private fixtures intentionally absent in public CI':false},()=>{const b=a.readExamBank(readFileSync(process.env.ACADEMY_LEVEL_III_DIR+'/practitioner-iii-exam-private.json'),LEVEL_III);checkIII(b);});

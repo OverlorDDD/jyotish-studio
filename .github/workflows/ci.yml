@@ -214,7 +214,7 @@ jobs:
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Academy learning workspace and sandbox message browser regression
-        run: node --experimental-strip-types --test tools/academy-learning-browser.test.mjs
+        run: node --experimental-strip-types --test tools/academy-browser-route.test.mjs tools/academy-browser-route-chromium.test.mjs tools/academy-learning-browser.test.mjs
       - name: Start production web and API
         run: |
           printf 'DATABASE_URL=%s\nAUTH_SECRET=%s\nAI_MODE=local\nSITE_NOINDEX=0\nNEXT_PUBLIC_SITE_URL=https://galaxiora.example\n' "$DATABASE_URL" "$AUTH_SECRET" > .env

@@ -10,23 +10,23 @@ export function AcademyInterest({locale}:{locale:string}){const [clicked,setClic
 
 type Certificate={id:string;displayName:string;deliveryEmail:string;issuedAt:string;revokedAt:string|null;deliveryState:string;publicName:boolean};
 type State={email:string;enrollment:null|{completed:string[];lastLesson:string|null;learningState?:LearningState;passedAt:string|null;certificate:Certificate|null}};
-type Exam={attemptId:string;version:string;questions:{id:string;prompt:string;options:{id:string;text:string}[]}[]};
+type Exam={attemptId:string;version:string;questions:{id:string;prompt:string;options:{id:string;text:string}[];case?:{id:string;title:string;context:string;step:number}}[]};
 type Grade={correct:number;total:number;percent:number;passed:boolean};
 const API='/api/v1/academy';
 const notice='Beginner I and its certificate are free. Subsequent levels and their certificates will be paid. Prices will be announced when they become available.';
 async function api<T>(path:string,data?:object,course:CourseSlug='beginner-i'):Promise<T>{
- const r=await fetch(API+path+(course==='beginner-ii'?'?course=beginner-ii':''),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(data===undefined?15000:45000),...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
- if(!r.ok){if(r.status===401)throw new Error('SIGN_IN_REQUIRED');if(course==='beginner-ii'&&[403,404,503].includes(r.status))throw new Error('COURSE_ACCESS_DENIED');const err=await r.json().catch(()=>null);throw new Error(typeof err?.message==='string'?err.message:'Academy request failed. Please try again.');}
+ const r=await fetch(API+path+(course==='beginner-i'?'':'?course='+course),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(data===undefined?15000:45000),...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+ if(!r.ok){if(r.status===401)throw new Error('SIGN_IN_REQUIRED');if(course!=='beginner-i'&&[403,404,503].includes(r.status))throw new Error('COURSE_ACCESS_DENIED');const err=await r.json().catch(()=>null);throw new Error(typeof err?.message==='string'?err.message:'Academy request failed. Please try again.');}
  return r.json() as Promise<T>;
 }
 type Frame={title:string;src?:string;srcDoc?:string;tracked:boolean};
 type CourseProps={course?:CourseSlug;lessonId?:string;canMark:boolean;locale:'en'|'uk';outline:{id:string;title:string}[];frame?:Frame;children:ReactNode;future:ReactNode;resources:ReactNode};
 type ProgressResponse={completed:string[];lastLesson:string;learningState:LearningState};
 export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale,outline,frame,children,future,resources}:CourseProps){
- const isII=course==='beginner-ii',ids=courseLessonIds(course),level=isII?'Beginner II':'Beginner I',courseTitle=isII?'Planetary Strength & Chart Interpretation':'Foundations of Vedic Astrology';
+ const isIII=course==='practitioner-iii',isII=course==='beginner-ii',isPrivate=isII||isIII,ids=courseLessonIds(course),level=isIII?'Practitioner III':isII?'Beginner II':'Beginner I',courseTitle=isIII?'Planetary Yogas & Divisional Chart Practice':isII?'Planetary Strength & Chart Interpretation':'Foundations of Vedic Astrology';
  const courseApi=<T,>(path:string,data?:object)=>api<T>(path,data,course);
  const href=(id:string)=>lessonHref(locale,id,course);
- const metric=(event:Parameters<typeof emitAcademyMetric>[0])=>{if(!isII)emitAcademyMetric(event);};
+ const metric=(event:Parameters<typeof emitAcademyMetric>[0])=>{if(!isPrivate)emitAcademyMetric(event);};
  const uk=locale==='uk',router=useRouter(),tr=(u:string,e:string)=>uk?u:e;
  const [state,setState]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [exam,setExam]=useState<Exam|null>(null),[answers,setAnswers]=useState<Record<string,string>>({}),[grade,setGrade]=useState<Grade|null>(null);
@@ -106,7 +106,7 @@ export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale
      {frame.tracked&&<progress className={styles.slideProgress} aria-label={tr('Позиція в уроці','Position in lesson')} max={11} value={viewScene}/>}
      {practice&&<p className={styles.completedLabel}>{tr('Тест уже збережено:','Practice already saved:')} {practice.correct}/{practice.total}. {tr('Повторне проходження не потрібне для збереженого результату.','No need to repeat it to retain the saved result.')}</p>}
      <p className={styles.lessonInstruction}>{tr('Переглянь презентацію та виконай Knowledge check на останньому слайді. Потім скористайся кнопкою під плеєром, щоб перейти далі.','Study the presentation and submit the Knowledge check on the last slide. Then use the button below the player to continue.')}</p>
-     {ready&&(!isII||state)?<iframe ref={frameRef} title={frame.title} className={styles.player} sandbox="allow-scripts" referrerPolicy="no-referrer" allowFullScreen {...(frame.src?{src:frame.src+(initialScene>1?'#scene-'+initialScene:'')}:{srcDoc:frame.srcDoc})}/>:<div className={styles.playerPlaceholder} role="status">{tr('Відновлюємо урок…','Restoring lesson…')}</div>}
+     {ready&&(!isPrivate||state)?<iframe ref={frameRef} title={frame.title} className={styles.player} sandbox="allow-scripts" referrerPolicy="no-referrer" allowFullScreen {...(frame.src?{src:frame.src+(initialScene>1?'#scene-'+initialScene:'')}:{srcDoc:frame.srcDoc})}/>:<div className={styles.playerPlaceholder} role="status">{tr('Відновлюємо урок…','Restoring lesson…')}</div>}
      <section ref={completionRef} tabIndex={-1} className={styles.completionCard} aria-label={tr('Завершення уроку','Finish lesson')}>
       <h3>{tr('Наступний крок','Next step')}</h3>
       {practice&&<p className={styles.completedLabel}>{tr('Збережений найкращий результат тесту','Best saved practice score')}: {practice.correct}/{practice.total} ({Math.round(practice.correct/practice.total*100)}%)</p>}
@@ -121,10 +121,10 @@ export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale
   </div>
   {e&&<section id="academy-assessment" tabIndex={-1} className={styles.studentPanel} aria-label={tr('Фінальний іспит і сертифікат','Final assessment and certificate')}>
    <p>{allDone?tr('Усі п’ять уроків завершено — фінальний іспит доступний.','All five lessons complete — final assessment is available.'):tr('Для доступу до фінального іспиту заверши всі п’ять уроків.','Complete all five lessons to unlock the final assessment.')}</p>
-   {!e.passedAt&&<><h3>Final assessment</h3><p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>
+   {!e.passedAt&&<><h3>Final assessment</h3><p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>{isIII&&<p>Five case blocks in a shuffled order. Each case has five ordered questions and independent scoring. Use the supplied case data, not a previous selected answer.</p>}
     {!exam?<button disabled={busy||!allDone} onClick={()=>void run(async()=>{setExam(await courseApi<Exam>('/exam/start',{}));setAnswers({});setGrade(null);})}>{allDone?'Start final exam':'Complete all five lessons first'}</button>:<form onSubmit={ev=>{ev.preventDefault();void run(async()=>{const g=await courseApi<Grade>('/exam/submit',{attemptId:exam.attemptId,answers:exam.questions.map(q=>({id:q.id,option:answers[q.id]}))});setGrade(g);metric(g.passed?'academy_exam_pass':'academy_exam_fail');setExam(null);await load();});}}>
      <p>{Object.keys(answers).length} / {exam.questions.length} answered</p>
-     {exam.questions.map((q,i)=><fieldset key={q.id}><legend>{i+1}. {q.prompt}</legend>{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/><span>{o.text}</span></label>)}</fieldset>)}
+     {exam.questions.map((q,i)=><fieldset key={q.id} data-case-id={q.case?.id} data-case-step={q.case?.step}><legend>{i+1}. {q.prompt}</legend>{q.case&&<details open={q.case.step===1}><summary>{q.case.title} · Step {q.case.step} of 5</summary><p>{q.case.context}</p></details>}{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/><span>{o.text}</span></label>)}</fieldset>)}
      <button type="submit" disabled={busy||Object.keys(answers).length!==exam.questions.length}>Submit final assessment</button>
     </form>}
    </>}
@@ -137,8 +137,8 @@ export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale
      <div className={styles.certificatePreview}><small>GALAXIORA ACADEMY</small><p>Certificate of Achievement</p><strong>{displayName.trim()||'Your name'}</strong><p>{courseTitle}<br/>{level.toUpperCase()}</p><small>Preview — not a credential</small></div>
      {challenge&&<label>Email verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={ev=>setCode(ev.target.value)}/></label>}
      <div className={styles.actionRow}><button disabled={busy} type="submit">{challenge?'Verify email & issue certificate':'Send verification code'}</button>{challenge&&<button type="button" disabled={busy} onClick={()=>void run(async()=>{const result=await courseApi<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setCode('');setMessage('A new code was requested.');})}>Request new code</button>}</div>
-    </form></>:<><p>{cert.displayName} · {level}</p><p>Certificate number: <strong className={styles.breakWord}>{cert.id}</strong></p><p>{cert.revokedAt?'Revoked':cert.deliveryState==='accepted'?'Email accepted by the mail provider. Check your inbox.':'Your PDF is available even if email delivery has not succeeded.'}</p>{!cert.revokedAt&&<div className={styles.actionRow}><a href={API+'/certificate/pdf'+(isII?'?course=beginner-ii':'')}>Download certificate (PDF)</a><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(cert.id)}>Verify certificate</Link>{cert.deliveryState!=='accepted'&&<button disabled={busy} onClick={()=>void run(async()=>{await courseApi('/certificate/send',{});await load();})}>Retry email delivery</button>}</div>}</>}
-    <p>{isII?'Private administrator preview. No payment required.':notice}</p><p>{isII?'Levels III–V · Coming soon':'Levels II–V · Coming soon'}</p>
+    </form></>:<><p>{cert.displayName} · {level}</p><p>Certificate number: <strong className={styles.breakWord}>{cert.id}</strong></p><p>{cert.revokedAt?'Revoked':cert.deliveryState==='accepted'?'Email accepted by the mail provider. Check your inbox.':'Your PDF is available even if email delivery has not succeeded.'}</p>{!cert.revokedAt&&<div className={styles.actionRow}><a href={API+'/certificate/pdf'+(isPrivate?'?course='+course:'')}>Download certificate (PDF)</a><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(cert.id)}>Verify certificate</Link>{cert.deliveryState!=='accepted'&&<button disabled={busy} onClick={()=>void run(async()=>{await courseApi('/certificate/send',{});await load();})}>Retry email delivery</button>}</div>}</>}
+    <p>{isPrivate?'Private administrator preview. No payment required.':notice}</p><p>{isIII?'Levels IV–V · Coming soon':isII?'Levels III–V · Coming soon':'Levels II–V · Coming soon'}</p>
    </section>}
   </section>}
   {message&&<p role="status">{message}</p>}{error&&!signIn&&<p className={styles.errorBanner} role="alert">{error}</p>}
