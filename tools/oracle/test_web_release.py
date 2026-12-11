@@ -47,6 +47,39 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "previous release"):
             resolve(["/usr/bin/node", root + "/custom.mjs"])
 
+    def test_ga62_direct_launcher_contract(self):
+        root = "/opt/galaxiora/releases/academy-level-iii-AbCd1234"
+        envfile = root + "/.ga62-config/web.env"
+        argv = ["/usr/bin/env", "NODE_ENV=production", "WEB_PORT=3000",
+                "INTERNAL_API_ORIGIN=http://127.0.0.1:4000", "NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1",
+                "/usr/bin/node", "--env-file=" + envfile, root + "/node_modules/next/dist/bin/next",
+                "start", root + "/apps/web", "-H", "127.0.0.1", "-p", "3000"]
+        def resolve(args):
+            return w.pinned_web_node({"type":"a(sasasttttuii)", "data":[[args[0],args,[],0,0,0,0,0,0,0]]},root)
+        self.assertEqual(resolve(argv), "direct:" + " ".join(argv))
+        for index,value in [(2,"WEB_PORT=3114"),(3,"INTERNAL_API_ORIGIN=http://elsewhere.invalid"),
+                            (6,"--env-file=/tmp/web.env"),(7,root+"/custom.js"),(13,"3114")]:
+            altered=argv.copy();altered[index]=value
+            with self.assertRaisesRegex(ValueError,"Unrecognized direct Academy"):
+                resolve(altered)
+
+    def test_academy_build_env_preserves_public_flags_not_private_secrets(self):
+        config = {"ACADEMY_PUBLIC_ENABLED":"1","NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED":"1",
+                  "ACADEMY_MEDIA_ORIGIN":"https://academy-media.galaxiora.com",
+                  "ACADEMY_PREVIEW_DIR":"/srv/academy","ACADEMY_PROGRESS_MEDIA_ENABLED":"1",
+                  "NEXT_PUBLIC_SITE_URL":"https://galaxiora.com","DATABASE_URL":"SECRET",
+                  "AUTH_SECRET":"PRIVATE","RESEND_API_KEY":"PRIVATE","ACADEMY_LEVEL_III_ENABLED":"1"}
+        env=w.academy_build_env(config,"http://127.0.0.1:4000")
+        self.assertEqual(env["ACADEMY_PROGRESS_MEDIA_ENABLED"],"1")
+        self.assertEqual(env["NEXT_PUBLIC_SITE_URL"],"https://galaxiora.com")
+        self.assertNotEqual(env["DATABASE_URL"],"SECRET")
+        self.assertNotEqual(env["AUTH_SECRET"],"PRIVATE")
+        self.assertNotIn("RESEND_API_KEY",env)
+        self.assertEqual(env["ACADEMY_LEVEL_III_ENABLED"],"0")
+        self.assertEqual(env["INTERNAL_API_ORIGIN"],"http://127.0.0.1:4000")
+        with self.assertRaises(ValueError):
+            w.academy_build_env({}, "http://127.0.0.1:4000")
+
     def test_install_mode_follows_the_reviewed_lockfile(self):
         def mode(path, after):
             return w.dependency_install({"files": [{"path": path, "after": after}]})

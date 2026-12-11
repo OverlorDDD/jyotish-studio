@@ -7,25 +7,19 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {installAcademyRoute,finalizeAcademyBrowser} from './academy-browser-route.mjs';
 const dbUrl=new URL(process.env.DATABASE_URL||'invalid:');
 if(process.env.GALAXIORA_INTEGRATION_TEST!=='1'||dbUrl.hostname!=='127.0.0.1'||dbUrl.port!=='55435'||dbUrl.pathname!=='/galaxiora_a1_test'||process.env.RESEND_API_KEY!=='ga45-mock-not-real'||process.env.GA45_WEB_PORT!=='3114'||process.env.ACADEMY_LEVEL_II_ENABLED!=='1')throw Error('ISOLATION_REQUIRED');
 const origin='https://galaxiora.com',target='http://127.0.0.1:3114',api='/api/v1/academy',q='?course=beginner-ii',ids=LEVEL_II.lessonIds;
 const bank=JSON.parse(readFileSync(join(process.env.ACADEMY_LEVEL_II_DIR,'beginner-ii-exam-private.json'),'utf8'));
 const guide=readFileSync(join(process.env.ACADEMY_LEVEL_II_DIR,'beginner-ii-reference-guide.pdf'));
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const db=new PrismaClient(),users=[];let browser,step='startup';
+const db=new PrismaClient(),users=[],contexts=[];let browser,step='startup',primaryError;
 const pass=s=>console.log('PASS: '+s);
 async function context(width,height){
  const c=await browser.newContext({viewport:{width,height},serviceWorkers:'block',acceptDownloads:true});
- // Browser uses real site origin and cookie policy; all traffic is intercepted into the isolated loopback edge.
- // No live site, live media, analytics, mail or payment requests.
- await c.route('**/*',async r=>{
-  const req=r.request(),u=new URL(req.url());
-  if(u.origin!==origin)return r.abort('blockedbyclient');
-  const h=await req.allHeaders();h.host='galaxiora.com';delete h['content-length'];h['x-forwarded-host']='galaxiora.com';h['x-forwarded-proto']='https';
-  const response=await r.fetch({url:target+u.pathname+u.search,headers:h,maxRedirects:0,timeout:60000});
-  return r.fulfill({response});
- });
+ // Keep the loopback-only transport installed during shutdown.
+ try{contexts.push(await installAcademyRoute(c,{origin,target}));}catch(e){await c.close();throw e;}
  return c;
 }
 async function user(role){const u=await db.user.create({data:{email:'ga52-'+randomUUID()+'@example.invalid',role}});users.push(u.id);return u;}
@@ -72,7 +66,7 @@ try{
  step='admin_catalog';await signIn(c,admin);await page.reload();await page.getByRole('link',{name:/Level II:/}).click();
  await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('Private admin preview · Free',{exact:false})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
- await page.getByRole('button',{name:'Enroll for free'}).click();await expect(page.getByRole('region',{name:'Course progress'})).toContainText('0 / 5');
+ const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level II Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
  pass('ADMIN_CATALOG_ENROLL_AND_PRIVATE_GUIDE');
  step='native_quizzes';for(let i=0;i<ids.length;i++){
@@ -127,6 +121,8 @@ try{
  assert.equal((await state(phone)).enrollment,null);assert.equal(await status(phone,api+'/certificate/pdf'+q),404);
  await db.user.update({where:{id:other.id},data:{role:'MEMBER'}});for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0],'/certificate/pdf'])assert.equal(await status(phone,api+path+q),403);
  await phone.reload();await expect(phone.getByText('Курс поки закритий або недоступний.')).toBeVisible();await expect(phone.locator('iframe')).toHaveCount(0);pass('FIVE_MOBILE_PLAYERS_ACCOUNT_ISOLATION_DEMOTION');
- await m.close();await c.close();pass('GA52_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE');
-}catch(e){console.error('STOP: BROWSER_STEP='+step+'; '+String(e?.name||'Error'));throw e;}
-finally{if(browser)await browser.close();if(users.length)await db.user.deleteMany({where:{id:{in:users}}});await db.$disconnect();}
+ step='teardown';for(const lifecycle of contexts)lifecycle.assertHealthy();
+}catch(e){primaryError=e;console.error('STOP: BROWSER_STEP='+step+'; '+String(e?.name||'Error'));}
+try{await finalizeAcademyBrowser({contexts,browser,db,users,primaryError});}
+catch(e){console.error('STOP: BROWSER_STEP=finalize; '+String(e?.name||'Error'));throw e;}
+pass('GA52_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE');

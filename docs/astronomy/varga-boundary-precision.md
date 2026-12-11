@@ -1,6 +1,6 @@
 # Natal varga boundary precision, issue 271
 
-Audited base `42ab8e1aef8b93dc826a18ab1a7ae0f3269bfaee`. Reproduction and checks used Node 24, CPython 3.12, PyJHora 4.8.7 and the repository's native Swiss adapter. Production runs on Oracle ARM64. The public health response at investigation time reported a connected database. That response does not identify a Git revision.
+Audited base `42ab8e1aef8b93dc826a18ab1a7ae0f3269bfaee`. Integrated with main `912f24ba38634d9705e395a858a7efd299ac57f3` after the independent Academy update. Reproduction and checks used Node 24, CPython 3.12, PyJHora 4.8.7 and the repository's native Swiss adapter. Production runs on Oracle ARM64. The public health response at investigation time reported a connected database. That response does not identify a Git revision.
 
 ## Reproduction and numerical contract
 

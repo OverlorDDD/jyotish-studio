@@ -1,3 +1,5 @@
+import {LEVEL_III} from '../apps/api/src/academy-courses.ts';
+import {loadPrivateExam,LEVEL_III_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
 import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -203,6 +205,59 @@ test('GA4.3 real Nest HTTP + disposable PostgreSQL; simulated Resend', {timeout:
     await get('state'+q,a,403);await get('private/lesson/'+LEVEL_II.lessonIds[0]+q,a,403);await get('certificate/pdf'+q,a,403);await get('private/guide'+q,a,403);
    }finally{
     if(oldFlag===undefined)delete process.env.ACADEMY_LEVEL_II_ENABLED;else process.env.ACADEMY_LEVEL_II_ENABLED=oldFlag;
+    await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
+   }
+  });
+  await t.test('GA6.2 positive private-asset HTTP, three courses/accounts, ordered case exam and certificate', {skip:!process.env.ACADEMY_LEVEL_III_DIR||!process.env.ACADEMY_LEVEL_II_DIR?'Private fixture directories not installed in public CI':false},async()=>{
+   const q='?course=practitioner-iii',oldFlag=process.env.ACADEMY_LEVEL_III_ENABLED;
+   const oldA=await get('state',a),oldB=await get('state',b);
+   try{
+    process.env.ACADEMY_LEVEL_III_ENABLED='1';
+    await prisma.user.update({where:{id:b.id},data:{role:'ADMIN'}});
+    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_III.lessonIds[0]+q,a,403);
+    await prisma.user.update({where:{id:a.id},data:{role:'ADMIN'}});
+    const oldIIA=await get('state?course=beginner-ii',a),oldIIB=await get('state?course=beginner-ii',b);
+    await get('private/guide'+q,undefined,401);await get('private/guide',a,404);
+    const guide=await req('private/guide'+q,a);assert.equal(guide.status,200);assert.equal(guide.headers.get('content-type'),'application/pdf');assert.match(guide.headers.get('content-disposition'),/attachment/);assert.match(guide.headers.get('cache-control'),/private, no-store/);assert.match(guide.headers.get('x-robots-tag'),/noindex/);assert.equal(createHash('sha256').update(guide.raw).digest('hex'),LEVEL_III_GUIDE_SHA256);
+    await post('enroll'+q,a);await post('enroll'+q,b);
+    assert.equal((await get('state'+q,a)).enrollment.completed.length,0);
+    for(const id of LEVEL_III.lessonIds){
+     const m=await req('private/lesson/'+id+q,a);assert.equal(m.status,200);
+     assert.match(m.headers.get('content-type'),/text\/html; charset=utf-8/i);
+     assert.match(m.headers.get('cache-control'),/private, no-store/i);
+     assert.equal(m.headers.get('x-frame-options'),'SAMEORIGIN');assert.match(m.headers.get('content-security-policy'),/sandbox allow-scripts;/);
+     assert.doesNotMatch(m.headers.get('content-security-policy'),/allow-same-origin/);
+     assert.ok(m.raw.includes(Buffer.from('galaxiora:academy-progress:v1')));
+     const transcript=await get('private/transcript/'+id+q,a);assert.equal(transcript.length,10);
+     await post('progress/'+id+q,a,{complete:false,scene:11,practice:{correct:8,total:10}});
+    }
+    await get('private/lesson/practitioner-iii-exam-private.json'+q,a,404);
+    await post('progress/'+LESSON_IDS[0]+q,a,{complete:true},400);
+    assert.equal((await get('state'+q,a)).enrollment.completed.length,5);
+    assert.equal((await get('state'+q,b)).enrollment.completed.length,0);
+    await post('exam/start'+q,b,{},409);
+    const realBank=await loadPrivateExam(LEVEL_III);
+    const answersII=n=>realBank.questions.map((item,i)=>({id:item.id,option:i<n?item.answer:item.options.find(o=>o.id!==item.answer).id}));
+    const exam=await post('exam/start'+q,a);assert.equal(exam.questions.length,25);assert.ok(exam.questions.every(x=>!('answer'in x)&&!('explanation'in x)));
+    assert.deepEqual(await post('exam/start'+q,a),exam);
+    for(let i=0;i<25;i+=5){const group=exam.questions.slice(i,i+5),c=realBank.cases.find(x=>x.id===group[0].case.id);assert.ok(c);assert.deepEqual(group.map(x=>x.id),c.questionIds);assert.deepEqual(group.map(x=>x.case.step),[1,2,3,4,5]);}
+    await post('exam/submit?course=beginner-ii',a,{attemptId:exam.attemptId,answers:answersII(25)},400);
+    const fail=await post('exam/submit'+q,a,{attemptId:exam.attemptId,answers:answersII(19)});assert.equal(fail.passed,false);assert.equal(fail.correct,19);
+    const next=await post('exam/start'+q,a);assert.notEqual(next.attemptId,exam.attemptId);
+    const pass=await post('exam/submit'+q,a,{attemptId:next.attemptId,answers:answersII(20)});assert.equal(pass.passed,true);assert.equal(pass.correct,20);
+    const challenge=await post('certificate/code'+q,a,{email:a.email});
+    const code=sent.at(-1).payload.text.match(/\b\d{6}\b/)[0];
+    const c=await post('certificate/claim'+q,a,{displayName:'Level Three Fixture',email:a.email,publicName:false,challengeId:challenge.challengeId,code});
+    assert.match(c.id,/^GA-JY-III-[0-9A-F]{32}$/);
+    const pdf=await req('certificate/pdf'+q,a);assert.equal(pdf.status,200);assert.equal(pdf.raw.subarray(0,5).toString(),'%PDF-');
+    const mail=sent.find(x=>x.payload.attachments?.[0]?.filename.includes(c.id));assert.ok(mail);assert.deepEqual(Buffer.from(mail.payload.attachments[0].content,'base64'),pdf.raw);
+    const verified=await get('verify?number='+c.id);assert.equal(verified.course,LEVEL_III.title);assert.equal(verified.level,LEVEL_III.level);assert.equal(verified.displayName,undefined);
+    await get('certificate/pdf'+q,b,404);
+    assert.deepEqual(await get('state',a),oldA);assert.deepEqual(await get('state',b),oldB);assert.deepEqual(await get('state?course=beginner-ii',a),oldIIA);assert.deepEqual(await get('state?course=beginner-ii',b),oldIIB);
+    await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
+    await get('state'+q,a,403);await get('private/lesson/'+LEVEL_III.lessonIds[0]+q,a,403);await get('certificate/pdf'+q,a,403);await get('private/guide'+q,a,403);
+   }finally{
+    if(oldFlag===undefined)delete process.env.ACADEMY_LEVEL_III_ENABLED;else process.env.ACADEMY_LEVEL_III_ENABLED=oldFlag;
     await prisma.user.update({where:{id:a.id},data:{role:'MEMBER'}});
    }
   });

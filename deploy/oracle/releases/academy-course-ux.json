@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "base": "f1545e1257716223a28372cd6455c467cba527ff",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/academy/AcademyStudentPanel.tsx",
+      "before": "3c1dd7cd79d0f19355be76911850cacfcebc82b5",
+      "after": "e5b48560c98b8a47a1c617aa332ac3202c8d1f11"
+    },
+    {
+      "path": "apps/web/app/[locale]/academy/AcademyPrivateLevel.tsx",
+      "before": "a2992df7ecb773001b285025dae63f04fd52770c",
+      "after": "29f6680d938239bc3a60d4863edad65035498c59"
+    },
+    {
+      "path": "apps/web/app/[locale]/academy/Academy.module.css",
+      "before": "14f2ebf7e3f0b8e315dee0b0854bbabd69d6651b",
+      "after": "058fa0df2040693e8395ef5f80757caf80494b44"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/en/academy",
+      "text": [
+        "GALAXIORA ACADEMY"
+      ],
+      "bundle": [
+        "course-actions-v2",
+        "data-exam-case"
+      ]
+    },
+    {
+      "path": "/uk/academy",
+      "bundle": [
+        "course-actions-v2",
+        "data-exam-case"
+      ]
+    }
+  ],
+  "preserve": [
+    "/en/academy",
+    "/uk/academy",
+    "/en/astrology/jyotish",
+    "/uk/astrology/jyotish",
+    "/en/aura",
+    "/uk/aura",
+    "/en/panchanga",
+    "/uk/panchanga",
+    "/en/news",
+    "/uk/news"
+  ]
+}

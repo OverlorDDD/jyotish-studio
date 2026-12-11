@@ -87,7 +87,13 @@ activate(){
  drop="$unit_dir/$name"
  printf '%s\n' "$drop" > "$record/drop";printf '%s\n' "$next" > "$record/next"
  printf '[Service]\nWorkingDirectory=%s\n' "$next" > "$record/override.conf"
- if [[ -n "$node" ]];then
+ if [[ "$node" == direct:* ]];then
+  local direct=${node#direct:}
+  direct=${direct//"$previous_root/node_modules/next/dist/bin/next"/"$next_root/node_modules/next/dist/bin/next"}
+  direct=${direct//"$previous_root/apps/web"/"$next_root/apps/web"}
+  [[ -f "$next_root/node_modules/next/dist/bin/next" ]] || fail 'Candidate Next launcher missing'
+  printf 'ExecStart=\nExecStart=%s\n' "$direct" >> "$record/override.conf"
+ elif [[ -n "$node" ]];then
   [[ -f "$next_root/tools/next-launch.mjs" ]] || fail 'Candidate web launcher missing'
   printf 'ExecStart=\nExecStart=%s %s/tools/next-launch.mjs start\n' "$node" "$next_root" >> "$record/override.conf"
  fi
@@ -101,10 +107,10 @@ activate(){
  sudo -n systemctl restart "$web"
 }
 stage_workspace(){
- local old=$1 new=$2
- sudo -n tar -C "$old" --exclude='./.git' --exclude='./.env' --exclude='./node_modules' --exclude='.next' --exclude='./apps/api/dist' --exclude='./test-results' --exclude='./qa-artifacts' -cf - . | tar -C "$new" --no-same-owner -xf -
+ local old=$1 new=$2 direct=${3:-}
+ sudo -n tar -C "$old" --exclude='./.git' --exclude='./.env' --exclude='./.ga62-config' --exclude='./.ga53-config' --exclude='./node_modules' --exclude='.next' --exclude='./apps/api/dist' --exclude='./test-results' --exclude='./qa-artifacts' -cf - . | tar -C "$new" --no-same-owner -xf -
  cp -a --reflink=auto "$(realpath -e -- "$old/node_modules")" "$new/node_modules"
- sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env"
+ if [[ "$direct" != direct:* ]];then sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env";fi
 }
 release_main(){
  local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size planned_drop planned_node
@@ -129,7 +135,15 @@ release_main(){
  for unit in "$web" "$api" caddy.service postgresql.service;do systemctl is-active --quiet "$unit" || fail "Inactive $unit";done
  planned_drop=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
  planned_node=$(pinned_node "$old") || fail 'Could not verify the current web launcher'
- sudo -n test -r "$old/.env" || fail "Active configuration unreadable: $old/.env"
+ local envfile envhash
+ if [[ "$planned_node" == direct:* ]];then
+  [[ "$planned_node" =~ --env-file=([^[:space:]]+) ]] || fail 'Missing direct web configuration'
+  envfile=${BASH_REMATCH[1]}
+  [[ -r "$envfile" && ! -L "$envfile" && "$(stat -c %a "$envfile")" == 600 ]] || fail 'Direct web configuration unreadable or unsafe'
+  envhash=$(sha256sum "$envfile")
+ else
+  sudo -n test -r "$old/.env" || fail "Active configuration unreadable: $old/.env"
+ fi
  [[ -d "$old/node_modules" && -s "$old/apps/web/.next/BUILD_ID" ]] || fail 'Active build or dependencies missing'
  record=$(mktemp -d "$backups/web-${release}-XXXXXXXX");mkdir "$record/runtime"
  cp "$runtime/release-web.sh" "$runtime/web_release.py" "$runtime/manifest.json" "$record/runtime/"
@@ -141,7 +155,7 @@ release_main(){
  free=$(df -Pk "$root" | awk 'END{print $4}')
  ((free>needed+modules_size+build_size+262144)) || fail 'Insufficient space for an isolated copy and build'
  stage=candidate;next=$(sudo -n mktemp -d "$root/web-${release}-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
- stage_workspace "$old" "$next";run_check overlay "$target" "$next"
+ stage_workspace "$old" "$next" "$planned_node";run_check overlay "$target" "$next"
  stage=build
  (cd "$next"
   case "$(run_check dependencies)" in
@@ -151,15 +165,23 @@ release_main(){
    *) exit 1;;
   esac
   if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
-  npm run build -w @jyotish/web
+  if [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
  ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
  stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
- (cd "$next/apps/web" && exec node --env-file="$next/.env" "$next/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 3114) > "$record/preview.log" 2>&1 & preview_pid=$!
+ if [[ "$planned_node" == direct:* ]];then
+  python3 -I "$runtime/web_release.py" academy-preview "$runtime/manifest.json" "$next" <<< "$planned_node" > "$record/preview.log" 2>&1 & preview_pid=$!
+ else
+  (cd "$next/apps/web" && exec node --env-file="$next/.env" "$next/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 3114) > "$record/preview.log" 2>&1 & preview_pid=$!
+ fi
  ready "$preview_url" && kill -0 "$preview_pid" || fail 'Candidate did not start'
  run_check smoke "$preview_url" "$next";match_baseline "$preview_url" || fail 'An existing route changed during candidate build';stop_preview
+ if [[ "$planned_node" == direct:* ]];then
+  [[ "$(sha256sum "$envfile")" == "$envhash" ]] || fail 'Direct web configuration changed during build'
+ else
  sudo -n cmp -s "$old/.env" "$next/.env" || fail 'Active environment changed during build'
  if [[ -L "$old/.env" ]];then ln -s -- "$(sudo -n realpath -e -- "$old/.env")" "$next/.env.link";mv -Tf -- "$next/.env.link" "$next/.env";
  else sudo -n chown --reference="$old/.env" "$next/.env";sudo -n chmod --reference="$old/.env" "$next/.env";fi
+ fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
  stage=switch;activate "$current" "$next$suffix" "$planned_drop" "$old" "$next" "$planned_node"
  stage=postcheck;ready "$local_web" || fail 'Active website did not start';run_check smoke "$local_web" "$next"

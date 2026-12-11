@@ -40,3 +40,17 @@ grep -Fxq "ExecStart=/usr/bin/node $root/new/tools/next-launch.mjs start" "$drop
 echo "$root/later" > "$box/working";if restore;then exit 2;fi;[[ -f "$drop" ]];echo "$next" > "$box/working"
 echo '# different owner' >> "$drop";if restore;then exit 3;fi;cp "$record/override.conf" "$drop"
 restore;[[ "$(unit_dir_now "$web")" == "$old" && ! -e "$drop" && -f "$unit_dir/$prior" && $(wc -l < "$box/restarts") == 2 ]];echo 'PASS guarded switch and rollback, symlink, prior override, concurrent release'
+
+# Reuse the GA62 direct launcher with separate private configuration, not a root .env.
+mkdir -p "$root/new/node_modules/next/dist/bin";touch "$root/new/node_modules/next/dist/bin/next"
+direct_root='/opt/galaxiora/releases/academy-level-iii-AbCd1234'
+direct_env="$direct_root/.ga62-config/web.env"
+direct_next="$root/new"
+# Activation mock uses an exact validated command from pinned-node.
+pinned_node(){ printf 'direct:/usr/bin/env NODE_ENV=production WEB_PORT=3000 INTERNAL_API_ORIGIN=http://127.0.0.1:4000 NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1 /usr/bin/node --env-file=%s %s/node_modules/next/dist/bin/next start %s/apps/web -H 127.0.0.1 -p 3000\n' "$direct_env" "$root/old" "$root/old"; }
+node=$(pinned_node "$root/old");planned=$(select_drop)
+activate "$old" "$next" "$planned" "$root/old" "$direct_next" "$node"
+drop=$(<"$record/drop")
+grep -Fxq "ExecStart=/usr/bin/env NODE_ENV=production WEB_PORT=3000 INTERNAL_API_ORIGIN=http://127.0.0.1:4000 NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1 /usr/bin/node --env-file=$direct_env $direct_next/node_modules/next/dist/bin/next start $direct_next/apps/web -H 127.0.0.1 -p 3000" "$drop"
+restore;[[ "$(unit_dir_now "$web")" == "$old" && ! -e "$drop" && $(wc -l < "$box/restarts") == 4 ]]
+echo 'PASS direct GA62 web-only switch and rollback; original env path retained'

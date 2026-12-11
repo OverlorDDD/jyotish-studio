@@ -62,6 +62,19 @@ def pinned_web_node(property_value, active_root):
     require(property_value["type"] == "a(sasasttttuii)" and isinstance(commands, list) and commands,
             "Unexpected systemd ExecStartEx property")
     for executable, argv, flags, *_ in commands:
+        if executable == "/usr/bin/env" and argv and argv[0] == executable and any(a.startswith("--env-file=") for a in argv):
+            # Exact direct Next launcher installed by GA53/GA62. Keep the approved
+            # private web env file at its existing absolute location.
+            require(len(commands) == 1 and not flags and len(argv) == 14
+                    and argv[1:3] == ["NODE_ENV=production", "WEB_PORT=3000"]
+                    and argv[3] in ("INTERNAL_API_ORIGIN=http://127.0.0.1:4000", "INTERNAL_API_ORIGIN=http://localhost:4000")
+                    and argv[4] == "NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1"
+                    and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", argv[5])
+                    and re.fullmatch(r"--env-file=/opt/galaxiora/releases/academy-level-(?:ii|iii)-[a-zA-Z0-9]+/\.ga(?:53|62)-config/web\.env", argv[6])
+                    and argv[7:] == [active_root + "/node_modules/next/dist/bin/next", "start", active_root + "/apps/web", "-H", "127.0.0.1", "-p", "3000"]
+                    and all(re.fullmatch(r"[A-Za-z0-9_./:=+@-]+", a) for a in argv),
+                    "Unrecognized direct Academy web launcher")
+            return "direct:" + " ".join(argv)
         if len(argv) == 3 and argv[2] == "start" and argv[1].endswith("/tools/next-launch.mjs"):
             require(len(commands) == 1 and not flags and argv[0] == executable
                     and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", executable)
@@ -71,6 +84,56 @@ def pinned_web_node(property_value, active_root):
         require(not any(active_root + "/" in arg for arg in argv),
                 "Unrecognized web command references the previous release")
     return ""
+
+
+def academy_build_env(config, origin):
+    # Same isolated build contract as the accepted GA62 production release.
+    require(origin in ("http://127.0.0.1:4000", "http://localhost:4000"), "Unexpected API origin")
+    require(config.get("ACADEMY_PUBLIC_ENABLED") == "1" and config.get("NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED") == "1"
+            and config.get("ACADEMY_MEDIA_ORIGIN") == "https://academy-media.galaxiora.com"
+            and Path(config.get("ACADEMY_PREVIEW_DIR", "")).is_absolute(), "Academy runtime configuration missing")
+    env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "LANG": "C.UTF-8",
+           "NODE_ENV": "production", "NEXT_TELEMETRY_DISABLED": "1",
+           "DATABASE_URL": "postgresql://ga62:unused@127.0.0.1:55435/galaxiora_a1_test?schema=public",
+           "AUTH_SECRET": "ga62-build-only-secret-not-production", "ACADEMY_MAIL_ENABLED": "0",
+           "ACADEMY_LEVEL_II_ENABLED": "0", "ACADEMY_LEVEL_III_ENABLED": "0",
+           "NEWS_INGESTION_ENABLED": "0", "AI_MODE": "local", "TAROT_AI_ENABLED": "false",
+           "ALLOW_PYTHON_SWISSEPH": "1", "PORT": "4000", "WEB_PORT": "3000",
+           "INTERNAL_API_ORIGIN": origin}
+    env.update({k: v for k, v in config.items() if re.fullmatch(r"NEXT_PUBLIC_[A-Z0-9_]+", k)
+                or k in ("SITE_NOINDEX", "ACADEMY_PUBLIC_ENABLED", "ACADEMY_MEDIA_ORIGIN",
+                         "ACADEMY_PREVIEW_DIR", "ACADEMY_PROGRESS_MEDIA_ENABLED", "ACADEMY_PREVIEW_ENABLED")})
+    return env
+
+
+def academy_run(command, workspace, mode):
+    argv = command.removeprefix("direct:").split()
+    require(command.startswith("direct:") and len(argv) == 14, "Direct launcher required")
+    config = Path(argv[6].removeprefix("--env-file="))
+    require(config.is_file() and config.resolve() == config and stat.S_IMODE(config.stat().st_mode) == 0o600,
+            "Private web config not a regular mode-600 file")
+    raw = config.read_bytes()
+    parsed = json.loads(subprocess.check_output([argv[5], "--input-type=module", "-e",
+        "import{parseEnv}from'node:util';import{readFileSync}from'node:fs';console.log(JSON.stringify(parseEnv(readFileSync(0,'utf8'))))"], input=raw))
+    origin = argv[3].split("=", 1)[1]
+    env = academy_build_env(parsed, origin)
+    root = Path(workspace)
+    require(not any(p.exists() for p in (root / ".env", root / "apps/web/.env", root / "apps/web/.env.local",
+        root / "apps/web/.env.production", root / "apps/web/.env.production.local")), "Unexpected candidate dotenv")
+    if mode == "build":
+        subprocess.run(["npm", "run", "build", "-w", "@jyotish/web"], cwd=root, env=env, check=True)
+        manifest = json.loads((root / "apps/web/.next/routes-manifest.json").read_text())["rewrites"]
+        rows = manifest if isinstance(manifest, list) else sum(manifest.values(), [])
+        require(any(x.get("source") == "/api/:path*" and x.get("destination") == origin + "/api/:path*" for x in rows),
+                "Production API rewrite missing")
+        print("PASS ACADEMY_WEB_BUILD_REWRITE_4000")
+    elif mode == "preview":
+        env["WEB_PORT"] = "3114"
+        os.chdir(root)
+        os.execve(argv[5], [argv[5], str(root / "node_modules/next/dist/bin/next"), "start",
+                           str(root / "apps/web"), "-H", "127.0.0.1", "-p", "3114"], env)
+    else:
+        raise ValueError("Unknown Academy operation")
 
 
 def source_path(path):
@@ -379,7 +442,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node"],
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -399,6 +462,8 @@ if __name__ == "__main__":
                                  (os.fsdecode(name) for name in names if name)))
         elif args.action == "pinned-node":
             print(pinned_web_node(json.load(sys.stdin), args.arg))
+        elif args.action in ("academy-build", "academy-preview"):
+            academy_run(sys.stdin.read().strip(), args.arg, args.action.removeprefix("academy-"))
         elif args.action == "overlay":
             overlay(plan, args.arg, args.arg2)
         elif args.action == "smoke":
