@@ -21,6 +21,7 @@ import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-so
 import {discoverySnapshot} from './news-smart-discovery.ts';
 import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
+import {publicReferences} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -76,6 +77,11 @@ export class NewsController {
  }
  @Get('topics') @Header('Cache-Control','public,max-age=300')
  topics(){return {...TOPIC_LABELS,...EXTRA_INTEREST_LABELS};}
+ @Get('references') @Header('Cache-Control','public,no-store')
+ async references(@Query('topic') topic='all'){
+  if(topic!=='all'&&!(TOPICS as readonly string[]).includes(topic))throw new BadRequestException('Unknown topic');
+  return {enabled:continuousNewsEnabled(),items:await publicReferences(this.prisma,topic==='all'?undefined:topic as typeof TOPICS[number])};
+ }
  @Get('feed') @Header('Cache-Control','private,no-store')
  async feed(@Query('topic')topic='all',@Query('tag')tag='',@Query('limit')limit='24',
   @Query('page')page='1',@Query('sort')sort='relevance',@Query('tags')tags='',@Query('q')q='',@Req()req:IncomingMessage,@Query('lang')lang='all',@Query('scope')scope='all'){
