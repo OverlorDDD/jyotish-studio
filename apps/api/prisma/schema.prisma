@@ -769,3 +769,33 @@ model NewsCandidateEvidence {
  @@index([lastSeenAt])
  @@index([urlHash])
 }
+
+
+ // SCD30 external formats stay separate from NewsArticle and text freshness KPIs.
+model NewsReference {
+ id String @id @db.VarChar(160)
+ sourceKey String @db.VarChar(128)
+ format String @db.VarChar(16)
+ url String @db.VarChar(2048)
+ title String @db.VarChar(300)
+ publisher String @db.VarChar(200)
+ topic String @db.VarChar(32)
+ dateLabel String @db.VarChar(32)
+ datePrecision String @db.VarChar(16)
+ publishedAt DateTime?
+ firstSeenAt DateTime @default(now())
+ checkedAt DateTime
+ expiresAt DateTime
+ @@index([format,topic,expiresAt])
+ @@index([sourceKey])
+}
+model NewsVisibilityObservation {
+ articleId String
+ locale String @db.VarChar(2)
+ topic String @db.VarChar(32)
+ publisherDate DateTime
+ firstObservedAt DateTime
+ @@id([articleId,locale])
+ @@index([publisherDate,topic])
+ @@index([firstObservedAt])
+}
