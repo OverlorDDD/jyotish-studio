@@ -38,6 +38,21 @@ export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());
  return data&&Array.isArray(data.items)?data:{items:[],total:0};
 }
+export type NewsReference={id:string;format:'video'|'research'|'social';url:string;title:string;publisher:string;topic:NewsTopic;dateLabel:string;datePrecision:'instant'|'day'};
+export function validReference(row:NewsReference){
+ if(!row||typeof row.id!=='string'||typeof row.title!=='string'||typeof row.publisher!=='string'||!isNewsTopic(row.topic)||!Number.isFinite(Date.parse(row.dateLabel)))return false;
+ try{
+  const u=new URL(row.url);
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return false;
+  if(row.format==='video')return row.datePrecision==='instant'&&u.hostname==='www.youtube.com'&&u.pathname==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(u.searchParams.get('v')||'')&&[...u.searchParams.keys()].length===1;
+  if(row.format==='research')return row.datePrecision==='day'&&u.hostname==='doi.org'&&/^\/10\.\d{4,9}\/.+/.test(u.pathname)&&!u.search;
+  return row.format==='social'&&row.datePrecision==='instant'&&u.hostname==='bsky.app'&&/^\/profile\/did:plc:[a-z2-7]{24}\/post\/[A-Za-z0-9._~-]+$/.test(u.pathname)&&!u.search;
+ }catch{return false;}
+}
+export async function fetchNewsReferences(topic?:NewsTopic):Promise<NewsReference[]>{
+ const data=await getJson<{items:NewsReference[]}>('/api/v1/news/references'+(topic?'?topic='+encodeURIComponent(topic):''));
+ return Array.isArray(data?.items)?data.items.filter(validReference):[];
+}
 export async function fetchNewsStory(key:string){
  if(!/^[0-9a-f]{8}$/.test(key))return null;
  return getJson<{item:NewsItem;related:NewsItem[]}>('/api/v1/news/story/'+key);
