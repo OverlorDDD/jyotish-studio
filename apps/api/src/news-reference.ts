@@ -40,8 +40,8 @@ export function referenceSources(env=process.env):Source[]{
   if(extra.length||!TOPICS.includes(topic as Topic)||!/^did:plc:[a-z2-7]{24}$/.test(did||''))continue;
   social.push({key:'scd30-social:'+did,format:'social',topic:topic as Topic,publisher:'Bluesky',id:did,interval:3*HOUR});
  }
- return [...VIDEO_CHANNELS.filter(s=>keys.has(s.key.slice('scd30-video:'.length))),
-  ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?RESEARCH:[]),...social].filter(s=>!blocked.has(s.key));
+ return [...new Map([...VIDEO_CHANNELS.filter(s=>keys.has(s.key.slice('scd30-video:'.length))),
+  ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?RESEARCH:[]),...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
@@ -122,13 +122,13 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
  }
  return [...new Map(output.map(r=>[r.id,r])).values()];
 }
-export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null}[],now:Date){
+export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
- for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now)blocked.add(source.format);}
+ for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
  const out:Source[]=[],used=new Set<ReferenceFormat>();
  for(const source of [...sources].sort((a,b)=>(+(map.get(a.key)?.lastAttemptAt??0))-(+(map.get(b.key)?.lastAttemptAt??0))||a.key.localeCompare(b.key))){
   const state=map.get(source.key);
-  if(blocked.has(source.format)||used.has(source.format)||state&&+now-+state.lastAttemptAt<source.interval)continue;
+  if(blocked.has(source.format)||used.has(source.format)||state?.retryUntil&&+state.retryUntil>+now||state&&+now-+state.lastAttemptAt<source.interval)continue;
   out.push(source);used.add(source.format);
  }
  return out; // max one request lane per provider per 15-minute tick
