@@ -26,3 +26,18 @@ CREATE TABLE "NewsVisibilityObservation" (
 );
 CREATE INDEX "NewsVisibilityObservation_publisherDate_topic_idx" ON "NewsVisibilityObservation"("publisherDate","topic");
 CREATE INDEX "NewsVisibilityObservation_firstObservedAt_idx" ON "NewsVisibilityObservation"("firstObservedAt");
+
+CREATE TABLE "NewsDailyMetric" (
+ "day" VARCHAR(10) NOT NULL,
+ "topic" VARCHAR(32) NOT NULL,
+ "firstRunAt" TIMESTAMP(3) NOT NULL,
+ "lastRunAt" TIMESTAMP(3) NOT NULL,
+ "runs" INTEGER NOT NULL DEFAULT 1,
+ "candidateCount" INTEGER NOT NULL,
+ "visibleBoth" INTEGER NOT NULL,
+ "videoCurrent" INTEGER NOT NULL,
+ "researchCurrent" INTEGER NOT NULL,
+ "socialCurrent" INTEGER NOT NULL,
+ "status" VARCHAR(40) NOT NULL,
+ CONSTRAINT "NewsDailyMetric_pkey" PRIMARY KEY ("day","topic")
+);
