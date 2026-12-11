@@ -20,6 +20,7 @@ import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
 import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
+import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -395,7 +396,8 @@ export class NewsController {
   const smartDiscovery=smartDiscoveryEnabled()?await discoverySnapshot(this.prisma):null;
   const configured=selectedNewsSources();
   const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota,true).catch(()=>null):null;
-  return {smartDiscovery,scd21,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
+  const continuous=continuousNewsEnabled()?await continuousSnapshot(this.prisma).catch(error=>{console.warn('[news] continuous diagnostics',String(error).slice(0,160));return null;}):null;
+  return {smartDiscovery,scd21,continuous,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
     recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),
