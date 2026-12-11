@@ -13,9 +13,10 @@ import {parseNewsSitemap} from './news-sitemap-discovery.ts';
 import {classifyMetadataOnly} from './news-source-qualification.ts';
 import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
-import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
+import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
-import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield} from './news-continuous.ts';
+import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
+import {refreshReferences} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
@@ -45,7 +46,7 @@ async function read(url:string,accept:string,timeoutMs=9000){
   if(to.protocol!=='https:'||bareHost(to.hostname)!==bareHost(from.hostname))throw Error('Cross-site redirect refused');
   target=to.toString();
  }
- if(!r||!r.ok)throw Error('HTTP '+(r?.status??0));
+ if(!r||!r.ok){const e=Error('HTTP '+(r?.status??0));Object.assign(e,{retryAfter:r?.headers.get('retry-after')??undefined});throw e;}
  if(Number(r.headers.get('content-length')||0)>1500000)throw Error('Feed too large');
  const type=r.headers.get('content-type')||'';
  if(!/xml|rss|atom|json|text|octet-stream/i.test(type))throw Error('Unexpected content type');
@@ -72,6 +73,10 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
  private timer?:ReturnType<typeof setInterval>;
  private editorialTimer?:ReturnType<typeof setInterval>;
  private maintenanceTimer?:ReturnType<typeof setInterval>;
+ private referenceTimer?:ReturnType<typeof setInterval>;
+ private watchdogTimer?:ReturnType<typeof setInterval>;
+ private referenceInitial?:ReturnType<typeof setTimeout>;
+ private watchdogInitial?:ReturnType<typeof setTimeout>;
  private maintenanceRunning=false;
  private initialTimer?:ReturnType<typeof setTimeout>;
  private editorialInitialTimer?:ReturnType<typeof setTimeout>;
@@ -131,9 +136,17 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   this.initialTimer.unref?.();
   this.editorialInitialTimer=setTimeout(()=>void this.runEditorial(),25000);
   this.editorialInitialTimer.unref?.();
-  if(continuousNewsEnabled()){this.maintenanceTimer=setInterval(()=>void this.runMaintenance(),30*60*1000);this.maintenanceTimer.unref?.();}
+  if(continuousNewsEnabled()){
+   this.maintenanceTimer=setInterval(()=>void this.runMaintenance(),30*60*1000);this.maintenanceTimer.unref?.();
+   const references=()=>void refreshReferences(this.prisma).catch(e=>console.warn('[news] references',String(e).slice(0,160)));
+   const watchdog=()=>void observeDailyNews(this.prisma).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
+   this.referenceTimer=setInterval(references,PERIOD_MS);this.referenceTimer.unref?.();
+   this.watchdogTimer=setInterval(watchdog,30*60*1000);this.watchdogTimer.unref?.();
+   this.referenceInitial=setTimeout(references,35000);this.referenceInitial.unref?.();
+   this.watchdogInitial=setTimeout(watchdog,60000);this.watchdogInitial.unref?.();
+  }
  }
- onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);if(this.maintenanceTimer)clearInterval(this.maintenanceTimer);if(this.initialTimer)clearTimeout(this.initialTimer);if(this.editorialInitialTimer)clearTimeout(this.editorialInitialTimer);}
+ onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);if(this.maintenanceTimer)clearInterval(this.maintenanceTimer);if(this.referenceTimer)clearInterval(this.referenceTimer);if(this.watchdogTimer)clearInterval(this.watchdogTimer);if(this.referenceInitial)clearTimeout(this.referenceInitial);if(this.watchdogInitial)clearTimeout(this.watchdogInitial);if(this.initialTimer)clearTimeout(this.initialTimer);if(this.editorialInitialTimer)clearTimeout(this.editorialInitialTimer);}
  private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>,supply?:Awaited<ReturnType<typeof discoverySnapshot>>):Promise<Job[]>{
   const selected=selectedNewsSources();
   const scd=smartDiscoveryEnabled();
@@ -333,7 +346,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      }catch(e){status='error';failure=String(e).slice(0,300);errors++;
       const failures=(this.sourceFailures.get(job.key)||0)+1;
       this.sourceFailures.set(job.key,failures);
-      const retryAt=Date.now()+sourceCooldownMs(failure,failures);
+      const retryAt=sourceRetryDeadline(failure,(e as {retryAfter?:string})?.retryAfter,Date.now(),failures);
       this.sourceRetryUntil.set(job.key,retryAt);
       if(job.isGdelt&&gdeltCircuitFailure(failure))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,retryAt);
       console.warn('[news] source '+job.key+': '+failure+'; retry after '+new Date(retryAt).toISOString());
