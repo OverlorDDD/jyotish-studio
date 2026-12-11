@@ -34,7 +34,7 @@ test('course language independent of UI locale; only English is available',()=>{
 test('production requires explicit flag, exact isolated origin and absolute private directory',()=>{
  const env={NODE_ENV:'production',ACADEMY_PUBLIC_ENABLED:'1',NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED:'1',ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com',ACADEMY_PREVIEW_DIR:'/srv/private'};
  assert.equal(academyProductionEnabled(env),true);for(const patch of [{NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED:'0'},{ACADEMY_PUBLIC_ENABLED:'0'},{ACADEMY_MEDIA_ORIGIN:'https://galaxiora.com'},{ACADEMY_MEDIA_ORIGIN:'https://academy-media.galaxiora.com.evil.test'},{ACADEMY_PREVIEW_DIR:'relative'}])assert.equal(academyProductionEnabled({...env,...patch}),false);
- assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01.html');
+ assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01-editorial-v2.html');
  assert.throws(()=>academyMediaUrl('beginner-i-exam-private.json'),/UNKNOWN_LESSON/);
 });
 
@@ -57,7 +57,13 @@ test('Academy is the first partner link when enabled; other links remain in orde
 });
 
 test('versioned practice media is separate from original and never accepts arbitrary paths',()=>{
- assert.equal(academyMediaUrl('lesson-01.html',true),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01-progress-v1.html');
- assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01.html');
+ assert.equal(academyMediaUrl('lesson-01.html',true),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01-progress-v2.html');
+ assert.equal(academyMediaUrl('lesson-01.html'),'https://academy-media.galaxiora.com/beginner-i/en/lesson-01-editorial-v2.html');
  assert.throws(()=>academyMediaUrl('beginner-i-exam-private.json',true),/UNKNOWN_LESSON/);
+});
+
+test('editorial media versions only changed lessons and retains exact Caddy allowlist',async()=>{
+ const {readFile}=await import('node:fs/promises');const caddy=await readFile(new URL('../deploy/oracle/academy-media.Caddyfile',import.meta.url),'utf8');
+ for(const lesson of ACADEMY_LESSONS_EN){const changed=['lesson-01.html','lesson-05.html'].includes(lesson.file);const old=lesson.file,oldProgress=old.replace('.html','-progress-v1.html');const base='https://academy-media.galaxiora.com/beginner-i/en/';assert.equal(academyMediaUrl(old),base+(changed?old.replace('.html','-editorial-v2.html'):old));assert.equal(academyMediaUrl(old,true),base+(changed?old.replace('.html','-progress-v2.html'):oldProgress));for(const name of [old,oldProgress,new URL(academyMediaUrl(old)).pathname.split('/').at(-1),new URL(academyMediaUrl(old,true)).pathname.split('/').at(-1)])assert.ok(caddy.split(/\s+/).includes('/beginner-i/en/'+name));}
+ assert.throws(()=>academyMediaUrl('lesson-01-editorial-v2.html'),/UNKNOWN_LESSON/);
 });

@@ -7,16 +7,11 @@
  * owner approval, and is never automatic.
  */
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {checkHistoricalInRangeEquivalence} from './n4-varga-source-provenance.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const SRC=new URL('../packages/jyotish-core/src/vargas.ts',import.meta.url);
-const BLOB='3a4f2dec84a0ed13cb692f52a76612e0de1306e6';
+const BLOB='ebdef4337f307dd322625c15a0db13b976d523e5';
 const fail=x=>{throw Error('N4_RC_RELEASE_GATE_FAIL_CLOSED: '+x)};
-function blobHash(bytes){
- const data=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'));
- return createHash('sha1').update(Buffer.from('blob '+data.length+'\0')).update(data).digest('hex');
-}
 export function decideN4RcRelease(evidence){
  if(!evidence||evidence.version!=='n4-rc-release-evidence-v1')fail('evidence version');
  if(evidence.originalProfileProductionLahiriCases!==20||
@@ -44,11 +39,13 @@ export function decideN4RcRelease(evidence){
     evidence.explicitOwnerProductionApproval!==false||
     evidence.allHistoricalLocalTimeLegallyProven!==false)
   fail('invented external/CI/production certification');
- if(blobHash(readFileSync(SRC))!==BLOB)fail('symbolic formula source not pinned');
+ const candidateBlob=checkHistoricalInRangeEquivalence();
  return Object.freeze({
   version:'n4-rc-release-decision-20261107-v1',
   status:'N4_RC_NEW12_METHOD_SCOPED_MATH_ACCEPTED_PUBLIC_RELEASE_STILL_GATED',
   sourceVargaRulesBlob:BLOB,
+  candidateRulesGitBlob:candidateBlob,
+  historicalEvidenceScope:'fixed-input-[0,360)-only; no fresh private replay attested',
   new12SymbolicRuleParity:'6000/6000_SIGN_AND_5400/5400_HOUSE_METHOD_SCOPED_PYJHORA',
   new12IndependentSyntheticCases:50,
   new12ExactSourceHash:BLOB,

@@ -3,7 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {ACADEMY_LESSONS_EN} from '../apps/web/lib/academy-preview.ts';
+import {ACADEMY_LESSONS_EN,academyMediaFilename} from '../apps/web/lib/academy-preview.ts';
 import {PRACTICE_TOTALS} from '../apps/web/lib/academy-learning.ts';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 import {bridgeSource} from '../apps/api/src/academy-player-bridge.ts';
@@ -19,7 +19,7 @@ export function deriveMedia(original,lesson,i){
 }
 async function main(){
  const [input,output]=process.argv.slice(2);if(!input||!output||resolve(input)===resolve(output))throw Error('Usage: node --experimental-strip-types tools/academy-progress-media.mjs PRIVATE_SOURCE NEW_OUTPUT');
- const prepared=await Promise.all(ACADEMY_LESSONS_EN.map(async (lesson,i)=>{const original=await readFile(join(input,lesson.file));const data=deriveMedia(original,lesson,i);return {file:lesson.file.replace('.html','-progress-v1.html'),data};}));
+ const prepared=await Promise.all(ACADEMY_LESSONS_EN.map(async (lesson,i)=>{const original=await readFile(join(input,lesson.file));const data=deriveMedia(original,lesson,i);return {file:academyMediaFilename(lesson.file,true),data};}));
  await mkdir(output,{recursive:true});for(const {file,data} of prepared){await writeFile(join(output,file),data,{flag:'wx'});console.log(sha(data)+'  '+file);}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await main();

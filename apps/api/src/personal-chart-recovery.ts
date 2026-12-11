@@ -9,9 +9,11 @@ import {runCalculation} from './logic.ts';
 import {CHART_VERIFICATION_VERSION} from './jyotish-integrity.ts';
 import {validateBirth,JHORA8_ASCENDANT_CONVENTION,type CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 
+import {VARGA_RULESET_VERSION} from '../../../packages/jyotish-core/src/vargas.ts';
+
 export const PERSONAL_RECOVERY_METHOD='personal-chart-recovery-v1';
 export const PERSONAL_ASCENDANT_CONVENTION=JHORA8_ASCENDANT_CONVENTION;
-export const personalRecoveryVersion=PERSONAL_RECOVERY_METHOD+':'+CHART_VERIFICATION_VERSION+':'+PERSONAL_ASCENDANT_CONVENTION;
+export const personalRecoveryVersion=PERSONAL_RECOVERY_METHOD+':'+CHART_VERIFICATION_VERSION+':'+PERSONAL_ASCENDANT_CONVENTION+':'+VARGA_RULESET_VERSION;
 export type RecoveredChart=CalculatedChart&{verification:{status:'verified_internal';version:string;digest:string}};
 export type RecoveryState='current'|'recovered'|'needs_review'|'temporarily_unavailable';
 export type RecoveryResolution={status:RecoveryState;chart:RecoveredChart|null};
@@ -21,7 +23,7 @@ const record=(value:unknown):Record<string,unknown>|null=>value&&typeof value===
 export function isCurrentVerifiedChart(value:unknown):value is RecoveredChart{
  const v=record(value),verify=record(v?.verification),cfg=record(v?.config);
  return verify?.status==='verified_internal'&&verify.version===CHART_VERIFICATION_VERSION&&
-   cfg?.ascendantConvention===PERSONAL_ASCENDANT_CONVENTION&&
+   cfg?.ascendantConvention===PERSONAL_ASCENDANT_CONVENTION&&cfg.vargaRulesVersion===VARGA_RULESET_VERSION&&
    Array.isArray(v?.d1)&&Array.isArray(v?.d9)&&Array.isArray(v?.d10)&&Array.isArray(v?.dasha);
 }
 export function originalSignsAgree(source:unknown,fresh:CalculatedChart):boolean{
@@ -29,6 +31,9 @@ export function originalSignsAgree(source:unknown,fresh:CalculatedChart):boolean
  if(!legacy)return false;
  const asc=record(legacy.ascendant);
  if(typeof asc?.sign!=='number'||!Number.isInteger(asc.sign)||asc.sign!==fresh.ascendant.sign)return false;
+ for(const key of ['lagnaD9','lagnaD10'] as const){
+  if(legacy[key]!==undefined && record(legacy[key])?.sign!==fresh[key].sign)return false;
+ }
  for(const key of ['d1','d9','d10'] as const){
   const old=legacy[key];
   if(!Array.isArray(old)||old.length!==9)return false;

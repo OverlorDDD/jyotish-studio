@@ -27,7 +27,7 @@ runtimes:
 modules:
   jyotish:
     status: "JQA-3 600/600 signs certified on 20 JHora 8 captures; precision 19/20 Lagna, Moon 18/20, exact dasha dates pending"
-    domain: "packages/jyotish-core/src/index.ts; packages/jyotish-core/src/rules.ts"
+    domain: "packages/jyotish-core/src/index.ts; packages/jyotish-core/src/vargas.ts; packages/jyotish-core/src/rules.ts"
     adapter: "apps/api/src/ephemeris.ts"
     application: "apps/api/src/logic.ts; apps/api/src/report.ts; apps/api/src/direct-jyotish.ts; apps/api/src/free-ai.ts; apps/api/src/jyotish-report-application.ts"
     shared_saved_charts: "apps/api/src/chart-application.ts; apps/api/src/chart-prisma.ts"
@@ -258,6 +258,7 @@ quality:
     jyotish_quality: "npm run test:jyotish:quality"
     jyotish_acceptance: "npm run test:jyotish:acceptance; npm run test:reference"
     jyotish_independent_jhora: "npm run test:jhora:independent"
+    varga_precision: "npm run test:varga-precision; docs/astronomy/varga-boundary-precision.md"
     jyotish_jqa2: "npm run test:jqa2:numerical; npm run test:jqa2:profiles"
     jyotish_jqa3: "npm run test:jqa3:corpus; npm run jqa3:audit"
     a8_quality: "npm run test:a8:quality"

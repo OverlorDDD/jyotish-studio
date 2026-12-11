@@ -1,3 +1,4 @@
+import {isSavedVargaVersion,type SavedVargaVersion} from '../../../packages/jyotish-core/src/vargas.ts';
 /** Validate the public, server-derived 15-chart N4 addition before rendering.
  * Internal source binding is NOT an external JHora certificate or a signature.
  */
@@ -11,7 +12,7 @@ export type N4RcView=Readonly<{
  sourceDigest:string;
  status:'INTERNALLY_VERIFIED_D1_DERIVATION_NOT_EXTERNAL_LAHIRI_CERTIFICATE';
  method:'parashari-sunmoon-hora-unequal-trimsamsa-jhora-style-d60-v1';
- ruleVersion:'n4-parashari-v1.0.0';
+ ruleVersion:SavedVargaVersion;
  d2Method:'Sun/Moon Hora';d60Excluded:true;
  externalJhoraPerBirthCertified:false;
  charts:readonly N4RcViewChart[]
@@ -36,7 +37,7 @@ export function assertN4RcView(chart:VerifiedNatalSource):asserts chart is Verif
   n.sourceDigest===v!.digest&&
   n.status==='INTERNALLY_VERIFIED_D1_DERIVATION_NOT_EXTERNAL_LAHIRI_CERTIFICATE'&&
   n.method==='parashari-sunmoon-hora-unequal-trimsamsa-jhora-style-d60-v1'&&
-  n.ruleVersion==='n4-parashari-v1.0.0'&&n.d2Method==='Sun/Moon Hora'&&
+  isSavedVargaVersion(n.ruleVersion)&&n.d2Method==='Sun/Moon Hora'&&
   n.d60Excluded===true&&n.externalJhoraPerBirthCertified===false,'N4 provenance/method');
  ok(Array.isArray(n?.charts)&&n.charts.length===15,'15 charts');
  for(let i=0;i<N4_RC_VIEW_DIVISIONS.length;i++){

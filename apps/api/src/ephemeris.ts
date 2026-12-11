@@ -3,8 +3,9 @@ import {assertSwissReturnFlags} from './swiss-backend-policy.ts';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 import type {BirthInput,EphemerisData} from '../../../packages/jyotish-core/src/index.ts';
-import {localToUTC,mod,JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS,jhora8SiderealLongitude} from '../../../packages/jyotish-core/src/index.ts';
+import {localToUTC,JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS,jhora8SiderealLongitude} from '../../../packages/jyotish-core/src/index.ts';
 import {jhora8HistoricalJulianDay,JHORA8_DELTA_T_GRID_ID} from '../../../packages/jyotish-core/src/jhora8-delta-t-grid.ts';
+import {normalizeLongitude} from '../../../packages/jyotish-core/src/vargas.ts';
 const thisDir=dirname(fileURLToPath(import.meta.url));
 /** Prefer native TypeScript-friendly Swiss Ephemeris; Python fallback is for offline workshops. */
 export async function getEphemeris(input:BirthInput):Promise<EphemerisData>{
@@ -38,11 +39,11 @@ export async function getEphemeris(input:BirthInput):Promise<EphemerisData>{
   // Same physically attested v2.02.01 ayanamsa convention for Lagna;
   // no chart-specific adjustment or data replacement.
   const jhora8HistoricalMeanLahiri=lagnaAyanamsa-JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS/3600;
-  const ascendant=mod(houses.ascendant-jhora8HistoricalMeanLahiri);
+  const ascendant=normalizeLongitude(houses.ascendant-jhora8HistoricalMeanLahiri);
   const bodies:[string,number][]=[['Sun',sw.Planet.Sun],['Moon',sw.Planet.Moon],['Mars',sw.Planet.Mars],['Mercury',sw.Planet.Mercury],['Jupiter',sw.Planet.Jupiter],['Venus',sw.Planet.Venus],['Saturn',sw.Planet.Saturn],['Rahu',sw.LunarPoint.MeanNode]];
   const positions=bodies.map(([name,body])=>{const p=sw.calculatePosition(planetaryJd,body,flags);assertSwissReturnFlags(p.flags,name);return {name,longitude:jhora8SiderealLongitude(p.longitude),speed:p.longitudeSpeed};});
   const rahu=positions.find(p=>p.name==='Rahu')!;
-  positions.push({name:'Ketu',longitude:mod(rahu.longitude+180),speed:rahu.speed});
+  positions.push({name:'Ketu',longitude:normalizeLongitude(rahu.longitude+180),speed:rahu.speed});
   if(!Number.isFinite(ascendant)||positions.some(p=>!Number.isFinite(p.longitude)||!Number.isFinite(p.speed)))throw Error('Invalid native ephemeris result');
   return {ayanamsa,ascendant,positions,julianDay:jd,backend:'Swiss Ephemeris / @swisseph/node / verified-SWIEPH / '+(historicalTimeModel?JHORA8_DELTA_T_GRID_ID:'modern-Swiss-DeltaT-outside-validated-JHora8-era')};
  } catch(err){

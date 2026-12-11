@@ -1,6 +1,6 @@
 # Candidate only. Add as a separate site; never overwrite active Caddyfile.
 academy-media.galaxiora.com {
-  @reviewed path /beginner-i/en/lesson-01.html /beginner-i/en/lesson-02.html /beginner-i/en/lesson-03.html /beginner-i/en/lesson-04.html /beginner-i/en/lesson-05.html /beginner-i/en/lesson-01-progress-v1.html /beginner-i/en/lesson-02-progress-v1.html /beginner-i/en/lesson-03-progress-v1.html /beginner-i/en/lesson-04-progress-v1.html /beginner-i/en/lesson-05-progress-v1.html /licenses/openmaic.txt
+  @reviewed path /beginner-i/en/lesson-01.html /beginner-i/en/lesson-02.html /beginner-i/en/lesson-03.html /beginner-i/en/lesson-04.html /beginner-i/en/lesson-05.html /beginner-i/en/lesson-01-progress-v1.html /beginner-i/en/lesson-02-progress-v1.html /beginner-i/en/lesson-03-progress-v1.html /beginner-i/en/lesson-04-progress-v1.html /beginner-i/en/lesson-05-progress-v1.html /beginner-i/en/lesson-01-editorial-v2.html /beginner-i/en/lesson-05-editorial-v2.html /beginner-i/en/lesson-01-progress-v2.html /beginner-i/en/lesson-05-progress-v2.html /licenses/openmaic.txt
   handle @reviewed {
     root * /srv/galaxiora-academy/media
     header {

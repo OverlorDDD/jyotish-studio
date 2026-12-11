@@ -1,3 +1,4 @@
+import {isSavedVargaVersion,type SavedVargaVersion} from '../../../packages/jyotish-core/src/vargas.ts';
 /** Client validation for separate provisional D60 annex; never represent
  * a nominal HH:MM time as a certified continuous birth-time enclosure.
  */
@@ -7,7 +8,7 @@ export type N4D60UI=Readonly<{
  version:typeof N4_D60_UI_VERSION;
  sourceVerificationVersion:'jyotish-integrity-v3';sourceDigest:string;
  sourceMethod:'parashari-sunmoon-hora-unequal-trimsamsa-jhora-style-d60-v1';
- rulesVersion:'n4-parashari-v1.0.0';
+ rulesVersion:SavedVargaVersion;
  method:'JHora8-Traditional-own-rashi-inclusive-D60';division:60;
  lagna:N4D60Placement;planets:readonly N4D60Placement[];
  symbolicFormulaIndependentReference:'original-JHora8-50-same-method-and-PyJHora';
@@ -39,7 +40,7 @@ export function assertD60Provisional(source:Source):asserts source is Source&{n4
  if(p.version!==N4_D60_UI_VERSION||p.division!==60||
   p.sourceVerificationVersion!==v?.version||p.sourceDigest!==v?.digest||
   p.sourceMethod!=='parashari-sunmoon-hora-unequal-trimsamsa-jhora-style-d60-v1'||
-  p.rulesVersion!=='n4-parashari-v1.0.0'||
+  !isSavedVargaVersion(p.rulesVersion)||
   p.method!=='JHora8-Traditional-own-rashi-inclusive-D60'||
   p.symbolicFormulaIndependentReference!=='original-JHora8-50-same-method-and-PyJHora'||
   p.symbolicMathScope!=='VERIFIED_FOR_PINNED_INPUT_LONGITUDES_ONLY'||

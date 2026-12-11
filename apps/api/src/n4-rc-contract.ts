@@ -5,7 +5,7 @@
  *
  * D60 is excluded from the API. Existing D1/D9/D10 and Reader v6 untouched.
  */
-import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
+import {signIndex,type CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import {
  calculateAllVargas,SHODASHAVARGA,VARGA_PROFILE,VARGA_RULESET_VERSION,
  type VargaChart,type VargaNumber
@@ -41,7 +41,7 @@ function must(value:boolean,label:string):void {
  if(!value)throw new Error('N4_RC_SOURCE_OR_METHOD_MISMATCH: '+label);
 }
 const NAMES=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
-const signOf=(n:number)=>Math.floor(((n%360)+360)%360/30)+1;
+const signOf=(n:number)=>signIndex(n)+1;
 function matchLegacy(chart:CalculatedChart,varga:VargaChart,division:1|9|10):void{
  const old=division===1?chart.d1:division===9?chart.d9:chart.d10;
  const lagna=division===1?chart.ascendant:division===9?chart.lagnaD9:chart.lagnaD10;
