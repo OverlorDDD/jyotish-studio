@@ -41,6 +41,14 @@ test('all five actual reviewed media derivatives: restore, practice score and re
     assert.equal(await page.locator('iframe').evaluate(e=>{try{return !!e.contentWindow.document}catch{return false}}),false);
     await page.goto(site+'/academy-fixture?lesson='+(i+1)+'&scene=11');
     await expect(frame.getByTestId('quiz-question')).toHaveCount(PRACTICE_TOTALS[i],{timeout:30000});
+    // Cold deep-link navigation restores the quiz but does not dismiss OpenMAIC's start overlay.
+    // Use its native backdrop dismissal (no forced click, injected events or DOM edits).
+    const overlay=frame.getByTestId('start-overlay');
+    await expect(frame.getByTestId('start-playback')).toBeVisible();
+    await expect(overlay).toBeVisible();
+    await overlay.click({position:{x:8,y:8}});
+    await expect(overlay).toHaveCount(0);
+    await expect(frame.getByTestId('scene')).toHaveAttribute('data-scene-index','10');
     for(const q of questions){const choice=frame.locator('input[type=radio][name='+JSON.stringify(q.id)+'][value='+JSON.stringify(q.answer[0])+']');await choice.check();}
     await frame.getByTestId('quiz-submit').click();await expect(frame.getByTestId('quiz-score')).toContainText(PRACTICE_TOTALS[i]+' / '+PRACTICE_TOTALS[i]);
     await expect.poll(()=>page.evaluate(({id,total})=>received.some(x=>x.lesson===id&&x.scene===11&&x.practice?.correct===total&&x.practice?.total===total),{id:lesson.id,total:PRACTICE_TOTALS[i]})).toBe(true);
