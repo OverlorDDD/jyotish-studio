@@ -7,6 +7,11 @@ import {portalEligible,selectPublicNewsRows,compareLatestPortalRows,PUBLIC_SELEC
 import {publicTitleForLocale} from './news-localization.ts';
 import {sourceKindFor,selectedNewsSources} from './news-sources.ts';
 const DAY=86400000;
+/** Prefer successful or pending evidence over source-specific rejects for duplicate URLs. */
+function uniqueEvidence<T extends {urlHash:string;decision:string}>(rows:readonly T[]){
+ const rank=(r:T)=>r.decision==='accepted'||r.decision==='duplicate'?2:r.decision==='pending'||r.decision==='item_write_error'?1:0;
+ const map=new Map<string,T>();for(const row of rows){const previous=map.get(row.urlHash);if(!previous||rank(row)>rank(previous))map.set(row.urlHash,row);}return map;
+}
 export const continuousNewsEnabled=(env=process.env)=>env.NEWS_SCD30_ENABLED==='1';
 export const evidenceKey=(url:string)=>{const u=canonicalUrl(url);return u&&u.length<=2048?{url:u,urlHash:createHash('sha256').update(u).digest('hex')}:null;};
 export function evidenceRows(sourceKey:string,hint:Topic,items:readonly Candidate[],now:Date){
@@ -64,7 +69,7 @@ export async function continuousSnapshot(db:PrismaService,now=new Date()){
   db.newsCandidateEvidence.findMany({where:{publishedAccuracy:'published',publishedAt:{gte:since,lte:now},NOT:{sourceKey:{startsWith:'scd-archive:'}}},orderBy:[{publishedAt:'desc'},{sourceKey:'asc'}],take:2001})
  ]);
  const rows=observed.slice(0,2000);
- const unique=new Map(rows.map(r=>[r.urlHash,r]));
+ const unique=uniqueEvidence(rows);
  const hashes=[...unique.keys()];
  const articles=hashes.length?await db.newsArticle.findMany({where:{urlHash:{in:hashes}},select:{...PUBLIC_SELECT,urlHash:true,status:true}}):[];
  const map=new Map(articles.map(a=>[a.urlHash,a]));
@@ -121,11 +126,13 @@ export async function observeDailyNews(db:PrismaService,now=new Date()){
    const observed=await db.newsVisibilityObservation.findMany({where:{topic,publisherDate:{gte:start,lte:now},firstObservedAt:{gte:start,lte:now}},select:{articleId:true,locale:true}});
    const en=new Set(observed.filter(r=>r.locale==='en').map(r=>r.articleId));
    const visible=observed.filter(r=>r.locale==='uk'&&en.has(r.articleId)).length;
-   const raw=[...new Map(candidates.filter(r=>(r.actualTopic??r.topicHint)===topic).map(r=>[r.urlHash,r])).values()];
+   const raw=[...uniqueEvidence(candidates.filter(r=>(r.actualTopic??r.topicHint)===topic)).values()];
+   const articleMap=new Map(pool.flatMap(a=>{const key=evidenceKey(a.url);return key?[[key.urlHash,a] as const]:[];}));
+   const processingGap=raw.filter(r=>{const a=articleMap.get(r.urlHash);return a?portalEligible(a,+now)&&(!publicTitleForLocale(a,'uk')||!publicTitleForLocale(a,'en')):r.decision==='pending'||r.decision==='item_write_error';}).length;
    const keys=new Set(configured.filter(s=>s.hint===topic).map(s=>s.key));
    const health=states.filter(s=>keys.has(s.key)&&+s.lastAttemptAt>=+since);
    const status=watchdogStatus({configured:keys.size,observed:health.length,failed:health.filter(s=>s.lastStatus==='error').length,candidates:raw.length,visible,
-    pending:raw.filter(r=>r.decision==='pending'||r.decision==='item_write_error').length,
+    pending:processingGap,
     rejected:raw.filter(r=>!['accepted','duplicate','pending'].includes(r.decision)).length});
    const count=(format:string)=>refs.find(r=>r.topic===topic&&r.format===format)?._count._all??0;
    const data={lastRunAt:now,candidateCount:raw.length,visibleBoth:visible,videoCurrent:count('video'),researchCurrent:count('research'),socialCurrent:count('social'),status};
