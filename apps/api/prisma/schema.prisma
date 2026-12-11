@@ -799,3 +799,18 @@ model NewsVisibilityObservation {
  @@index([publisherDate,topic])
  @@index([firstObservedAt])
 }
+
+model NewsDailyMetric {
+ day String @db.VarChar(10)
+ topic String @db.VarChar(32)
+ firstRunAt DateTime
+ lastRunAt DateTime
+ runs Int @default(1)
+ candidateCount Int
+ visibleBoth Int
+ videoCurrent Int
+ researchCurrent Int
+ socialCurrent Int
+ status String @db.VarChar(40)
+ @@id([day,topic])
+}
