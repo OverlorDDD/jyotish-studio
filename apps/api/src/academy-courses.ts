@@ -3,7 +3,7 @@ export type AcademyCourse={revision:string;slug:string;lessonIds:readonly string
 export const LEVEL_I={
  revision:'jyotish-beginner-i-en-v1',slug:'beginner-i',
  lessonIds:['your-first-birth-chart','signs-and-grahas','lagna-and-houses','moon-and-nakshatras','first-chart-reading'],
- practiceTotals:[8,9,10,10,10],bankHash:'9f5a9133bbe80935cf379b6813d2892df251b88371ff0f553d9cb5914dd8babe',
+ practiceTotals:[8,9,10,10,10],bankHash:'a7e08436165dc144ae0f0d1fd65cfc2ff92466c4ba26fdb0a5d62c7bede94fd6',
  title:'Foundations of Vedic Astrology',level:'Beginner I',certificatePrefix:'GA-JY-I-',adminOnly:false
 } as const satisfies AcademyCourse;
 export const LEVEL_II={
@@ -15,7 +15,7 @@ export const LEVEL_II={
 export const LEVEL_III={
  revision:'jyotish-practitioner-iii-en-v1',slug:'practitioner-iii',
  lessonIds:["house-roles-yogakaraka","planetary-yogas","navamsa-d9","dashamsa-d10","integrated-varga-reading"],
- practiceTotals:[10,10,10,10,10],bankHash:'b249b8d61e59a9e0e286567419dfbff8d84913b3082cd83ec4ae140347cd3aee',
+ practiceTotals:[10,10,10,10,10],bankHash:'31be8b4f5f55579aefa2455ea655c32462028d9781863f88f95c31b4da641f8e',
  title:'Planetary Yogas & Divisional Chart Practice',level:'Practitioner III',certificatePrefix:'GA-JY-III-',adminOnly:true
 } as const satisfies AcademyCourse;
 export function academyCourse(slug:string|null):AcademyCourse|null{return slug===null||slug===LEVEL_I.slug?LEVEL_I:slug===LEVEL_II.slug?LEVEL_II:slug===LEVEL_III.slug?LEVEL_III:null;}
@@ -33,9 +33,9 @@ export const LEVEL_II_MEDIA=[
 ] as const;
 
 export const LEVEL_III_MEDIA=[
- {id:LEVEL_III.lessonIds[0],file:'lesson-01.html',hash:'ecca4dc3761d153e887fae13e759931d58fe4467514ef8728ae8bc29e7cca235',speech:29},
- {id:LEVEL_III.lessonIds[1],file:'lesson-02.html',hash:'4f14febaf66cc9bf0c8b5859ebb686b29ecc67f1346695c8fe6537a36f466731',speech:29},
- {id:LEVEL_III.lessonIds[2],file:'lesson-03.html',hash:'6011b4c1a364e50cbb3106d9a50951d73f302279c4dea058370ff9d6d07b96d0',speech:30},
+ {id:LEVEL_III.lessonIds[0],file:'lesson-01.html',hash:'1f97834ed8d935c1627ec532a4c798f21738884d5db85876b9fc71c1faab3111',speech:29},
+ {id:LEVEL_III.lessonIds[1],file:'lesson-02.html',hash:'dc269b6a8ff8abe4fafb62823289abbf5fa58b3deedeb0143b3e247720b0915c',speech:29},
+ {id:LEVEL_III.lessonIds[2],file:'lesson-03.html',hash:'3a19d4cab2835861f220cf9344755e0af25cf5075c54a098c65ff290530438f5',speech:30},
  {id:LEVEL_III.lessonIds[3],file:'lesson-04.html',hash:'201eaf1eb2b83e277268ce3db6b5e78f9bde8ba40291a5ccd8ce359cebde5fe3',speech:30},
- {id:LEVEL_III.lessonIds[4],file:'lesson-05.html',hash:'295251e918ed814a21f3b89d3126396c635c4b319dca7105eeff513bc9b4da0d',speech:30},
+ {id:LEVEL_III.lessonIds[4],file:'lesson-05.html',hash:'c226c8a4dd61f228b70dae717855c0fa325df94d3b72a7a0d77b83822e97a496',speech:30},
 ] as const;
