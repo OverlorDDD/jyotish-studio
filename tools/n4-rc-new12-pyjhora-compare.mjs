@@ -12,7 +12,7 @@ import {calculateChart} from '../packages/jyotish-core/src/index.ts';
 import {makeN4RcPayload,N4_RC_DIVISIONS} from '../apps/api/src/n4-rc-contract.ts';
 const NEW12=[2,3,4,7,12,16,20,24,27,30,40,45];
 const NAME=['Ascendant','Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
-const EXPECTED_BLOB='ebdef4337f307dd322625c15a0db13b976d523e5';
+const EXPECTED_BLOB='b1649bf0073e1576efe0821d8bc173f592e1476d';
 function gitBlobSha(bytes){
  const src=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'));
  return createHash('sha1').update(Buffer.from('blob '+src.length+'\0')).update(src).digest('hex');
