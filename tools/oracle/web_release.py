@@ -102,7 +102,8 @@ def academy_build_env(config, origin):
            "INTERNAL_API_ORIGIN": origin}
     env.update({k: v for k, v in config.items() if re.fullmatch(r"NEXT_PUBLIC_[A-Z0-9_]+", k)
                 or k in ("SITE_NOINDEX", "ACADEMY_PUBLIC_ENABLED", "ACADEMY_MEDIA_ORIGIN",
-                         "ACADEMY_PREVIEW_DIR", "ACADEMY_PROGRESS_MEDIA_ENABLED", "ACADEMY_PREVIEW_ENABLED")})
+                         "ACADEMY_PREVIEW_DIR", "ACADEMY_PROGRESS_MEDIA_ENABLED", "ACADEMY_PREVIEW_ENABLED",
+                         "GAURA_PREVIEW_ENABLED", "GAURA_PUBLIC_INDEXING")})
     return env
 
 
