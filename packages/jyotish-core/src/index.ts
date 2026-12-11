@@ -1,4 +1,6 @@
 /** Reproducible traditional Jyotish calculations. Astronomy supplied by an ephemeris adapter. */
+import {divisionalLongitude, normalizeLongitude, previousPositive, vargaSector, VARGA_RULESET_VERSION} from './vargas.ts';
+export {divisionalLongitude} from './vargas.ts';
 export const RASHIS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'] as const;
 export const NAKSHATRAS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'] as const;
 export const DASHA_LORDS = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'] as const;
@@ -9,22 +11,21 @@ export type Position = {name:string;longitude:number;speed?:number};
 export type EphemerisData = {ayanamsa:number;ascendant:number;positions:Position[];julianDay:number;backend:string};
 export type Graha = {name:string;longitude:number;sign:number;signName:string;degreesInSign:number;house:number;nakshatra:string;pada:number;retrograde:boolean};
 export type DashaPeriod = {lord:string;start:string;end:string;antardashas?:{lord:string;start:string;end:string}[]};
-export type CalculatedChart = {input:BirthInput;utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;d1:Graha[];d9:Graha[];d10:Graha[];dasha:DashaPeriod[];config:{ayanamsa:string;houses:string;nodes:string;dashaYearDays:number;dashaYearMode?:string;ascendantConvention?:string};ephemeris:string};
-const NAK_LEN = 360/27;
+export type CalculatedChart = {input:BirthInput;utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;d1:Graha[];d9:Graha[];d10:Graha[];dasha:DashaPeriod[];config:{ayanamsa:string;houses:string;nodes:string;dashaYearDays:number;dashaYearMode?:string;ascendantConvention?:string;vargaRulesVersion?:string};ephemeris:string};
+const LAST_FRACTION = previousPositive(1);
 export const mod = (x:number,n=360)=>((x%n)+n)%n;
-export function signIndex(lon:number):number { return Math.min(11,Math.floor(mod(lon)/30)); }
-export function nakshatraOf(lon:number){ const p=mod(lon);const index=Math.min(26,Math.floor(p/NAK_LEN));return {index,name:NAKSHATRAS[index],pada:Math.min(4,Math.floor((p%NAK_LEN)/(NAK_LEN/4))+1),fraction:(p-index*NAK_LEN)/NAK_LEN}; }
-/** Parashari navamsa; indices 0..11 for Aries..Pisces. */
-export function divisionalLongitude(longitude:number,division:9|10):number {
-  const lon=mod(longitude), s=signIndex(lon), part=Math.min(division-1,Math.floor((lon-s*30)/(30/division)+1e-11));
-  if(division===9){ const navSign=mod(s*9+part,12);return navSign*30+((lon-s*30)*9)%30; }
-  const start=s%2===0?s:mod(s+8,12);
-  const dSign=mod(start+part,12);
-  return dSign*30+((lon-s*30)*10)%30;
+export function signIndex(lon:number):number { return vargaSector(lon,1).sign; }
+export function nakshatraOf(longitude:number) {
+ const sector = vargaSector(longitude,9);
+ const padaIndex = sector.sign*9 + sector.part;
+ const index = Math.floor(padaIndex/4);
+ const start = 40*index/3, end = 40*(index+1)/3;
+ const fraction = Math.min((sector.lon-start)/(end-start),LAST_FRACTION);
+ return {index,name:NAKSHATRAS[index],pada:padaIndex%4+1,fraction};
 }
 export function graha(name:string,lon:number,ascLon:number,speed=0):Graha {
-  const s=signIndex(lon),nak=nakshatraOf(lon);
-  return {name,longitude:mod(lon),sign:s+1,signName:RASHIS[s],degreesInSign:mod(lon)%30,house:mod(s-signIndex(ascLon),12)+1,nakshatra:nak.name,pada:nak.pada,retrograde:speed<0};
+  const longitude=normalizeLongitude(lon),s=signIndex(longitude),nak=nakshatraOf(longitude);
+  return {name,longitude,sign:s+1,signName:RASHIS[s],degreesInSign:longitude%30,house:mod(s-signIndex(ascLon),12)+1,nakshatra:nak.name,pada:nak.pada,retrograde:speed<0};
 }
 /** Historical Lahiri mean ayanamsa shift between Swiss 2.02.01 (JHora 8)
  * and Swiss 2.10.03, in arcseconds (modern minus historical).
@@ -41,7 +42,7 @@ export const JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS=0.13823494055031915;
  * boundary by ~30 minutes. Use one versioned correction for both.
  */
 export const jhora8SiderealLongitude=(modernSiderealLongitude:number)=>
- mod(modernSiderealLongitude+JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS/3600);
+ normalizeLongitude(modernSiderealLongitude+JHORA8_MEAN_LAHIRI_VERSION_DIFF_ARCSECONDS/3600);
 export const JHORA8_ASCENDANT_CONVENTION='jhora8-swiss20201-mean-lahiri-v3';
 export const DASHA_YEAR_DAYS=365.2425;
 const dashaDuration=(years:number)=>years*DASHA_YEAR_DAYS*86400000;
@@ -102,5 +103,5 @@ export function calculateChart(input:BirthInput,eph:EphemerisData):CalculatedCha
     const a=n===1?eph.ascendant:divisionalLongitude(eph.ascendant,n);
     return positions.map(p=>{const result=graha(p.name,n===1?p.longitude:divisionalLongitude(p.longitude,n),a,p.speed);return n===1?result:{...result,nakshatra:'—',pada:0};});
   };
-  return {input,utc,ayanamsa:eph.ayanamsa,ascendant:asc,lagnaD9:graha('Ascendant',divisionalLongitude(eph.ascendant,9),divisionalLongitude(eph.ascendant,9)),lagnaD10:graha('Ascendant',divisionalLongitude(eph.ascendant,10),divisionalLongitude(eph.ascendant,10)),d1:convert(1),d9:convert(9),d10:convert(10),dasha:vimshottari(byName.get('Moon')!.longitude,utc),ephemeris:eph.backend,config:{ayanamsa:'Lahiri',houses:'Whole sign',nodes:'Mean Rahu / opposite Ketu',dashaYearDays:DASHA_YEAR_DAYS,ascendantConvention:JHORA8_ASCENDANT_CONVENTION}};
+  return {input,utc,ayanamsa:eph.ayanamsa,ascendant:asc,lagnaD9:graha('Ascendant',divisionalLongitude(eph.ascendant,9),divisionalLongitude(eph.ascendant,9)),lagnaD10:graha('Ascendant',divisionalLongitude(eph.ascendant,10),divisionalLongitude(eph.ascendant,10)),d1:convert(1),d9:convert(9),d10:convert(10),dasha:vimshottari(byName.get('Moon')!.longitude,utc),ephemeris:eph.backend,config:{ayanamsa:'Lahiri',houses:'Whole sign',nodes:'Mean Rahu / opposite Ketu',dashaYearDays:DASHA_YEAR_DAYS,ascendantConvention:JHORA8_ASCENDANT_CONVENTION,vargaRulesVersion:VARGA_RULESET_VERSION}};
 }

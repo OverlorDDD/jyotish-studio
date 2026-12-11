@@ -1,6 +1,7 @@
 /** Traditional, versioned moon-strength arithmetic; no user data or ephemeris.
  * Both coordinates must be derived from verified natal chart and Swiss day Moon.
  */
+import {nakshatraOf,signIndex} from './index.ts';
 export const LUNAR_STRENGTH_VERSION='tarabala-chandrabala-v1';
 export const TARA_NAMES=['Janma','Sampat','Vipat','Kshema','Pratyak','Sadhaka','Naidhana','Mitra','Parama Mitra'] as const;
 // Janma treated as caution, not categorical harm or an affirmative 'good'.
@@ -36,9 +37,9 @@ export function verifiedDailyMoonStrength(natal:{moonLongitude:number;moonSign:n
  transit:{nakshatraNumber:number;moonSign:number}){
  if(!Number.isFinite(natal.moonLongitude)||natal.moonLongitude<0||natal.moonLongitude>=360)
   throw Error('Verified natal Moon longitude required');
- const derivedNatalSign=Math.floor(natal.moonLongitude/30)+1;
+ const derivedNatalSign=signIndex(natal.moonLongitude)+1;
  if(derivedNatalSign!==natal.moonSign)throw Error('Natal sign and longitude inconsistency');
- const nakIndex=Math.floor(natal.moonLongitude/(360/27))+1;
+ const nakIndex=nakshatraOf(natal.moonLongitude).index+1;
  return {version:LUNAR_STRENGTH_VERSION,tarabala:tarabala(nakIndex,transit.nakshatraNumber),
   chandrabala:chandrabala(natal.moonSign,transit.moonSign),
   resultType:'TRADITIONAL_COMPARISON_OF_ASTRONOMICAL_FACTS',

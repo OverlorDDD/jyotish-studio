@@ -394,7 +394,7 @@ export class PersonalController{
     Number.isFinite(transit.moon.longitude)){
    try{lunarStrength=verifiedDailyMoonStrength(
     {moonLongitude:chart.moonLongitude,moonSign:chart.moonSign},
-    {nakshatraNumber:Math.floor(transit.moon.longitude/(360/27))+1,moonSign:transit.moon.sign});}
+    {nakshatraNumber:nakshatraOf(transit.moon.longitude).index+1,moonSign:transit.moon.sign});}
    catch{lunarStrength=null;}
   }
   const sky=await dailySkyContext(today,profile.profile.currentTimeZone);
@@ -609,7 +609,7 @@ export class PersonalController{
    const planetAt=await createVerifiedSiderealPlanetAt();
    const point=planetAt(evaluationMs,'Moon');
    const moonTransitSign=Math.floor(point.longitude/30)+1;
-   const nakshatraNumber=Math.floor(point.longitude/(360/27))+1;
+   const nakshatraNumber=nakshatraOf(point.longitude).index+1;
    const strengths=verifiedDailyMoonStrength(
     {moonLongitude,moonSign:moonSign!},{nakshatraNumber,moonSign:moonTransitSign});
    const dashas=chart.dasha||[];
@@ -746,7 +746,7 @@ export class PersonalController{
      const iso=new Date(instant).toISOString();
      const moonAt=planetAt(instant,'Moon');
      const transitMoonSign=Math.floor(moonAt.longitude/30)+1;
-     const nakshatraNumber=Math.floor(moonAt.longitude/(360/27))+1;
+     const nakshatraNumber=nakshatraOf(moonAt.longitude).index+1;
      const lunar=verifiedDailyMoonStrength(
       {moonLongitude:chart.moonLongitude!,moonSign:chart.moonSign},
       {nakshatraNumber,moonSign:transitMoonSign});

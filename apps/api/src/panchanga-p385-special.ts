@@ -6,6 +6,7 @@
  * B.V. Raman, Muhurtha: Chapter 9 Marriage, Chapter 12 House Building,
  * Chapter 3 Marriage Kuta/Dina. Source: ved.bz/_jyotish/books/muhurtha.html
  */
+import {nakshatraOf} from '../../../packages/jyotish-core/src/index.ts';
 import type {P32Day} from '../../web/lib/panchanga-p32-engine.ts';
 import {P38_MARRIAGE_GOOD_NAK as MARRIAGE_GOOD_NAK,
  P38_FOUNDATION_BEST_NAK as FOUNDATION_BEST_NAK,
@@ -43,7 +44,7 @@ export type P385DoshaReport={
  remainingGates:string[];
  certification:'NOT_A_COMPLETE_CEREMONIAL_MUHURTA';
 };
-const NAK_LEN=360/27;
+
 const mk=(id:string,state:RuleState,source:string,detail:string):P385Rule=>({id,state,source,detail});
 const inRange=(value:number,min:number,max:number)=>Number.isFinite(value)&&value>=min&&value<max;
 const RASHI_LORDS=['','Mars','Venus','Mercury','Moon','Sun','Mercury','Venus',
@@ -64,7 +65,7 @@ export function p385NatalFromVerified(chart:RecoveredChart):P385Natal{
  if(!valid(chart.d1,chart.ascendant.sign)||!valid(chart.d9,chart.lagnaD9.sign)||
     !valid(chart.d10,chart.lagnaD10.sign))
   throw Error('P385 D1/D9/D10 planets and their house labels must agree');
- const moonNakshatra=Math.floor(moon.longitude/NAK_LEN)+1;
+ const moonNakshatra=nakshatraOf(moon.longitude).index+1;
  return {provenance:'VERIFIED_OWNED_JQA3_D1_D9_D10',
   moonNakshatra,moonSign:moon.sign,birthLagnaSign:chart.ascendant.sign,
   d9LagnaSign:chart.lagnaD9.sign,d10LagnaSign:chart.lagnaD10.sign,
@@ -170,9 +171,8 @@ export function evaluateP385Special(input:{
   add('MARRIAGE_MOON_ASSOCIATION',moonRelated,MARRIAGE,
    'Raman Chap. 9 Moon should have no association; same-sign conjunction or established graha-drishti only. Other aspects not inferred.');
   add('MARRIAGE_TUESDAY',day.sunrise.vara.number===3,MARRIAGE,'Raman Chap. 9 explicitly avoids Tuesday');
-  const n=nak.number!,pada=Math.min(4,Math.floor(
-   (moon.longitude%NAK_LEN)/(NAK_LEN/4))+1);
-  if(Math.floor(moon.longitude/NAK_LEN)+1!==n)
+  const n=nak.number!,lunarSector=nakshatraOf(moon.longitude),pada=lunarSector.pada;
+  if(lunarSector.index+1!==n)
    throw Error('P385 Moon exact Nakshatra does not match five limbs');
   add('MARRIAGE_NAKSHATRA_UNLISTED',!MARRIAGE_GOOD_NAK.has(n),MARRIAGE,
    'Raman Chap. 9 lists 11 eligible wedding Nakshatras');

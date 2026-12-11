@@ -125,3 +125,15 @@ test('P3.5 supports 23-hour DST sunrise intervals without assuming fixed UTC nex
  // The 7/30 validator tests the exact contiguous sequence; this fixture
  // proves the calendar uses UTC sunrise deltas rather than 24-hour zone offsets.
 });
+
+test('P35 lunar events share canonical nakshatra transitions, including zodiac wrap',()=>{
+ const begin=Date.parse('2026-11-03T06:00:00Z'),cross=begin+3600000,end=begin+7200000;
+ for(const [boundary,from,to] of [[40/3,1,2],[80,6,7],[360,27,1]]){
+  const events=p35LunarEvents(begin,end,ms=>{const x=boundary+(ms-cross)*12/86400000;return x>=360?x-360:x});
+  const event=events.find(x=>x.kind==='nakshatra');
+  assert.ok(event);
+  assert.equal(event.from,from);
+  assert.equal(event.to,to);
+  assert.ok(Math.abs(Date.parse(event.atUtc)-cross)<=1000);
+ }
+});

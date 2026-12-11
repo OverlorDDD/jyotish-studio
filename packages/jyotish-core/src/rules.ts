@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import type {CalculatedChart,Graha} from './index.ts';
+import {signIndex, type CalculatedChart, type Graha} from './index.ts';
+import {normalizeLongitude} from './vargas.ts';
 
 /** Explicit, versioned Parashari sign-level rules; not a Shadbala or predictive engine. */
 export const RULESET_VERSION='2.0.0';
@@ -42,8 +43,8 @@ export function validateRuleInput(chart:CalculatedChart){
   const house=houseFrom(position.sign,chart.ascendant.sign);
   if(position.house!==house)throw new Error('D1 whole-sign house mismatch: '+position.name);
   if(!Number.isFinite(position.longitude)||!Number.isFinite(position.degreesInSign))throw new Error('Invalid graha longitude');
-  const lon=((position.longitude%360)+360)%360;
-  const actualSign=Math.floor(lon/30)+1;
+  const lon=normalizeLongitude(position.longitude);
+  const actualSign=signIndex(lon)+1;
   if(actualSign!==position.sign)throw new Error('D1 longitude/sign mismatch: '+position.name);
   if(Math.abs((lon%30)-position.degreesInSign)>0.00001)
    throw new Error('D1 longitude/degree mismatch: '+position.name);

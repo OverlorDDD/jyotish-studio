@@ -3,6 +3,7 @@
  * five-anga calendar, Rahu, sunset, graha ingress, natal dasha and event Lagna.
  * No interpolation of planetary longitude; sampler invokes Swiss each time.
  */
+import {nakshatraOf} from '../../../packages/jyotish-core/src/index.ts';
 import {p34Boundaries} from '../../web/lib/panchanga-p34-time-guidance.ts';
 import type {P32Day} from '../../web/lib/panchanga-p32-engine.ts';
 import type {P38ActivityId} from '../../web/lib/panchanga-p38-decision.ts';
@@ -87,13 +88,14 @@ export function findP385MoonPadaCrossings(begin:number,end:number,
  at:(ms:number)=>{longitude:number;longitudeSpeed:number}):string[]{
  if(!Number.isSafeInteger(begin)||!Number.isSafeInteger(end)||
   end-begin<60000||end-begin>29*3600000)throw Error('P385 lunar pada search needs one sunrise day');
- const STEP=10*60000,WIDTH=360/108,found:number[]=[];
+ const STEP=10*60000,found:number[]=[];
  const v=(ms:number)=>{
   const p=at(ms);
   if(!p||!Number.isFinite(p.longitude)||p.longitude<0||p.longitude>=360||
     !Number.isFinite(p.longitudeSpeed)||p.longitudeSpeed<=0||p.longitudeSpeed>25)
    throw Error('P385 requires verified prograde Swiss Moon for pada search');
-  return {longitude:p.longitude,index:Math.floor(p.longitude/WIDTH)};
+  const nak=nakshatraOf(p.longitude);
+  return {longitude:p.longitude,index:nak.index*4+nak.pada-1};
  };
  let left=begin,before=v(left);
  while(left<end-1){

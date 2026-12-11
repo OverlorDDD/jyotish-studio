@@ -23,7 +23,7 @@ export function compare11NewAgainstOriginal50(source){
  if(!Array.isArray(source.cases)||source.cases.length!==50)fail('CASE_COUNT');
  const ids=new Set(),sourceHashes=new Set(),inputHashes=new Set();
  const byDivision=NEW_ORIGINAL_COMMON_11.map(division=>({division,matchedSigns:0,checkedSigns:0}));
- let d2SunMoonSameAsUmaShambhu=0,d2Compared=0;
+ let d2SunMoonSameAsUmaShambhu=0,d2Compared=0,d60Matches=0;
  for(let i=0;i<50;i++){
   const c=source.cases[i],id='N4-SYNTH-'+String(i+1).padStart(3,'0');
   if(c?.id!==id||ids.has(id))fail('CASE_ID');ids.add(id);
@@ -52,6 +52,8 @@ export function compare11NewAgainstOriginal50(source){
   }
   for(const name of NAME){
    const lon=c.natalLongitudes[name],want=c.expectedSigns?.D2?.[name];
+   if(vargaSign(lon,60)+1!==c.expectedSigns?.D60?.[name])fail('D60_NONPARITY_'+id+'_'+name);
+   d60Matches++;
    if(!validSign(want))fail('SOURCE_D2_METHOD');
    d2Compared++;
    if(vargaSign(lon,2)+1===want)d2SunMoonSameAsUmaShambhu++;
@@ -61,7 +63,7 @@ export function compare11NewAgainstOriginal50(source){
  if(d2Compared!==500||d2SunMoonSameAsUmaShambhu!==80)fail('PINNED_HORA_METHOD_DISAGREEMENT_CHANGED');
  return Object.freeze({
   status:'N4_RC_ORIGINAL_JHORA8_11_NEW_SHARED_METHOD_5500_OF_5500_PASS',
-  originalSourceCases:50,
+  originalSourceCases:50,d60MatchingSigns:d60Matches,
   originalJhoraVersion:'8.0',
   sourceAyanamsa:'True Citra',
   sourcePositions:'geometric',

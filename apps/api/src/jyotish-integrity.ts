@@ -10,6 +10,7 @@ import {
   mod,signIndex,nakshatraOf,divisionalLongitude,graha,vimshottari,
   type BirthInput,type EphemerisData,type CalculatedChart,type Graha
 } from '../../../packages/jyotish-core/src/index.ts';
+import {VARGA_RULESET_VERSION} from '../../../packages/jyotish-core/src/vargas.ts';
 import {CLASSICAL_RULERS,houseLordFacts,validateRuleInput} from '../../../packages/jyotish-core/src/rules.ts';
 import {vimshottariTrueSiderealSolar,VIMSHOTTARI_SOLAR_METHOD,type SolarPositionAtJulianDay} from '../../../packages/jyotish-core/src/solar-dasha.ts';
 
@@ -134,8 +135,9 @@ export function verifyCalculatedChart(
  check(chart.config.ayanamsa==='Lahiri'&&chart.config.houses==='Whole sign'&&
   chart.config.nodes==='Mean Rahu / opposite Ketu'&&
   match(chart.config.dashaYearDays,solar?365.25636:365.2425,1e-10),'methodology.conventions');
+ check(chart.config.vargaRulesVersion===VARGA_RULESET_VERSION,'methodology.varga_rules');
  const fingerprint={
-  algorithm:CHART_VERIFICATION_VERSION,
+  algorithm:CHART_VERIFICATION_VERSION,vargaRulesVersion:VARGA_RULESET_VERSION,
   utc:birthUtc,ayanamsa:eph.ayanamsa,ascendant:chart.ascendant.longitude,
   ephemerisBackend:chart.ephemeris,
   d1:chart.d1.map(p=>[p.name,p.longitude,p.house,p.nakshatra,p.pada]),

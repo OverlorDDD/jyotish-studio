@@ -3,10 +3,11 @@
  */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {checkHistoricalInRangeEquivalence,CURRENT_RULES_BLOB} from './n4-varga-source-provenance.mjs';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-const EXPECTED='3a4f2dec84a0ed13cb692f52a76612e0de1306e6';
+const EXPECTED='ebdef4337f307dd322625c15a0db13b976d523e5';
 function sourceBlob(){
  const file=readFileSync(new URL('../packages/jyotish-core/src/vargas.ts',import.meta.url));
  const src=Buffer.from(file.toString('utf8').replace(/\r\n/g,'\n'));
@@ -14,7 +15,8 @@ function sourceBlob(){
 }
 export function closeD60SymbolicMath(e,blob=sourceBlob()){
  assert.equal(e?.version,'n4-d60-symbolic-certificate-v1');
- assert.equal(blob,EXPECTED,'D60 source formulas changed; rerun external oracles');
+ if(blob===CURRENT_RULES_BLOB)assert.equal(checkHistoricalInRangeEquivalence(),CURRENT_RULES_BLOB);
+ else assert.equal(blob,EXPECTED,'D60 source formulas changed; rerun external oracles');
  assert.equal(e.sourceRulesGitBlob,EXPECTED);
  assert.equal(e.method,'JHora8-Traditional-own-rashi-inclusive-D60');
  assert.equal(e.originalJHoraExecutableSha256,'3DDBE5FB0458AD1F0AD91B002C7EFB8BBA9F08891D3F46190ABA97D570B17908');
@@ -42,6 +44,8 @@ export function closeD60SymbolicMath(e,blob=sourceBlob()){
   independentPyJHora:'500/500 signs; 450/450 houses',
   method:'JHora Traditional D60, own-sign inclusive',
   pinnedSourceGitBlob:EXPECTED,
+  candidateRulesGitBlob:blob,
+  historicalEvidenceScope:'fixed-input-[0,360)-only; no fresh private replay attested',
   userSpecificD60LagnaStabilityGuaranteed:false,
   requiresReopeningSymbolicFormulaResearch:false,
   publicDeploymentAuthorized:false
