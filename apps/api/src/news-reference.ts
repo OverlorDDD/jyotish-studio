@@ -6,7 +6,7 @@ import type {PrismaService} from './prisma.ts';
 import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,type Topic} from './news-domain.ts';
 import {probeFeed,pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
-import {sourceCooldownMs} from './news-source-health.ts';
+import {sourceRetryDeadline} from './news-source-health.ts';
 const HOUR=3600000,DAY=24*HOUR;
 export type ReferenceFormat='video'|'research'|'social';
 type Source={key:string;format:ReferenceFormat;topic:Topic;publisher:string;id:string;interval:number};
@@ -142,10 +142,9 @@ async function readJson(url:URL){
  return JSON.parse(r.body);
 }
 export function retryDeadline(reason:string,retryAfter:string|undefined,now:Date,failures:number){
- const parsed=retryAfter&&/^\d+$/.test(retryAfter)?+now+Number(retryAfter)*1000:Date.parse(retryAfter||'');
- return Math.max(+now+sourceCooldownMs(reason,failures),Number.isFinite(parsed)?parsed:0);
+ return sourceRetryDeadline(reason,retryAfter,+now,failures);
 }
-async function fetchReferences(source:Source,now:Date){
+export async function fetchReferences(source:Source,now:Date){
  if(source.format==='video'){
   const url='https://www.youtube.com/xml/feeds/videos.xml?channel_id='+source.id;
   const r=await probeFeed(url);return parseVideoFeed(r.xml,source,now);
