@@ -13,8 +13,10 @@ import {parseNewsSitemap} from './news-sitemap-discovery.ts';
 import {classifyMetadataOnly} from './news-source-qualification.ts';
 import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
-import {sourceCooldownMs,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
+import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
+import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
+import {refreshReferences} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
@@ -44,7 +46,7 @@ async function read(url:string,accept:string,timeoutMs=9000){
   if(to.protocol!=='https:'||bareHost(to.hostname)!==bareHost(from.hostname))throw Error('Cross-site redirect refused');
   target=to.toString();
  }
- if(!r||!r.ok)throw Error('HTTP '+(r?.status??0));
+ if(!r||!r.ok){const e=Error('HTTP '+(r?.status??0));Object.assign(e,{retryAfter:r?.headers.get('retry-after')??undefined});throw e;}
  if(Number(r.headers.get('content-length')||0)>1500000)throw Error('Feed too large');
  const type=r.headers.get('content-type')||'';
  if(!/xml|rss|atom|json|text|octet-stream/i.test(type))throw Error('Unexpected content type');
@@ -70,6 +72,14 @@ function gdelt(raw:unknown):Candidate[]{
 export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
  private timer?:ReturnType<typeof setInterval>;
  private editorialTimer?:ReturnType<typeof setInterval>;
+ private maintenanceTimer?:ReturnType<typeof setInterval>;
+ private referenceTimer?:ReturnType<typeof setInterval>;
+ private watchdogTimer?:ReturnType<typeof setInterval>;
+ private referenceInitial?:ReturnType<typeof setTimeout>;
+ private watchdogInitial?:ReturnType<typeof setTimeout>;
+ private maintenanceRunning=false;
+ private initialTimer?:ReturnType<typeof setTimeout>;
+ private editorialInitialTimer?:ReturnType<typeof setTimeout>;
  private running=false;
  private nextAstronomyAt=0;
  private sourceRetryUntil=new Map<string,number>();
@@ -122,12 +132,21 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   this.timer.unref?.();
   this.editorialTimer=setInterval(()=>{void this.runEditorial();},5*60*1000);
   this.editorialTimer.unref?.();
-  const initial=setTimeout(()=>{void this.refresh().catch(e=>console.warn('[news] initial scan',String(e)));},15000);
-  initial.unref?.();
-  const editorialInitial=setTimeout(()=>void this.runEditorial(),25000);
-  editorialInitial.unref?.();
+  this.initialTimer=setTimeout(()=>{void this.refresh().catch(e=>console.warn('[news] initial scan',String(e)));},15000);
+  this.initialTimer.unref?.();
+  this.editorialInitialTimer=setTimeout(()=>void this.runEditorial(),25000);
+  this.editorialInitialTimer.unref?.();
+  if(continuousNewsEnabled()){
+   this.maintenanceTimer=setInterval(()=>void this.runMaintenance(),30*60*1000);this.maintenanceTimer.unref?.();
+   const references=()=>void refreshReferences(this.prisma).catch(e=>console.warn('[news] references',String(e).slice(0,160)));
+   const watchdog=()=>void observeDailyNews(this.prisma).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
+   this.referenceTimer=setInterval(references,PERIOD_MS);this.referenceTimer.unref?.();
+   this.watchdogTimer=setInterval(watchdog,30*60*1000);this.watchdogTimer.unref?.();
+   this.referenceInitial=setTimeout(references,35000);this.referenceInitial.unref?.();
+   this.watchdogInitial=setTimeout(watchdog,60000);this.watchdogInitial.unref?.();
+  }
  }
- onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);}
+ onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.editorialTimer)clearInterval(this.editorialTimer);if(this.maintenanceTimer)clearInterval(this.maintenanceTimer);if(this.referenceTimer)clearInterval(this.referenceTimer);if(this.watchdogTimer)clearInterval(this.watchdogTimer);if(this.referenceInitial)clearTimeout(this.referenceInitial);if(this.watchdogInitial)clearTimeout(this.watchdogInitial);if(this.initialTimer)clearTimeout(this.initialTimer);if(this.editorialInitialTimer)clearTimeout(this.editorialInitialTimer);}
  private async jobs(backfill:boolean,visible?:Awaited<ReturnType<typeof publicCoverageSnapshot>>,supply?:Awaited<ReturnType<typeof discoverySnapshot>>):Promise<Job[]>{
   const selected=selectedNewsSources();
   const scd=smartDiscoveryEnabled();
@@ -143,6 +162,15 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    for(const [key,until] of restored.retryUntil)this.sourceRetryUntil.set(key,Math.max(until,this.sourceRetryUntil.get(key)||0));
    this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,restored.gdeltRetryUntil);
    const fresh7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.fresh7d]));
+   if(continuousNewsEnabled()){
+    const raw=await rawSourceYield(this.prisma,now);
+    for(const [key,count] of raw)fresh7d.set(key,Math.max(count,fresh7d.get(key)??0));
+    const persisted=await this.prisma.newsSourceState.findMany({where:{key:{in:[...selected.rss.map(s=>s.key),...selected.gdelt.map(([key])=>'gdelt-'+key)]}}});
+    for(const state of persisted){
+     if(state.retryUntil&&+state.retryUntil>+now){this.sourceRetryUntil.set(state.key,Math.max(+state.retryUntil,this.sourceRetryUntil.get(state.key)||0));if(state.key.startsWith('gdelt-'))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,+state.retryUntil);}
+     history.push({sourceKey:state.key,createdAt:state.lastAttemptAt,status:state.lastStatus,accepted:state.acceptedCount,candidates:state.rawCount,duplicates:0,failure:state.lastError});
+    }
+   }
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:Math.max(0,balancedArchiveDailyLimit(c.target,visible?.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)}));
@@ -210,7 +238,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     // Restore actual licensed photos for older cards before unreliable RSS
     // sources run. Commons metadata provides explicit artist and CC terms.
     // Publisher photos still require their own independent reuse grant.
-    try{
+    if(!continuousNewsEnabled())try{
      const photos=await enrichOpenNewsPhotos(this.prisma);
      if(photos.checked)console.log('[news] open photos: checked',photos.checked,'restored',photos.filled);
     }catch(e){console.warn('[news] licensed image recovery:',String(e).slice(0,180));}
@@ -234,12 +262,16 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      if(smartDiscoveryEnabled()&&Date.now()-start.getTime()>LEASE_MS-120000)break;
      const began=Date.now(),reasonCounts:Record<string,number>={};
      let candidates=0,accepted=0,duplicates=0,rejected=0,errors=0,status='ok',failure:string|null=null;
+     let rawCount=0,freshCount=0,latestDate:Date|null=null;
+     const monitor=continuousNewsEnabled();
+     const evidence=async(url:string,decision:string,topic?:string)=>{if(monitor)await recordCandidateDecision(this.prisma,job.key,url,decision,topic);};
      sources++;
      const retryAt=Math.max(this.sourceRetryUntil.get(job.key)||0,this.sourceRetryUntil.get(job.baseKey||job.key)||0,job.isGdelt?this.gdeltRetryUntil:0);
      if(retryAt>Date.now()){
       status='cooldown';failure='Retry after '+new Date(retryAt).toISOString();
      }else try{
       const items=await job.run();
+      if(monitor){const at=new Date();const observed=await recordSourceCandidates(this.prisma,job.key,job.hint,items,at);rawCount=observed.length;const dated=observed.filter(r=>r.publishedAccuracy==='published'&&+r.publishedAt<=+at);freshCount=dated.filter(r=>+r.publishedAt>=+at-86400000).length;latestDate=dated.reduce<Date|null>((best,r)=>!best||r.publishedAt>best?r.publishedAt:best,null);}
       for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
       candidates=items.length+rejected;
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
@@ -247,15 +279,15 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       for(const item of items){
        const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
        const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
-       if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;continue;}
+       if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason);continue;}
        const domain=publisherDomain(c.url);
-       if(!domain){rejected++;reasonCounts.invalid_publisher=(reasonCounts.invalid_publisher||0)+1;continue;}
+       if(!domain){rejected++;reasonCounts.invalid_publisher=(reasonCounts.invalid_publisher||0)+1;await evidence(item.url,'invalid_publisher');continue;}
        let state=domainPolicies.get(domain);
        if(!state){
         const found=await this.prisma.newsDiscoveredSource.findUnique({where:{domain},select:{status:true}});
         state=found?.status||'DISCOVERED';domainPolicies.set(domain,state);
        }
-       if(state==='BLOCKED'){rejected++;reasonCounts.blocked_source=(reasonCounts.blocked_source||0)+1;continue;}
+       if(state==='BLOCKED'){rejected++;reasonCounts.blocked_source=(reasonCounts.blocked_source||0)+1;await evidence(item.url,'blocked_source');continue;}
        const urlHash=createHash('sha256').update(c.url).digest('hex');
        const olderEvergreen=smartDiscoveryEnabled()&&c.tags.includes(SCD_EVERGREEN_TAG)&&c.publishedAt.getTime()<start.getTime()-24*3600000;
        if(olderEvergreen){
@@ -264,8 +296,8 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
         if(dailyFull||cycleFull){
          // A known URL must not be reported as a new item blocked by quota.
          const known=await this.prisma.newsArticle.findUnique({where:{urlHash},select:{id:true}});
-         if(known){duplicates++;duplicatesAll++;}
-         else{const reason=dailyFull?'evergreen_daily_cap':'evergreen_cycle_cap';rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;}
+         if(known){duplicates++;duplicatesAll++;await evidence(item.url,'duplicate',c.topic);}
+         else{const reason=dailyFull?'evergreen_daily_cap':'evergreen_cycle_cap';rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason,c.topic);}
          continue;
         }
        }
@@ -280,14 +312,14 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
          summaryKind:job.archiveOnly||job.metadataOnly?'no_context':c.summaryKind,publishedAccuracy:c.publishedAccuracy||'published',publishedAt:c.publishedAt
         }],skipDuplicates:true});
         if(inserted.count){
-         accepted++;added++;
+         accepted++;added++;await evidence(item.url,'accepted',c.topic);
          if(olderEvergreen){olderEvergreenRemaining.set(c.topic,(olderEvergreenRemaining.get(c.topic)??archiveLimit(c.topic))-1);archiveInsertedThisCycle.set(c.topic,(archiveInsertedThisCycle.get(c.topic)??0)+1);}
          await this.prisma.newsDiscoveredSource.upsert({where:{domain},
           create:{domain,lastTitle:c.title.slice(0,240),articleCount:1},
           update:{lastSeenAt:new Date(),lastTitle:c.title.slice(0,240),articleCount:{increment:1}}});
         }
         else{
-         duplicates++;duplicatesAll++;
+         duplicates++;duplicatesAll++;await evidence(item.url,'duplicate',c.topic);
          // Can enrich old rows, but do not change their visibility/moderation.
          // New publisher metadata can enhance existing legacy rows and trigger translation.
          const prior=await this.prisma.newsArticle.findUnique({where:{urlHash},
@@ -306,7 +338,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
            {summary:c.summary,summaryKind:'source_excerpt'}:{})
          }});
         }
-       }catch(e){errors++;console.warn('[news] item rejected',String(e));}
+       }catch(e){errors++;await evidence(item.url,'item_write_error',c.topic).catch(()=>{});console.warn('[news] item rejected',String(e));}
       }
       this.sourceFailures.delete(job.key);
       this.sourceRetryUntil.delete(job.key);
@@ -314,11 +346,12 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      }catch(e){status='error';failure=String(e).slice(0,300);errors++;
       const failures=(this.sourceFailures.get(job.key)||0)+1;
       this.sourceFailures.set(job.key,failures);
-      const retryAt=Date.now()+sourceCooldownMs(failure,failures);
+      const retryAt=sourceRetryDeadline(failure,(e as {retryAfter?:string})?.retryAfter,Date.now(),failures);
       this.sourceRetryUntil.set(job.key,retryAt);
       if(job.isGdelt&&gdeltCircuitFailure(failure))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,retryAt);
       console.warn('[news] source '+job.key+': '+failure+'; retry after '+new Date(retryAt).toISOString());
      }
+     if(monitor)await recordSourceState(this.prisma,{key:job.key,now:new Date(),status,failure,retryUntil:Math.max(this.sourceRetryUntil.get(job.key)||0,job.isGdelt?this.gdeltRetryUntil:0),rawCount,freshCount,acceptedCount:accepted,latestDate});
      rejectedAll+=rejected;errorsAll+=errors;
      await this.prisma.newsSourceScan.create({data:{sourceKey:job.key,scanToken:token,
       status,candidates,accepted,duplicates,rejected,errors,rejectionReasons:reasonCounts,
@@ -326,8 +359,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      if(job.isGdelt&&status!=='cooldown'&&this.gdeltRetryUntil<=Date.now())await sleep(6500);
     }
     await this.prisma.newsScan.create({data:{sources,accepted:added,errors:errorsAll}});
-    await this.enrichMetadata().catch(e=>console.warn('[news] metadata lookup failed',String(e)));
-    await this.runEditorial();
+    if(!continuousNewsEnabled()){await this.enrichMetadata().catch(e=>console.warn('[news] metadata lookup failed',String(e)));await this.runEditorial();}
     return {sources,newArticles:added,duplicates:duplicatesAll,rejected:rejectedAll,errors:errorsAll,backfill};
    }finally{
     await this.prisma.newsIngestionLease.updateMany({where:{id:'world',token},
@@ -337,6 +369,19 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    this.lastAttemptError=error instanceof Error?error.message.slice(0,240):String(error).slice(0,240);
    throw error;
   }finally{this.running=false;this.lastFinishedAt=new Date().toISOString();}
+ }
+ private async runMaintenance(){
+  if(this.maintenanceRunning||this.running)return;
+  this.maintenanceRunning=true;
+  const token=randomUUID(),now=new Date();
+  try{
+   await this.prisma.newsIngestionLease.upsert({where:{id:'maintenance'},create:{id:'maintenance',token:'unclaimed',expiresAt:new Date(0)},update:{}});
+   const claimed=await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+12*60*1000)}});
+   if(!claimed.count)return;
+   try{await enrichOpenNewsPhotos(this.prisma).catch(e=>console.warn('[news] maintenance photos',String(e)));await this.enrichMetadata().catch(e=>console.warn('[news] maintenance metadata',String(e)));
+    await this.prisma.newsCandidateEvidence.deleteMany({where:{lastSeenAt:{lt:new Date(Date.now()-30*86400000)}}});
+   }finally{await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
+  }catch(e){console.warn('[news] maintenance',String(e));}finally{this.maintenanceRunning=false;}
  }
  private editorialRunning=false;
  private async runEditorial(){

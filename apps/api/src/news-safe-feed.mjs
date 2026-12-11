@@ -76,6 +76,7 @@ export function robotsPolicy(body,path){
  }}
  return {allowed:best?.allow??true,delayMs};
 }
+function httpError(prefix,r){const error=Error(prefix+' HTTP '+r.status);const retry=r.headers?.['retry-after'];if(typeof retry==='string'&&retry.length<=128)error.retryAfter=retry;return error;}
 export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTimeout(r,ms)),format='rss'){
  const original=endpoint(raw),host=u=>u.hostname.replace(/^www\./i,'').toLowerCase(),robots=new Map();
  let u=original;const deadlineMs=Date.now()+25000;
@@ -85,7 +86,7 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
    const r=await get(u.origin+'/robots.txt',{maxBytes:512000,accept:'text/plain',deadlineMs});
    if(r.status===404||r.status===410)robots.set(u.origin,'');
    else if(r.status===200)robots.set(u.origin,r.body);
-   else throw Error('robots HTTP '+r.status);
+   else throw httpError('robots',r);
   }
   const rule=robotsPolicy(robots.get(u.origin),u.pathname+u.search);
   if(!rule.allowed)throw Error('robots disallowed or ambiguous');
@@ -98,7 +99,7 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
    if(host(next)!==host(original))throw Error('cross-site redirect refused');
    u=next;continue;
   }
-  if(r.status!==200)throw Error('feed HTTP '+r.status);
+  if(r.status!==200)throw httpError('feed',r);
   const shape=format==='news-sitemap'?/<urlset(?:\s|>)/i.test(r.body)&&/<\/urlset\s*>/i.test(r.body):
    /<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)&&/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body);
   if(!shape||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');

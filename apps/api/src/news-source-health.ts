@@ -39,3 +39,9 @@ export function sourceRetryStateFromHistory(rows:readonly {
  }
  return {retryUntil,gdeltRetryUntil};
 }
+
+/** Respect provider-specified Retry-After in addition to local cooldown. */
+export function sourceRetryDeadline(reason:string,retryAfter:string|undefined,now:number,failures=1){
+ const parsed=retryAfter&&/^\d{1,9}$/.test(retryAfter)?now+Number(retryAfter)*1000:Date.parse(retryAfter||'');
+ return Math.max(now+sourceCooldownMs(reason,failures),Number.isFinite(parsed)&&parsed<=8640000000000000?parsed:0);
+}

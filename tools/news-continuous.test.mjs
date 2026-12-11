@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} from '../apps/api/src/news-continuous.ts';
+import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
+import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
+import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
+import {validReference} from '../apps/web/lib/news-public.ts';
+import {relatedReferenceVideo} from '../apps/web/lib/news-video-context.ts';
+const now=new Date('2026-12-11T19:00:00Z'), H=3600000, DAY=24*H;
+const enabled={NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'adriene,nasa,vedanta-ny',NEWS_SCD30_RESEARCH_ENABLED:'1'};
+test('SCD30 gates all new lanes; disable per source, no unapproved social accounts',()=>{
+ assert.equal(continuousNewsEnabled({}),false);
+ assert.deepEqual(referenceSources({NEWS_SCD30_VIDEO_KEYS:'adriene'}),[]);
+ assert.equal(referenceSources(enabled).length,7);
+ assert.equal(referenceSources({...enabled,NEWS_SOURCE_DISABLED_KEYS:'scd30-video:adriene'}).length,6);
+ assert.equal(VIDEO_CHANNELS.length,10);
+ assert.equal(referenceSources({...enabled,NEWS_SCD30_BLUESKY_PARTNERS:'yoga|https://evil.example'}).length,7);
+ const settings={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD30_SITE_KEYS:'scd30-universe-today-sitemap'};
+ assert.ok(!selectedNewsSources(settings).rss.some(s=>s.key.startsWith('scd30-')));
+ assert.ok(selectedNewsSources({...settings,NEWS_SCD30_ENABLED:'1'}).rss.some(s=>s.key==='scd30-universe-today-sitemap'));
+});
+test('candidate observations are canonical, bounded and do not invent publisher dates',()=>{
+ const c={url:'https://example.org/a?utm_source=test',title:'Yoga research today',publishedAt:now,source:'Example',language:'en'};
+ const rows=evidenceRows('test','yoga',[c,{...c,url:'https://example.org/a'},{...c,url:'http://example.org/b'},{...c,url:'https://example.org/c',publishedAccuracy:'published'}],now);
+ assert.equal(rows.length,2);assert.equal(rows[0].publishedAccuracy,'observed');assert.equal(rows[1].publishedAccuracy,'published');
+ assert.equal(candidateVisibility('accepted',undefined,false,false),'missing_article');
+ assert.equal(candidateVisibility('off_topic',undefined,false,false),'off_topic');
+ assert.equal(candidateVisibility('accepted',{status:'HIDDEN'},true,true),'moderated');
+ assert.equal(candidateVisibility('accepted',{status:'PUBLISHED',title:'Yoga',language:'en'},false,false),'portal_rejected');
+ assert.equal(watchdogStatus({configured:4,observed:0,failed:0,candidates:0,visible:0,pending:0,rejected:0}),'source_unobserved');
+ assert.equal(watchdogStatus({configured:4,observed:4,failed:4,candidates:0,visible:0,pending:0,rejected:0}),'source_failures');
+ assert.equal(watchdogStatus({configured:4,observed:4,failed:0,candidates:8,visible:2,pending:0,rejected:6}),'classification_or_portal_gap');
+});
+test('YouTube strict channel, original timestamp, age and topic; no updated-only date',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const entry=(id='abcdefghijk',channel=s.id,date='2026-12-11T11:00:00Z',title='Gentle yoga practice for a healthy back')=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+channel+'</yt:channelId><title>'+title+'</title><published>'+date+'</published></entry>';
+ const xml='<feed>'+entry()+entry('12345678901','UCwrong')+entry('22222222222',s.id,'2026-12-12T11:00:00Z')+entry('33333333333',s.id,'2026-02-31T11:00:00Z')+entry('44444444444',s.id,'2026-12-11T11:00:00Z','Buy a luxury car today')+entry().replaceAll('published','updated')+'</feed>';
+ const rows=parseVideoFeed(xml,s,now);assert.equal(rows.length,1);assert.equal(rows[0].url,'https://www.youtube.com/watch?v=abcdefghijk');assert.equal(rows[0].datePrecision,'instant');
+ assert.equal(validReference(rows[0]),true);
+ assert.equal(validReference({...rows[0],url:'https://www.youtube.com.evil.example/watch?v=abcdefghijk'}),false);
+ assert.equal(relatedReferenceVideo({topic:'yoga',title:'Gentle yoga for a healthy back'},rows)?.id,rows[0].id);
+ assert.equal(relatedReferenceVideo({topic:'yoga',title:'Yoga for beginners'},rows),null);
+});
+test('Crossref day precision never enters rolling 24h article counts; reject partial, future, correction and invalid DOI',()=>{
+ const s=referenceSources(enabled).find(s=>s.key==='scd30-research:yoga');
+ const work={DOI:'10.1234/yoga.1',title:['Yoga practice and stress: a clinical study'],publisher:'Example Press',type:'journal-article',published:{'date-parts':[[2026,12,11]]}};
+ const rows=parseResearchResponse({status:'ok',message:{items:[work,{...work,DOI:'10.1234/2',published:{'date-parts':[[2026,12]]}},{...work,DOI:'10.1234/3',published:{'date-parts':[[2026,12,12]]}},{...work,DOI:'10.1234/4','update-to':[{}]},{...work,DOI:'javascript:evil'}]}},s,now);
+ assert.equal(rows.length,1);assert.equal(rows[0].publishedAt,null);assert.equal(rows[0].dateLabel,'2026-12-11');assert.equal(validReference(rows[0]),true);
+});
+test('partner feed accepts only opted-in author and direct unlabeled posts',()=>{
+ const did='did:plc:abcdefghijklmnopqrstuvwx';
+ const s=referenceSources({...enabled,NEWS_SCD30_BLUESKY_PARTNERS:'yoga|'+did}).find(s=>s.format==='social');
+ const post={uri:'at://'+did+'/app.bsky.feed.post/abc',author:{did,handle:'partner.example'},indexedAt:'2026-12-11T11:00:00Z',record:{$type:'app.bsky.feed.post',createdAt:'2026-12-11T10:00:00Z',text:'Yoga practice and mindful movement today'}};
+ const rows=parseSocialResponse({feed:[{post},{post:{...post,author:{did:'other'}}},{post:{...post,labels:[{}]}},{post,reason:{}}]},s,now);
+ assert.equal(rows.length,1);assert.equal(validReference(rows[0]),true);
+});
+test('reference lanes survive 30 days with persisted last-attempt state and an isolated provider outage',()=>{
+ const sources=referenceSources({...enabled,NEWS_SCD30_VIDEO_KEYS:VIDEO_CHANNELS.map(s=>s.key.slice('scd30-video:'.length)).join(',')});
+ const state=new Map(),counts=new Map();
+ for(let at=+now;at<+now+30*DAY;at+=15*60000){
+  const due=dueReferenceSources(sources,[...state.values()],new Date(at));
+  assert.equal(new Set(due.map(s=>s.format)).size,due.length);
+  for(const s of due){
+   counts.set(s.key,(counts.get(s.key)||0)+1);
+   const fail=s.format==='video'&&at<+now+DAY;
+   state.set(s.key,{key:s.key,lastAttemptAt:new Date(at),retryUntil:fail?new Date(at+2*H):null,lastError:fail?'HTTP 429':null});
+  }
+ }
+ for(const s of sources)assert.ok((counts.get(s.key)||0)>60,s.key);
+ assert.ok(retryDeadline('HTTP 429','86400',now,1)>=+now+DAY);
+});
+test('30-day adaptive text planner: every topic served, low accepted yield does not starve active source',()=>{
+ const topics=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
+ const rss=Array.from({length:64},(_,i)=>({key:'fixture-'+i,name:'Fixture '+i,url:'https://source'+i+'.example/feed',hint:topics[i%8],kind:'news',allowSnippet:false}));
+ const coverage=topics.map(topic=>({topic,deficit:5,archiveDeficit:0,total:0}));
+ const states=new Map(),counts=new Map(),raw=new Map(rss.map(s=>[s.key,7]));
+ for(let at=+now;at<+now+30*DAY;at+=15*60000){
+  const plan=buildAdaptiveDiscoveryPlan({rss,gdelt:[],disabled:[]},coverage,[...states.values()],new Map(),new Map(),0,new Date(at),raw,new Map());
+  assert.ok(plan.length<=12);
+  for(const j of plan){states.set(j.key,{sourceKey:j.key,createdAt:new Date(at),status:'ok',accepted:0,candidates:7,duplicates:0});counts.set(j.key,(counts.get(j.key)||0)+1);}
+ }
+ assert.equal(counts.size,rss.length);for(const count of counts.values())assert.ok(count>100);
+});

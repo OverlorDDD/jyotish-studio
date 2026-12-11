@@ -133,6 +133,7 @@ modules:
     sources: "news-sources.ts kind news|magazine|brand; brand (reading-shop blogs) excluded from the front page via feed scope=portal; 2026-11-14 review: 16 RSS (stale/empty removed, EarthSky + Sky & Telescope added), 4 combined GDELT queries, same-site redirects followed"
     interests: "guest-local + server owner-scoped tags and reversible reactions, suppression of highly similar rejected news, history, export/reset, opt-out; no natal inference"
     safeguard: "no full articles, no invented facts or meta-text; hide unsupported teasers; image CC licence / explicitly-approved hosts; GDELT seendate marked observation; astronomy separate"
+    continuous_content: "SCD30 opt-in; news-continuous.ts durable candidate/source/daily observation; news-reference.ts independent official link-only video/research/partner lanes; GET /api/v1/news/references; NewsReferencePanel.tsx; docs/operations/scd30-continuous-content.md"
     tests: "npm run test:news; e2e/news-world.spec.mjs"
     documentation: "docs/research/galaxinews-quality-discovery-2026-10-26.md; docs/research/galaxinews-p4-p5-acceptance-2026-10-26.md"
   galaxicom:

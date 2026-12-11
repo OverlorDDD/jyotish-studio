@@ -11,9 +11,10 @@ import NewsFresh from './NewsFresh';
 import NewsMore from './NewsMore';
 import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
+import NewsReferencePanel from './NewsReferencePanel';
 export {NewsTabs};
 import styles from './News.module.css';
-import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+import {TOPIC_COPY,fetchNewsReferences,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
@@ -145,12 +146,12 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
- const [top,latest,own,events,popular]=await Promise.all([
+ const [top,latest,own,events,popular,references]=await Promise.all([
   fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
-  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)
+  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale),fetchNewsReferences(topic)
  ]);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
@@ -188,6 +189,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
      <p className={styles.empty}>{locale==='uk'?'У цій стрічці поки немає підтверджених свіжих публікацій за 24 години. Нижче — інші матеріали.':'No confirmed fresh publisher stories in this feed over the past 24 hours yet. Other stories are below.'}</p>}
    </section>
 
+   <NewsReferencePanel locale={locale} items={references}/>
    <div className={styles.cols+(topic?'':' '+styles.balancedCols)}>
     <section className={styles.colMain} aria-labelledby="news-latest">
      <div className={styles.sectionHead}><h2 id="news-latest">{topic?(locale==='uk'?'Останні матеріали':'Latest stories'):(locale==='uk'?'Новини та цікаві матеріали':'News & worthwhile reads')}</h2></div>

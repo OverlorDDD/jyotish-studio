@@ -735,3 +735,82 @@ model AcademyCertificate {
  lastSendAt DateTime?
  providerId String?
 }
+
+
+ // SCD30: source-side evidence independent of editorial yield. No article bodies.
+model NewsSourceState {
+ key String @id @db.VarChar(128)
+ lastAttemptAt DateTime
+ lastSuccessAt DateTime?
+ lastPublisherDate DateTime?
+ retryUntil DateTime?
+ lastStatus String @db.VarChar(24)
+ lastError String? @db.VarChar(300)
+ rawCount Int @default(0)
+ freshCount Int @default(0)
+ acceptedCount Int @default(0)
+ failureStreak Int @default(0)
+ @@index([lastAttemptAt])
+}
+model NewsCandidateEvidence {
+ sourceKey String @db.VarChar(128)
+ urlHash String @db.VarChar(64)
+ url String @db.VarChar(2048)
+ title String @db.VarChar(300)
+ topicHint String @db.VarChar(32)
+ publishedAt DateTime
+ publishedAccuracy String @db.VarChar(16)
+ firstSeenAt DateTime @default(now())
+ lastSeenAt DateTime
+ decision String @db.VarChar(80) @default("pending")
+ actualTopic String? @db.VarChar(32)
+ @@id([sourceKey,urlHash])
+ @@index([publishedAt,sourceKey])
+ @@index([lastSeenAt])
+ @@index([urlHash])
+}
+
+
+ // SCD30 external formats stay separate from NewsArticle and text freshness KPIs.
+model NewsReference {
+ id String @id @db.VarChar(160)
+ sourceKey String @db.VarChar(128)
+ format String @db.VarChar(16)
+ url String @db.VarChar(2048)
+ title String @db.VarChar(300)
+ publisher String @db.VarChar(200)
+ topic String @db.VarChar(32)
+ dateLabel String @db.VarChar(32)
+ datePrecision String @db.VarChar(16)
+ publishedAt DateTime?
+ firstSeenAt DateTime @default(now())
+ checkedAt DateTime
+ expiresAt DateTime
+ @@index([format,topic,expiresAt])
+ @@index([sourceKey])
+}
+model NewsVisibilityObservation {
+ articleId String
+ locale String @db.VarChar(2)
+ topic String @db.VarChar(32)
+ publisherDate DateTime
+ firstObservedAt DateTime
+ @@id([articleId,locale])
+ @@index([publisherDate,topic])
+ @@index([firstObservedAt])
+}
+
+model NewsDailyMetric {
+ day String @db.VarChar(10)
+ topic String @db.VarChar(32)
+ firstRunAt DateTime
+ lastRunAt DateTime
+ runs Int @default(1)
+ candidateCount Int
+ visibleBoth Int
+ videoCurrent Int
+ researchCurrent Int
+ socialCurrent Int
+ status String @db.VarChar(40)
+ @@id([day,topic])
+}
