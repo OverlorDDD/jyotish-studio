@@ -17,7 +17,7 @@ for (let i = 0; i < rows.length; i += 9) {
   const houses = circle.slice(asc[3]).concat(circle.slice(0,asc[3]));
   assert.equal(chart.lagna.house,1);
   for (const [j, row] of [asc, ...group].entries()) {
-    const [x,s,p,sign,distance,pada,projected] = row, where = 'D'+division+' @ '+x;
+    const [x,s,p,sign,distance,pada,projected,fraction] = row, where = 'D'+division+' @ '+x;
     const body = j === 0 ? chart.lagna : chart.planets[j-1];
     assert.equal(body.birthSign,s+1,where);
     assert.equal(body.part,p+1,where);
@@ -33,6 +33,7 @@ for (let i = 0; i < rows.length; i += 9) {
     assert.equal(nak.index,Math.floor(pada/4),where+' nakshatra');
     assert.equal(nak.pada,pada%4+1,where+' pada');
     assert.ok(nak.fraction >= 0 && nak.fraction < 1,where+' fraction');
+    assert.ok(Math.abs(nak.fraction-fraction) <= 2*Number.EPSILON,where+' independent fraction');
     if (projected !== null) {
       const lon = divisionalLongitude(x,division);
       assert.equal(signIndex(lon),sign,where+' projected sign');

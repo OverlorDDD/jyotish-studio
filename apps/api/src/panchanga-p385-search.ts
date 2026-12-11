@@ -11,6 +11,7 @@ import {evaluateP385Special,p385NatalFromVerified} from './panchanga-p385-specia
 import {findP385LagnaCrossings,findP385MoonPadaCrossings,findP385Windows} from './panchanga-p385-windows.ts';
 import {findVerifiedSignIngresses} from './panchanga-ingress.ts';
 import {verifiedDailyMoonStrength} from '../../../packages/jyotish-core/src/lunar-strength.ts';
+import {nakshatraOf} from '../../../packages/jyotish-core/src/index.ts';
 import type {RecoveredChart} from './personal-chart-recovery.ts';
 import type {P32Day} from '../../web/lib/panchanga-p32-engine.ts';
 import type {P33Report,P33Point} from '../../web/lib/panchanga-p33-resonance.ts';
@@ -18,7 +19,7 @@ import {p38Activity,type P38ActivityId} from '../../web/lib/panchanga-p38-decisi
 import {scoreP390} from '../../web/lib/panchanga-p390-scoring.ts';
 
 const DAY=86400000,MAX_DAYS=30,MAX_EVENTS=400;
-const NAK_LEN=360/27;
+
 const utc=(value:string)=>{
  const ms=Date.parse(value);
  if(typeof value!=='string'||!Number.isSafeInteger(ms)||
@@ -103,7 +104,7 @@ export async function searchP385Time(input:P385SearchInput){
   const sky=planetNames.map(name=>({name,longitude:atPlanet(ms,name).longitude}));
   const moonPos=sky.find(p=>p.name==='Moon')!;
   const moonSign=Math.floor(moonPos.longitude/30)+1;
-  const nak=Math.floor(moonPos.longitude/NAK_LEN)+1;
+  const nak=nakshatraOf(moonPos.longitude).index+1;
   const strengths=verifiedDailyMoonStrength({moonLongitude:moon.longitude,moonSign:owner.moonSign},
    {nakshatraNumber:nak,moonSign});
   const gochar=(['Mercury','Venus','Mars','Jupiter','Saturn'] as const).map(name=>{

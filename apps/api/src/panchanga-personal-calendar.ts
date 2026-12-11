@@ -7,6 +7,8 @@ import {panchangaRange, type RangeInput} from './panchanga-range.ts';
 import {createVerifiedSiderealPlanetAt} from './panchanga.ts';
 import {verifiedDailyMoonStrength} from '../../../packages/jyotish-core/src/lunar-strength.ts';
 
+import {nakshatraOf,signIndex} from '../../../packages/jyotish-core/src/index.ts';
+
 const HOUR=3600000, MAX_EVENTS=140;
 type Dasha={lord:string;start:string;end:string;antardashas?:{lord:string;start:string;end:string}[]};
 export type CalendarNatal={moonLongitude:number;moonSign:number;lagnaSign:number;dasha:Dasha[]};
@@ -15,7 +17,10 @@ type EventKind='moon-sign'|'nakshatra'|'mahadasha'|'antardasha';
 type CalendarEvent={atUtc:string;kind:EventKind;from?:number;to?:number;lord?:string};
 const stamp=(value:string)=>{const t=Date.parse(value);
  if(!Number.isFinite(t))throw Error('Invalid P3.5 source timestamp');return t;};
-const indexed=(angle:number,parts:number)=>Math.floor(angle/(360/parts))+1;
+const indexed=(angle:number,parts:12|27)=>{
+ if(!Number.isFinite(angle)||angle<0||angle>=360)throw Error('Invalid sidereal longitude');
+ return (parts===27?nakshatraOf(angle).index:signIndex(angle))+1;
+};
 /** Identify true boundary with 3-hour bracketing, adjacent lunar sectors and
  * one-second bisection. No invented time from two daily snapshots. */
 export function p35LunarEvents(begin:number,end:number,moon:(utcMs:number)=>number):CalendarEvent[]{

@@ -2,7 +2,7 @@
  * Caller must provide validated, consistently sidereal Swiss Sun/Moon positions.
  * Boundaries are found from fresh samples, never inferred from daily snapshots.
  */
-import {NAKSHATRAS} from './index.ts';
+import {nakshatraOf,signIndex} from './index.ts';
 
 export const PANCHANGA_VERSION='panchanga-five-anga-v1';
 export type PanchangaAngles={sun:number;moon:number};
@@ -44,17 +44,18 @@ export function angaPosition(kind:AngaKind,positions:PanchangaAngles){
 }
 export function angaIndex(kind:AngaKind,positions:PanchangaAngles):number{
  const v=angaPosition(kind,positions);
+ if(kind==='nakshatra')return nakshatraOf(v.angle).index;
  return Math.min(v.total-1,Math.floor(v.angle/v.width));
 }
 export function fiveAngas(positions:PanchangaAngles,weekday:number){
  if(!Number.isInteger(weekday)||weekday<0||weekday>6)throw Error('Invalid sunrise weekday');
- const t=angaIndex('tithi',positions),n=angaIndex('nakshatra',positions);
+ const t=angaIndex('tithi',positions),n=nakshatraOf(positions.moon);
  const y=angaIndex('yoga',positions),k=angaIndex('karana',positions);
  const p=angaPosition('tithi',positions);
  return {
   tithi:{number:t+1,paksha:t<15?'Shukla':'Krishna',numberWithinPaksha:t%15+1},
-  moonSign:Math.floor(positions.moon/30)+1,
-  nakshatra:{number:n+1,name:NAKSHATRAS[n],pada:Math.min(4,Math.floor(mod(positions.moon,NAK)/(NAK/4))+1)},
+  moonSign:signIndex(positions.moon)+1,
+  nakshatra:{number:n.index+1,name:n.name,pada:n.pada},
   vara:{number:weekday+1,name:VARAS[weekday]},
   yoga:{number:y+1,name:YOGAS[y]},
   karana:{slot:k+1,name:karanaName(k)},

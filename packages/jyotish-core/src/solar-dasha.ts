@@ -33,7 +33,11 @@ export function findSiderealSolarCross(
   throw new Error('Invalid solar-period root request');
  if(dashaYears===0)return startJdUt;
  const origin=checkedSun(at,startJdUt);
- const target=mod(origin.longitude+direction*360*mod(dashaYears,1));
+ // At binary64 Julian-day resolution a positive elapsed arc can be too
+ // small to represent even at the minimum accepted solar speed. This is a
+ // time representation limit, not an angular-sector tolerance.
+ if(startJdUt+direction*(dashaYears*360/0.8)===startJdUt)return startJdUt;
+ const target=mod(origin.longitude+direction*360*(dashaYears%1));
  const estimate=startJdUt+direction*dashaYears*MEAN_SIDEREAL_YEAR;
  let jd=estimate;
  for(let i=0;i<14;i++){
@@ -44,6 +48,9 @@ export function findSiderealSolarCross(
    throw new Error('Sidereal-Sun crossing left expected 12-day bracket');
   jd-=correction;
   if(Math.abs(correction)<1e-9){
+   // A root may round to the same JD when the fastest permitted Sun
+   // traverses the requested arc in less than half a representable JD step.
+   if(jd===startJdUt&&startJdUt+direction*(dashaYears*360/1.2)===startJdUt)return jd;
    if(Math.abs((jd-estimate))>12||direction*(jd-startJdUt)<=0)
     throw new Error('Sidereal-Sun crossing outside expected cycle');
    return jd;

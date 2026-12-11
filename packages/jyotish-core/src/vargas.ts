@@ -35,7 +35,11 @@ export function normalizeLongitude(x: number): number {
  const remainder = x % 360;
  if (remainder === 0) return 0; // includes -0 and integral turns
  if (remainder > 0) return remainder;
- return Math.min(360 + remainder, LAST_LONGITUDE);
+ const wrapped = 360 + remainder;
+ // FastTwoSum: 360 >= abs(remainder). If the rounded sum is above the
+ // exact residue, select its predecessor, preserving every representable edge.
+ const roundoff = remainder - (wrapped - 360);
+ return roundoff < 0 ? previousPositive(wrapped) : Math.min(wrapped, LAST_LONGITUDE);
 }
 
 // The numerator is an exact integer; one binary64 division rounds the absolute rational edge once.

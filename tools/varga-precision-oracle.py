@@ -57,7 +57,9 @@ def regenerate():
 
 def canonical(x):
     exact = Fraction.from_float(x) % 360
-    return min(float(exact), math.nextafter(360.0, 0.0))
+    rounded = float(exact)
+    # Directed normalization cannot round a genuine predecessor onto an edge.
+    return math.nextafter(rounded, -math.inf) if Fraction.from_float(rounded) > exact else rounded
 
 
 @lru_cache(maxsize=None)
@@ -85,6 +87,11 @@ def vectors(division, rng):
         yield x
         for side in (0.0, math.inf if x < 0 else -math.inf):
             yield math.nextafter(x, side)
+    # A negative input can have a smaller ULP than its positive residue.
+    for edge in (-10.0, -40.0, -80.0, -120.0, -150.0):
+        yield math.nextafter(edge, -math.inf)
+        yield edge
+        yield math.nextafter(edge, math.inf)
     yield math.nextafter(360.0, math.inf)
     yield math.nextafter(0.0, math.inf)
     for _ in range(6250):
@@ -101,12 +108,16 @@ def expected(division, x, table):
     distance = float(min(q - edges[k], edges[k+1] - q) * ARCSEC)
     # The same 108 cells determine D1 nakshatra and pada.
     pada = bisect_right(rounded_edges(9), q) - 1
+    nak_edges = rounded_edges(9)
+    left = nak_edges[(pada // 4) * 4]
+    right = nak_edges[(pada // 4 + 1) * 4]
+    fraction = min(float((q - left) / (right - left)), math.nextafter(1.0, 0.0))
     projection = None
     if division in (9, 10):
         upper = (zodiac + 1) * 30
         projection = min(float(zodiac * 30 + (q - edges[k]) * division),
                          math.nextafter(float(upper), -math.inf))
-    return [x, s, p, zodiac, distance, pada, projection]
+    return [x, s, p, zodiac, distance, pada, projection, fraction]
 
 
 def run():

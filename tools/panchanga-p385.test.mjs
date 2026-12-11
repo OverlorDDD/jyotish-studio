@@ -207,3 +207,11 @@ test('P390 Time Finder ranks best safe candidates from three consecutive sunrise
  assert.equal(result.topCandidates[0].sunriseDate,days[1].date);
  assert.ok(result.topCandidates.every(w=>w.startUtc<w.endUtc));
 });
+
+test('P385 crossing at a canonical 200-arcminute edge and at wrap',()=>{
+ const begin=Date.parse('2026-11-03T06:00:00Z'),cross=begin+600000,end=begin+1200000;
+ for(const boundary of [200/60,50,80,360]){
+  const at=ms=>{const x=boundary+(ms-cross)*12/86400000;return {longitude:x>=360?x-360:x,longitudeSpeed:12}};
+  assert.deepEqual(findP385MoonPadaCrossings(begin,end,at),[new Date(cross).toISOString()]);
+ }
+});
