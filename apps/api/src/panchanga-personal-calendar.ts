@@ -27,8 +27,8 @@ export function p35LunarEvents(begin:number,end:number,moon:(utcMs:number)=>numb
  if(!Number.isSafeInteger(begin)||!Number.isSafeInteger(end)||
   !(end>begin)||end-begin>32*24*HOUR)throw Error('Invalid lunar search period');
  const events:CalendarEvent[]=[],kinds=[
-  {kind:'moon-sign' as const,n:12},{kind:'nakshatra' as const,n:27}
- ];
+  {kind:'moon-sign',n:12},{kind:'nakshatra',n:27}
+ ] as const;
  for(const {kind,n} of kinds){
   let left=begin,prev=indexed(moon(left),n);
   if(prev<1||prev>n)throw Error('Invalid sidereal Moon');
