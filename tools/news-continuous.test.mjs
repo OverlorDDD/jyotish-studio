@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} from '../apps/api/src/news-continuous.ts';
 import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,fetchYouTubeEvidence,youtubeKeyConfigured,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
-import {SCD34_VIDEO_CHANNELS,SCD34_RESEARCH_SOURCES,referenceProviderCooldown} from '../apps/api/src/news-reference.ts';
+import {SCD34_VIDEO_CHANNELS,SCD34_RESEARCH_SOURCES,referenceProviderCooldown,runtimeReferenceSources} from '../apps/api/src/news-reference.ts';
 import {SCD34_VIDEO_LEADS,SCD34_TEXT_LEADS,SCD34_VIDEO_SLOTS,SCD34_VIDEO_INTERVAL_MS} from '../apps/api/src/news-scd34-leads.ts';
 import {newsStability,stabilityTrend,sourceContinuity,sufficientlyObservedDay} from '../apps/api/src/news-stability.ts';
 import {kyivNewsDayStart,TOPICS} from '../apps/api/src/news-domain.ts';
@@ -283,4 +283,13 @@ test('SCD34 long-running planner: warm reserve stays checked after primary failu
  // discoveries per synthetic day even during a 3-day primary-source outage.
  // This checks scheduler resilience, not filtering, translation or live output.
  for(let day=1;day<30;day++)for(const topic of TOPICS)assert.ok((discoveredByDay.get(day+':'+topic)?.size||0)>=5,day+':'+topic);
+});
+
+test('SCD36: staged video credentials do not activate collection or public exposure before provider approval',()=>{
+ assert.equal(referenceSources(enabled).filter(s=>s.format==='video').length,3);
+ assert.equal(runtimeReferenceSources(enabled).filter(s=>s.format==='video').length,0);
+ assert.equal(runtimeReferenceSources(enabled).filter(s=>s.format==='research').length,4);
+ assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1'}).filter(s=>s.format==='video').length,3);
+ assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS_YOUTUBE_API_KEY:''}).filter(s=>s.format==='video').length,0);
+ assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS_SCD30_ENABLED:'0'}).length,0);
 });
