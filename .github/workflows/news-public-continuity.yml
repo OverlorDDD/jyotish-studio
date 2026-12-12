@@ -1,5 +1,7 @@
 name: GalaxiNews public continuity
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       enforce:
@@ -10,6 +12,7 @@ permissions:
   contents: read
 jobs:
   anonymous-public-check:
+    if: github.event_name == 'workflow_dispatch' || vars.GALAXINEWS_PUBLIC_MONITOR_ENABLED == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,4 +35,4 @@ jobs:
         with:
           name: news-public-continuity
           path: news-public-continuity.json
-          retention-days: 14
+          retention-days: 21
