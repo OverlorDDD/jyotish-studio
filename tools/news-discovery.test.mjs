@@ -485,3 +485,65 @@ test('SCD24 seven-day deficit scheduler has a bounded RSS floor and respects bac
  }
  assert.equal(last.size,40);assert.ok([...maxGap.values()].every(gap=>gap<=5*H));
 });
+
+
+test('NEWS4 production rejects catalog records but recognizes three observed astronomy false negatives',()=>{
+ const base={source:'Fixture publisher',language:'en',publishedAt:new Date(Date.now()-60000),publishedAccuracy:'published',hint:'astronomy',curatedSource:true,smartDiscovery:true};
+ const yes=[
+  ['https://www.nasa.gov/blogs/missions/2026/12/12/nasa-northrop-grumman-work-toward-extra-kick-for-artemis/','NASA, Northrop Grumman Work Toward Extra Kick for Artemis'],
+  ['https://earthsky.org/astronomy-essentials/rock-comet-3200-phaethon-geminid-meteor-shower/','Mysterious 3200 Phaethon is the source of the Geminids'],
+  ['https://science.nasa.gov/image-article/apod-2026-december-12-phaethons-brood/','APOD: Phaethon’s Brood']
+ ];
+ for(const [url,title] of yes)assert.equal(classify({...base,url,title})?.topic,'astronomy',title);
+ for(const [url,title] of [
+  ['https://science.nasa.gov/exoplanets/star-catalog/gaia-14-a/','Gaia-14 A'],
+  ['https://www.nasa.gov/people/george-gorospe/','George Gorospe'],
+  ['https://www.nasa.gov/intelligent-systems-division/what-we-do/','What We Do'],
+  ['https://evil.example/blogs/missions/artemis','NASA, Northrop Grumman Work Toward Extra Kick for Artemis'],
+  ['https://science.nasa.gov/people/phaethon','Phaethon’s Brood']
+ ])assert.equal(classify({...base,url,title}),null,title);
+ assert.equal(classify({...base,url:yes[0][0],title:yes[0][1],curatedSource:false}),null);
+});
+
+
+test('NEWS4 explicit topic evidence distinguishes cultural festivals from astrology and general news',()=>{
+ const base={url:'https://example.org/news/one',source:'Fixture',language:'en',publishedAt:new Date('2026-12-12T10:00:00Z'),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ const now=Date.parse('2026-12-12T12:00:00Z');
+ for(const [title,topic] of [
+  ['Vaikunta Ekadasi Festival Begins at Srirangam Temple','vedic'],
+  ['Tirumala Temple Festival Begins with Sacred Recitation','vedic'],
+  ['Hindu temple opens a new community library','vedic'],
+  ['Panchang for December 12, 2026: Shukla Tritiya under Uttara Ashadha Nakshatra','jyotish'],
+  ['Mercury trine Saturn supports choices for Virgo','astrology'],
+  ['NASA reports general procurement changes',null],
+  ['Premier league football results and score',null]
+ ])assert.equal(classify({...base,title},now)?.topic??null,topic,title);
+});
+test('NEWS4 Atom alternate link, language, date precision, XML failure and replay clock',()=>{
+ const xml='<feed xml:lang="en-US"><entry xml:lang="uk"><title>Практика медитації для початківців</title><link rel="self" href="https://example.org/feed/entry"/><link rel="enclosure" href="https://example.org/file.mp3"/><link rel="alternate" type="text/html" href="https://example.org/story"/><published>2026-12-11T10:00:00+02:00</published><updated>2026-12-12T18:00:00Z</updated></entry></feed>';
+ const [a]=parseXml(xml,'Fixture');
+ assert.equal(a.url,'https://example.org/story');assert.equal(a.language,'uk');assert.equal(a.publishedAt.toISOString(),'2026-12-11T08:00:00.000Z');assert.equal(a.publishedAccuracy,'published');
+ assert.equal(parseXml(xml.replace(/<published>.*?<\/published>/,''),'Fixture')[0].publishedAccuracy,'observed');
+ const reasons={};assert.equal(parseXml(xml.replace('2026-12-11T10:00:00+02:00','2026-12-11'),'Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_date,1);
+ assert.equal(parseXml('<html>server error</html>','Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_envelope,1);
+ const title='Daily horoscope for December 11, 2026';
+ assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-11T12:00:00Z'))?.topic,'astrology');
+ assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-13T12:00:00Z')),null);
+});
+
+test('NEWS4 Hindi title evidence does not route Tarot or daily Panchanga to an unrelated topic',()=>{
+ const now=Date.parse('2026-12-12T12:00:00Z');
+ const base={url:'https://example.org/hi/news',source:'Fixture',language:'hi',publishedAt:new Date('2026-12-12T08:00:00Z'),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ for(const [title,topic] of [
+  ['आज का पंचांग 12 दिसंबर 2026: तिथि और शुभ मुहूर्त','jyotish'],
+  ['साप्ताहिक टैरो राशिफल 14 से 20 दिसंबर 2026','tarot'],
+  ['प्राणायाम और योगासन की सरल विधि','yoga'],
+  ['ध्यान साधना और विपश्यना अभ्यास','meditation'],
+  ['वेदांत और उपनिषद की परंपरा','vedic'],
+  ['आत्म विकास और व्यक्तित्व विकास की आदतें','self-development'],
+  ['खगोल विज्ञान में दूरबीन से नए अवलोकन','astronomy'],
+  ['क्रिकेट मैच में ध्यान दें ये बातें',null]
+ ])assert.equal(classify({...base,title},now)?.topic??null,topic,title);
+ assert.equal(classify({...base,title:'आज का पंचांग 11 दिसंबर 2026: तिथि और शुभ मुहूर्त'},now),null);
+ assert.equal(classify({...base,title:'साप्ताहिक टैरो राशिफल 14 से 20 दिसंबर 2026'},Date.parse('2026-12-21T12:00:00Z')),null);
+});

@@ -25,7 +25,7 @@ export function assessSourceFeed(source:FeedCandidate,xml:string,now=Date.now(),
    const historicalAllowed=mode==='original-probe'||(samePublisherHost(url,source.url)&&editorialDecision(item.title,'')==='ACCEPT'&&smartNewsTopic(stripped)?.primary===topic);
    if(topic&&historicalAllowed){if(age<=7*DAY)add(historical7d,topic);if(age<=30*DAY)add(historical30d,topic);}
   }
-  const decision=mode==='metadata-only'?classifyMetadataOnly(candidate,source.url):classifyWithReason(candidate);
+  const decision=mode==='metadata-only'?classifyMetadataOnly(candidate,source.url,now):classifyWithReason(candidate,now);
   if(!decision.article){add(reasons,decision.reason);continue;}
   eligibleNow++;
   if(item.publishedAccuracy==='published'&&age<=DAY){fresh24h++;add(actual,decision.article.topic);}
@@ -57,11 +57,11 @@ function samePublisherHost(articleUrl:string,feedUrl:string){
  const host=(value:string)=>new URL(value).hostname.toLowerCase().replace(/^www\./,'');
  return host(articleUrl)===host(feedUrl);
 }
-export function classifyMetadataOnly(candidate:Candidate,feedUrl:string){
- const rejected=classifyWithReason(candidate);
+export function classifyMetadataOnly(candidate:Candidate,feedUrl:string,now=Date.now()){
+ const rejected=classifyWithReason(candidate,now);
  if(!rejected.article)return rejected;
  if(!samePublisherHost(rejected.article.url,feedUrl))return {article:null,reason:'metadata_cross_publisher'};
- const safe=classifyWithReason({...candidate,description:undefined,imageUrl:undefined,imageCredit:undefined,imageLicense:undefined,allowSnippet:false});
+ const safe=classifyWithReason({...candidate,description:undefined,imageUrl:undefined,imageCredit:undefined,imageLicense:undefined,allowSnippet:false},now);
  if(!safe.article||safe.article.topic!==rejected.article.topic)return {article:null,reason:'metadata_title_insufficient'};
  return safe;
 }

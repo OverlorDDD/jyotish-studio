@@ -205,3 +205,23 @@ test('localized news home and astronomy hub preserve editorial layout on desktop
   }
  }
 });
+
+
+test('NEWS4 community sidebar uses the exact localized academy and Telegram routes without interrupting the main feed',async({page})=>{
+ test.setTimeout(120000);
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const locale of ['uk','en']){
+   const response=await page.goto('/'+locale+'/news',{waitUntil:'domcontentloaded'});
+   expect(response?.ok()).toBeTruthy();
+   const panel=page.getByTestId('news-community');
+   await expect(panel).toHaveCount(1);
+   await expect(panel.locator('a[href="/'+locale+'/academy"]')).toBeVisible();
+   await expect(panel.locator('a[href="https://t.me/galaxiora_'+(locale==='uk'?'ua':'en')+'"]')).toBeVisible();
+   await expect(page.locator('#news-new-formats')).toHaveCount(0);
+   const layout=await page.evaluate(()=>({news:document.getElementById('news-latest').getBoundingClientRect().top,sidebar:document.querySelector('[data-testid="news-community"]').getBoundingClientRect().top,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   expect(layout.sidebar).toBeGreaterThanOrEqual(layout.news-2);
+   expect(layout.scroll).toBeLessThanOrEqual(layout.width+2);
+  }
+ }
+});

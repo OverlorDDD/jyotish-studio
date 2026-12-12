@@ -4,7 +4,7 @@
  */
 import {isLocalizedNewsTitle,publicTitleForLocale} from './news-localization.ts';
 export type HeadlineDebtRow={
- title:string;titleUk?:string|null;titleEn?:string|null;
+ title:string;titleUk?:string|null;titleEn?:string|null;language?:string|null;
  editorialAttempts?:number|null;editorialNextAttemptAt?:Date|string|null;
 };
 export const NEWS_HEADLINE_RETRY_LIMIT=6;
