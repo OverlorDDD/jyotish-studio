@@ -67,23 +67,48 @@ const topicEvidence:Record<Topic,RegExp>={
 function topical(title:string,source:Source,now:Date,url:string){
  if(title.length<15||title.length>300||editorialDecision(title,'')!=='ACCEPT')return false;
  if(/(?:cure[s]? (?:cancer|diabetes)|guaranteed healing|guaranteed wealth|win the lottery|book (?:a|your) reading|discount code)/i.test(title))return false;
- return topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
+ // Explicit planetary house placement is topical for a vetted Jyotish channel.
+ const placement=source.format==='video'&&source.topic==='jyotish'&&/\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu)\s+in\s+(?:the\s+)?(?:[1-9]|1[0-2])(?:st|nd|rd|th)\s+house\b/i.test(title);
+ return placement||topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
  if(+at>+now||+at<+now-7*DAY||!topical(title,source,now,url))return null;
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
-export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
- if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id)||xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
+/** The /xml/ path is a WebSub topic stub; /feeds/ returns channel uploads.
+ * Never mistake a generic HTTP 200 Atom stub for successful polling. */
+export function videoFeedUrl(channelId:string){
+ if(!/^UC[A-Za-z0-9_-]{22}$/.test(channelId))throw Error('Invalid YouTube channel ID');
+ return 'https://www.youtube.com/feeds/videos.xml?channel_id='+channelId;
+}
+export function inspectVideoFeed(xml:string,source:Source,now:Date){
+ const rows:Reference[]=[],counts:Record<string,number>={},add=(key:string)=>{counts[key]=(counts[key]??0)+1;};
+ if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id)||xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Invalid YouTube Atom feed');
  const field=(node:string,tag:string)=>cleanDescription(node.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i'))?.[1]||'');
- const found:Reference[]=[];
- for(const [,node] of [...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].slice(0,30)){
+ const nodes=[...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].slice(0,30);
+ const header=xml.split(/<entry\b/i,1)[0],headerId=field(header,'yt:channelId');
+ // YouTube's top-level channelId may omit UC, but entry IDs must be exact.
+ const identified=headerId===source.id||headerId===source.id.slice(2);
+ if(headerId&&!identified)throw Error('YouTube feed channel mismatch');
+ if(!nodes.length&&!identified)throw Error('YouTube unverified empty Atom feed (possible service stub)');
+ const seen=new Set<string>();let raw7d=0,raw24h=0,latest:Date|null=null;
+ for(const [,node] of nodes){
   const id=field(node,'yt:videoId'),channel=field(node,'yt:channelId'),at=iso(field(node,'published')),title=field(node,'title');
-  if(!/^[A-Za-z0-9_-]{11}$/.test(id)||channel!==source.id||!at)continue;
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id)||channel!==source.id){add('identity_mismatch');continue;}
+  if(!at){add('invalid_original_date');continue;}
+  if(seen.has(id)){add('duplicate');continue;}seen.add(id);
+  if(+at>+now){add('future_date');continue;}
+  if(!latest||at>latest)latest=at;
+  if(+at<+now-7*DAY){add('outside_7d');continue;}
+  raw7d++;if(+at>=+now-DAY)raw24h++;
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)found.push(row);
+  if(row)rows.push(row);else add('editorial_or_topic_filter');
  }
- return [...new Map(found.map(r=>[r.id,r])).values()];
+ if(nodes.length&&!identified&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
+ return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+}
+export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
+ return inspectVideoFeed(xml,source,now).rows;
 }
 export function parseResearchResponse(raw:unknown,source:Source,now:Date):Reference[]{
  if(source.format!=='research'||obj(raw).status!=='ok')throw Error('Crossref invalid response');
@@ -146,7 +171,7 @@ export function retryDeadline(reason:string,retryAfter:string|undefined,now:Date
 }
 export async function fetchReferences(source:Source,now:Date){
  if(source.format==='video'){
-  const url='https://www.youtube.com/xml/feeds/videos.xml?channel_id='+source.id;
+  const url=videoFeedUrl(source.id);
   const r=await probeFeed(url);return parseVideoFeed(r.xml,source,now);
  }
  if(source.format==='research'){
