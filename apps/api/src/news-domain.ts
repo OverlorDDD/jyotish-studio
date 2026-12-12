@@ -1,6 +1,6 @@
 /** GalaxiNews World: source metadata only; no copied full article texts or AI-invented facts. */
 import {astronomyTitleEvidence} from './news/topic-evidence.ts';
-import {additionalTopicEvidence,chooseExplicitTopic,feedLanguage,atomArticleLink,explicitPublicationInstant} from './news/feed-evidence.ts';
+import {additionalTopicEvidence,chooseExplicitTopic,feedLanguage,atomArticleLink,explicitPublicationInstant,calendarEvidence} from './news/feed-evidence.ts';
 export const TOPICS=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'] as const;
 export type Topic=typeof TOPICS[number];
 export const EXTRA_INTEREST_TAGS=['natal-charts','nakshatras','mantras','pranayama'] as const;
@@ -141,7 +141,8 @@ const EDUCATIONAL_TITLE=/\b(?:how to|what (?:is|are|does)|guide to|meaning|symbo
 const CURRENT_TITLE=/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|daily horoscope|weekly horoscope|monthly horoscope|weekly forecast|monthly forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|breaking|just discovered|new discovery|20\d{2}|retrograde begins|retrograde ends|christmas|new year)\b|сьогодні|завтра|вчора|гороскоп на|прогноз на/iu;
 const EVENT_TITLE=/\b(?:forecast|horoscopes?|(?:full|new|super|blood) moon|(?:solar|lunar) eclipse|(?:planetary|mercury|venus|mars|jupiter|saturn|rahu|ketu) transit|transit of|enters? (?:the sign|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)|(?:ravi|guru) pushya yoga|shukla yoga)\b|гороскоп|прогноз|повня|молодик|транзит/iu;
 export function timeSensitiveTitle(title:string):boolean{
- return CURRENT_TITLE.test(title)||(!EDUCATIONAL_TITLE.test(title)&&EVENT_TITLE.test(title));
+ const calendar=calendarEvidence(title);
+ return CURRENT_TITLE.test(calendar)||(!EDUCATIONAL_TITLE.test(calendar)&&EVENT_TITLE.test(calendar));
 }
 export function kyivNewsDay(ms:number):string{
  return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
@@ -156,6 +157,7 @@ const MONTHS='january february march april may june july august september octobe
 /** Explicit weekly forecast range: infer the year only from its original publication,
  * never from the current clock. Keep the original source date and bound duration. */
 export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
+ title=calendarEvidence(title).replace(/\b(\d{1,2})-(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\b/gi,'$3 $1-$2');
  if(!/\b(?:weekly|week|horoscopes?|forecast)\b/i.test(title)||!Number.isFinite(publishedAt.getTime()))return null;
  const m=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\s*[-–—]\s*(?:(january|february|march|april|may|june|july|august|september|october|november|december)\s+)?(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?\b/i);
  const reverse=title.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s*[-–—]\s*(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:,?\s+(20\d{2}))?\b/i);
@@ -176,6 +178,7 @@ export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
 }
 export function expiredDatedEvent(title:string,now=Date.now()):boolean{
  if(!timeSensitiveTitle(title))return false;
+ title=calendarEvidence(title);
  // Only explicit, valid event dates; avoid guessing a missing year.
  const m=title.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
  const named=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/i);
@@ -213,7 +216,7 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
   const rangeEnd=forecastRangeEnd(c.title,c.publishedAt);
   if(rangeEnd)return rangeEnd>=kyivNewsDay(now)&&age<=14*86400000;
   if(expiredDatedEvent(c.title,now))return false;
-  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(c.title)){
+  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(calendarEvidence(c.title))){
    return kyivNewsDay(now)===kyivNewsDay(c.publishedAt.getTime());
   }
   return age<=48*3600000;
@@ -242,7 +245,7 @@ export function classifyWithReason(c:Candidate,now=Date.now()):{article:ReturnTy
   if(!Number.isFinite(age))return {article:null,reason:'date_invalid'};
   if(age<0)return {article:null,reason:'date_future'};
   if(c.publishedAccuracy==='observed'&&(c.archiveOnly||timeSensitiveTitle(c.title)||age>24*3600000))return {article:null,reason:'date_unverified'};
-  if(c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
+  if(c.archiveOnly&&!smartEvergreen(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
   if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'date_old_non_evergreen'};
  }
  const a=classify(c,now);

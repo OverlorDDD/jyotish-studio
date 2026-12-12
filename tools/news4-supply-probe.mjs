@@ -18,7 +18,7 @@ const old=await import(pathToFileURL(resolve(args[0],'apps/api/src/news-domain.t
 const index=new Map(RSS_SOURCES.map(s=>[s.key,s]));
 const sources=NEWS4_BASELINE_KEYS.map(k=>{const s=index.get(k);if(!s)throw Error('Unknown baseline source '+k);return {...s,cohort:'baseline'};}).concat(NEWS4_OPEN_PROBE_LEADS.map(s=>({...s,cohort:'open-probe'})));
 const ids=s=>createHash('sha256').update(s).digest('hex');
-const outcomes=[],current=[],historical=[];
+const outcomes=[],current=[],historical=[],previous=[];
 const host=url=>new URL(url).hostname.replace(/^www\./,'');
 const groups=new Map();
 for(const s of sources){const h=host(s.url);if(!groups.has(h))groups.set(h,[]);groups.get(h).push(s);}
@@ -41,7 +41,7 @@ async function check(s){
    if(replay.article){result.historical7d++;historical.push({id:ids(url),url,title:replay.article.title,source:s.name,topic:replay.article.topic,publishedAt:item.publishedAt,cohort:s.cohort});}
    if(!fresh)continue;
    const before=old.classifyWithReason(c),after=decide(now);
-   if(before.article)result.old24h++;
+   if(before.article){result.old24h++;previous.push({id:ids(url),url,title:before.article.title,source:s.name,topic:before.article.topic,publishedAt:item.publishedAt,cohort:s.cohort});}
    if(after.article){result.current24h++;current.push({id:ids(url),url,title:after.article.title,source:s.name,topic:after.article.topic,publishedAt:item.publishedAt,cohort:s.cohort});}
    else inc(result.reasons,after.reason);
   }
@@ -56,6 +56,6 @@ function counts(rows){
  return {urls:unique.length,events:events.length,byTopic:Object.fromEntries(TOPICS.map(t=>[t,events.filter(x=>x.topic===t).length]))};
 }
 const days=[...new Set(historical.map(x=>kyivNewsDay(+x.publishedAt)))].sort().map(day=>({day,...counts(historical.filter(x=>kyivNewsDay(+x.publishedAt)===day))}));
-const report={version:1,observedAt:new Date(now).toISOString(),scope:'Live feed snapshots; lower bound inside returned entries; historical replay at publication, not actual historical visibility or legal approval. No translation or production. Current counts are technical eligibility, not public portal acceptance. Baseline comparison is current parser input through old and new classifiers.',attempted:outcomes.length,ok:outcomes.filter(x=>x.status==='ok').length,errors:outcomes.filter(x=>x.status!=='ok').length,current24h:counts(current),baseline24h:counts(current.filter(x=>x.cohort==='baseline')),openProbe24h:counts(current.filter(x=>x.cohort==='open-probe')),historicalDays:days,sources:outcomes.sort((a,b)=>a.key.localeCompare(b.key))};
+const report={version:1,observedAt:new Date(now).toISOString(),scope:'Live feed snapshots; lower bound inside returned entries; historical replay at publication, not actual historical visibility or legal approval. No translation or production. Current counts are technical eligibility, not public portal acceptance. Baseline comparison is current parser input through old and new classifiers.',attempted:outcomes.length,ok:outcomes.filter(x=>x.status==='ok').length,errors:outcomes.filter(x=>x.status!=='ok').length,current24h:counts(current),oldClassifier24h:counts(previous),baseline24h:counts(current.filter(x=>x.cohort==='baseline')),openProbe24h:counts(current.filter(x=>x.cohort==='open-probe')),historicalDays:days,sources:outcomes.sort((a,b)=>a.key.localeCompare(b.key))};
 await writeFile(args[1],JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify(report,null,2));

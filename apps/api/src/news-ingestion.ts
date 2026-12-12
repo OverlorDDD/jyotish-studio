@@ -2,12 +2,13 @@ import {Inject,Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {newsIngestionEnabled} from './news-operational.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
-import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,type Candidate,type Topic} from './news-domain.ts';
+import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,TOPICS,type Candidate,type Topic} from './news-domain.ts';
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
 import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
+import {archivesAllowed} from './news/supply-policy.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {parseNewsSitemap} from './news-sitemap-discovery.ts';
 import {classifyMetadataOnly} from './news-source-qualification.ts';
@@ -259,6 +260,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start).catch(error=>{console.warn('[news] coverage unavailable; fresh-only planning',String(error).slice(0,120));return undefined;}):undefined;
     const supply=scd21AdaptiveEnabled()?await discoverySnapshot(this.prisma,start):undefined;
     const archiveLimit=(topic:string)=>{
+     if(continuousNewsEnabled()&&!archivesAllowed(TOPICS.map(t=>({topic:t,deficit:visible?.categories[t]?.freshDeficit??Infinity})),{observedKeys:new Set(),coverageVerified:Boolean(visible)}))return 0;
      const c=supply?.coverage.find(x=>x.topic===topic);
      return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
     };

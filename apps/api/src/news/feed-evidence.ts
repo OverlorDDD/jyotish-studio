@@ -9,6 +9,14 @@ const ASTRO_CONTEXT=/\b(?:retrograde|transits?|enters?|ingress|conjunction|trine
 const ZODIAC=/\b(?:rashi|rashis|zodiac|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)\b/i;
 export function additionalTopicEvidence(title:string):Topic[]{
  const out:Topic[]=[];
+ // Explicit Hindi terms, not language or publisher as a topic proxy.
+ if(/टैरो|टैरो कार्ड/u.test(title))out.push('tarot');
+ if(/ज्योतिष|ज्योतिषीय|पंचांग|पञ्चाङ्ग|पंचाग|नक्षत्र|कुंडली|कुण्डली|मुहूर्त|राशिफल|ग्रह गोचर/u.test(title))out.push('jyotish');
+ if(/योगासन|प्राणायाम|सूर्य नमस्कार|योग अभ्यास/u.test(title))out.push('yoga');
+ if(/ध्यान साधना|ध्यान अभ्यास|ध्यान की तकनीक|विपश्यना|माइंडफुलनेस/u.test(title))out.push('meditation');
+ if(/वेदांत|वेदान्त|उपनिषद|भगवद्?\s*गीता|हिंदू मंदिर|हिन्दू मंदिर|सनातन धर्म/u.test(title))out.push('vedic');
+ if(/आत्म विकास|आत्म-विकास|व्यक्तित्व विकास|आत्म सुधार/u.test(title))out.push('self-development');
+ if(/खगोल विज्ञान|खगोलशास्त्र|दूरबीन|उल्का वर्षा|चंद्र ग्रहण|सूर्य ग्रहण/u.test(title))out.push('astronomy');
  if((FESTIVAL.test(title)&&CULTURAL.test(title))||/\bhindu\s+(?:temple|festival|community|pilgrim|ritual)/i.test(title))out.push('vedic');
  if(PLANET.test(title)&&ASTRO_CONTEXT.test(title)&&ZODIAC.test(title))out.push('astrology');
  if(/\b(?:rashi|rashis)\b/i.test(title)&&/\b(?:horoscope|astrolog\w*|planetary|nakshatra|panchang|gochar)\b/i.test(title))out.push('jyotish');
@@ -17,6 +25,9 @@ export function additionalTopicEvidence(title:string):Topic[]{
  return out;
 }
 export function chooseExplicitTopic(title:string,matches:readonly Topic[]):Topic|null{
+ // Explicit Tarot and Panchanga terms disambiguate Hindi forecast headlines.
+ if(matches.includes('tarot')&&/टैरो/u.test(title))return 'tarot';
+ if(matches.includes('jyotish')&&/पंचांग|पञ्चाङ्ग|पंचाग|ज्योतिष|नक्षत्र|कुंडली|कुण्डली|मुहूर्त|राशिफल/u.test(title))return 'jyotish';
  // Do not send temple/festival news to Jyotish just because it names a tithi.
  if(matches.includes('vedic')&&FESTIVAL.test(title)&&CULTURAL.test(title)&&!JYOTISH.test(title))return 'vedic';
  return null;
@@ -39,4 +50,17 @@ export function explicitPublicationInstant(value:string):Date|null{
  // date-only or local wall time cannot be called a verified publication instant.
  if(!value||!/(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})|\d{1,2}:\d{2}(?::\d{2})?\s*(?:GMT|UTC|UT|[+-]\d{4}))$/i.test(value))return null;
  const ms=Date.parse(value);return Number.isFinite(ms)?new Date(ms):null;
+}
+
+/** Normalize only explicit calendar syntax for freshness guards, not display
+ * text or interpretation. No inferred year or publication time. */
+export function calendarEvidence(title:string):string{
+ return title.replace(/[\u0966-\u096f]/gu,d=>String(d.charCodeAt(0)-0x0966))
+  .replace(/जनवरी|फरवरी|फ़रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर/gu,m=>({
+   'जनवरी':'January','फरवरी':'February','फ़रवरी':'February','मार्च':'March','अप्रैल':'April','मई':'May','जून':'June','जुलाई':'July','अगस्त':'August','सितंबर':'September','सितम्बर':'September','अक्टूबर':'October','अक्तूबर':'October','नवंबर':'November','नवम्बर':'November','दिसंबर':'December','दिसम्बर':'December'
+  } as Record<string,string>)[m])
+  .replace(/(\d{1,2})\s*से\s*(\d{1,2})/gu,'$1-$2')
+  .replace(/साप्ताहिक/gu,' weekly ').replace(/मासिक/gu,' monthly ')
+  .replace(/दैनिक/gu,' daily ').replace(/राशिफल/gu,' horoscope ')
+  .replace(/आज का|आज की|आज के/gu,' today ').replace(/कल का|कल की|कल के/gu,' tomorrow ');
 }

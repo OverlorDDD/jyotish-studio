@@ -115,3 +115,10 @@ test('wrong month case corrected from verifiable date, unverified literal lunar 
    }]}]),{status:200}),env);
  assert.equal(repaired,'Гороскоп 26 жовтня 2026');
 });
+
+test('NEWS4 declared foreign Latin-script title is not an English public translation',async()=>{
+ const {publicTitleForLocale}=await import('../apps/api/src/news-localization.ts');
+ assert.equal(publicTitleForLocale({title:'Práctica de meditación para principiantes',language:'es'},'en'),null);
+ assert.equal(publicTitleForLocale({title:'Práctica de meditación para principiantes',language:'es',titleEn:'Meditation practice for beginners'},'en'),'Meditation practice for beginners');
+ assert.equal(publicTitleForLocale({title:'Yoga breathing for beginners',language:'en-US'},'en'),'Yoga breathing for beginners');
+});

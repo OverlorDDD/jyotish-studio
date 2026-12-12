@@ -530,3 +530,20 @@ test('NEWS4 Atom alternate link, language, date precision, XML failure and repla
  assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-11T12:00:00Z'))?.topic,'astrology');
  assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-13T12:00:00Z')),null);
 });
+
+test('NEWS4 Hindi title evidence does not route Tarot or daily Panchanga to an unrelated topic',()=>{
+ const now=Date.parse('2026-12-12T12:00:00Z');
+ const base={url:'https://example.org/hi/news',source:'Fixture',language:'hi',publishedAt:new Date('2026-12-12T08:00:00Z'),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ for(const [title,topic] of [
+  ['आज का पंचांग 12 दिसंबर 2026: तिथि और शुभ मुहूर्त','jyotish'],
+  ['साप्ताहिक टैरो राशिफल 14 से 20 दिसंबर 2026','tarot'],
+  ['प्राणायाम और योगासन की सरल विधि','yoga'],
+  ['ध्यान साधना और विपश्यना अभ्यास','meditation'],
+  ['वेदांत और उपनिषद की परंपरा','vedic'],
+  ['आत्म विकास और व्यक्तित्व विकास की आदतें','self-development'],
+  ['खगोल विज्ञान में दूरबीन से नए अवलोकन','astronomy'],
+  ['क्रिकेट मैच में ध्यान दें ये बातें',null]
+ ])assert.equal(classify({...base,title},now)?.topic??null,topic,title);
+ assert.equal(classify({...base,title:'आज का पंचांग 11 दिसंबर 2026: तिथि और शुभ मुहूर्त'},now),null);
+ assert.equal(classify({...base,title:'साप्ताहिक टैरो राशिफल 14 से 20 दिसंबर 2026'},Date.parse('2026-12-21T12:00:00Z')),null);
+});

@@ -83,7 +83,15 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
  for(let hop=0;hop<=2;hop++){
   if(Date.now()>=deadlineMs)throw Error('source deadline exceeded');
   if(!robots.has(u.origin)){
-   const r=await get(u.origin+'/robots.txt',{maxBytes:512000,accept:'text/plain',deadlineMs});
+   let robotsUrl=endpoint(u.origin+'/robots.txt'),r;
+   for(let n=0;n<=2;n++){
+    r=await get(robotsUrl.href,{maxBytes:512000,accept:'text/plain',deadlineMs});
+    if(r.status<300||r.status>=400)break;
+    if(n===2||typeof r.headers.location!=='string')throw Error('robots redirect limit');
+    const next=endpoint(new URL(r.headers.location,robotsUrl).href);
+    if(host(next)!==host(original))throw Error('robots cross-site redirect refused');
+    robotsUrl=next;
+   }
    if(r.status===404||r.status===410)robots.set(u.origin,'');
    else if(r.status===200)robots.set(u.origin,r.body);
    else throw httpError('robots',r);

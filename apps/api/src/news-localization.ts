@@ -40,11 +40,17 @@ export function headlineScriptSegments(source:string):string[]{
  const tokens=value.match(/[\u0900-\u097F][\u0900-\u097F\p{M}\s,।:;?!()0-9-]*|[^\u0900-\u097F]+/gu)||[];
  return tokens.map(t=>t.trim()).filter(Boolean);
 }
-export function publicTitleForLocale(row:{title:string;titleUk?:string|null;titleEn?:string|null},
+/** Declared non-English language must never masquerade as English merely
+ * because its title uses Latin letters. Keep absent/unknown legacy metadata
+ * backward compatible until re-observed with a publisher language tag. */
+export function canReuseEnglishSource(title:string,language?:string|null):boolean{
+ return (!language||/^(?:en(?:[-_].*)?|unknown|und)$/i.test(language))&&isLocalizedNewsTitle(title,'en');
+}
+export function publicTitleForLocale(row:{title:string;titleUk?:string|null;titleEn?:string|null;language?:string|null},
  locale:NewsTitleLocale):string|null{
  const translated=locale==='uk'?row.titleUk:row.titleEn;
  if(isLocalizedNewsTitle(translated,locale))return translated!.trim();
  // Native English sources can be used without spending on redundant NMT.
- if(locale==='en'&&isLocalizedNewsTitle(row.title,'en'))return row.title.trim();
+ if(locale==='en'&&canReuseEnglishSource(row.title,row.language))return row.title.trim();
  return null;
 }

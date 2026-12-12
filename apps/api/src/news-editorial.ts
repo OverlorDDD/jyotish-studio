@@ -8,7 +8,7 @@ import {smartDiscoveryEnabled} from './news-sources.ts';
 import {editorialSourceFacts,hasEditorialEvidence} from './news-editorial-coverage.ts';
 import {checkNewsTranslator,newsScopeApproved,newsTranslationScope,selectedNewsTranslationProvider,translateNewsText,translateLocalizedHeadline,type TranslationFetch} from './news-translation.ts';
 import {reserveAzureNewsCharacters,NewsTranslationBudgetExceeded,NewsTranslationPaceExceeded} from './news-translation-budget.ts';
-import {isLocalizedNewsTitle} from './news-localization.ts';
+import {isLocalizedNewsTitle,canReuseEnglishSource} from './news-localization.ts';
 import {headlineNmtBudgetCharacters} from './news-headline-nmt-plan.ts';
 import {headlineNeedsWork,NEWS_HEADLINE_RETRY_LIMIT} from './news-headline-backlog.ts';
 import {excerptSource,teaserNeedsWork,teaserLocaleReady,teaserNmtCharacterCost,
@@ -51,7 +51,7 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
   if(scope==='headlines'){
    let titleUk=isLocalizedNewsTitle(article.titleUk,'uk')?article.titleUk!.trim():'';
    let titleEn=isLocalizedNewsTitle(article.titleEn,'en')?article.titleEn!.trim():'';
-   const canReuseEnglish=isLocalizedNewsTitle(title,'en');
+   const canReuseEnglish=canReuseEnglishSource(title,article.language);
    try{
     if(!titleUk){titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
     if(!titleEn&&!canReuseEnglish){titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
@@ -88,7 +88,7 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
   let titleEn=isLocalizedNewsTitle(article.titleEn,'en')?article.titleEn!.trim():'';
   let summaryUk=validNewsTeaser(article.summaryUk,'uk')?article.summaryUk!.trim():'';
   let summaryEn=validNewsTeaser(article.summaryEn,'en')?article.summaryEn!.trim():'';
-  const sourceEnglish=isLocalizedNewsTitle(title,'en');
+  const sourceEnglish=canReuseEnglishSource(title,article.language);
   const sourceUkrainian=isUkrainian(article.language)&&isLocalizedNewsTitle(title,'uk');
   // Each locale is independent: preserve valid UK even if EN fails, and vice versa.
   if(!titleUk){
@@ -262,13 +262,13 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
    const title=cleanDescription(row.title).slice(0,240);
    if(scope==='headlines')
     return sum+(!isLocalizedNewsTitle(row.titleUk,'uk')?headlineNmtBudgetCharacters(title,'uk'):0)
-     +(!isLocalizedNewsTitle(row.titleEn,'en')&&!isLocalizedNewsTitle(title,'en')?
+     +(!isLocalizedNewsTitle(row.titleEn,'en')&&!canReuseEnglishSource(title,row.language)?
        headlineNmtBudgetCharacters(title,'en'):0);
    const source=excerptSource(row);
    return sum+(!isLocalizedNewsTitle(row.titleUk,'uk')&&
     !(isUkrainian(row.language)&&isLocalizedNewsTitle(title,'uk'))?
     headlineNmtBudgetCharacters(title,'uk'):0)
-    +(!isLocalizedNewsTitle(row.titleEn,'en')&&!isLocalizedNewsTitle(title,'en')?
+    +(!isLocalizedNewsTitle(row.titleEn,'en')&&!canReuseEnglishSource(title,row.language)?
       headlineNmtBudgetCharacters(title,'en'):0)
     +(source&&!teaserLocaleReady(row,'uk')?teaserNmtCharacterCost(source,'uk'):0)
     +(source&&!teaserLocaleReady(row,'en')?teaserNmtCharacterCost(source,'en'):0);
@@ -299,7 +299,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  for(const original of rows){
   const output=translated.find(x=>x.id===original.id);
   const existingTitle=isLocalizedNewsTitle(original.titleUk,'uk');
-  const existingEnglish=isLocalizedNewsTitle(original.titleEn,'en')||isLocalizedNewsTitle(original.title,'en');
+  const existingEnglish=isLocalizedNewsTitle(original.titleEn,'en')||canReuseEnglishSource(original.title,original.language);
   const facts=Boolean(excerptSource(original));
   const existingTeaserUk=validNewsTeaser(original.summaryUk,'uk');
   const existingTeaserEn=validNewsTeaser(original.summaryEn,'en');
