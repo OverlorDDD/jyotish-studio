@@ -4,7 +4,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {PrismaService} from './prisma.ts';
 import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,type Topic} from './news-domain.ts';
-import {probeFeed,pinnedGet} from './news-safe-feed.mjs';
+import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
 const HOUR=3600000,DAY=24*HOUR;
@@ -28,6 +28,7 @@ const RESEARCH:readonly Source[]=[
  {key:'habits',id:'habit formation',topic:'self-development'},
  {key:'astronomy',id:'astronomy',topic:'astronomy'}
 ].map(s=>({...s,topic:s.topic as Topic,key:'scd30-research:'+s.key,publisher:'Crossref',format:'research' as const,interval:6*HOUR}));
+export function youtubeKeyConfigured(env=process.env){return /^[A-Za-z0-9_-]{20,128}$/.test(env.NEWS_YOUTUBE_API_KEY||'');}
 export function referenceSources(env=process.env):Source[]{
  if(!continuousNewsEnabled(env))return [];
  const keys=new Set((env.NEWS_SCD30_VIDEO_KEYS||'').split(',').map(x=>x.trim()));
@@ -40,7 +41,7 @@ export function referenceSources(env=process.env):Source[]{
   if(extra.length||!TOPICS.includes(topic as Topic)||!/^did:plc:[a-z2-7]{24}$/.test(did||''))continue;
   social.push({key:'scd30-social:'+did,format:'social',topic:topic as Topic,publisher:'Bluesky',id:did,interval:3*HOUR});
  }
- return [...new Map([...VIDEO_CHANNELS.filter(s=>keys.has(s.key.slice('scd30-video:'.length))),
+ return [...new Map([...VIDEO_CHANNELS.filter(s=>youtubeKeyConfigured(env)&&keys.has(s.key.slice('scd30-video:'.length))),
   ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?RESEARCH:[]),...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
@@ -67,23 +68,48 @@ const topicEvidence:Record<Topic,RegExp>={
 function topical(title:string,source:Source,now:Date,url:string){
  if(title.length<15||title.length>300||editorialDecision(title,'')!=='ACCEPT')return false;
  if(/(?:cure[s]? (?:cancer|diabetes)|guaranteed healing|guaranteed wealth|win the lottery|book (?:a|your) reading|discount code)/i.test(title))return false;
- return topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
+ // Explicit planetary house placement is topical for a vetted Jyotish channel.
+ const placement=source.format==='video'&&source.topic==='jyotish'&&/\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu)\s+in\s+(?:the\s+)?(?:[1-9]|1[0-2])(?:st|nd|rd|th)\s+house\b/i.test(title);
+ return placement||topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
  if(+at>+now||+at<+now-7*DAY||!topical(title,source,now,url))return null;
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
-export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
- if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id)||xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
+/** The /xml/ path is a WebSub topic stub; /feeds/ returns channel uploads.
+ * Never mistake a generic HTTP 200 Atom stub for successful polling. */
+export function videoFeedUrl(channelId:string){
+ if(!/^UC[A-Za-z0-9_-]{22}$/.test(channelId))throw Error('Invalid YouTube channel ID');
+ return 'https://www.youtube.com/feeds/videos.xml?channel_id='+channelId;
+}
+export function inspectVideoFeed(xml:string,source:Source,now:Date){
+ const rows:Reference[]=[],counts:Record<string,number>={},add=(key:string)=>{counts[key]=(counts[key]??0)+1;};
+ if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id)||xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Invalid YouTube Atom feed');
  const field=(node:string,tag:string)=>cleanDescription(node.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i'))?.[1]||'');
- const found:Reference[]=[];
- for(const [,node] of [...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].slice(0,30)){
+ const nodes=[...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].slice(0,30);
+ const header=xml.split(/<entry\b/i,1)[0],headerId=field(header,'yt:channelId');
+ // YouTube's top-level channelId may omit UC, but entry IDs must be exact.
+ const identified=headerId===source.id||headerId===source.id.slice(2);
+ if(headerId&&!identified)throw Error('YouTube feed channel mismatch');
+ if(!nodes.length&&!identified)throw Error('YouTube unverified empty Atom feed (possible service stub)');
+ const seen=new Set<string>();let raw7d=0,raw24h=0,latest:Date|null=null;
+ for(const [,node] of nodes){
   const id=field(node,'yt:videoId'),channel=field(node,'yt:channelId'),at=iso(field(node,'published')),title=field(node,'title');
-  if(!/^[A-Za-z0-9_-]{11}$/.test(id)||channel!==source.id||!at)continue;
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id)||channel!==source.id){add('identity_mismatch');continue;}
+  if(!at){add('invalid_original_date');continue;}
+  if(seen.has(id)){add('duplicate');continue;}seen.add(id);
+  if(+at>+now){add('future_date');continue;}
+  if(!latest||at>latest)latest=at;
+  if(+at<+now-7*DAY){add('outside_7d');continue;}
+  raw7d++;if(+at>=+now-DAY)raw24h++;
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)found.push(row);
+  if(row)rows.push(row);else add('editorial_or_topic_filter');
  }
- return [...new Map(found.map(r=>[r.id,r])).values()];
+ if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
+ return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+}
+export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
+ return inspectVideoFeed(xml,source,now).rows;
 }
 export function parseResearchResponse(raw:unknown,source:Source,now:Date):Reference[]{
  if(source.format!=='research'||obj(raw).status!=='ok')throw Error('Crossref invalid response');
@@ -124,7 +150,7 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
 }
 export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
- for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
+ for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
  const out:Source[]=[],used=new Set<ReferenceFormat>();
  for(const source of [...sources].sort((a,b)=>(+(map.get(a.key)?.lastAttemptAt??0))-(+(map.get(b.key)?.lastAttemptAt??0))||a.key.localeCompare(b.key))){
   const state=map.get(source.key);
@@ -142,12 +168,65 @@ async function readJson(url:URL){
  return JSON.parse(r.body);
 }
 export function retryDeadline(reason:string,retryAfter:string|undefined,now:Date,failures:number){
- return sourceRetryDeadline(reason,retryAfter,+now,failures);
+ return Math.max(sourceRetryDeadline(reason,retryAfter,+now,failures),/YouTube API HTTP (?:401|403)/.test(reason)?+now+12*HOUR:0);
 }
-export async function fetchReferences(source:Source,now:Date){
+/** Documented Data API only. No polling of youtube.com website or feed paths.
+ * Credential is server-side and errors never include the request URL or body. */
+type YouTubeMethod='channels'|'playlistItems'|'videos';
+type YouTubeRead=(method:YouTubeMethod,params:Record<string,string>,key:string)=>Promise<unknown>;
+export async function readYouTubeJson(method:YouTubeMethod,params:Record<string,string>,key:string):Promise<unknown>{
+ if(!['channels','playlistItems','videos'].includes(method)||!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
+ const url=new URL('https://youtube.googleapis.com/youtube/v3/'+method);
+ for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
+ url.searchParams.set('key',key);
+ let response:Awaited<ReturnType<typeof pinnedGet>>;
+ try{response=await pinnedGet(url.href,{accept:'application/json',maxBytes:1000000});}
+ catch{throw Error('YouTube API transport failure');}
+ if(response.status!==200){
+  const error=new Error('YouTube API HTTP '+response.status) as Error&{retryAfter?:string};
+  const retry=response.headers['retry-after'];if(typeof retry==='string'&&retry.length<=128)error.retryAfter=retry;
+  throw error;
+ }
+ try{return JSON.parse(response.body);}catch{throw Error('YouTube API invalid JSON');}
+}
+function apiItems(raw:unknown){
+ if(!Array.isArray(obj(raw).items))throw Error('YouTube API missing items');
+ return arr(obj(raw).items);
+}
+export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson):Promise<ReturnType<typeof inspectVideoFeed>>{
+ if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
+ if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
+ const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
+ if(channels.length!==1||obj(channels[0]).id!==source.id)throw Error('YouTube API channel mismatch');
+ const playlist=str(obj(obj(obj(channels[0]).contentDetails).relatedPlaylists).uploads);
+ if(!/^UU[A-Za-z0-9_-]{22}$/.test(playlist))throw Error('YouTube API uploads playlist unavailable');
+ const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'30',fields:'items(contentDetails/videoId)'},key)).slice(0,30);
+ const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
+ const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
+ let raw7d=0,raw24h=0,latest:Date|null=null;
+ const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus))'},key)):[];
+ const byId=new Map(videos.map(v=>[str(obj(v).id),obj(v)]));
+ for(const id of ids){
+  const v=byId.get(id),snippet=obj(v?.snippet),status=obj(v?.status);
+  if(!v||status.privacyStatus!=='public'||status.uploadStatus!=='processed'){add('unavailable_or_nonpublic');continue;}
+  if(snippet.channelId!==source.id){add('identity_mismatch');continue;}
+  if(snippet.liveBroadcastContent==='upcoming'||snippet.liveBroadcastContent==='live'){add('not_completed');continue;}
+  const at=iso(str(snippet.publishedAt)),title=cleanDescription(str(snippet.title));
+  if(!at){add('invalid_original_date');continue;}
+  if(+at>+now){add('future_date');continue;}
+  if(!latest||at>latest)latest=at;
+  if(+at<+now-7*DAY){add('outside_7d');continue;}
+  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
+  if(row)rows.push(row);else add('editorial_or_topic_filter');
+ }
+ if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
+ return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+}
+
+export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void){
  if(source.format==='video'){
-  const url='https://www.youtube.com/xml/feeds/videos.xml?channel_id='+source.id;
-  const r=await probeFeed(url);return parseVideoFeed(r.xml,source,now);
+  const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
  if(source.format==='research'){
   const url=new URL('https://api.crossref.org/works');
@@ -171,13 +250,14 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
   const states=await db.newsSourceState.findMany({where:{key:{in:sources.map(s=>s.key)}}});
   for(const source of dueReferenceSources(sources,states,now)){
    try{
-    const rows=await fetcher(source,now);
+    const evidenceState:{video?:ReturnType<typeof inspectVideoFeed>}={};
+    const rows=await fetcher(source,now,evidence=>{evidenceState.video=evidence;});
     const ids=rows.map(r=>r.id);
     await db.$transaction([
      ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
-    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:rows.length,freshCount:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
+    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:evidenceState.video?.parsed??rows.length,freshCount:evidenceState.video?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:evidenceState.video?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
    }catch(error){
     const reason=String(error).slice(0,300),failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
     await recordSourceState(db,{key:source.key,now:new Date(),status:'error',failure:reason,retryUntil:retryDeadline(reason,(error as {retryAfter?:string})?.retryAfter,now,failureStreak),rawCount:0,freshCount:0,acceptedCount:0,latestDate:null});
