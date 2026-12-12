@@ -16,7 +16,7 @@ import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
 import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
-import {refreshReferences,referenceSources} from './news-reference.ts';
+import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
@@ -139,7 +139,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   if(continuousNewsEnabled()){
    this.maintenanceTimer=setInterval(()=>void this.runMaintenance(),30*60*1000);this.maintenanceTimer.unref?.();
    const references=()=>void refreshReferences(this.prisma).catch(e=>console.warn('[news] references',String(e).slice(0,160)));
-   const watchdog=()=>void observeDailyNews(this.prisma,new Date(),referenceSources()).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
+   const watchdog=()=>void observeDailyNews(this.prisma,new Date(),runtimeReferenceSources()).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
    this.referenceTimer=setInterval(references,PERIOD_MS);this.referenceTimer.unref?.();
    this.watchdogTimer=setInterval(watchdog,30*60*1000);this.watchdogTimer.unref?.();
    this.referenceInitial=setTimeout(references,35000);this.referenceInitial.unref?.();

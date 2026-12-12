@@ -1,0 +1,35 @@
+name: GalaxiNews public continuity
+on:
+  workflow_dispatch:
+    inputs:
+      enforce:
+        description: Fail if any category is below target or observation is unavailable (enable only after release)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  anonymous-public-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tools/news-public-continuity.test.mjs
+      - name: Check public bilingual feeds
+        env:
+          ENFORCE: ${{ inputs.enforce }}
+        shell: bash
+        run: |
+          set -o pipefail
+          args=()
+          if [[ "$ENFORCE" == "true" ]]; then args+=(--enforce); fi
+          node tools/news-public-continuity.mjs "${args[@]}" | tee news-public-continuity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: news-public-continuity
+          path: news-public-continuity.json
+          retention-days: 14

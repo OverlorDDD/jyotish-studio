@@ -59,6 +59,12 @@ export function referenceSources(env=process.env):Source[]{
   ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?[...RESEARCH,...(expanded?SCD34_RESEARCH_SOURCES.filter(s=>extraResearch.has(s.key.slice('scd34-research:'.length))):[])]:[]),
   ...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
+/** Configuration/probe registry is not permission to collect or expose video data.
+ * Keep the video lane closed until the complete provider policy review is accepted.
+ * This flag is an operator gate, not proof of compliance. */
+export function runtimeReferenceSources(env=process.env):Source[]{
+ return referenceSources(env).filter(s=>s.format!=='video'||env.NEWS_YOUTUBE_PUBLIC_APPROVED==='1');
+}
 type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
@@ -259,7 +265,8 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
 }
 /** Separate distributed lease, bounded work, no public requests on page visits. */
 export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=fetchReferences){
- const sources=referenceSources();if(!sources.length)return;
+ const sources=runtimeReferenceSources();
+ if(!continuousNewsEnabled())return;
  const expanded=scd34ExpansionEnabled();
  const started=Date.now();
  const token=randomUUID(),lease='scd30-references';
@@ -294,7 +301,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
  }finally{await db.newsIngestionLease.updateMany({where:{id:lease,token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
 }
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
- const sources=referenceSources();if(!sources.length)return [];
+ const sources=runtimeReferenceSources();if(!sources.length)return [];
  const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
  if(!scd34ExpansionEnabled())return db.newsReference.findMany({...query,take:240});
  // A surge of videos must not push all research or partner posts out of the API.
