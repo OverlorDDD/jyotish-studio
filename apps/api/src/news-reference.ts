@@ -196,14 +196,14 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
   const states=await db.newsSourceState.findMany({where:{key:{in:sources.map(s=>s.key)}}});
   for(const source of dueReferenceSources(sources,states,now)){
    try{
-    let rawVideo:ReturnType<typeof inspectVideoFeed>|undefined;
-    const rows=await fetcher(source,now,evidence=>{rawVideo=evidence;});
+    const evidenceState:{video?:ReturnType<typeof inspectVideoFeed>}={};
+    const rows=await fetcher(source,now,evidence=>{evidenceState.video=evidence;});
     const ids=rows.map(r=>r.id);
     await db.$transaction([
      ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
-    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:rawVideo?.parsed??rows.length,freshCount:rawVideo?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:rawVideo?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
+    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:evidenceState.video?.parsed??rows.length,freshCount:evidenceState.video?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:evidenceState.video?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
    }catch(error){
     const reason=String(error).slice(0,300),failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
     await recordSourceState(db,{key:source.key,now:new Date(),status:'error',failure:reason,retryUntil:retryDeadline(reason,(error as {retryAfter?:string})?.retryAfter,now,failureStreak),rawCount:0,freshCount:0,acceptedCount:0,latestDate:null});
