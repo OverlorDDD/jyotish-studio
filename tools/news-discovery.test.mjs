@@ -504,3 +504,29 @@ test('NEWS4 production rejects catalog records but recognizes three observed ast
  ])assert.equal(classify({...base,url,title}),null,title);
  assert.equal(classify({...base,url:yes[0][0],title:yes[0][1],curatedSource:false}),null);
 });
+
+
+test('NEWS4 explicit topic evidence distinguishes cultural festivals from astrology and general news',()=>{
+ const base={url:'https://example.org/news/one',source:'Fixture',language:'en',publishedAt:new Date('2026-12-12T10:00:00Z'),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ const now=Date.parse('2026-12-12T12:00:00Z');
+ for(const [title,topic] of [
+  ['Vaikunta Ekadasi Festival Begins at Srirangam Temple','vedic'],
+  ['Tirumala Temple Festival Begins with Sacred Recitation','vedic'],
+  ['Hindu temple opens a new community library','vedic'],
+  ['Panchang for December 12, 2026: Shukla Tritiya under Uttara Ashadha Nakshatra','jyotish'],
+  ['Mercury trine Saturn supports choices for Virgo','astrology'],
+  ['NASA reports general procurement changes',null],
+  ['Premier league football results and score',null]
+ ])assert.equal(classify({...base,title},now)?.topic??null,topic,title);
+});
+test('NEWS4 Atom alternate link, language, date precision, XML failure and replay clock',()=>{
+ const xml='<feed xml:lang="en-US"><entry xml:lang="uk"><title>Практика медитації для початківців</title><link rel="self" href="https://example.org/feed/entry"/><link rel="enclosure" href="https://example.org/file.mp3"/><link rel="alternate" type="text/html" href="https://example.org/story"/><published>2026-12-11T10:00:00+02:00</published><updated>2026-12-12T18:00:00Z</updated></entry></feed>';
+ const [a]=parseXml(xml,'Fixture');
+ assert.equal(a.url,'https://example.org/story');assert.equal(a.language,'uk');assert.equal(a.publishedAt.toISOString(),'2026-12-11T08:00:00.000Z');assert.equal(a.publishedAccuracy,'published');
+ assert.equal(parseXml(xml.replace(/<published>.*?<\/published>/,''),'Fixture')[0].publishedAccuracy,'observed');
+ const reasons={};assert.equal(parseXml(xml.replace('2026-12-11T10:00:00+02:00','2026-12-11'),'Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_date,1);
+ assert.equal(parseXml('<html>server error</html>','Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_envelope,1);
+ const title='Daily horoscope for December 11, 2026';
+ assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-11T12:00:00Z'))?.topic,'astrology');
+ assert.equal(classify({...a,title,smartDiscovery:true,curatedSource:true},Date.parse('2026-12-13T12:00:00Z')),null);
+});

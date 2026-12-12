@@ -27,7 +27,9 @@ const PERIOD_MS=15*60*1000,LEASE_MS=12*60*1000;
 type FeedItems=Candidate[]&{parseReasons?:Record<string,number>};
 function parseRssEvidence(xml:string,source:string):FeedItems{
  const parseReasons:Record<string,number>={};
- return Object.assign(parseXml(xml,source,parseReasons),{parseReasons});
+ const items=parseXml(xml,source,parseReasons);
+ if(parseReasons.feed_unsafe_xml||parseReasons.feed_invalid_envelope||parseReasons.feed_body_too_large)throw Error('Invalid or unsafe feed XML');
+ return Object.assign(items,{parseReasons});
 }
 type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<FeedItems>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -50,8 +52,11 @@ async function read(url:string,accept:string,timeoutMs=9000){
  if(Number(r.headers.get('content-length')||0)>1500000)throw Error('Feed too large');
  const type=r.headers.get('content-type')||'';
  if(!/xml|rss|atom|json|text|octet-stream/i.test(type))throw Error('Unexpected content type');
- const text=await r.text();if(text.length>1500000)throw Error('Feed too large');
- return text;
+ const reader=r.body?.getReader();if(!reader)throw Error('Missing feed body');
+ const chunks:Uint8Array[]=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>1500000)throw Error('Feed too large');chunks.push(value);}}
+ finally{await reader.cancel().catch(()=>{});}
+ return new TextDecoder().decode(Buffer.concat(chunks));
 }
 function gdelt(raw:unknown):Candidate[]{
  const list=(raw as {articles?:unknown})?.articles;
@@ -178,7 +183,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
-   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys}:undefined):
+   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible)}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,

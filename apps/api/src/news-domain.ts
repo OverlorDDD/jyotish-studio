@@ -1,5 +1,6 @@
 /** GalaxiNews World: source metadata only; no copied full article texts or AI-invented facts. */
 import {astronomyTitleEvidence} from './news/topic-evidence.ts';
+import {additionalTopicEvidence,chooseExplicitTopic,feedLanguage,atomArticleLink,explicitPublicationInstant} from './news/feed-evidence.ts';
 export const TOPICS=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'] as const;
 export type Topic=typeof TOPICS[number];
 export const EXTRA_INTEREST_TAGS=['natal-charts','nakshatras','mantras','pranayama'] as const;
@@ -113,14 +114,15 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // Named astrological yogas are combinations, not exercise practices.
  const astroYoga=isAstrologicalYogaTitle(title);
  if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
- const inTitle=TOPICS.filter(t=>smartTerms[t].test(title)||(t==='astronomy'&&astronomyTitleEvidence({...c,title})));
+ const extra=additionalTopicEvidence(title);
+ const inTitle=TOPICS.filter(t=>smartTerms[t].test(title)||extra.includes(t)||(t==='astronomy'&&astronomyTitleEvidence({...c,title})));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
  const matched=[...new Set([...inTitle,...inDesc])];
  const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];
  // Explicit discipline beats generic benefits: yoga for confidence stays yoga;
  // a title about personal boundaries is growth even if description says mindfulness.
  const titlePriority=priority.filter(t=>inTitle.includes(t));
- const primary=(inTitle.includes('jyotish')?'jyotish':null)
+ const primary=chooseExplicitTopic(title,inTitle)||(inTitle.includes('jyotish')?'jyotish':null)
   ||(c.curatedSource&&c.hint==='astronomy'&&inTitle.includes('astronomy')?'astronomy':null)
   ||(c.curatedSource&&c.hint&&c.hint!=='self-development'&&inTitle.includes(c.hint)?c.hint:null)
   ||titlePriority[0]
@@ -234,22 +236,22 @@ export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  // Topic evidence alone does not make an old announcement timeless.
  return evergreenEvidence&&!/\b(?:died|death of|obituary|launch(?:ed|es)?|opening|conference|festival|summit|interview|podcast episode|episode \d+|celebrat\w*|first look|review of|release(?:d|s)?|won|award|event|tickets|course|webinar|retreat|workshop)\b/iu.test(title);
 }
-export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
+export function classifyWithReason(c:Candidate,now=Date.now()):{article:ReturnType<typeof classify>|null;reason:string}{
  if(c.smartDiscovery){
-  const now=Date.now(),age=now-c.publishedAt.getTime();
+  const age=now-c.publishedAt.getTime();
   if(!Number.isFinite(age))return {article:null,reason:'date_invalid'};
   if(age<0)return {article:null,reason:'date_future'};
   if(c.publishedAccuracy==='observed'&&(c.archiveOnly||timeSensitiveTitle(c.title)||age>24*3600000))return {article:null,reason:'date_unverified'};
   if(c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
   if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'date_old_non_evergreen'};
  }
- const a=classify(c);
+ const a=classify(c,now);
  if(a)return {article:a,reason:'accepted'};
  if(editorialDecision(c.title,c.description)==='REJECT')return {article:null,reason:'editorial_exclusion'};
  if(editorialDecision(c.title,c.description)==='REVIEW')return {article:null,reason:'editorial_review'};
  if(!canonicalUrl(c.url))return {article:null,reason:'invalid_url'};
- if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>Date.now()+86400000||
-  (c.publishedAt.getTime()<Date.now()-1000*60*60*24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c))))return {article:null,reason:'date_out_of_range'};
+ if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>now+86400000||
+  (c.publishedAt.getTime()<now-1000*60*60*24*90&&!eligibleEvergreenArchive(c,now)&&!(c.smartDiscovery&&smartEvergreen(c,now))))return {article:null,reason:'date_out_of_range'};
  if(c.title.length<15||c.title.length>240)return {article:null,reason:'invalid_title'};
  if(/astrology is fake|astrology is a pseudoscience|debunk.{0,20}astrology|casino|coupon code/i.test(c.title))return {article:null,reason:'editorial_exclusion'};
  return {article:null,reason:'off_topic'};
@@ -303,13 +305,13 @@ export function articlePreview(c:Candidate,topic:Topic){
 }
 /** What an astronomy-feed story must be about to enter GalaxiNews. */
 const SKY_SCIENCE=/\b(?:planet|moon|lunar|sun|solar|star|stellar|galax|nebula|comet|asteroid|meteor|eclipse|telescope|cosmic|universe|black hole|exoplanet|mars|jupiter|saturn|venus|mercury|uranus|neptune|pluto|apod|night sky|sky|aurora|supernova|orbit)/i;
-export function classify(c:Candidate){
+export function classify(c:Candidate,now=Date.now()){
  const url=canonicalUrl(c.url),title=c.title.replace(/\s+/g,' ').trim();
  if(!url||title.length<15||title.length>240||!Number.isFinite(c.publishedAt.getTime())||
   editorialDecision(title,c.description)!=='ACCEPT'||/casino|coupon code/i.test(title))return null;
- const age=(Date.now()-c.publishedAt.getTime())/3600000;
- if(c.smartDiscovery&&!scdEligibleDate(c))return null;
- if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c)))return null;
+ const age=(now-c.publishedAt.getTime())/3600000;
+ if(c.smartDiscovery&&!scdEligibleDate(c,now))return null;
+ if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c,now)&&!(c.smartDiscovery&&smartEvergreen(c,now)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c,now)))return null;
  const smart=c.smartDiscovery?smartNewsTopic(c):null;
  if(c.smartDiscovery&&!smart)return null;
  const matched=smart?.matched||TOPICS.filter(t=>terms[t].test(title+' '+cleanDescription(c.description||'').slice(0,600)));
@@ -329,7 +331,7 @@ export function classify(c:Candidate){
  const detailTags=EXTRA_INTEREST_TAGS.filter(tag=>interestTerms[tag].test(tagContent));
  const tags:string[]=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
  // Educational subject and archive import are different: a fresh guide is news.
- if(c.smartDiscovery&&age>24&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
+ if(c.smartDiscovery&&age>24&&smartEvergreen(c,now))tags.push(SCD_EVERGREEN_TAG);
  if(c.smartDiscovery&&c.curatedSource&&smart)tags.push(SCD_TOPIC_EVIDENCE_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
@@ -357,20 +359,23 @@ export function diversify<T extends {source:string}>(rows:T[],maxPerSource=3):T[
 /** Strictly bounded RSS/Atom metadata reader; no DTD, entity expansion or full body storage. */
 export function parseXml(xml:string,source:string,diagnostics?:Record<string,number>):Candidate[]{
  const reject=(reason:string)=>{if(diagnostics)diagnostics[reason]=(diagnostics[reason]||0)+1;return [];};
- if(xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
+ if(xml.length>1500000)return reject('feed_body_too_large');
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))return reject('feed_unsafe_xml');
+ if(!/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(xml)||!/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(xml))return reject('feed_invalid_envelope');
  const field=(node:string,tag:string)=>node.match(new RegExp('<(?:[\\w-]+:)?'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?'+tag+'>','i'))?.[1]||'';
- const itemRx=/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi;
- return [...xml.matchAll(itemRx)].slice(0,100).flatMap(([,kind,node])=>{
-  const url=kind.toLowerCase()==='entry'
-   ?node.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1]||field(node,'link'):field(node,'link');
+ const itemRx=/<(item|entry)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+ const header=xml.slice(0,xml.search(itemRx)<0?xml.length:xml.search(itemRx));
+ const language=feedLanguage(header,field(header,'language'));
+ return [...xml.matchAll(itemRx)].slice(0,100).flatMap(([,kind,attrs,node])=>{
+  const url=kind.toLowerCase()==='entry'?atomArticleLink(node):field(node,'link');
   const title=cleanDescription(field(node,'title'));
   const originalDate=field(node,'pubDate')||field(node,'published');
-  const when=cleanDescription(originalDate||field(node,'updated'));
-  const publishedAt=new Date(when);
+  const when=cleanDescription(originalDate||field(node,'updated')||field(node,'date'));
+  const publishedAt=explicitPublicationInstant(when);
   if(!title)return reject('feed_missing_title');
   if(!url)return reject('feed_missing_url');
   if(!when)return reject('feed_missing_date');
-  if(!Number.isFinite(publishedAt.getTime()))return reject('feed_invalid_date');
+  if(!publishedAt)return reject('feed_invalid_date');
   // Parse only metadata, not content:encoded or full HTML bodies.
   const description=cleanPublisherExcerpt(field(node,'description')||field(node,'summary')).slice(0,1100);
   const mediaTags=[...node.matchAll(/<(?:media:thumbnail|media:content|enclosure)\b[^>]*>/gi)];
@@ -388,6 +393,6 @@ export function parseXml(xml:string,source:string,diagnostics?:Record<string,num
   const imageUrl=found?attr(found[0],'url'):imageInFeed;
   const imageCredit=cleanDescription(field(node,'media:credit')||source).slice(0,150);
   return [{url:cleanDescription(url),title,publishedAt,source,description,
-   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:'en',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
+   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:feedLanguage(attrs,'')||language||'unknown',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
  });
 }

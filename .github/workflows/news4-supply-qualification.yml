@@ -1,0 +1,37 @@
+name: NEWS4 live supply qualification (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/news4-supply-probe.mjs'
+      - 'apps/api/src/news/supply-catalog.ts'
+      - '.github/workflows/news4-supply-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: news4-supply-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/news4-supply-first-foundation')
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run bounded public RSS qualification
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/news4-old" ac5efd54320a7bbfc22a043d04852c9a8f8414a9
+          node --experimental-strip-types tools/news4-supply-probe.mjs "$RUNNER_TEMP/news4-old" "$RUNNER_TEMP/news4-supply.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news4-supply-evidence
+          path: ${{ runner.temp }}/news4-supply.json
+          retention-days: 14
+          if-no-files-found: error
