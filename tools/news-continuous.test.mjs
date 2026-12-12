@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} from '../apps/api/src/news-continuous.ts';
-import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
+import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
 import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 import {validReference} from '../apps/web/lib/news-public.ts';
@@ -80,4 +80,19 @@ test('30-day adaptive text planner: every topic served, low accepted yield does 
   for(const j of plan){states.set(j.key,{sourceKey:j.key,createdAt:new Date(at),status:'ok',accepted:0,candidates:7,duplicates:0});counts.set(j.key,(counts.get(j.key)||0)+1);}
  }
  assert.equal(counts.size,rss.length);for(const count of counts.values())assert.ok(count>100);
+});
+
+test('live SCD30 regression: WebSub service stub is not a channel feed; actual uploads path and raw counts',()=>{
+ const source=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:krs');
+ const stub='<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><link rel="hub" href="http://pubsubhubbub.appspot.com"/><link rel="self" href="https://www.youtube.com/xml/feeds/videos.xml"/><title>YouTube video feed</title></feed>';
+ assert.throws(()=>inspectVideoFeed(stub,source,now),/unverified empty Atom feed/);
+ assert.equal(videoFeedUrl(source.id),'https://www.youtube.com/feeds/videos.xml?channel_id='+source.id);
+ const entry=(id,title,date)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+source.id+'</yt:channelId><title>'+title+'</title><published>'+date+'</published></entry>';
+ const xml='<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>'+source.id.slice(2)+'</yt:channelId>'+entry('kvLjKNpv-GA','Jupiter in the 11th house in Cancer','2026-12-11T06:59:12+00:00')+entry('hd-bytkmtyA','It starts today','2026-12-10T16:15:28+00:00')+entry('aaaaaaaaaaa','Jupiter in the 10th house in Gemini','2026-11-01T04:56:24+00:00')+'</feed>';
+ const result=inspectVideoFeed(xml,source,now);
+ assert.equal(result.parsed,3);assert.equal(result.raw7d,2);assert.equal(result.raw24h,0);
+ assert.equal(result.rows.length,1);assert.equal(result.rows[0].id,'video:kvLjKNpv-GA');
+ assert.equal(result.counts.editorial_or_topic_filter,1);assert.equal(result.counts.outside_7d,1);
+ assert.equal(inspectVideoFeed('<feed><yt:channelId>'+source.id.slice(2)+'</yt:channelId></feed>',source,now).rows.length,0);
+ assert.throws(()=>inspectVideoFeed('<feed><yt:channelId>wrong</yt:channelId></feed>',source,now),/channel mismatch/);
 });
