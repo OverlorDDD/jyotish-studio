@@ -12,7 +12,7 @@ export default function NewsReferencePanel({locale,items}:{locale:NewsLocale;ite
  return <section className={styles.freshSection} aria-labelledby="news-new-formats">
   <div className={styles.sectionHead}><h2 id="news-new-formats">{uk?'Нові матеріали за темою':'Recent related materials'}</h2></div>
   <div role="group" aria-label={uk?'Формат матеріалу':'Material format'} style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-   {formats.map(f=><button type="button" key={f} aria-pressed={current===f} onClick={()=>setFormat(f)}>{names[f]} ({items.filter(r=>r.format===f).length})</button>)}
+   {formats.map(f=><button type="button" key={f} aria-pressed={current===f} onClick={()=>setFormat(f)}>{names[f]}{f==='video'?'':' ('+items.filter(r=>r.format===f).length+')'}</button>)}
   </div>
   <p className={styles.meta}>{uk?'Оригінальні назви й дати джерел. Не включено до лічильника текстових новин.':'Original source titles and dates. Not included in the text-news count.'}</p>
   <ul className={styles.mini}>{items.filter(r=>r.format===current).slice(0,12).map(r=><li key={r.id}>

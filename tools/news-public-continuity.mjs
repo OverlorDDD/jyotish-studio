@@ -2,6 +2,7 @@
  * A bounded first-page sample cannot turn an unknown total into a zero.
  * Use after deploy to monitor the public contract, not as a substitute for browser QA. */
 import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const TOPICS=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'];
 const DAY=86400000,MAX_BYTES=2000000,ORIGIN='https://galaxiora.com';
@@ -42,15 +43,16 @@ export async function probePublicContinuity(fetcher=fetch,{now=new Date(),pause=
    await pause();
   }
   const u=locales.uk,e=locales.en,available=u.status==='ok'&&e.status==='ok';
-  const matches=available?[...u.rows].filter(([id,date])=>e.rows.get(id)===date).length:null;
+  const evidence=available?[...u.rows].filter(([id,date])=>e.rows.get(id)===date).map(([id,date])=>({id:createHash('sha256').update(id).digest('hex'),publishedAt:new Date(date).toISOString()})):null;
+  const matches=evidence===null?null:evidence.length;
   const conflicts=available?[...u.rows].filter(([id,date])=>e.rows.has(id)&&e.rows.get(id)!==date).length:null;
   const complete=available&&u.complete&&e.complete&&conflicts===0;
   const scan=available&&u.scan!==null&&e.scan!==null?Math.min(u.scan,e.scan):null;
   const state=!available?'unavailable':scan===null?'scan_unknown':at-scan>45*60000?'scan_stale':conflicts?'metadata_conflict':matches>=5?'target_met':complete?'below_target':'unknown_truncated';
-  topics.push({topic,state,bilingualLowerBound:matches,bilingualExact:complete?matches:null,scanAgeMinutes:scan===null?null:Math.floor((at-scan)/60000),locales:Object.fromEntries(Object.entries(locales).map(([lang,v])=>[lang,v.status==='ok'?{status:v.status,freshSample:v.rows.size,complete:v.complete}:{status:v.status,reason:v.reason}]))});
+  topics.push({topic,state,bilingualLowerBound:matches,bilingualExact:complete?matches:null,evidence,scanAgeMinutes:scan===null?null:Math.floor((at-scan)/60000),locales:Object.fromEntries(Object.entries(locales).map(([lang,v])=>[lang,v.status==='ok'?{status:v.status,freshSample:v.rows.size,complete:v.complete}:{status:v.status,reason:v.reason}]))});
  }
  const valid=topics.every(t=>t.bilingualLowerBound!==null);
- return {version:1,generatedAt:now.toISOString(),scope:'Anonymous category latest, first 48 per locale, original publisher dates only; exact only when complete; no third-party references counted.',topics,bilingualLowerBound:valid?topics.reduce((n,t)=>n+t.bilingualLowerBound,0):null,bilingualExact:topics.every(t=>t.bilingualExact!==null)?topics.reduce((n,t)=>n+t.bilingualExact,0):null,needsAttention:topics.some(t=>t.state!=='target_met')};
+ return {version:2,generatedAt:now.toISOString(),scope:'Anonymous category latest, first 48 per locale, original publisher dates only; exact only when complete; no third-party references counted.',topics,bilingualLowerBound:valid?topics.reduce((n,t)=>n+t.bilingualLowerBound,0):null,bilingualExact:topics.every(t=>t.bilingualExact!==null)?topics.reduce((n,t)=>n+t.bilingualExact,0):null,needsAttention:topics.some(t=>t.state!=='target_met')};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const result=await probePublicContinuity();console.log(JSON.stringify(result,null,2));
