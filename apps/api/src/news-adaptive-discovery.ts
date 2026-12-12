@@ -54,9 +54,12 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   // first-pass slot before additional popular-topic slots.
   const overdue=interval===0?100:age(source.key)/interval;
   const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic));
-  const hardOverdue=age(source.key)>=12*HOUR;
-  return [{source,priorityTopic,score,overdue,hardOverdue,last:latest.get(source.key)?.createdAt.getTime()??0}];
- }).sort((a,b)=>Number(b.hardOverdue)-Number(a.hardOverdue)||(a.hardOverdue&&b.hardOverdue?a.last-b.last:0)||b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
+  // A saturated high-yield queue must not starve the warm reserve. Use its
+  // own hard deadline, not the primary 12-hour maximum or a capped score.
+  const deadline=(latest.get(source.key)?.createdAt.getTime()??0)+(source.reserve?6:12)*HOUR;
+  const hardOverdue=ms>=deadline;
+  return [{source,priorityTopic,score,overdue,hardOverdue,deadline}];
+ }).sort((a,b)=>Number(b.hardOverdue)-Number(a.hardOverdue)||(a.hardOverdue&&b.hardOverdue?a.deadline-b.deadline:0)||b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
  const out:DiscoveryJob[]=[],usedHosts=new Set<string>(),usedTopics=new Set<Topic>(),usedKeys=new Set<string>();
  const add=(s:typeof candidates[number])=>{
   const h=host(s.source);if(out.length>=12||usedKeys.has(s.source.key)||usedHosts.has(h))return false;
