@@ -4,7 +4,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {PrismaService} from './prisma.ts';
 import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,type Topic} from './news-domain.ts';
-import {probeFeed,pinnedGet} from './news-safe-feed.mjs';
+import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
 const HOUR=3600000,DAY=24*HOUR;
@@ -28,6 +28,7 @@ const RESEARCH:readonly Source[]=[
  {key:'habits',id:'habit formation',topic:'self-development'},
  {key:'astronomy',id:'astronomy',topic:'astronomy'}
 ].map(s=>({...s,topic:s.topic as Topic,key:'scd30-research:'+s.key,publisher:'Crossref',format:'research' as const,interval:6*HOUR}));
+export function youtubeKeyConfigured(env=process.env){return /^[A-Za-z0-9_-]{20,128}$/.test(env.NEWS_YOUTUBE_API_KEY||'');}
 export function referenceSources(env=process.env):Source[]{
  if(!continuousNewsEnabled(env))return [];
  const keys=new Set((env.NEWS_SCD30_VIDEO_KEYS||'').split(',').map(x=>x.trim()));
@@ -40,7 +41,7 @@ export function referenceSources(env=process.env):Source[]{
   if(extra.length||!TOPICS.includes(topic as Topic)||!/^did:plc:[a-z2-7]{24}$/.test(did||''))continue;
   social.push({key:'scd30-social:'+did,format:'social',topic:topic as Topic,publisher:'Bluesky',id:did,interval:3*HOUR});
  }
- return [...new Map([...VIDEO_CHANNELS.filter(s=>keys.has(s.key.slice('scd30-video:'.length))),
+ return [...new Map([...VIDEO_CHANNELS.filter(s=>youtubeKeyConfigured(env)&&keys.has(s.key.slice('scd30-video:'.length))),
   ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?RESEARCH:[]),...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
@@ -149,7 +150,7 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
 }
 export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
- for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
+ for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
  const out:Source[]=[],used=new Set<ReferenceFormat>();
  for(const source of [...sources].sort((a,b)=>(+(map.get(a.key)?.lastAttemptAt??0))-(+(map.get(b.key)?.lastAttemptAt??0))||a.key.localeCompare(b.key))){
   const state=map.get(source.key);
@@ -167,12 +168,65 @@ async function readJson(url:URL){
  return JSON.parse(r.body);
 }
 export function retryDeadline(reason:string,retryAfter:string|undefined,now:Date,failures:number){
- return sourceRetryDeadline(reason,retryAfter,+now,failures);
+ return Math.max(sourceRetryDeadline(reason,retryAfter,+now,failures),/YouTube API HTTP (?:401|403)/.test(reason)?+now+12*HOUR:0);
 }
+/** Documented Data API only. No polling of youtube.com website or feed paths.
+ * Credential is server-side and errors never include the request URL or body. */
+type YouTubeMethod='channels'|'playlistItems'|'videos';
+type YouTubeRead=(method:YouTubeMethod,params:Record<string,string>,key:string)=>Promise<unknown>;
+export async function readYouTubeJson(method:YouTubeMethod,params:Record<string,string>,key:string):Promise<unknown>{
+ if(!['channels','playlistItems','videos'].includes(method)||!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
+ const url=new URL('https://youtube.googleapis.com/youtube/v3/'+method);
+ for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
+ url.searchParams.set('key',key);
+ let response:Awaited<ReturnType<typeof pinnedGet>>;
+ try{response=await pinnedGet(url.href,{accept:'application/json',maxBytes:1000000});}
+ catch{throw Error('YouTube API transport failure');}
+ if(response.status!==200){
+  const error=new Error('YouTube API HTTP '+response.status) as Error&{retryAfter?:string};
+  const retry=response.headers['retry-after'];if(typeof retry==='string'&&retry.length<=128)error.retryAfter=retry;
+  throw error;
+ }
+ try{return JSON.parse(response.body);}catch{throw Error('YouTube API invalid JSON');}
+}
+function apiItems(raw:unknown){
+ if(!Array.isArray(obj(raw).items))throw Error('YouTube API missing items');
+ return arr(obj(raw).items);
+}
+export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson):Promise<ReturnType<typeof inspectVideoFeed>>{
+ if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
+ if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
+ const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
+ if(channels.length!==1||obj(channels[0]).id!==source.id)throw Error('YouTube API channel mismatch');
+ const playlist=str(obj(obj(obj(channels[0]).contentDetails).relatedPlaylists).uploads);
+ if(!/^UU[A-Za-z0-9_-]{22}$/.test(playlist))throw Error('YouTube API uploads playlist unavailable');
+ const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'30',fields:'items(contentDetails/videoId)'},key)).slice(0,30);
+ const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
+ const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
+ let raw7d=0,raw24h=0,latest:Date|null=null;
+ const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus))'},key)):[];
+ const byId=new Map(videos.map(v=>[str(obj(v).id),obj(v)]));
+ for(const id of ids){
+  const v=byId.get(id),snippet=obj(v?.snippet),status=obj(v?.status);
+  if(!v||status.privacyStatus!=='public'||status.uploadStatus!=='processed'){add('unavailable_or_nonpublic');continue;}
+  if(snippet.channelId!==source.id){add('identity_mismatch');continue;}
+  if(snippet.liveBroadcastContent==='upcoming'||snippet.liveBroadcastContent==='live'){add('not_completed');continue;}
+  const at=iso(str(snippet.publishedAt)),title=cleanDescription(str(snippet.title));
+  if(!at){add('invalid_original_date');continue;}
+  if(+at>+now){add('future_date');continue;}
+  if(!latest||at>latest)latest=at;
+  if(+at<+now-7*DAY){add('outside_7d');continue;}
+  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
+  if(row)rows.push(row);else add('editorial_or_topic_filter');
+ }
+ if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
+ return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+}
+
 export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void){
  if(source.format==='video'){
-  const url=videoFeedUrl(source.id);
-  const r=await probeFeed(url),evidence=inspectVideoFeed(r.xml,source,now);onVideoEvidence?.(evidence);return evidence.rows;
+  const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
  if(source.format==='research'){
   const url=new URL('https://api.crossref.org/works');
