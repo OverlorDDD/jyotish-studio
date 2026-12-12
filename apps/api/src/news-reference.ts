@@ -104,7 +104,7 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
   if(row)rows.push(row);else add('editorial_or_topic_filter');
  }
- if(nodes.length&&!identified&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
+ if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
  return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
 }
 export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
@@ -169,10 +169,10 @@ async function readJson(url:URL){
 export function retryDeadline(reason:string,retryAfter:string|undefined,now:Date,failures:number){
  return sourceRetryDeadline(reason,retryAfter,+now,failures);
 }
-export async function fetchReferences(source:Source,now:Date){
+export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void){
  if(source.format==='video'){
   const url=videoFeedUrl(source.id);
-  const r=await probeFeed(url);return parseVideoFeed(r.xml,source,now);
+  const r=await probeFeed(url),evidence=inspectVideoFeed(r.xml,source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
  if(source.format==='research'){
   const url=new URL('https://api.crossref.org/works');
@@ -196,13 +196,14 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
   const states=await db.newsSourceState.findMany({where:{key:{in:sources.map(s=>s.key)}}});
   for(const source of dueReferenceSources(sources,states,now)){
    try{
-    const rows=await fetcher(source,now);
+    let rawVideo:ReturnType<typeof inspectVideoFeed>|undefined;
+    const rows=await fetcher(source,now,evidence=>{rawVideo=evidence;});
     const ids=rows.map(r=>r.id);
     await db.$transaction([
      ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
-    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:rows.length,freshCount:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
+    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:rawVideo?.parsed??rows.length,freshCount:rawVideo?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:rawVideo?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
    }catch(error){
     const reason=String(error).slice(0,300),failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
     await recordSourceState(db,{key:source.key,now:new Date(),status:'error',failure:reason,retryUntil:retryDeadline(reason,(error as {retryAfter?:string})?.retryAfter,now,failureStreak),rawCount:0,freshCount:0,acceptedCount:0,latestDate:null});
