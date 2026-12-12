@@ -4,6 +4,7 @@ import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} f
 import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,fetchYouTubeEvidence,youtubeKeyConfigured,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
 import {SCD34_VIDEO_CHANNELS,SCD34_RESEARCH_SOURCES,referenceProviderCooldown} from '../apps/api/src/news-reference.ts';
 import {SCD34_VIDEO_LEADS,SCD34_TEXT_LEADS,SCD34_VIDEO_SLOTS,SCD34_VIDEO_INTERVAL_MS} from '../apps/api/src/news-scd34-leads.ts';
+import {summarizeQualification} from './news-scd34-report.mjs';
 import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 import {validReference} from '../apps/web/lib/news-public.ts';
@@ -178,4 +179,24 @@ test('SCD34 provider failure does not suppress independent research or fan out r
  const states=[{key:SCD34_VIDEO_CHANNELS[0].key,lastAttemptAt:now,retryUntil:new Date(+now+H),lastError:'YouTube API HTTP 403'}];
  const due=dueReferenceSources(src,states,now,8);
  assert.ok(due.length&&due.every(s=>s.format==='research'));
+});
+
+test('SCD34 offline qualification: cross-source dedup, conflicts, day precision and unknown outcomes',()=>{
+ const generatedAt='2026-12-12T12:00:00.000Z';
+ const item={id:'a'.repeat(64),format:'video',topic:'yoga',dateLabel:'2026-12-12T10:00:00.000Z',precision:'instant'};
+ const row=(key,format,qualifiedEvidence,status='ok')=>({key,format,qualifiedEvidence,status});
+ const batch=(results,at=generatedAt)=>({schemaVersion:2,generatedAt:at,results});
+ const result=summarizeQualification([batch([row('a','video',[item]),row('b','video',[item]),row('c','video',[],'error'),row('d','research',[{...item,id:'b'.repeat(64),format:'research',dateLabel:'2026-12-12',precision:'day'}])]),batch([row('old','video',[item])],'2026-12-10T11:00:00.000Z')]);
+ assert.equal(result.olderReportsExcluded,1);
+ assert.equal(result.byFormat.video.uniqueQualified7d,1);
+ assert.equal(result.byFormat.video.duplicateRows,1);
+ assert.equal(result.byFormat.video.uniquePublisherDated24h,1);
+ assert.equal(result.byFormat.research.uniqueDayDated7d,1);
+ assert.equal(result.byFormat.research.uniquePublisherDated24h,0);
+ assert.equal(result.bySource.find(x=>x.key==='c').qualifiedWithinWindow,null);
+ const conflicting=summarizeQualification([batch([row('a','video',[item]),row('b','video',[{...item,topic:'meditation'}])])]);
+ assert.equal(conflicting.byFormat.video.conflictingIdentities,1);
+ assert.equal(conflicting.byFormat.video.uniqueQualified7d,0);
+ assert.throws(()=>summarizeQualification([batch([row('a','video',[{...item,dateLabel:'2026-12-13T00:00:00.000Z'}])])]),/future/);
+ assert.throws(()=>summarizeQualification([{generatedAt,results:[]}]),/schema/);
 });
