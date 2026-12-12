@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} from '../apps/api/src/news-continuous.ts';
-import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
+import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,fetchYouTubeEvidence,youtubeKeyConfigured,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
 import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 import {validReference} from '../apps/web/lib/news-public.ts';
 import {relatedReferenceVideo} from '../apps/web/lib/news-video-context.ts';
 const now=new Date('2026-12-11T19:00:00Z'), H=3600000, DAY=24*H;
-const enabled={NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'adriene,nasa,vedanta-ny',NEWS_SCD30_RESEARCH_ENABLED:'1'};
+const enabled={NEWS_YOUTUBE_API_KEY:'fixture_key_not_a_real_credential',NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'adriene,nasa,vedanta-ny',NEWS_SCD30_RESEARCH_ENABLED:'1'};
 test('SCD30 gates all new lanes; disable per source, no unapproved social accounts',()=>{
  assert.equal(continuousNewsEnabled({}),false);
  assert.deepEqual(referenceSources({NEWS_SCD30_VIDEO_KEYS:'adriene'}),[]);
@@ -102,4 +102,31 @@ test('Oracle SCD30 observed missed titles have explicit narrow topic evidence',(
  for(const [title,hint] of [["Hello Earth, Goodbye Earth. The Europa Clipper's Parting Shots of Our Planet",'astronomy'],['Moving from Child to Adolescent to Adult: Navigating Psychological Maturity in a Fractured World','self-development']]){
   assert.equal(smartNewsTopic({title,hint,curatedSource:true,url:'https://example.org/news',source:'Fixture',language:'en',publishedAt:now})?.primary,hint);
  }
+});
+
+test('YouTube credential gate isolates video from research; official API only, exact identity and original public date',async()=>{
+ const source=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:krs');
+ assert.equal(youtubeKeyConfigured({}),false);
+ assert.equal(referenceSources({...enabled,NEWS_YOUTUBE_API_KEY:''}).filter(s=>s.format==='video').length,0);
+ assert.equal(referenceSources({...enabled,NEWS_YOUTUBE_API_KEY:''}).filter(s=>s.format==='research').length,4);
+ const calls=[],key='fixture_key_not_a_real_credential',playlist='UU'+source.id.slice(2);
+ const ids=['abcdefghijk','12345678901','22222222222','33333333333','44444444444','55555555555'];
+ const item=(id,over={})=>({id,snippet:{channelId:source.id,title:'Jupiter in the 11th house in Cancer',publishedAt:'2026-12-11T12:00:00Z',liveBroadcastContent:'none',...over.snippet},status:{privacyStatus:'public',uploadStatus:'processed',...over.status}});
+ const read=async(method,params,credential)=>{
+  assert.equal(credential,key);calls.push(method);
+  if(method==='channels'){assert.equal(params.id,source.id);return {items:[{id:source.id,contentDetails:{relatedPlaylists:{uploads:playlist}}}]};}
+  if(method==='playlistItems'){assert.equal(params.playlistId,playlist);assert.equal(params.maxResults,'30');return {items:ids.map(videoId=>({contentDetails:{videoId},snippet:{publishedAt:'2026-12-11T18:00:00Z'}}))};}
+  assert.equal(method,'videos');assert.equal(params.id,ids.join(','));
+  return {items:[item(ids[0]),item(ids[1],{status:{privacyStatus:'private'}}),item(ids[2],{snippet:{channelId:'wrong'}}),item(ids[3],{snippet:{publishedAt:'2026-11-01T12:00:00Z'}}),item(ids[4],{snippet:{publishedAt:'2026-12-12T12:00:00Z'}})]};
+ };
+ const evidence=await fetchYouTubeEvidence(source,now,key,read);
+ assert.deepEqual(calls,['channels','playlistItems','videos']);
+ assert.equal(evidence.parsed,6);assert.equal(evidence.raw7d,1);assert.equal(evidence.raw24h,1);assert.equal(evidence.rows.length,1);
+ assert.equal(evidence.rows[0].publishedAt.toISOString(),'2026-12-11T12:00:00.000Z');
+ assert.equal(evidence.counts.unavailable_or_nonpublic,2);assert.equal(evidence.counts.identity_mismatch,1);assert.equal(evidence.counts.outside_7d,1);assert.equal(evidence.counts.future_date,1);
+ await assert.rejects(fetchYouTubeEvidence(source,now,'',()=>{throw Error('must not call');}),/credentials unavailable/);
+ await assert.rejects(fetchYouTubeEvidence(source,now,key,async()=>({items:[{id:'wrong'}]})),/channel mismatch/);
+ const src=referenceSources({...enabled,NEWS_SCD30_VIDEO_KEYS:'krs,nasa'});
+ const due=dueReferenceSources(src,[{key:source.key,lastAttemptAt:now,retryUntil:new Date(+now+12*H),lastError:'YouTube API HTTP 403'}],now);
+ assert.ok(due.every(s=>s.format!=='video'));assert.ok(due.some(s=>s.format==='research'));
 });
