@@ -47,14 +47,19 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   const c=info.get(priorityTopic),deficit=c?.deficit??0,archiveDeficit=c?.archiveDeficit??0;
   const yield7d=Math.max(fresh7d.get(source.key)||0,auditRecent?p?.potential7d??0:0);
   const accepted=Math.max(accepted7d.get(source.key)||0,auditRecent?p?.archive??0:0);
-  const interval=sourceIntervalMs(yield7d,accepted,deficit,archiveDeficit,!latest.has(source.key));
+  const normalInterval=sourceIntervalMs(yield7d,accepted,deficit,archiveDeficit,!latest.has(source.key));
+  const interval=source.reserve?Math.min(normalInterval,6*HOUR):normalInterval;
   if(!due(source.key,interval))return [];
   // Overdue ratio dominates after two intervals; every due topic gets a
   // first-pass slot before additional popular-topic slots.
   const overdue=interval===0?100:age(source.key)/interval;
   const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic));
-  return [{source,priorityTopic,score,overdue}];
- }).sort((a,b)=>b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
+  // A saturated high-yield queue must not starve the warm reserve. Use its
+  // own hard deadline, not the primary 12-hour maximum or a capped score.
+  const deadline=(latest.get(source.key)?.createdAt.getTime()??0)+(source.reserve?6:12)*HOUR;
+  const hardOverdue=ms>=deadline;
+  return [{source,priorityTopic,score,overdue,hardOverdue,deadline}];
+ }).sort((a,b)=>Number(b.hardOverdue)-Number(a.hardOverdue)||(a.hardOverdue&&b.hardOverdue?a.deadline-b.deadline:0)||b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
  const out:DiscoveryJob[]=[],usedHosts=new Set<string>(),usedTopics=new Set<Topic>(),usedKeys=new Set<string>();
  const add=(s:typeof candidates[number])=>{
   const h=host(s.source);if(out.length>=12||usedKeys.has(s.source.key)||usedHosts.has(h))return false;
