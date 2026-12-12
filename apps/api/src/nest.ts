@@ -18,7 +18,7 @@ import {N491_CARD_EDITION} from './reader-compact-n491.ts';
 import {N492_MEANING_VERSION} from './reader-meaning-n492.ts';
 import {N493_INSIGHTS_VERSION} from './reader-insights-n493.ts';
 import {SuccessfulConsultationCache} from './consultation-replay.ts';
-import {PrismaService} from './prisma.ts';
+import {PrismaModule,PrismaService} from './prisma.ts';
 import {AccountController} from './account.ts';
 import {AcademyController,ACADEMY_EXAM_SOURCE,loadAcademyExamBank} from './academy-controller.ts';
 import {SocialAuthController} from './social-auth.ts';
@@ -40,13 +40,12 @@ import {dailySkyContext} from './sky-context.ts';
 import {PanchangaPlacesController} from './panchanga-places-controller.ts';
 import {AstronomicalEventsController} from './astronomical-events-controller.ts';
 import {VedicCalendarController} from './vedic-calendar-controller.ts';
-import {NewsController} from './news.ts';
+import {NewsModule} from './news/news.module.ts';
 import {ComController} from './com.ts';
 import {ComSocialController} from './com-social.ts';
 import {ComContextController} from './com-context.ts';
 import {ComSafetyController} from './com-safety.ts';
 import {ComGrowthController} from './com-growth.ts';
-import {NewsIngestionService} from './news-ingestion.ts';
 import {TarotController,TAROT_USE_CASES} from './tarot.ts';
 import {TarotUseCases} from './tarot-application.ts';
 import {PrismaTarotReadingRepository} from './tarot-prisma-repository.ts';
@@ -222,8 +221,8 @@ for(const [method,types]of [
  Reflect.defineMetadata('design:paramtypes',types,JyotishController.prototype,method);
 }
 
-@Module({controllers:[AcademyController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,NewsController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
- providers:[PrismaService,NewsIngestionService,{provide:ACADEMY_EXAM_SOURCE,useValue:loadAcademyExamBank},
+@Module({imports:[PrismaModule,NewsModule],controllers:[AcademyController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
+ providers:[{provide:ACADEMY_EXAM_SOURCE,useValue:loadAcademyExamBank},
   {provide:CHART_USE_CASES,useFactory:(prisma:PrismaService)=>
    new SavedChartUseCases(new PrismaSavedChartStore(prisma),runCalculation,buildDetailedReport),inject:[PrismaService]},
   {provide:JYOTISH_REPORT_USE_CASES,useFactory:()=>new JyotishReportUseCases(runCalculation,buildDetailedReport)},

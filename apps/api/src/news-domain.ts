@@ -1,4 +1,5 @@
 /** GalaxiNews World: source metadata only; no copied full article texts or AI-invented facts. */
+import {astronomyTitleEvidence} from './news/topic-evidence.ts';
 export const TOPICS=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'] as const;
 export type Topic=typeof TOPICS[number];
 export const EXTRA_INTEREST_TAGS=['natal-charts','nakshatras','mantras','pranayama'] as const;
@@ -112,7 +113,7 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // Named astrological yogas are combinations, not exercise practices.
  const astroYoga=isAstrologicalYogaTitle(title);
  if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
- const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
+ const inTitle=TOPICS.filter(t=>smartTerms[t].test(title)||(t==='astronomy'&&astronomyTitleEvidence({...c,title})));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
  const matched=[...new Set([...inTitle,...inDesc])];
  const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];

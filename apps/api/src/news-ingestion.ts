@@ -15,7 +15,7 @@ import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
-import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
+import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,observeDailyNews} from './news-continuous.ts';
 import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
@@ -162,11 +162,13 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    for(const [key,until] of restored.retryUntil)this.sourceRetryUntil.set(key,Math.max(until,this.sourceRetryUntil.get(key)||0));
    this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,restored.gdeltRetryUntil);
    const fresh7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.fresh7d]));
+   const observedKeys=new Set<string>();
    if(continuousNewsEnabled()){
-    const raw=await rawSourceYield(this.prisma,now);
-    for(const [key,count] of raw)fresh7d.set(key,Math.max(count,fresh7d.get(key)??0));
+    // Raw dated entries include catalog pages and rejected items. They are
+    // diagnostic supply evidence, not a reason to poll a noisy source faster.
     const persisted=await this.prisma.newsSourceState.findMany({where:{key:{in:[...selected.rss.map(s=>s.key),...selected.gdelt.map(([key])=>'gdelt-'+key)]}}});
     for(const state of persisted){
+     observedKeys.add(state.key);
      if(state.lastStatus==='error')this.sourceFailures.set(state.key,Math.max(this.sourceFailures.get(state.key)||0,state.failureStreak));
      else this.sourceFailures.delete(state.key);
      if(state.retryUntil&&+state.retryUntil>+now){this.sourceRetryUntil.set(state.key,Math.max(+state.retryUntil,this.sourceRetryUntil.get(state.key)||0));if(state.key.startsWith('gdelt-'))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,+state.retryUntil);}
@@ -176,7 +178,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
-   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
+   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,

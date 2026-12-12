@@ -302,3 +302,19 @@ test('SCD38: YouTube polling status is own operational telemetry, not aggregate 
  const result=sourceContinuity(source,state,now);assert.equal(result.status,'ok');assert.equal(result.lastPublisherDate,null);
  const report=newsStability([],{},[source],[state],now);assert.equal(report.referenceStockTrends.video,null);assert.equal(report.sourceCounts.video.ok,1);
 });
+
+
+test('NEWS4 supply-first probes previously unobserved approved feeds without bypassing provider cooldown and pauses archive work on fresh deficits',()=>{
+ const rss=TOPICS.map(topic=>({key:topic,name:topic,hint:topic,url:'https://'+topic+'.example.org/feed/',kind:'news',allowSnippet:false}));
+ const sources={rss,gdelt:[],disabled:[]};
+ const coverage=TOPICS.map(topic=>({topic,deficit:5,archiveDeficit:70,total:70}));
+ const hist=rss.map(s=>({sourceKey:s.key,createdAt:new Date(+now-2*H),status:'ok',accepted:0,candidates:10,duplicates:0}));
+ const options={observedKeys:new Set(['jyotish'])};
+ const plan=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map([['yoga',+now+H]]),0,now,new Map(),new Map(),new Map(),options);
+ assert.equal(plan.some(x=>x.key==='jyotish'),false,'already observed and normal interval not due');
+ assert.equal(plan.some(x=>x.key==='yoga'),false,'cooldown wins');
+ assert.equal(plan.filter(x=>!x.page).length,6);
+ assert.equal(plan.some(x=>x.page),false);
+ const recent=hist.map(s=>({...s,createdAt:new Date(+now-30*60000)}));
+ assert.equal(buildAdaptiveDiscoveryPlan(sources,coverage,recent,new Map(),new Map(),0,now,new Map(),new Map(),new Map(),options).length,0,'no immediate re-poll');
+});

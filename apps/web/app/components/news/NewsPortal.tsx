@@ -11,6 +11,7 @@ import NewsFresh from './NewsFresh';
 import NewsMore from './NewsMore';
 import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
+import NewsCommunityPanel from './NewsCommunityPanel';
 export {NewsTabs};
 import styles from './News.module.css';
 import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
@@ -199,6 +200,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </section>
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
      <TodayPanel locale={locale}/>
+     <NewsCommunityPanel locale={locale}/>
      {topic&&<section className={styles.panel} aria-labelledby="news-reference"><h2 id="news-reference">{locale==='uk'?'Довідник за темою':'Topic reference'}</h2><ul className={styles.mini}>{topicReferenceTerms(topic).map(term=><li key={term.key}><Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span></li>)}</ul></section>}
      {topic==='astronomy'&&<section className={styles.panel} aria-labelledby="news-video"><h2 id="news-video">{locale==='uk'?'Як відбувається місячне затемнення':'How a lunar eclipse works'}</h2><p>{locale==='uk'?'Пояснення NASA англійською мовою.':'An explanation by NASA, in English.'}</p><a className={styles.panelLink} href={LUNAR_ECLIPSE.url} target="_blank" rel="noopener noreferrer">{LUNAR_ECLIPSE.title} · {LUNAR_ECLIPSE.publisher}</a></section>}
      {popular.length>=3&&<section className={styles.panel} aria-labelledby="news-popular">

@@ -485,3 +485,22 @@ test('SCD24 seven-day deficit scheduler has a bounded RSS floor and respects bac
  }
  assert.equal(last.size,40);assert.ok([...maxGap.values()].every(gap=>gap<=5*H));
 });
+
+
+test('NEWS4 production rejects catalog records but recognizes three observed astronomy false negatives',()=>{
+ const base={source:'Fixture publisher',language:'en',publishedAt:new Date(Date.now()-60000),publishedAccuracy:'published',hint:'astronomy',curatedSource:true,smartDiscovery:true};
+ const yes=[
+  ['https://www.nasa.gov/blogs/missions/2026/12/12/nasa-northrop-grumman-work-toward-extra-kick-for-artemis/','NASA, Northrop Grumman Work Toward Extra Kick for Artemis'],
+  ['https://earthsky.org/astronomy-essentials/rock-comet-3200-phaethon-geminid-meteor-shower/','Mysterious 3200 Phaethon is the source of the Geminids'],
+  ['https://science.nasa.gov/image-article/apod-2026-december-12-phaethons-brood/','APOD: Phaethon’s Brood']
+ ];
+ for(const [url,title] of yes)assert.equal(classify({...base,url,title})?.topic,'astronomy',title);
+ for(const [url,title] of [
+  ['https://science.nasa.gov/exoplanets/star-catalog/gaia-14-a/','Gaia-14 A'],
+  ['https://www.nasa.gov/people/george-gorospe/','George Gorospe'],
+  ['https://www.nasa.gov/intelligent-systems-division/what-we-do/','What We Do'],
+  ['https://evil.example/blogs/missions/artemis','NASA, Northrop Grumman Work Toward Extra Kick for Artemis'],
+  ['https://science.nasa.gov/people/phaethon','Phaethon’s Brood']
+ ])assert.equal(classify({...base,url,title}),null,title);
+ assert.equal(classify({...base,url:yes[0][0],title:yes[0][1],curatedSource:false}),null);
+});
