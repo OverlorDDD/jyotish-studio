@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} from '../apps/api/src/news-continuous.ts';
 import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,fetchYouTubeEvidence,youtubeKeyConfigured,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
+import {SCD34_VIDEO_CHANNELS,SCD34_RESEARCH_SOURCES,referenceProviderCooldown} from '../apps/api/src/news-reference.ts';
+import {SCD34_VIDEO_LEADS,SCD34_TEXT_LEADS,SCD34_VIDEO_SLOTS,SCD34_VIDEO_INTERVAL_MS} from '../apps/api/src/news-scd34-leads.ts';
 import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 import {validReference} from '../apps/web/lib/news-public.ts';
@@ -129,4 +131,51 @@ test('YouTube credential gate isolates video from research; official API only, e
  const src=referenceSources({...enabled,NEWS_SCD30_VIDEO_KEYS:'krs,nasa'});
  const due=dueReferenceSources(src,[{key:source.key,lastAttemptAt:now,retryUntil:new Date(+now+12*H),lastError:'YouTube API HTTP 403'}],now);
  assert.ok(due.every(s=>s.format!=='video'));assert.ok(due.some(s=>s.format==='research'));
+});
+
+test('SCD34 leads are unique, gated, disabled by default and never treated as text approvals',()=>{
+ const keys=SCD34_VIDEO_CHANNELS.map(s=>s.key.slice('scd34-video:'.length)).join(',');
+ const research=SCD34_RESEARCH_SOURCES.map(s=>s.key.slice('scd34-research:'.length)).join(',');
+ const settings={...enabled,NEWS_SCD34_VIDEO_KEYS:keys,NEWS_SCD34_RESEARCH_KEYS:research};
+ assert.equal(referenceSources(settings).length,7);
+ const active={...settings,NEWS_SCD34_EXPANSION_ENABLED:'1'};
+ const rows=referenceSources(active);
+ assert.equal(rows.length,7+SCD34_VIDEO_CHANNELS.length+SCD34_RESEARCH_SOURCES.length);
+ assert.equal(new Set([...VIDEO_CHANNELS,...SCD34_VIDEO_CHANNELS].map(s=>s.id)).size,VIDEO_CHANNELS.length+SCD34_VIDEO_CHANNELS.length);
+ assert.ok(SCD34_VIDEO_LEADS.every(s=>/^UC[A-Za-z0-9_-]{22}$/.test(s.id)&&s.url==='https://www.youtube.com/channel/'+s.id));
+ assert.ok(rows.filter(s=>s.format==='video').every(s=>s.interval===SCD34_VIDEO_INTERVAL_MS));
+ assert.ok(!referenceSources({...active,NEWS_YOUTUBE_API_KEY:''}).some(s=>s.format==='video'));
+ assert.ok(!referenceSources({...active,NEWS_SCD30_RESEARCH_ENABLED:'0'}).some(s=>s.format==='research'));
+ assert.ok(!referenceSources({...active,NEWS_SOURCE_DISABLED_KEYS:SCD34_VIDEO_CHANNELS[0].key}).some(s=>s.key===SCD34_VIDEO_CHANNELS[0].key));
+ assert.ok(!selectedNewsSources({...active,NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1'}).rss.some(s=>SCD34_TEXT_LEADS.some(l=>l.key===s.key)));
+});
+test('SCD34 capacity: 100 synthetic video channels served at four-hour interval; other lanes independent',()=>{
+ const video=Array.from({length:100},(_,i)=>({...VIDEO_CHANNELS[0],key:'fixture:'+i,interval:SCD34_VIDEO_INTERVAL_MS}));
+ const research=referenceSources(enabled).filter(s=>s.format==='research');
+ const sources=[...video,...research],state=new Map(),counts=new Map();
+ for(let at=+now;at<+now+14*DAY;at+=15*60000){
+  const due=dueReferenceSources(sources,[...state.values()],new Date(at),SCD34_VIDEO_SLOTS);
+  assert.ok(due.filter(s=>s.format==='video').length<=8);
+  assert.ok(due.filter(s=>s.format==='research').length<=1);
+  for(const s of due){
+   const previous=state.get(s.key);
+   if(previous)assert.ok(at-+previous.lastAttemptAt<=s.interval+15*60000,s.key);
+   state.set(s.key,{key:s.key,lastAttemptAt:new Date(at),retryUntil:null});
+   counts.set(s.key,(counts.get(s.key)||0)+1);
+  }
+ }
+ assert.ok(video.every(s=>(counts.get(s.key)||0)>=80));
+ assert.ok(research.every(s=>(counts.get(s.key)||0)>=55));
+ assert.equal(dueReferenceSources(video,[],now,999).length,8);
+ assert.equal(dueReferenceSources(video,[],now,NaN).length,1);
+});
+test('SCD34 provider failure does not suppress independent research or fan out requests',()=>{
+ assert.ok(referenceProviderCooldown('YouTube API HTTP 403'));
+ assert.ok(referenceProviderCooldown('HTTP 429'));
+ assert.ok(referenceProviderCooldown('HTTP 503'));
+ assert.ok(!referenceProviderCooldown('YouTube API channel mismatch'));
+ const src=[...SCD34_VIDEO_CHANNELS,...referenceSources(enabled).filter(s=>s.format==='research')];
+ const states=[{key:SCD34_VIDEO_CHANNELS[0].key,lastAttemptAt:now,retryUntil:new Date(+now+H),lastError:'YouTube API HTTP 403'}];
+ const due=dueReferenceSources(src,states,now,8);
+ assert.ok(due.length&&due.every(s=>s.format==='research'));
 });

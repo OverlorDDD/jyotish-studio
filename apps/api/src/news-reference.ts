@@ -7,6 +7,7 @@ import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,typ
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
+import {SCD34_VIDEO_LEADS,SCD34_RESEARCH_LEADS,scd34ExpansionEnabled,SCD34_VIDEO_SLOTS,SCD34_MAX_VIDEO_CHANNELS,SCD34_VIDEO_INTERVAL_MS} from './news-scd34-leads.ts';
 const HOUR=3600000,DAY=24*HOUR;
 export type ReferenceFormat='video'|'research'|'social';
 type Source={key:string;format:ReferenceFormat;topic:Topic;publisher:string;id:string;interval:number};
@@ -22,6 +23,8 @@ export const VIDEO_CHANNELS:readonly Source[]=[
  {key:'habits',id:'UCuo-ccyhxSv5wwWxRl_0W5w',publisher:'Develop Good Habits',topic:'self-development'},
  {key:'nasa',id:'UCLA_DiR1FfKNvjuUpBHmylQ',publisher:'NASA',topic:'astronomy'}
 ].map(s=>({...s,topic:s.topic as Topic,key:'scd30-video:'+s.key,format:'video' as const,interval:3*HOUR}));
+export const SCD34_VIDEO_CHANNELS:readonly Source[]=SCD34_VIDEO_LEADS.map(s=>({key:'scd34-video:'+s.key,id:s.id,publisher:s.publisher,topic:s.topic,format:'video',interval:SCD34_VIDEO_INTERVAL_MS}));
+export const SCD34_RESEARCH_SOURCES:readonly Source[]=SCD34_RESEARCH_LEADS.map(s=>({...s,key:'scd34-research:'+s.key,publisher:'Crossref',format:'research',interval:6*HOUR}));
 const RESEARCH:readonly Source[]=[
  {key:'yoga',id:'yoga',topic:'yoga'},
  {key:'meditation',id:'mindfulness meditation',topic:'meditation'},
@@ -41,8 +44,20 @@ export function referenceSources(env=process.env):Source[]{
   if(extra.length||!TOPICS.includes(topic as Topic)||!/^did:plc:[a-z2-7]{24}$/.test(did||''))continue;
   social.push({key:'scd30-social:'+did,format:'social',topic:topic as Topic,publisher:'Bluesky',id:did,interval:3*HOUR});
  }
- return [...new Map([...VIDEO_CHANNELS.filter(s=>youtubeKeyConfigured(env)&&keys.has(s.key.slice('scd30-video:'.length))),
-  ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?RESEARCH:[]),...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
+ const expanded=scd34ExpansionEnabled(env);
+ const extraVideo=new Set((env.NEWS_SCD34_VIDEO_KEYS||'').split(',').map(s=>s.trim()));
+ const extraResearch=new Set((env.NEWS_SCD34_RESEARCH_KEYS||'').split(',').map(s=>s.trim()));
+ const videos=youtubeKeyConfigured(env)?[
+  ...VIDEO_CHANNELS.filter(s=>keys.has(s.key.slice('scd30-video:'.length))),
+  ...(expanded?SCD34_VIDEO_CHANNELS.filter(s=>extraVideo.has(s.key.slice('scd34-video:'.length))):[])
+ ].filter(s=>!blocked.has(s.key)):[];
+ // Fail closed on expansion overflow or duplicate channel identity. The legacy
+ // video lane remains usable; research/social never depend on video capacity.
+ const legacy=videos.filter(s=>s.key.startsWith('scd30-video:'));
+ const safeVideos=videos.length>SCD34_MAX_VIDEO_CHANNELS||new Set(videos.map(s=>s.id)).size!==videos.length?legacy:videos;
+ return [...new Map([...safeVideos.map(s=>expanded?{...s,interval:SCD34_VIDEO_INTERVAL_MS}:s),
+  ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?[...RESEARCH,...(expanded?SCD34_RESEARCH_SOURCES.filter(s=>extraResearch.has(s.key.slice('scd34-research:'.length))):[])]:[]),
+  ...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
@@ -148,16 +163,18 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
  }
  return [...new Map(output.map(r=>[r.id,r])).values()];
 }
-export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date){
+export const referenceProviderCooldown=(reason:string)=>/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(reason);
+export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date,videoSlots=1){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
- for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(s.lastError||''))blocked.add(source.format);}
- const out:Source[]=[],used=new Set<ReferenceFormat>();
+ for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&referenceProviderCooldown(s.lastError||''))blocked.add(source.format);}
+ const slots=Number.isInteger(videoSlots)?Math.max(1,Math.min(SCD34_VIDEO_SLOTS,videoSlots)):1;
+ const out:Source[]=[],used=new Map<ReferenceFormat,number>();
  for(const source of [...sources].sort((a,b)=>(+(map.get(a.key)?.lastAttemptAt??0))-(+(map.get(b.key)?.lastAttemptAt??0))||a.key.localeCompare(b.key))){
   const state=map.get(source.key);
-  if(blocked.has(source.format)||used.has(source.format)||state?.retryUntil&&+state.retryUntil>+now||state&&+now-+state.lastAttemptAt<source.interval)continue;
-  out.push(source);used.add(source.format);
+  if(blocked.has(source.format)||(used.get(source.format)||0)>=(source.format==='video'?slots:1)||state?.retryUntil&&+state.retryUntil>+now||state&&+now-+state.lastAttemptAt<source.interval)continue;
+  out.push(source);used.set(source.format,(used.get(source.format)||0)+1);
  }
- return out; // max one request lane per provider per 15-minute tick
+ return out; // bounded per format; legacy one video, SCD34 up to eight
 }
 async function readJson(url:URL){
  const r=await pinnedGet(url.href,{accept:'application/json',maxBytes:1000000});
@@ -243,12 +260,20 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
 /** Separate distributed lease, bounded work, no public requests on page visits. */
 export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=fetchReferences){
  const sources=referenceSources();if(!sources.length)return;
+ const expanded=scd34ExpansionEnabled();
+ const started=Date.now();
  const token=randomUUID(),lease='scd30-references';
  await db.newsIngestionLease.upsert({where:{id:lease},create:{id:lease,token:'unclaimed',expiresAt:new Date(0)},update:{}});
- if(!(await db.newsIngestionLease.updateMany({where:{id:lease,expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+5*60000)}})).count)return;
+ if(!(await db.newsIngestionLease.updateMany({where:{id:lease,expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+(expanded?12:5)*60000)}})).count)return;
  try{
   const states=await db.newsSourceState.findMany({where:{key:{in:sources.map(s=>s.key)}}});
-  for(const source of dueReferenceSources(sources,states,now)){
+  const blockedThisRun=new Set<ReferenceFormat>();
+  const due=dueReferenceSources(sources,states,now,expanded?SCD34_VIDEO_SLOTS:1);
+  // Preserve research/social service even when the video queue is large.
+  if(expanded)due.sort((a,b)=>Number(a.format==='video')-Number(b.format==='video'));
+  for(const source of due){
+   if(blockedThisRun.has(source.format))continue;
+   if(Date.now()-started>(expanded?9:3)*60000)break;
    try{
     const evidenceState:{video?:ReturnType<typeof inspectVideoFeed>}={};
     const rows=await fetcher(source,now,evidence=>{evidenceState.video=evidence;});
@@ -259,7 +284,9 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
     ]);
     await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:evidenceState.video?.parsed??rows.length,freshCount:evidenceState.video?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:evidenceState.video?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
    }catch(error){
-    const reason=String(error).slice(0,300),failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
+    const reason=String(error).slice(0,300);
+    if(referenceProviderCooldown(reason))blockedThisRun.add(source.format);
+    const failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
     await recordSourceState(db,{key:source.key,now:new Date(),status:'error',failure:reason,retryUntil:retryDeadline(reason,(error as {retryAfter?:string})?.retryAfter,now,failureStreak),rawCount:0,freshCount:0,acceptedCount:0,latestDate:null});
    }
   }
