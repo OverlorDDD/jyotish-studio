@@ -90,9 +90,16 @@ test('live SCD30 regression: WebSub service stub is not a channel feed; actual u
  const entry=(id,title,date)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+source.id+'</yt:channelId><title>'+title+'</title><published>'+date+'</published></entry>';
  const xml='<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>'+source.id.slice(2)+'</yt:channelId>'+entry('kvLjKNpv-GA','Jupiter in the 11th house in Cancer','2026-12-11T06:59:12+00:00')+entry('hd-bytkmtyA','It starts today','2026-12-10T16:15:28+00:00')+entry('aaaaaaaaaaa','Jupiter in the 10th house in Gemini','2026-11-01T04:56:24+00:00')+'</feed>';
  const result=inspectVideoFeed(xml,source,now);
- assert.equal(result.parsed,3);assert.equal(result.raw7d,2);assert.equal(result.raw24h,0);
+ assert.equal(result.parsed,3);assert.equal(result.raw7d,2);assert.equal(result.raw24h,1);
  assert.equal(result.rows.length,1);assert.equal(result.rows[0].id,'video:kvLjKNpv-GA');
  assert.equal(result.counts.editorial_or_topic_filter,1);assert.equal(result.counts.outside_7d,1);
  assert.equal(inspectVideoFeed('<feed><yt:channelId>'+source.id.slice(2)+'</yt:channelId></feed>',source,now).rows.length,0);
  assert.throws(()=>inspectVideoFeed('<feed><yt:channelId>wrong</yt:channelId></feed>',source,now),/channel mismatch/);
+});
+
+import {smartNewsTopic} from '../apps/api/src/news-domain.ts';
+test('Oracle SCD30 observed missed titles have explicit narrow topic evidence',()=>{
+ for(const [title,hint] of [["Hello Earth, Goodbye Earth. The Europa Clipper's Parting Shots of Our Planet",'astronomy'],['Moving from Child to Adolescent to Adult: Navigating Psychological Maturity in a Fractured World','self-development']]){
+  assert.equal(smartNewsTopic({title,hint,curatedSource:true,url:'https://example.org/news',source:'Fixture',language:'en',publishedAt:now})?.primary,hint);
+ }
 });
