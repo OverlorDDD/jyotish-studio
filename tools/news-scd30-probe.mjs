@@ -7,11 +7,11 @@ import {SCD21_QUALIFIED} from '../apps/api/src/news-scd21-qualified.ts';
 import {classifyMetadataOnly} from '../apps/api/src/news-source-qualification.ts';
 import {parseNewsSitemap} from '../apps/api/src/news-sitemap-discovery.ts';
 import {probeFeed} from '../apps/api/src/news-safe-feed.mjs';
-import {referenceSources,fetchReferences,videoFeedUrl,inspectVideoFeed} from '../apps/api/src/news-reference.ts';
+import {referenceSources,fetchReferences,VIDEO_CHANNELS,youtubeKeyConfigured,fetchYouTubeEvidence} from '../apps/api/src/news-reference.ts';
 const args=process.argv.slice(2),keys=(args[0]||'').split(',').filter(Boolean);
 if(args.length!==1||!keys.length||keys.length>20)throw Error('Usage: node --experimental-strip-types tools/news-scd30-probe.mjs <up to 20 comma-separated registry keys>');
 const rss=new Map([...selectedNewsSources().rss,...SCD2_CANDIDATE_FEEDS,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS].map(s=>[s.key,s]));
-const refs=new Map(referenceSources({...process.env,NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'krs,astrology-podcast,biddy,benebell,adriene,yoga-institute,plum-village,vedanta-ny,habits,nasa',NEWS_SCD30_RESEARCH_ENABLED:'1',NEWS_SCD30_BLUESKY_PARTNERS:''}).map(s=>[s.key,s]));
+const refs=new Map([...VIDEO_CHANNELS,...referenceSources({...process.env,NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'krs,astrology-podcast,biddy,benebell,adriene,yoga-institute,plum-village,vedanta-ny,habits,nasa',NEWS_SCD30_RESEARCH_ENABLED:'1',NEWS_SCD30_BLUESKY_PARTNERS:''})].map(s=>[s.key,s]));
 for(const key of keys)if(!rss.has(key)&&!refs.has(key))throw Error('Unknown key '+key);
 const now=new Date(),day=86400000,results=[],blockedProviders=new Set();
 for(const key of [...new Set(keys)]){
@@ -21,7 +21,8 @@ for(const key of [...new Set(keys)]){
  try{
   if(refs.has(key)){
    const source=refs.get(key);
-   const video=source.format==='video'?inspectVideoFeed((await probeFeed(videoFeedUrl(source.id))).xml,source,now):null;
+   if(source.format==='video'&&!youtubeKeyConfigured()){results.push({key,status:'credentials_missing',activation:'not_performed'});continue;}
+   const video=source.format==='video'?await fetchYouTubeEvidence(source,now):null;
    const rows=video?video.rows:await fetchReferences(source,now);
    results.push({key,status:'ok',format:refs.get(key).format,qualified:rows.length,publisherDated24h:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-day).length,dayPrecision:rows.filter(r=>r.datePrecision==='day').length,...(video?{parsed:video.parsed,raw7d:video.raw7d,raw24h:video.raw24h,latestPublisherDate:video.latestPublisherDate,rejections:video.counts}:{}),latest:rows.slice(0,3).map(r=>({title:r.title,date:r.dateLabel,url:r.url})),activation:'not_performed'});
   }else{
@@ -33,7 +34,7 @@ for(const key of [...new Set(keys)]){
    const assessed=fresh.map(c=>({c,result:classifyMetadataOnly({...c,hint:s.hint,smartDiscovery:true,curatedSource:true,allowSnippet:false},s.url)}));
    results.push({key,status:'ok',parsed:parsed.length,unique:unique.size,raw24h:fresh.length,raw7d:week.length,qualified24h:assessed.filter(a=>a.result.article).length,rejections:assessed.filter(a=>!a.result.article).slice(0,10).map(a=>({title:a.c.title,url:a.c.url,reason:a.result.reason})),latest:fresh.slice(0,3).map(c=>({title:c.title,date:c.publishedAt,url:c.url})),activation:'not_performed',rights:'technical probe only; review permission separately'});
   }
- }catch(e){const error=String(e).slice(0,300);if(/429|503|retry.after|robots/i.test(error))blockedProviders.add(provider);results.push({key,status:'error',error});}
+ }catch(e){const error=String(e).slice(0,300);if(/429|503|YouTube API HTTP (?:401|403)|retry.after|robots/i.test(error))blockedProviders.add(provider);results.push({key,status:'error',error});}
  await new Promise(r=>setTimeout(r,1000));
 }
 console.log(JSON.stringify({generatedAt:now.toISOString(),scope:'bounded live technical qualification, not full publisher yield',results},null,2));
