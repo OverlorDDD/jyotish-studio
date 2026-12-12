@@ -97,7 +97,7 @@ export async function continuousSnapshot(db:PrismaService,now=new Date(),referen
  const configured=selectedNewsSources();
  const schedule=[...configured.rss.map(s=>({key:s.key,topic:s.hint,format:'text' as const,interval:(s.reserve?6:12)*3600000,reserve:s.reserve})),...configured.gdelt.map(([key,_query,topic])=>({key:'gdelt-'+key,topic,format:'index' as const,interval:12*3600000})),...references];
  const stability=newsStability(daily,rolling,schedule,states,now);
- return {generatedAt:now.toISOString(),window:'rolling24h',daily,stability,uniqueCandidates:unique.size,truncated:observed.length>2000||states.length>1000,counts,byTopic,misses,states:states.slice(0,1000),scope:'Recorded source candidates since SCD30; duplicate URLs collapsed; visibility reconciled against category feeds'};
+ return {generatedAt:now.toISOString(),window:'rolling24h',daily:daily.map(d=>({...d,videoCurrent:null})),stability,uniqueCandidates:unique.size,truncated:observed.length>2000||states.length>1000,counts,byTopic,misses,states:states.slice(0,1000).map(s=>/^scd\d+-video:/.test(s.key)?{...s,rawCount:null,freshCount:null,acceptedCount:null,lastPublisherDate:null}:s),scope:'Recorded source candidates since SCD30; duplicate URLs collapsed; visibility reconciled against category feeds'};
 }
 
 /** Separate source/translation/visibility evidence. Unknown before coverage.
@@ -121,7 +121,7 @@ export async function observeDailyNews(db:PrismaService,now=new Date(),reference
   const [states,candidates,refs]=await Promise.all([
    db.newsSourceState.findMany({where:{key:{in:configured.map(s=>s.key)}}}),
    db.newsCandidateEvidence.findMany({where:{publishedAccuracy:'published',publishedAt:{gte:start,lte:now},NOT:{sourceKey:{startsWith:'scd-archive:'}}},select:{urlHash:true,topicHint:true,actualTopic:true,decision:true},take:10001}),
-   db.newsReference.groupBy({by:['topic','format'],where:{expiresAt:{gt:now},sourceKey:{in:references.map(s=>s.key)}},_count:{_all:true}})
+   db.newsReference.groupBy({by:['topic','format'],where:{expiresAt:{gt:now},sourceKey:{in:references.filter(s=>s.format!=='video').map(s=>s.key)},format:{not:'video'}},_count:{_all:true}})
   ]);
   if(candidates.length>10000)throw Error('SCD30 daily candidate sample capped; no false exact daily count');
   const distinctCandidates=[...uniqueEvidence(candidates).values()];
@@ -142,7 +142,7 @@ export async function observeDailyNews(db:PrismaService,now=new Date(),reference
     pending:processingGap,
     rejected:raw.filter(r=>!['accepted','duplicate','pending'].includes(r.decision)).length});
    const count=(format:string)=>refs.find(r=>r.topic===topic&&r.format===format)?._count._all??0;
-   const data={lastRunAt:now,candidateCount:raw.length,visibleBoth:visible,videoCurrent:count('video'),researchCurrent:count('research'),socialCurrent:count('social'),status};
+   const data={lastRunAt:now,candidateCount:raw.length,visibleBoth:visible,videoCurrent:0,researchCurrent:count('research'),socialCurrent:count('social'),status};
    await db.newsDailyMetric.upsert({where:{day_topic:{day,topic}},create:{day,topic,firstRunAt:now,...data},update:{...data,runs:{increment:1}}});
   }
   await db.newsVisibilityObservation.deleteMany({where:{firstObservedAt:{lt:new Date(+now-90*DAY)}}});

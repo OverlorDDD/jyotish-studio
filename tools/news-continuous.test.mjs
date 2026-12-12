@@ -185,22 +185,24 @@ test('SCD34 provider failure does not suppress independent research or fan out r
 
 test('SCD34 offline qualification: cross-source dedup, conflicts, day precision and unknown outcomes',()=>{
  const generatedAt='2026-12-12T12:00:00.000Z';
- const item={id:'a'.repeat(64),format:'video',topic:'yoga',dateLabel:'2026-12-12T10:00:00.000Z',precision:'instant'};
+ const item={id:'a'.repeat(64),format:'text',topic:'yoga',dateLabel:'2026-12-12T10:00:00.000Z',precision:'instant'};
  const row=(key,format,qualifiedEvidence,status='ok')=>({key,format,qualifiedEvidence,status});
  const batch=(results,at=generatedAt)=>({schemaVersion:2,generatedAt:at,results});
- const result=summarizeQualification([batch([row('a','video',[item]),row('b','video',[item]),row('c','video',[],'error'),row('d','research',[{...item,id:'b'.repeat(64),format:'research',dateLabel:'2026-12-12',precision:'day'}])]),batch([row('old','video',[item])],'2026-12-10T11:00:00.000Z')]);
+ const result=summarizeQualification([batch([row('a','text',[item]),row('b','text',[item]),row('c','text',[],'error'),row('d','research',[{...item,id:'b'.repeat(64),format:'research',dateLabel:'2026-12-12',precision:'day'}])]),batch([row('old','text',[item])],'2026-12-10T11:00:00.000Z')]);
  assert.equal(result.olderReportsExcluded,1);
- assert.equal(result.byFormat.video.uniqueQualified7d,1);
- assert.equal(result.byFormat.video.duplicateRows,1);
- assert.equal(result.byFormat.video.uniquePublisherDated24h,1);
+ assert.equal(result.byFormat.text.uniqueQualified7d,1);
+ assert.equal(result.byFormat.text.duplicateRows,1);
+ assert.equal(result.byFormat.text.uniquePublisherDated24h,1);
  assert.equal(result.byFormat.research.uniqueDayDated7d,1);
  assert.equal(result.byFormat.research.uniquePublisherDated24h,0);
  assert.equal(result.bySource.find(x=>x.key==='c').qualifiedWithinWindow,null);
- const conflicting=summarizeQualification([batch([row('a','video',[item]),row('b','video',[{...item,topic:'meditation'}])])]);
- assert.equal(conflicting.byFormat.video.conflictingIdentities,1);
- assert.equal(conflicting.byFormat.video.uniqueQualified7d,0);
- assert.throws(()=>summarizeQualification([batch([row('a','video',[{...item,dateLabel:'2026-12-13T00:00:00.000Z'}])])]),/future/);
+ const conflicting=summarizeQualification([batch([row('a','text',[item]),row('b','text',[{...item,topic:'meditation'}])])]);
+ assert.equal(conflicting.byFormat.text.conflictingIdentities,1);
+ assert.equal(conflicting.byFormat.text.uniqueQualified7d,0);
+ assert.throws(()=>summarizeQualification([batch([row('a','text',[{...item,dateLabel:'2026-12-13T00:00:00.000Z'}])])]),/future/);
  assert.throws(()=>summarizeQualification([{generatedAt,results:[]}]),/schema/);
+ const video=summarizeQualification([batch([row('video-a','video',[{...item,format:'video'}]),row('video-b','video',[{...item,format:'video'}])])]);
+ assert.equal(video.byFormat.video,null);assert.ok(video.bySource.every(s=>s.qualifiedWithinWindow===null));
 });
 
 test('SCD34 stability: missing days, partial days and old watchdog cannot appear healthy',()=>{
@@ -292,4 +294,11 @@ test('SCD36: staged video credentials do not activate collection or public expos
  assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1'}).filter(s=>s.format==='video').length,3);
  assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS_YOUTUBE_API_KEY:''}).filter(s=>s.format==='video').length,0);
  assert.equal(runtimeReferenceSources({...enabled,NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS_SCD30_ENABLED:'0'}).length,0);
+});
+
+test('SCD38: YouTube polling status is own operational telemetry, not aggregate video metrics',()=>{
+ const source={key:'scd34-video:fixture',topic:'yoga',format:'video',interval:6*H};
+ const state={key:source.key,lastAttemptAt:new Date(+now-H),lastSuccessAt:new Date(+now-H),lastPublisherDate:new Date(+now-8*DAY),retryUntil:null,lastStatus:'ok',failureStreak:0};
+ const result=sourceContinuity(source,state,now);assert.equal(result.status,'ok');assert.equal(result.lastPublisherDate,null);
+ const report=newsStability([],{},[source],[state],now);assert.equal(report.referenceStockTrends.video,null);assert.equal(report.sourceCounts.video.ok,1);
 });

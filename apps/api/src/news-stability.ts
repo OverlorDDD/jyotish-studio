@@ -23,16 +23,16 @@ export function stabilityTrend(recent:readonly (number|null)[],baseline:readonly
 }
 export function sourceContinuity(source:Schedule,state:State|undefined,now:Date){
  const attempt=state?+state.lastAttemptAt:NaN;
- const last=state?.lastPublisherDate?+state.lastPublisherDate:null;
+ const last=source.format==='video'?null:state?.lastPublisherDate?+state.lastPublisherDate:null;
  const status=!state||!Number.isFinite(attempt)||attempt>+now?'unobserved':
   state.retryUntil&&+state.retryUntil>+now?'cooldown':
   +now-attempt>source.interval+HOUR?'overdue':
   state.lastStatus==='error'?'error':
   !state.lastSuccessAt||!Number.isFinite(+state.lastSuccessAt)||+state.lastSuccessAt>+now||+now-+state.lastSuccessAt>source.interval+HOUR?'no_recent_success':
-  source.format!=='index'&&source.format!=='research'&&last!==null&&Number.isFinite(last)&&last<=+now-7*DAY?'quiet':
-  state.lastStatus==='empty'?'empty':
-  source.format!=='index'&&source.format!=='research'&&(last===null||!Number.isFinite(last)||last>+now)?'undated':'ok';
- return {key:source.key,topic:source.topic,format:source.format,reserve:source.reserve===true,status,lastAttemptAt:state?.lastAttemptAt??null,lastSuccessAt:state?.lastSuccessAt??null,lastPublisherDate:state?.lastPublisherDate??null,retryUntil:state?.retryUntil??null,failureStreak:state?.failureStreak??null};
+  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&last!==null&&Number.isFinite(last)&&last<=+now-7*DAY?'quiet':
+  source.format!=='video'&&state.lastStatus==='empty'?'empty':
+  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&(last===null||!Number.isFinite(last)||last>+now)?'undated':'ok';
+ return {key:source.key,topic:source.topic,format:source.format,reserve:source.reserve===true,status,lastAttemptAt:state?.lastAttemptAt??null,lastSuccessAt:state?.lastSuccessAt??null,lastPublisherDate:source.format==='video'?null:state?.lastPublisherDate??null,retryUntil:state?.retryUntil??null,failureStreak:state?.failureStreak??null};
 }
 export function newsStability(daily:readonly Daily[],rolling:Readonly<Partial<Record<Topic,number>>>,sources:readonly Schedule[],states:readonly State[],now:Date){
  const today=kyivNewsDay(+now),days=Array.from({length:10},(_,i)=>shiftDay(today,i-10));
@@ -62,5 +62,5 @@ export function newsStability(daily:readonly Daily[],rolling:Readonly<Partial<Re
   const values=days.map(day=>{const rows=TOPICS.map(t=>map.get(day+':'+t));return rows.every(r=>r&&observed.has(day+':'+r.topic)&&finiteCount(r[field]))?rows.reduce((sum,r)=>sum+r![field],0):null;});
   return stabilityTrend(values.slice(-3),values.slice(0,7),1,2);
  };
- return {version:1,generatedAt:now.toISOString(),watchdog,lastWatchdogAt:heartbeat===null?null:new Date(heartbeat).toISOString(),global:{rolling24h:current,target24h:40,immediateGap:current===null?null:Math.max(0,40-current),trend:stabilityTrend(global.slice(-3),global.slice(0,7),40,5)},topics,sourceCounts,referenceStockTrends:{video:stockTrend('video','videoCurrent'),research:stockTrend('research','researchCurrent'),social:stockTrend('social','socialCurrent')},atRisk:sourceRows.filter(s=>s.status!=='ok').sort((a,b)=>a.status.localeCompare(b.status)||a.key.localeCompare(b.key)).slice(0,80),atRiskTotal:sourceRows.filter(s=>s.status!=='ok').length,scope:'Rolling public category window; completed-day trend requires 10 days with sufficiently observed edges and run counts; reference trends measure available stock, not unique daily uploads. No forecast of source supply.'};
+ return {version:1,generatedAt:now.toISOString(),watchdog,lastWatchdogAt:heartbeat===null?null:new Date(heartbeat).toISOString(),global:{rolling24h:current,target24h:40,immediateGap:current===null?null:Math.max(0,40-current),trend:stabilityTrend(global.slice(-3),global.slice(0,7),40,5)},topics,sourceCounts,referenceStockTrends:{video:null,research:stockTrend('research','researchCurrent'),social:stockTrend('social','socialCurrent')},atRisk:sourceRows.filter(s=>s.status!=='ok').sort((a,b)=>a.status.localeCompare(b.status)||a.key.localeCompare(b.key)).slice(0,80),atRiskTotal:sourceRows.filter(s=>s.status!=='ok').length,scope:'Rolling public category window; completed-day trend requires 10 days with sufficiently observed edges and run counts; reference trends measure available stock, not unique daily uploads. No forecast of source supply.'};
 }

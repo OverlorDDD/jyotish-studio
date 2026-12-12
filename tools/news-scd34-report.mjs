@@ -24,6 +24,11 @@ export function summarizeQualification(reports){
  const lastDay=kyivDay(asOf),firstDay=new Date(Date.parse(lastDay+'T00:00:00.000Z')-6*day).toISOString().slice(0,10);
  for(const [key,{time,row}] of [...latest].sort(([a],[b])=>a.localeCompare(b))){
   const stats=byFormat[row.format];
+  if(row.format==='video'){
+   // A combined report must not aggregate API-derived data across owners.
+   bySource.push({key,format:row.format,status:row.status,qualifiedWithinWindow:null});
+   continue;
+  }
   if(row.status!=='ok'){
    stats.sourcesNotOk++;
    bySource.push({key,format:row.format,status:row.status,qualifiedWithinWindow:null});
@@ -59,7 +64,7 @@ export function summarizeQualification(reports){
   if(item.precision==='day')stats.uniqueDayDated7d++;
   else if(Date.parse(item.dateLabel)>=asOf-day)stats.uniquePublisherDated24h++;
  }
- return {schemaVersion:1,asOf:new Date(asOf).toISOString(),reportCount:selected.length,olderReportsExcluded:reports.length-selected.length,sourceCount:latest.size,researchCivilDays:{firstDay,lastDay},byFormat,bySource,scope:'Latest source observations within one 24h qualification campaign; unique identities under probe policy, not publication approval or complete publisher yield; conflicts excluded; unknown source outcomes not zero-filled'};
+ return {schemaVersion:1,asOf:new Date(asOf).toISOString(),reportCount:selected.length,olderReportsExcluded:reports.length-selected.length,sourceCount:latest.size,researchCivilDays:{firstDay,lastDay},byFormat:{...byFormat,video:null},bySource,scope:'Latest source observations within one 24h qualification campaign; unique identities under probe policy, not publication approval or complete publisher yield; conflicts excluded; unknown source outcomes not zero-filled; video content totals not aggregated'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const paths=process.argv.slice(2);

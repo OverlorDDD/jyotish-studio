@@ -282,14 +282,16 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
    if(blockedThisRun.has(source.format))continue;
    if(Date.now()-started>(expanded?9:3)*60000)break;
    try{
-    const evidenceState:{video?:ReturnType<typeof inspectVideoFeed>}={};
-    const rows=await fetcher(source,now,evidence=>{evidenceState.video=evidence;});
+    const rows=await fetcher(source,now);
     const ids=rows.map(r=>r.id);
     await db.$transaction([
      ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
-    await recordSourceState(db,{key:source.key,now:new Date(),status:rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:evidenceState.video?.parsed??rows.length,freshCount:evidenceState.video?.raw24h??rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:rows.length,latestDate:evidenceState.video?.latestPublisherDate??rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
+    // Video health records only our own network/processing success. Do not
+    // persist or display derived YouTube content totals or publisher-date trends.
+    const video=source.format==='video';
+    await recordSourceState(db,{key:source.key,now:new Date(),status:video||rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:video?0:rows.length,freshCount:video?0:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:video?0:rows.length,latestDate:video?null:rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
    }catch(error){
     const reason=String(error).slice(0,300);
     if(referenceProviderCooldown(reason))blockedThisRun.add(source.format);
