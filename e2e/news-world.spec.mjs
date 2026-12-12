@@ -186,3 +186,21 @@ test('both GalaxiNews hubs advertise the existing social preview',async({page})=
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',/\/opengraph-image$/);
  }
 });
+
+
+test('localized news home and astronomy hub preserve editorial layout on desktop and mobile',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const locale of ['uk','en'])for(const path of ['news','news/astronomy']){
+   const response=await page.goto('/'+locale+'/'+path,{waitUntil:'domcontentloaded'});
+   expect(response?.ok()).toBeTruthy();
+   await expect(page.locator('#news-fresh-day')).toBeVisible();
+   await expect(page.locator('#news-latest')).toBeVisible();
+   await expect(page.locator('#news-new-formats')).toHaveCount(0);
+   await expect(page.getByRole('button',{name:/^(Research|Дослідження)( \\(\\d+\\))?$/})).toHaveCount(0);
+   const layout=await page.evaluate(()=>({fresh:document.getElementById('news-fresh-day').getBoundingClientRect().top,latest:document.getElementById('news-latest').getBoundingClientRect().top,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   expect(layout.latest).toBeGreaterThan(layout.fresh);
+   expect(layout.scroll).toBeLessThanOrEqual(layout.width+2);
+  }
+ }
+});
