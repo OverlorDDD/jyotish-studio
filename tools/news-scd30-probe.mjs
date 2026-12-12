@@ -7,7 +7,7 @@ import {SCD21_QUALIFIED} from '../apps/api/src/news-scd21-qualified.ts';
 import {classifyMetadataOnly} from '../apps/api/src/news-source-qualification.ts';
 import {parseNewsSitemap} from '../apps/api/src/news-sitemap-discovery.ts';
 import {probeFeed} from '../apps/api/src/news-safe-feed.mjs';
-import {referenceSources,fetchReferences} from '../apps/api/src/news-reference.ts';
+import {referenceSources,fetchReferences,videoFeedUrl,inspectVideoFeed} from '../apps/api/src/news-reference.ts';
 const args=process.argv.slice(2),keys=(args[0]||'').split(',').filter(Boolean);
 if(args.length!==1||!keys.length||keys.length>20)throw Error('Usage: node --experimental-strip-types tools/news-scd30-probe.mjs <up to 20 comma-separated registry keys>');
 const rss=new Map([...selectedNewsSources().rss,...SCD2_CANDIDATE_FEEDS,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS].map(s=>[s.key,s]));
@@ -20,8 +20,10 @@ for(const key of [...new Set(keys)]){
  if(blockedProviders.has(provider)){results.push({key,status:'provider_cooldown'});continue;}
  try{
   if(refs.has(key)){
-   const rows=await fetchReferences(refs.get(key),now);
-   results.push({key,status:'ok',format:refs.get(key).format,qualified:rows.length,publisherDated24h:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-day).length,dayPrecision:rows.filter(r=>r.datePrecision==='day').length,latest:rows.slice(0,3).map(r=>({title:r.title,date:r.dateLabel,url:r.url})),activation:'not_performed'});
+   const source=refs.get(key);
+   const video=source.format==='video'?inspectVideoFeed((await probeFeed(videoFeedUrl(source.id))).xml,source,now):null;
+   const rows=video?video.rows:await fetchReferences(source,now);
+   results.push({key,status:'ok',format:refs.get(key).format,qualified:rows.length,publisherDated24h:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-day).length,dayPrecision:rows.filter(r=>r.datePrecision==='day').length,...(video?{parsed:video.parsed,raw7d:video.raw7d,raw24h:video.raw24h,latestPublisherDate:video.latestPublisherDate,rejections:video.counts}:{}),latest:rows.slice(0,3).map(r=>({title:r.title,date:r.dateLabel,url:r.url})),activation:'not_performed'});
   }else{
    const s=rss.get(key),feed=await probeFeed(s.url,undefined,undefined,s.format||'rss');
    const parsed=s.format==='news-sitemap'?parseNewsSitemap(feed.xml,s,+now):parseXml(feed.xml,s.name);
