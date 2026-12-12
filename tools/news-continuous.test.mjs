@@ -234,7 +234,9 @@ test('SCD34 stability: source states distinguish outage, cooldown, silence and m
  assert.equal(sourceContinuity(source,{...state,retryUntil:new Date(+now+H),lastStatus:'error'},now).status,'cooldown');
  assert.equal(sourceContinuity(source,{...state,lastStatus:'error'},now).status,'error');
  assert.equal(sourceContinuity(source,{...state,lastSuccessAt:null},now).status,'no_recent_success');
- assert.equal(sourceContinuity(source,{...state,lastPublisherDate:null},now).status,'ok');
+ assert.equal(sourceContinuity(source,{...state,lastPublisherDate:null},now).status,'undated');
+ assert.equal(sourceContinuity(source,{...state,lastStatus:'empty'},now).status,'empty');
+ assert.equal(sourceContinuity({...source,format:'research'},{...state,lastPublisherDate:null},now).status,'ok');
 });
 test('SCD34 reserve: explicit rights-reviewed keys only, no hidden source admission',()=>{
  const settings={NEWS_SCD30_ENABLED:'1',NEWS_SCD34_EXPANSION_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD34_RESERVE_TEXT_KEYS:'scd21-todaysjourneytarot-com,scd21-askastrology-com,scd21-dailygalaxy-com,unknown,scd34-jpl-news'};
@@ -249,7 +251,7 @@ test('SCD34 reserve: explicit rights-reviewed keys only, no hidden source admiss
 });
 test('SCD34 long-running planner: warm reserve stays checked after primary failures and restarts',()=>{
  const rss=Array.from({length:96},(_,i)=>({key:'resilience-'+i,name:'Fixture '+i,url:'https://resilience'+i+'.example/feed',hint:TOPICS[i%8],allowSnippet:false,kind:'news',reserve:i>=64}));
- const states=new Map(),lastHealthy=new Map(),attempts=new Map();
+ const states=new Map(),lastHealthy=new Map(),attempts=new Map(),discoveredByDay=new Map();
  const raw=new Map(rss.map((s,i)=>[s.key,i<32?14:0]));
  const failing=rss.slice(0,16);
  for(let at=+now;at<+now+30*DAY;at+=15*60000){
@@ -263,10 +265,22 @@ test('SCD34 long-running planner: warm reserve stays checked after primary failu
    const fail=at>=+now+7*DAY&&at<+now+10*DAY&&failing.some(s=>s.key===j.key);
    states.set(j.key,{sourceKey:j.key,createdAt:new Date(at),status:fail?'error':'ok',accepted:0,candidates:0,duplicates:0,retryUntil:fail?at+12*H:0});
    attempts.set(j.key,(attempts.get(j.key)||0)+1);
-   if(!fail){const last=lastHealthy.get(j.key);if(j.source.reserve&&last)assert.ok(at-last<=7*H,j.key);lastHealthy.set(j.key,at);}
+   if(!fail){
+    const last=lastHealthy.get(j.key);if(j.source.reserve&&last)assert.ok(at-last<=7*H,j.key);lastHealthy.set(j.key,at);
+    // Synthetic independent daily supply, not a claim about actual publishers.
+    // Count a source's dated item once, only if checked after publication that day.
+    const day=Math.floor((at-+now)/DAY),offset=(at-+now)%DAY,index=rss.findIndex(s=>s.key===j.key);
+    if(offset>=((index%12)+1)*30*60000){
+     const key=day+':'+j.topic,ids=discoveredByDay.get(key)||new Set();ids.add(j.key);discoveredByDay.set(key,ids);
+    }
+   }
   }
  }
  assert.ok(rss.every(s=>(attempts.get(s.key)||0)>40));
  assert.ok(rss.filter(s=>s.reserve).every(s=>(attempts.get(s.key)||0)>=110));
  assert.ok(failing.every(s=>lastHealthy.get(s.key)>+now+10*DAY));
+ // Eight independently supplied topics retain the minimum five distinct
+ // discoveries per synthetic day even during a 3-day primary-source outage.
+ // This checks scheduler resilience, not filtering, translation or live output.
+ for(let day=1;day<30;day++)for(const topic of TOPICS)assert.ok((discoveredByDay.get(day+':'+topic)?.size||0)>=5,day+':'+topic);
 });
