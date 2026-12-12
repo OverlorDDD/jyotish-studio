@@ -4,6 +4,8 @@ import {evidenceRows,candidateVisibility,watchdogStatus,continuousNewsEnabled} f
 import {VIDEO_CHANNELS,referenceSources,parseVideoFeed,videoFeedUrl,inspectVideoFeed,fetchYouTubeEvidence,youtubeKeyConfigured,parseResearchResponse,parseSocialResponse,dueReferenceSources,retryDeadline} from '../apps/api/src/news-reference.ts';
 import {SCD34_VIDEO_CHANNELS,SCD34_RESEARCH_SOURCES,referenceProviderCooldown} from '../apps/api/src/news-reference.ts';
 import {SCD34_VIDEO_LEADS,SCD34_TEXT_LEADS,SCD34_VIDEO_SLOTS,SCD34_VIDEO_INTERVAL_MS} from '../apps/api/src/news-scd34-leads.ts';
+import {newsStability,stabilityTrend,sourceContinuity,sufficientlyObservedDay} from '../apps/api/src/news-stability.ts';
+import {kyivNewsDayStart,TOPICS} from '../apps/api/src/news-domain.ts';
 import {summarizeQualification} from './news-scd34-report.mjs';
 import {buildAdaptiveDiscoveryPlan} from '../apps/api/src/news-adaptive-discovery.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
@@ -199,4 +201,72 @@ test('SCD34 offline qualification: cross-source dedup, conflicts, day precision 
  assert.equal(conflicting.byFormat.video.uniqueQualified7d,0);
  assert.throws(()=>summarizeQualification([batch([row('a','video',[{...item,dateLabel:'2026-12-13T00:00:00.000Z'}])])]),/future/);
  assert.throws(()=>summarizeQualification([{generatedAt,results:[]}]),/schema/);
+});
+
+test('SCD34 stability: missing days, partial days and old watchdog cannot appear healthy',()=>{
+ assert.equal(stabilityTrend([5,5,null],[10,10,10,10,10,10,10],5,2).state,'insufficient_history');
+ assert.equal(stabilityTrend([4,6,5],[10,10,10,10,10,10,10],5,2).state,'declining');
+ assert.equal(stabilityTrend([4,4,4],[4,4,4,4,4,4,4],5,2).state,'below_target');
+ assert.equal(stabilityTrend([5,6,5],[5,5,5,5,5,5,5],5,2).state,'stable');
+ const day='2026-12-10',start=kyivNewsDayStart(new Date(day+'T12:00:00Z'));
+ const row={day,topic:'yoga',firstRunAt:new Date(+start+30*60000),lastRunAt:new Date(+start+DAY-30*60000),runs:47,visibleBoth:5,candidateCount:12,videoCurrent:8,researchCurrent:2,socialCurrent:0};
+ assert.equal(sufficientlyObservedDay(row,day),true);
+ assert.equal(sufficientlyObservedDay({...row,runs:2},day),false);
+ assert.equal(sufficientlyObservedDay({...row,firstRunAt:new Date(+start+5*H)},day),false);
+ const rolling=Object.fromEntries(TOPICS.map(t=>[t,5]));
+ const daily=Array.from({length:10},(_,i)=>{
+  const d=new Date(Date.parse('2026-12-11T12:00:00Z')-(10-i)*DAY).toISOString().slice(0,10),s=kyivNewsDayStart(new Date(d+'T12:00:00Z'));
+  return TOPICS.map(topic=>({...row,day:d,topic,firstRunAt:new Date(+s+30*60000),lastRunAt:new Date(+s+DAY-30*60000),visibleBoth:i<7?10:5}));
+ }).flat();
+ const status=newsStability(daily,rolling,[],[],now);
+ assert.equal(status.global.rolling24h,40);assert.equal(status.global.trend.state,'declining');assert.equal(status.watchdog,'stale');
+ assert.equal(newsStability(daily.slice(1),rolling,[],[],now).global.trend.state,'insufficient_history');
+ assert.equal(newsStability([],{},[],[],now).global.rolling24h,null);
+ assert.equal(newsStability([],{},[],[],now).watchdog,'unobserved');
+});
+test('SCD34 stability: source states distinguish outage, cooldown, silence and missing measurements',()=>{
+ const source={key:'fixture',topic:'yoga',format:'text',interval:6*H,reserve:true};
+ const state={key:source.key,lastAttemptAt:new Date(+now-H),lastSuccessAt:new Date(+now-H),lastPublisherDate:new Date(+now-DAY),retryUntil:null,lastStatus:'ok',failureStreak:0};
+ assert.equal(sourceContinuity(source,undefined,now).status,'unobserved');
+ assert.equal(sourceContinuity(source,state,now).status,'ok');
+ assert.equal(sourceContinuity(source,{...state,lastPublisherDate:new Date(+now-8*DAY)},now).status,'quiet');
+ assert.equal(sourceContinuity(source,{...state,lastAttemptAt:new Date(+now-8*H)},now).status,'overdue');
+ assert.equal(sourceContinuity(source,{...state,retryUntil:new Date(+now+H),lastStatus:'error'},now).status,'cooldown');
+ assert.equal(sourceContinuity(source,{...state,lastStatus:'error'},now).status,'error');
+ assert.equal(sourceContinuity(source,{...state,lastSuccessAt:null},now).status,'no_recent_success');
+ assert.equal(sourceContinuity(source,{...state,lastPublisherDate:null},now).status,'ok');
+});
+test('SCD34 reserve: explicit rights-reviewed keys only, no hidden source admission',()=>{
+ const settings={NEWS_SCD30_ENABLED:'1',NEWS_SCD34_EXPANSION_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD34_RESERVE_TEXT_KEYS:'scd21-todaysjourneytarot-com,scd21-askastrology-com,scd21-dailygalaxy-com,unknown,scd34-jpl-news'};
+ const active=selectedNewsSources(settings).rss;
+ assert.ok(active.some(s=>s.key==='scd21-todaysjourneytarot-com'&&s.reserve&&!s.allowSnippet));
+ assert.ok(active.some(s=>s.key==='scd34-jpl-news'&&s.reserve&&!s.allowSnippet));
+ assert.ok(!active.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com','unknown'].includes(s.key)));
+ assert.ok(!selectedNewsSources({...settings,NEWS_SCD34_EXPANSION_ENABLED:'0'}).rss.some(s=>s.reserve));
+ assert.ok(!selectedNewsSources({...settings,NEWS_SOURCE_DISABLED_KEYS:'scd34-jpl-news'}).rss.some(s=>s.key==='scd34-jpl-news'));
+ assert.equal(selectedNewsSources({...settings,NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-todaysjourneytarot-com'}).rss.filter(s=>s.key==='scd21-todaysjourneytarot-com').length,1);
+ assert.ok(!selectedNewsSources({...settings,NEWS_SCD34_RESERVE_TEXT_KEYS:Array.from({length:25},(_,i)=>'fixture-'+i).join(',')}).rss.some(s=>s.reserve));
+});
+test('SCD34 long-running planner: warm reserve stays checked after primary failures and restarts',()=>{
+ const rss=Array.from({length:96},(_,i)=>({key:'resilience-'+i,name:'Fixture '+i,url:'https://resilience'+i+'.example/feed',hint:TOPICS[i%8],allowSnippet:false,kind:'news',reserve:i>=64}));
+ const states=new Map(),lastHealthy=new Map(),attempts=new Map();
+ const raw=new Map(rss.map((s,i)=>[s.key,i<32?14:0]));
+ const failing=rss.slice(0,16);
+ for(let at=+now;at<+now+30*DAY;at+=15*60000){
+  const coverage=TOPICS.map(topic=>({topic,deficit:at<+now+7*DAY?0:5,archiveDeficit:0,total:100}));
+  // Simulate persistent state reload, not a process-local queue.
+  const history=[...states.values()],retry=new Map(history.filter(s=>s.retryUntil>at).map(s=>[s.sourceKey,s.retryUntil]));
+  const plan=buildAdaptiveDiscoveryPlan({rss,gdelt:[],disabled:[]},coverage,history,new Map(),retry,0,new Date(at),raw,new Map());
+  assert.ok(plan.length<=12);
+  for(const j of plan){
+   assert.ok(!retry.has(j.key));
+   const fail=at>=+now+7*DAY&&at<+now+10*DAY&&failing.some(s=>s.key===j.key);
+   states.set(j.key,{sourceKey:j.key,createdAt:new Date(at),status:fail?'error':'ok',accepted:0,candidates:0,duplicates:0,retryUntil:fail?at+12*H:0});
+   attempts.set(j.key,(attempts.get(j.key)||0)+1);
+   if(!fail){const last=lastHealthy.get(j.key);if(j.source.reserve&&last)assert.ok(at-last<=7*H,j.key);lastHealthy.set(j.key,at);}
+  }
+ }
+ assert.ok(rss.every(s=>(attempts.get(s.key)||0)>40));
+ assert.ok(rss.filter(s=>s.reserve).every(s=>(attempts.get(s.key)||0)>=110));
+ assert.ok(failing.every(s=>lastHealthy.get(s.key)>+now+10*DAY));
 });

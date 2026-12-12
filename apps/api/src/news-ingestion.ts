@@ -16,7 +16,7 @@ import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
 import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
-import {refreshReferences} from './news-reference.ts';
+import {refreshReferences,referenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
@@ -139,7 +139,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   if(continuousNewsEnabled()){
    this.maintenanceTimer=setInterval(()=>void this.runMaintenance(),30*60*1000);this.maintenanceTimer.unref?.();
    const references=()=>void refreshReferences(this.prisma).catch(e=>console.warn('[news] references',String(e).slice(0,160)));
-   const watchdog=()=>void observeDailyNews(this.prisma).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
+   const watchdog=()=>void observeDailyNews(this.prisma,new Date(),referenceSources()).catch(e=>console.warn('[news] watchdog',String(e).slice(0,160)));
    this.referenceTimer=setInterval(references,PERIOD_MS);this.referenceTimer.unref?.();
    this.watchdogTimer=setInterval(watchdog,30*60*1000);this.watchdogTimer.unref?.();
    this.referenceInitial=setTimeout(references,35000);this.referenceInitial.unref?.();
@@ -167,14 +167,16 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     for(const [key,count] of raw)fresh7d.set(key,Math.max(count,fresh7d.get(key)??0));
     const persisted=await this.prisma.newsSourceState.findMany({where:{key:{in:[...selected.rss.map(s=>s.key),...selected.gdelt.map(([key])=>'gdelt-'+key)]}}});
     for(const state of persisted){
+     if(state.lastStatus==='error')this.sourceFailures.set(state.key,Math.max(this.sourceFailures.get(state.key)||0,state.failureStreak));
+     else this.sourceFailures.delete(state.key);
      if(state.retryUntil&&+state.retryUntil>+now){this.sourceRetryUntil.set(state.key,Math.max(+state.retryUntil,this.sourceRetryUntil.get(state.key)||0));if(state.key.startsWith('gdelt-'))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,+state.retryUntil);}
      history.push({sourceKey:state.key,createdAt:state.lastAttemptAt,status:state.lastStatus,accepted:state.acceptedCount,candidates:state.rawCount,duplicates:0,failure:state.lastError});
     }
    }
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
-    archiveDeficit:Math.max(0,balancedArchiveDailyLimit(c.target,visible?.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)}));
-   const plan=scd21AdaptiveEnabled()&&visible?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
+    archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
+   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
@@ -245,8 +247,10 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     // The ingestion lease serializes this rolling 24h cap across workers.
     // Count only older evergreen material, not current publisher articles.
     const olderEvergreenRemaining=new Map<string,number>();
-    const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start):undefined;
-    const supply=visible?await discoverySnapshot(this.prisma,start):undefined;
+    // A broken visibility diagnostic must not stop fresh-source collection.
+    // If coverage is unknown, the adaptive plan uses source evidence and no archive jobs.
+    const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start).catch(error=>{console.warn('[news] coverage unavailable; fresh-only planning',String(error).slice(0,120));return undefined;}):undefined;
+    const supply=scd21AdaptiveEnabled()?await discoverySnapshot(this.prisma,start):undefined;
     const archiveLimit=(topic:string)=>{
      const c=supply?.coverage.find(x=>x.topic===topic);
      return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;

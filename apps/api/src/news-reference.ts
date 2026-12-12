@@ -295,7 +295,10 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 }
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=referenceSources();if(!sources.length)return [];
- const rows=await db.newsReference.findMany({where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc'},{id:'asc'}],take:240,
-  select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}});
- return rows;
+ const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
+ if(!scd34ExpansionEnabled())return db.newsReference.findMany({...query,take:240});
+ // A surge of videos must not push all research or partner posts out of the API.
+ const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));
+ const rows=(await Promise.all(lanes.map(format=>db.newsReference.findMany({...query,where:{...query.where,format},take:80})))).flat();
+ return rows.sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id));
 }
