@@ -40,7 +40,19 @@ const isEnglish=(language:string)=>/^(?:en)(?:$|[-_])/i.test(language);
 /** Kept under the former exported name to avoid disrupting scheduler callers.
  * fetcher injection is for tests, not a fallback. No GROQ/GEMINI/OPENROUTER keys.
  */
-export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFetch=fetch,scopeOverride?:ReturnType<typeof newsTranslationScope>):Promise<Output[]>{
+export function headlineFailureClass(error:unknown):string{
+ const message=error instanceof Error?error.message:String(error);
+ const http=/^Azure headlines HTTP (\d{3})$/.exec(message);
+ if(http)return 'http_'+http[1];
+ if(/Incomplete (?:uk|en) localization/.test(message))return 'incomplete_localization';
+ if(/Known poor|editor review|manual review/i.test(message))return 'editorial_quality';
+ if(/lost numerical|numerical facts|missing numeric|number.*(?:lost|changed)|numerical|protected|placeholder/i.test(message))return 'fact_integrity';
+ if(/Invalid publisher headline size/.test(message))return 'invalid_source';
+ if(/did not return text|Invalid machine translation|HTML/i.test(message))return 'invalid_provider_output';
+ if(error instanceof Error&&['TimeoutError','AbortError'].includes(error.name))return 'timeout';
+ return 'provider_or_validation_error';
+}
+export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFetch=fetch,scopeOverride?:ReturnType<typeof newsTranslationScope>,onHeadlineFailure?:(locale:'uk'|'en',kind:string)=>void):Promise<Output[]>{
  if(process.env.NEWS_TRANSLATION_ENABLED==='0'||!items.length)return [];
  const outputs:Output[]=[];
  const scope=scopeOverride??newsTranslationScope();
@@ -52,16 +64,12 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
    let titleUk=isLocalizedNewsTitle(article.titleUk,'uk')?article.titleUk!.trim():'';
    let titleEn=isLocalizedNewsTitle(article.titleEn,'en')?article.titleEn!.trim():'';
    const canReuseEnglish=canReuseEnglishSource(title,article.language);
-   try{
-    if(!titleUk){titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
-    if(!titleEn&&!canReuseEnglish){titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
-    outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,summaryUk:article.summaryUk?.trim()||'',
-     summaryEn:''});
-   }catch(error){
-    console.warn('[news-nmt] Unverified bilingual headline',article.id,error instanceof Error?error.message:String(error));
-    if(titleUk||titleEn)outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,
-     summaryUk:article.summaryUk?.trim()||'',summaryEn:''});
-   }
+   // One failed locale must not prevent saving a valid translation in the other.
+   if(!titleUk)try{titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
+   catch(error){const kind=headlineFailureClass(error);onHeadlineFailure?.('uk',kind);console.warn('[news-nmt] headline pending',article.id,'uk',kind);}
+   if(!titleEn&&!canReuseEnglish)try{titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
+   catch(error){const kind=headlineFailureClass(error);onHeadlineFailure?.('en',kind);console.warn('[news-nmt] headline pending',article.id,'en',kind);}
+   if(titleUk||titleEn||canReuseEnglish)outputs.push({...headlineNmt?{headlineNmt:true as const}:{},id:article.id,titleUk,titleEn,summaryUk:article.summaryUk?.trim()||'',summaryEn:''});
    continue;
   }
   // Backward compatibility with self-hosted English-to-Ukrainian NMT.
@@ -94,11 +102,11 @@ export async function generateNewsMicrocopy(items:Draft[],fetcher:TranslationFet
   if(!titleUk){
    if(sourceUkrainian)titleUk=title;
    else try{titleUk=await translateLocalizedHeadline(title,'uk',fetcher);headlineNmt=true;}
-   catch(error){console.warn('[news-nmt] UK title pending',article.id,String(error));}
+   catch(error){const kind=headlineFailureClass(error);onHeadlineFailure?.('uk',kind);console.warn('[news-nmt] headline pending',article.id,'uk',kind);}
   }
   if(!titleEn&&!sourceEnglish){
    try{titleEn=await translateLocalizedHeadline(title,'en',fetcher);headlineNmt=true;}
-   catch(error){console.warn('[news-nmt] EN title pending',article.id,String(error));}
+   catch(error){const kind=headlineFailureClass(error);onHeadlineFailure?.('en',kind);console.warn('[news-nmt] headline pending',article.id,'en',kind);}
   }
   if(sourceExcerpt){
    if(!summaryUk){
@@ -294,7 +302,8 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
    throw error;
   }
  }
- const translated=await generateNewsMicrocopy(rows,fetcher,scope);
+ const headlineFailures:Record<string,number>={};
+ const translated=await generateNewsMicrocopy(rows,fetcher,scope,(locale,kind)=>{const key=locale+':'+kind;headlineFailures[key]=(headlineFailures[key]??0)+1;});
  let processed=0,failed=0;
  for(const original of rows){
   const output=translated.find(x=>x.id===original.id);
@@ -336,6 +345,6 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
   await prisma.newsArticle.updateMany({where:{id:original.id,status:'PUBLISHED'},data:update});
   if(success)processed++;else failed++;
  }
- return {processed,attempted:rows.length,failed,scope,
+ return {processed,attempted:rows.length,failed,scope,...(Object.keys(headlineFailures).length?{headlineFailures}:{}),
   engine:selectedNewsTranslationProvider()==='azure'?'azure_nmt_only':NEWS_TRANSLATION_MODE};
 }

@@ -185,6 +185,8 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <div className={styles.status}>
      {scan&&<span className={styles.meta}>{(locale==='uk'?'Перевірено джерела ':'Sources checked ')+relativeAge(scan,locale,now)}</span>}
      {top.freshness&&<span className={styles.meta}>{locale==='uk'?'Свіжі сьогодні: ':'Fresh today: '}{top.freshness.publisherDatedToday}</span>}
+     {typeof top.freshness?.archiveAddedToday==='number'&&<span className={styles.meta} data-testid="news-archive-added">{locale==='uk'?'Додано з архіву сьогодні: ':'Archive reads added today: '}{top.freshness.archiveAddedToday}</span>}
+     {videos.length>0&&<a href="#news-watch" className={styles.videoJump}>{locale==='uk'?'▶ Відео за темами':'▶ Explore videos'}</a>}
      <NewsFresh locale={locale}/>
      <NewsLive locale={locale} topic={topic} newestAt={newestAt}/>
     </div>
@@ -196,6 +198,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
      <p className={styles.empty}>{locale==='uk'?'У цій стрічці поки немає підтверджених свіжих публікацій за 24 години. Нижче — інші матеріали.':'No confirmed fresh publisher stories in this feed over the past 24 hours yet. Other stories are below.'}</p>}
    </section>
 
+   <NewsVideoShelf locale={locale} videos={videos} topic={topic}/>
    {/* Reference metadata remains collected independently; do not expose original-language research in the localized editorial feed. */}
    <div className={styles.cols+(topic?'':' '+styles.balancedCols)}>
     <section className={styles.colMain} aria-labelledby="news-latest">
@@ -203,7 +206,6 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
      {!topic&&<p className={styles.feedIntro}>{locale==='uk'?'Усі вісім тем в одній стрічці. Свіжі новини та актуальні матеріали з архівів.':'All eight topics in one feed, with recent news and relevant archive reads.'}</p>}
      {primary.length?<ul data-testid="news-primary-stories" className={styles.list+(topic?'':' '+styles.balancedList)}>{primary.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
       !reserve.length&&!videos.length&&!discussions.length&&<p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
-     <NewsVideoShelf locale={locale} videos={videos.slice(0,topic?3:6)}/>
      {reserve.length>0&&<ul data-testid="news-reserve-stories" className={styles.list+(topic?'':' '+styles.balancedList)}>{reserve.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
      <NewsMore locale={locale} topic={topic} startPage={1} pageSize={PAGE} total={latest.total} seen={[...shown,...rows.map(r=>r.id)]}/>
      {discussions.length>0&&<section className={styles.mixedShelf} aria-labelledby="news-discussions"><h2 id="news-discussions">{locale==='uk'?'Обговорення спільнот':'Community discussions'}</h2><p>{locale==='uk'?'Редакційна добірка відкритих дискусій англійською. Думки учасників не є перевіреними рекомендаціями.':'Editorial picks of public discussions in English. Participants’ opinions are not verified advice.'}</p><ul className={styles.mixedGrid}>{discussions.map(d=><li key={d.url} className={styles.card}><span className={styles.meta}>{d.source}{d.dateLabel?' · '+formatKyiv(d.dateLabel,locale,{year:'numeric',month:'short',day:'numeric'}):''}</span><h3><a href={d.url} target="_blank" rel="noopener noreferrer">{d.label[locale]}</a></h3></li>)}</ul></section>}

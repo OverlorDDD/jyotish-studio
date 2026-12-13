@@ -146,6 +146,7 @@ export class NewsController {
   const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
   const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,
    publisherDated24h:freshExternal.filter(a=>a.publishedAt.getTime()>=visibilityNow-86400000).length,
+   archiveAddedToday:ranked.filter(a=>sourceKindFor(a)!=='own'&&isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.discoveredAt.getTime()>=kyivStart&&a.discoveredAt.getTime()<=visibilityNow).length,
    latestExternalPublishedAt:freshExternal.reduce<string|null>((best,a)=>!best||a.publishedAt.getTime()>Date.parse(best)?a.publishedAt.toISOString():best,null),
    scope:'ranked locale-ready candidates before pagination'};
   const size=Number(limit),offset=(Number(page)-1)*size;
