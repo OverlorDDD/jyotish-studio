@@ -18,8 +18,15 @@ export const LEVEL_III={
  practiceTotals:[10,10,10,10,10],bankHash:'31be8b4f5f55579aefa2455ea655c32462028d9781863f88f95c31b4da641f8e',
  title:'Planetary Yogas & Divisional Chart Practice',level:'Practitioner III',certificatePrefix:'GA-JY-III-',adminOnly:true
 } as const satisfies AcademyCourse;
-export function academyCourse(slug:string|null):AcademyCourse|null{return slug===null||slug===LEVEL_I.slug?LEVEL_I:slug===LEVEL_II.slug?LEVEL_II:slug===LEVEL_III.slug?LEVEL_III:null;}
-export function courseByRevision(revision:string):AcademyCourse|null{return revision===LEVEL_I.revision?LEVEL_I:revision===LEVEL_II.revision?LEVEL_II:revision===LEVEL_III.revision?LEVEL_III:null;}
+export const LEVEL_IV={
+ revision:'jyotish-timing-iv-en-v1',slug:'timing-iv',
+ lessonIds:['vimshottari-foundations','mahadasha-antardasha','period-rulers','gochar-natal-references','timing-synthesis'],
+ practiceTotals:[10,10,10,10,10],bankHash:'5c782490ab43554ec56d7dd399e008973b61fca1c49595228524ccdca954346d',
+ title:'Timing & Predictive Techniques',level:'Practitioner IV',certificatePrefix:'GA-JY-IV-',adminOnly:true
+} as const satisfies AcademyCourse;
+const courses:readonly AcademyCourse[]=[LEVEL_I,LEVEL_II,LEVEL_III,LEVEL_IV];
+export function academyCourse(slug:string|null):AcademyCourse|null{return slug===null?LEVEL_I:courses.find(c=>c.slug===slug)??null;}
+export function courseByRevision(revision:string):AcademyCourse|null{return courses.find(c=>c.revision===revision)??null;}
 export function courseFromRequestUrl(url:string|undefined):AcademyCourse|null{
  try{const query=new URL(url||'/', 'http://academy.invalid').searchParams,values=query.getAll('course');return values.length<=1?academyCourse(values[0]??null):null;}catch{return null;}
 }
@@ -38,4 +45,12 @@ export const LEVEL_III_MEDIA=[
  {id:LEVEL_III.lessonIds[2],file:'lesson-03.html',hash:'3a19d4cab2835861f220cf9344755e0af25cf5075c54a098c65ff290530438f5',speech:30},
  {id:LEVEL_III.lessonIds[3],file:'lesson-04.html',hash:'201eaf1eb2b83e277268ce3db6b5e78f9bde8ba40291a5ccd8ce359cebde5fe3',speech:30},
  {id:LEVEL_III.lessonIds[4],file:'lesson-05.html',hash:'c226c8a4dd61f228b70dae717855c0fa325df94d3b72a7a0d77b83822e97a496',speech:30},
+] as const;
+
+export const LEVEL_IV_MEDIA=[
+ {id:LEVEL_IV.lessonIds[0],file:'lesson-01.html',hash:'792c8096def27d8390a387da2ca62678d4eaeb0daf2c1a16693698dbbdc2a970',speech:31},
+ {id:LEVEL_IV.lessonIds[1],file:'lesson-02.html',hash:'c5015082f8a581ea77883a7b3b239a953568b7a42646b7c5295bb60ef816466b',speech:30},
+ {id:LEVEL_IV.lessonIds[2],file:'lesson-03.html',hash:'166786dc0dbb1f06960fde1e3faa36ccda481a90751e08a4b5ff5fb35b550da5',speech:30},
+ {id:LEVEL_IV.lessonIds[3],file:'lesson-04.html',hash:'f267a0a5f2dfcb6e52a7534e32b224330dd64497a48b9c78de3cc0d43ad9be60',speech:30},
+ {id:LEVEL_IV.lessonIds[4],file:'lesson-05.html',hash:'ff1f8167061f62e06940385d0af422d959614030d9dbab3c4ca9f68c14d555ff',speech:31},
 ] as const;

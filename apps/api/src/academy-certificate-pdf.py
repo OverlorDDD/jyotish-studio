@@ -9,11 +9,41 @@ from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 from reportlab.graphics import renderPDF
 
+def timing_frame(c,w,h,navy,gold):
+    # Quarter circles and a 27-tick dial are specific to the timing course.
+    c.saveState()
+    c.setFillColor(navy)
+    for x,y,dx,dy in [(0,0,w,23),(0,h-23,w,23),(0,23,23,h-46),(w-23,23,23,h-46)]:
+        c.rect(x,y,dx,dy,fill=1,stroke=0)
+    c.setStrokeColor(gold)
+    c.setLineWidth(.6)
+    for x,y,a in [(36,36,0),(w-36,36,90),(w-36,h-36,180),(36,h-36,270)]:
+        for r in (20,25,34):
+            c.arc(x-r,y-r,x+r,y+r,startAng=a,extent=90)
+    c.translate(w/2,h-87)
+    c.setFillColor(navy)
+    c.circle(0,0,33,fill=1)
+    c.setStrokeColor(HexColor('#e9c67f'))
+    for i in range(27):
+        c.line(0,24 if i%3 else 21,0,29)
+        c.rotate(360/27)
+    c.setLineWidth(1)
+    for i in range(4):
+        c.ellipse(-5,-17,5,17)
+        c.rotate(45)
+    c.restoreState()
+
 def render(data):
     number,name,date=data['id'],data['displayName'],data['issuedAt']
-    if not re.fullmatch(r'GA-JY-(?:I|II|III)-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
+    if not re.fullmatch(r'GA-JY-(?:I|II|III|IV)-[0-9A-F]{32}',number) or not 2<=len(name)<=100 or any(ord(c)<32 for c in name):raise ValueError('invalid certificate fields')
     datetime.date.fromisoformat(date)
-    level,title=('Practitioner III','Planetary Yogas & Divisional Chart Practice') if number.startswith('GA-JY-III-') else (('Beginner II','Planetary Strength & Chart Interpretation') if number.startswith('GA-JY-II-') else ('Beginner I','Foundations of Vedic Astrology'))
+    level,title={
+        'I': ('Beginner I','Foundations of Vedic Astrology'),
+        'II': ('Beginner II','Planetary Strength & Chart Interpretation'),
+        'III': ('Practitioner III','Planetary Yogas & Divisional Chart Practice'),
+        'IV': ('Practitioner IV','Timing & Predictive Techniques'),
+    }[number.split('-')[2]]
+    diploma=number.startswith('GA-JY-IV-')
     font=TTFont('Academy',os.environ.get('ACADEMY_PDF_FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
     if any(ord(c) not in font.face.charToGlyph for c in name):raise ValueError('name glyph not supported')
     pdfmetrics.registerFont(font)
@@ -22,9 +52,12 @@ def render(data):
     c.setTitle('Galaxiora Academy '+level);c.setAuthor('Galaxiora Academy');c.setFillColor(HexColor('#faf7ee'));c.rect(0,0,w,h,fill=1,stroke=0);c.setStrokeColor(gold);c.setLineWidth(2);c.rect(29,29,w-58,h-58,fill=0,stroke=1);c.setLineWidth(.6);c.rect(36,36,w-72,h-72,fill=0,stroke=1)
     def center(t,y,size,color):
         c.setFont('Academy',size);c.setFillColor(color);c.drawCentredString(w/2,y,t)
-    for a in (0,60,120):
-        c.saveState();c.translate(w/2,h-90);c.rotate(a);c.setStrokeColor(gold);c.ellipse(-22,-8,22,8,stroke=1,fill=0);c.restoreState()
-    center('GALAXIORA ACADEMY',h-135,13,gold);center('Certificate of Achievement',h-188,30,navy);center('This certifies that',h-230,13,muted)
+    if diploma:
+        timing_frame(c,w,h,navy,gold)
+    else:
+        for a in (0,60,120):
+            c.saveState();c.translate(w/2,h-90);c.rotate(a);c.setStrokeColor(gold);c.ellipse(-22,-8,22,8,stroke=1,fill=0);c.restoreState()
+    center('GALAXIORA ACADEMY',h-(143 if diploma else 135),13,gold);center('Diploma of Completion' if diploma else 'Certificate of Achievement',h-188,30,navy);center('This certifies that',h-230,13,muted)
     size=36
     while size>11 and pdfmetrics.stringWidth(name,'Academy',size)>w-140:size-=1
     if pdfmetrics.stringWidth(name,'Academy',size)>w-140:
@@ -35,9 +68,9 @@ def render(data):
         for i,line in enumerate(lines):center(line,h-260-i*28,size,navy)
     else:center(name,h-280,size,navy)
     c.setStrokeColor(gold);c.line(150,h-297,w-150,h-297)
-    center('has successfully completed the course',h-331,12,muted);center(title,h-361,21,navy);center(level.upper(),h-391,15,gold);center('Internal course completion certificate • Final assessment passed',h-418,10,muted)
+    center('has successfully completed the course',h-331,12,muted);center(title,h-361,21,navy);center(level.upper(),h-391,15,gold);center('Vimshottari periods  •  Gochar  •  Integrated timing practice  •  Final assessment passed' if diploma else 'Internal course completion certificate • Final assessment passed',h-418,10,muted)
     url='https://galaxiora.com/en/academy/verify?number='+number
-    c.setFont('Academy',9);c.setFillColor(navy);c.drawString(62,107,'Certificate number: '+number);c.drawString(62,89,'Issued: '+date);c.drawString(62,71,'Verify at galaxiora.com/en/academy/verify');c.linkURL(url,(60,63,440,80),relative=0,thickness=0)
+    c.setFont('Academy',9);c.setFillColor(navy);c.drawString(62,107,('Diploma number: ' if diploma else 'Certificate number: ')+number);c.drawString(62,89,'Issued: '+date);c.drawString(62,71,'Verify at galaxiora.com/en/academy/verify');c.linkURL(url,(60,63,440,80),relative=0,thickness=0)
     q=QrCodeWidget(url);x0,y0,x1,y1=q.getBounds();scale=65/(x1-x0);d=Drawing(65,65,transform=[scale,0,0,scale,0,0]);d.add(q);renderPDF.draw(d,c,w-131,60)
     c.showPage();c.save();return b.getvalue()
 

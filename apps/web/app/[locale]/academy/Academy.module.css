@@ -61,3 +61,14 @@
 .caseHeader h4{font-size:clamp(17px,2vw,22px);margin:6px 0 10px;color:#f4efe3;line-height:1.35}
 .caseHeader p{margin:0;line-height:1.6}.caseHeader .eyebrow{margin:0}
 @media(max-width:760px){.progressHeader .actionRow{align-items:stretch}.progressHeader .actionRow button,.progressHeader .actionRow .startLink{width:100%}.examCase{padding:8px;gap:12px}.studentPanel fieldset{padding:10px}.studentPanel .choice{gap:10px;padding:9px 5px}}
+
+.examBrief{display:grid;gap:8px;color:#e7edf7;padding:16px 18px;margin-bottom:18px;border-radius:12px;background:linear-gradient(115deg,#173344,#1a2842);border:1px solid #44647a}
+.examBrief p{margin:0;line-height:1.55}
+.examBrief p:first-child{font-weight:700;color:#f5d294}
+.caseLinks{display:flex;gap:8px;flex-wrap:wrap}
+.caseLinks a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #54708e;color:#f4efe3;text-decoration:none}
+.caseLinks span{font-variant-numeric:tabular-nums;color:#eccb8a}
+.caseLinks a[data-complete=true]{border-color:#5cbea9;background:#143637}
+.caseLinks a[data-complete=true] span{color:#97e6d2}
+.caseLinks a:hover,.caseLinks a:focus-visible{outline:2px solid #eccb8a}
+.caseHeader h4,.examCase input{scroll-margin-top:120px}

@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {LESSON_IDS,courseLessonIds,lessonHref,resumeLesson,nextLesson,parsePlayerProgress,type CourseSlug,type LearningState,type ProgressEvent} from '../../../lib/academy-learning';
+import {courseLessonIds,lessonHref,resumeLesson,nextLesson,parsePlayerProgress,type CourseSlug,type LearningState,type ProgressEvent} from '../../../lib/academy-learning';
 import styles from './Academy.module.css';
 import {emitAcademyMetric} from '../../../lib/first-party-analytics';
 const lessonMetrics={'your-first-birth-chart':'academy_lesson_01','signs-and-grahas':'academy_lesson_02','lagna-and-houses':'academy_lesson_03','moon-and-nakshatras':'academy_lesson_04','first-chart-reading':'academy_lesson_05'} as const;
@@ -25,7 +25,8 @@ type Frame={title:string;src?:string;srcDoc?:string;tracked:boolean};
 type CourseProps={course?:CourseSlug;lessonId?:string;canMark:boolean;locale:'en'|'uk';outline:{id:string;title:string}[];frame?:Frame;children:ReactNode;future:ReactNode;resources:ReactNode};
 type ProgressResponse={completed:string[];lastLesson:string;learningState:LearningState};
 export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale,outline,frame,children,future,resources}:CourseProps){
- const isIII=course==='practitioner-iii',isII=course==='beginner-ii',isPrivate=isII||isIII,ids=courseLessonIds(course),level=isIII?'Practitioner III':isII?'Beginner II':'Beginner I',courseTitle=isIII?'Planetary Yogas & Divisional Chart Practice':isII?'Planetary Strength & Chart Interpretation':'Foundations of Vedic Astrology';
+ const isIV=course==='timing-iv',credential=isIV?'diploma':'certificate';
+ const isIII=course==='practitioner-iii',isII=course==='beginner-ii',isPrivate=course!=='beginner-i',ids=courseLessonIds(course),level=isIV?'Practitioner IV':isIII?'Practitioner III':isII?'Beginner II':'Beginner I',courseTitle=isIV?'Timing & Predictive Techniques':isIII?'Planetary Yogas & Divisional Chart Practice':isII?'Planetary Strength & Chart Interpretation':'Foundations of Vedic Astrology';
  const courseApi=<T,>(path:string,data?:object)=>api<T>(path,data,course);
  const href=(id:string)=>lessonHref(locale,id,course);
  const metric=(event:Parameters<typeof emitAcademyMetric>[0])=>{if(!isPrivate)emitAcademyMetric(event);};
@@ -89,17 +90,18 @@ export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale
  }
  function personalize(ev:FormEvent<HTMLFormElement>){ev.preventDefault();void run(async()=>{
   if(!challenge){const result=await courseApi<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setMessage('Check your inbox for the six-digit verification code.');}
-  else{await courseApi('/certificate/claim',{displayName,email,publicName,challengeId:challenge,code});metric('academy_certificate_issued');await load();setChallenge('');setCode('');setMessage('Your certificate is ready.');}
+  else{await courseApi('/certificate/claim',{displayName,email,publicName,challengeId:challenge,code});metric('academy_certificate_issued');await load();setChallenge('');setCode('');setMessage('Your '+credential+' is ready.');}
  });}
  useEffect(()=>{if(ready&&e&&window.location.hash==='#academy-assessment')requestAnimationFrame(goAssessment);},[ready,!!e]);
+ const groups=exam?groupExam(exam.questions):[];
  const resumeHref=href(resume)+(allDone?'#academy-assessment':'');
  const signIn=error==='SIGN_IN_REQUIRED';
- const actionLabel=currentDone?(next?tr('Наступний незавершений урок →','Next unfinished lesson →'):tr('Перейти до іспиту та сертифіката →','Go to exam and certificate →')):(next?tr('Завершити урок і продовжити →','Finish lesson and continue →'):tr('Завершити урок і перейти до іспиту →','Finish lesson and go to exam →'));
+ const actionLabel=currentDone?(next?tr('Наступний незавершений урок →','Next unfinished lesson →'):isIV?tr('Перейти до іспиту та диплома →','Go to exam and diploma →'):tr('Перейти до іспиту та сертифіката →','Go to exam and certificate →')):(next?tr('Завершити урок і продовжити →','Finish lesson and continue →'):tr('Завершити урок і перейти до іспиту →','Finish lesson and go to exam →'));
  const accountAction=signIn?<Link className={styles.startLink} href={'/'+locale+'/account'}>{tr('Увійти, щоб зберігати прогрес','Sign in to save progress and earn your certificate.')}</Link>:!ready?<p role="status">{tr('Завантажуємо прогрес…','Loading your progress…')}</p>:!state?<button type="button" disabled={busy} onClick={()=>void run(async()=>{await load();})}>{tr('Повторити завантаження прогресу','Retry loading progress')}</button>:!e?<button type="button" disabled={busy} onClick={()=>void run(isPrivate?startPrivate:enroll)}>{isPrivate?tr('Почати навчання','Start learning'):tr('Записатися безкоштовно','Enroll for free')}</button>:null;
  return <section className={styles.courseWorkspace} data-academy-ux="course-actions-v2" aria-label={tr('Мій прогрес Академії','My Academy progress')}>
   <section className={styles.progressHeader} aria-label={tr('Прогрес курсу','Course progress')}>
    <div className={styles.progressHeading}><h2>{tr('Мій прогрес навчання','My learning progress')}</h2>{e&&<strong>{tr('Завершено уроків','Lessons completed')}: {completed.length} / 5 · {completed.length*20}%</strong>}</div>
-   {e?<><progress aria-label={tr('Прогрес курсу','Course progress')} max={5} value={completed.length}/><div className={styles.actionRow}><span>{allDone?tr('Усі уроки завершено.','All lessons complete.'):tr('Прогрес зберігається в обліковому записі.','Progress is saved in your account.')}</span>{(!lessonId||allDone)&&<Link className={styles.startLink} href={resumeHref}>{allDone?tr('Іспит та сертифікат','Exam and certificate'):tr('Продовжити навчання','Resume learning')}</Link>}</div></>:<><p>{isPrivate?tr('Почни навчання — прогрес і сертифікат зберігатимуться в обліковому записі.','Start learning to save your progress and earn your certificate.'):tr('Після входу й запису на курс зможеш зберігати уроки та отримати сертифікат.','Sign in and enroll to save lessons and earn your certificate.')}</p><div className={styles.actionRow}>{accountAction}{!isPrivate&&!lessonId&&<Link href={href(ids[0])}>{tr('Переглянути перший урок','Explore first lesson')}</Link>}</div></>}
+   {e?<><progress aria-label={tr('Прогрес курсу','Course progress')} max={5} value={completed.length}/><div className={styles.actionRow}><span>{allDone?tr('Усі уроки завершено.','All lessons complete.'):tr('Прогрес зберігається в обліковому записі.','Progress is saved in your account.')}</span>{(!lessonId||allDone)&&<Link className={styles.startLink} href={resumeHref}>{allDone?isIV?tr('Іспит та диплом','Exam and diploma'):tr('Іспит та сертифікат','Exam and certificate'):tr('Продовжити навчання','Resume learning')}</Link>}</div></>:<><p>{isIV?tr('Заверши п’ять уроків і склади іспит, щоб отримати диплом Академії.','Complete the five lessons and pass the final exam to earn your Academy diploma.'):isPrivate?tr('Почни навчання — прогрес і сертифікат зберігатимуться в обліковому записі.','Start learning to save your progress and earn your certificate.'):tr('Після входу й запису на курс зможеш зберігати уроки та отримати сертифікат.','Sign in and enroll to save lessons and earn your certificate.')}</p><div className={styles.actionRow}>{accountAction}{!isPrivate&&!lessonId&&<Link href={href(ids[0])}>{tr('Переглянути перший урок','Explore first lesson')}</Link>}</div></>}
   </section>
   <div className={styles.layout}>
    <nav className={styles.syllabus} aria-label={tr('Програма курсу','Course outline')}><h2>{tr('Програма курсу','Course outline')}</h2><ol>{outline.map((item,i)=>{const done=completed.includes(item.id),record=e?.learningState?.[item.id],score=record?.practice,active=lessonId===item.id;return <li key={item.id} className={active?styles.activeLesson:undefined}><span aria-hidden="true">{done?'✓':String(i+1).padStart(2,'0')}</span><div><Link href={href(item.id)} aria-current={active?'page':undefined}>{item.title}</Link><small className={done?styles.completedLabel:undefined}>{done?tr('Завершено','Completed'):record||active?tr('У процесі','In progress'):tr('Не розпочато','Not started')}{score?' · '+tr('Тест','Quiz')+' '+score.correct+'/'+score.total:''}</small>{active&&<small>{tr('Поточний урок','Current lesson')}</small>}</div></li>})}</ol>{future}</nav>
@@ -122,37 +124,62 @@ export function AcademyStudentPanel({course='beginner-i',lessonId,canMark,locale
     {resources}
    </section>
   </div>
-  {e&&<section id="academy-assessment" tabIndex={-1} className={styles.studentPanel} aria-label={tr('Фінальний іспит і сертифікат','Final assessment and certificate')}>
-   <p>{allDone?tr('Усі п’ять уроків завершено — фінальний іспит доступний.','All five lessons complete — final assessment is available.'):tr('Для доступу до фінального іспиту заверши всі п’ять уроків.','Complete all five lessons to unlock the final assessment.')}</p>
-   {!e.passedAt&&<><h3>Final assessment</h3><p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>{isIII&&<p>Five case blocks in a shuffled order. Each case has five ordered questions and independent scoring. Use the supplied case data, not a previous selected answer.</p>}
+  {e&&<section id="academy-assessment" tabIndex={-1} className={styles.studentPanel} aria-label={isIV?tr('Фінальний іспит і диплом','Final assessment and diploma'):tr('Фінальний іспит і сертифікат','Final assessment and certificate')}>
+   <p>{isIV&&e.passedAt?tr('Іспит складено.','Final exam passed.'):allDone?tr('Усі п’ять уроків завершено — фінальний іспит доступний.','All five lessons complete — final assessment is available.'):tr('Для доступу до фінального іспиту заверши всі п’ять уроків.','Complete all five lessons to unlock the final assessment.')}</p>
+   {!e.passedAt&&<><h3>{isIV?tr('Підсумковий іспит IV рівня','Level IV final exam'):'Final assessment'}</h3>{isIV?<div className={styles.examBrief}>
+     <p>{tr('5 практичних ситуацій · 25 запитань · прохідний бал 20 із 25 (80%)','5 case studies · 25 questions · 20 correct answers to pass (80%)')}</p>
+     <p>{tr('На кожне запитання є одна правильна відповідь. Звіряйся з умовою кейсу. Кожна відповідь оцінюється окремо.','Choose one answer per question. Use the original case data for each step. Each correct answer earns one point.')}</p>
+     <p>{tr('На спробу дається 60 хвилин. Доступно до п’яти спроб на добу за UTC. Якщо оновиш сторінку, доведеться знову позначити відповіді.','You have 60 minutes per attempt and up to five attempts per UTC day. Reloading the page clears your selections.')}</p>
+    </div>:<p>25 questions · pass at 80% · up to five free attempts per UTC day.</p>}{isIII&&<p>Five case blocks in a shuffled order. Each case has five ordered questions and independent scoring. Use the supplied case data, not a previous selected answer.</p>}
     {!exam?<button disabled={busy||!allDone} onClick={()=>void run(async()=>{setExam(await courseApi<Exam>('/exam/start',{}));setAnswers({});setGrade(null);})}>{allDone?'Start final exam':'Complete all five lessons first'}</button>:<form onSubmit={ev=>{ev.preventDefault();void run(async()=>{const g=await courseApi<Grade>('/exam/submit',{attemptId:exam.attemptId,answers:exam.questions.map(q=>({id:q.id,option:answers[q.id]}))});setGrade(g);metric(g.passed?'academy_exam_pass':'academy_exam_fail');setExam(null);await load();});}}>
      <p>{Object.keys(answers).length} / {exam.questions.length} answered</p>
-     {groupExam(exam.questions).map((group,index)=>{
+     {isIV&&<nav className={styles.caseLinks} aria-label={tr('Перейти до ситуації','Jump to a case')}>
+      {groups.map(({items,key},index)=>{
+       const count=items.filter(({q})=>answers[q.id]).length;
+       return <a key={key} href={'#case-heading-'+index} data-complete={count===items.length}>{tr('Кейс','Case')} {index+1} <span>{count}/{items.length}</span></a>;
+      })}
+     </nav>}
+     {groups.map((group,index)=>{
       const fields=group.items.map(({q,i})=><fieldset key={q.id} data-case-id={q.case?.id} data-case-step={q.case?.step}><legend>{i+1}. {q.prompt}</legend>{q.options.map(o=><label className={styles.choice} key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(old=>({...old,[q.id]:o.id}))}/><span>{o.text}</span></label>)}</fieldset>);
-      return group.context?<section key={group.key} className={styles.examCase} data-exam-case={group.context.id} aria-labelledby={'case-heading-'+index}><header className={styles.caseHeader}><p className={styles.eyebrow}>Case {index+1} / 5</p><h4 id={'case-heading-'+index}>{group.context.title}</h4><p>{group.context.context}</p></header>{fields}</section>:<div key={group.key}>{fields}</div>;
+      return group.context?<section key={group.key} className={styles.examCase} data-exam-case={group.context.id} aria-labelledby={'case-heading-'+index}><header className={styles.caseHeader}><p className={styles.eyebrow}>Case {index+1} / 5</p><h4 tabIndex={-1} id={'case-heading-'+index}>{group.context.title}</h4><p>{group.context.context}</p></header>{fields}</section>:<div key={group.key}>{fields}</div>;
      })}
+     {isIV&&Object.keys(answers).length<exam.questions.length&&<button type="button" onClick={()=>{
+      const i=exam.questions.findIndex(q=>!answers[q.id]);
+      document.querySelectorAll('#academy-assessment fieldset')[i]?.querySelector('input')?.focus();
+     }}>{tr('До першого запитання без відповіді','Go to first unanswered question')}</button>}
      <button type="submit" disabled={busy||Object.keys(answers).length!==exam.questions.length}>Submit final assessment</button>
     </form>}
    </>}
    {grade&&<p role="status">{grade.passed?'Passed!':'Not yet passed. Review your lessons and try again.'} {grade.correct}/{grade.total} ({grade.percent}%).</p>}
    {e.passedAt&&<section className={styles.certPanel}><h3>Congratulations, graduate!</h3>
-    {!cert?<><p>You have passed the official {level} assessment. Personalize your free certificate.</p><form onSubmit={personalize}>
-     <label>Full name as it should appear on your certificate<input autoComplete="name" maxLength={100} required value={displayName} onChange={ev=>setDisplayName(ev.target.value)}/></label>
+    {!cert?<><p>You have passed the official {level} assessment. Personalize your free {credential}.</p><form onSubmit={personalize}>
+     <label>Full name as it should appear on your {credential}<input autoComplete="name" maxLength={100} required value={displayName} onChange={ev=>setDisplayName(ev.target.value)}/></label>
      <label>Email address<input type="email" autoComplete="email" maxLength={150} required value={email} onChange={ev=>{setEmail(ev.target.value);setChallenge('');setCode('');}}/></label>
-     <label className={styles.choice}><input type="checkbox" checked={publicName} onChange={ev=>setPublicName(ev.target.checked)}/><span>Allow my name to appear on the public certificate verification page.</span></label>
-     <div className={styles.certificatePreview}><small>GALAXIORA ACADEMY</small><p>Certificate of Achievement</p><strong>{displayName.trim()||'Your name'}</strong><p>{courseTitle}<br/>{level.toUpperCase()}</p><small>Preview — not a credential</small></div>
+     <label className={styles.choice}><input type="checkbox" checked={publicName} onChange={ev=>setPublicName(ev.target.checked)}/><span>Allow my name to appear on the public {credential} verification page.</span></label>
+     <div className={styles.certificatePreview}><small>GALAXIORA ACADEMY</small><p>{isIV?'Diploma of Completion':'Certificate of Achievement'}</p><strong>{displayName.trim()||'Your name'}</strong><p>{courseTitle}<br/>{level.toUpperCase()}</p><small>Preview — not a credential</small></div>
      {challenge&&<label>Email verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={ev=>setCode(ev.target.value)}/></label>}
-     <div className={styles.actionRow}><button disabled={busy} type="submit">{challenge?'Verify email & issue certificate':'Send verification code'}</button>{challenge&&<button type="button" disabled={busy} onClick={()=>void run(async()=>{const result=await courseApi<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setCode('');setMessage('A new code was requested.');})}>Request new code</button>}</div>
-    </form></>:<><p>{cert.displayName} · {level}</p><p>Certificate number: <strong className={styles.breakWord}>{cert.id}</strong></p><p>{cert.revokedAt?'Revoked':cert.deliveryState==='accepted'?'Email accepted by the mail provider. Check your inbox.':'Your PDF is available even if email delivery has not succeeded.'}</p>{!cert.revokedAt&&<div className={styles.actionRow}><a href={API+'/certificate/pdf'+(isPrivate?'?course='+course:'')}>Download certificate (PDF)</a><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(cert.id)}>Verify certificate</Link>{cert.deliveryState!=='accepted'&&<button disabled={busy} onClick={()=>void run(async()=>{await courseApi('/certificate/send',{});await load();})}>Retry email delivery</button>}</div>}</>}
-    <p>{isPrivate?'Private administrator preview. No payment required.':notice}</p><p>{isIII?'Levels IV–V · Coming soon':isII?'Levels III–V · Coming soon':'Levels II–V · Coming soon'}</p>
+     <div className={styles.actionRow}><button disabled={busy} type="submit">{challenge?'Verify email & issue '+credential:'Send verification code'}</button>{challenge&&<button type="button" disabled={busy} onClick={()=>void run(async()=>{const result=await courseApi<{challengeId:string}>('/certificate/code',{email});setChallenge(result.challengeId);setCode('');setMessage('A new code was requested.');})}>Request new code</button>}</div>
+    </form></>:<><p>{cert.displayName} · {level}</p><p>{isIV?'Diploma':'Certificate'} number: <strong className={styles.breakWord}>{cert.id}</strong></p><p>{cert.revokedAt?'Revoked':cert.deliveryState==='accepted'?'Email accepted by the mail provider. Check your inbox.':'Your PDF is available even if email delivery has not succeeded.'}</p>{!cert.revokedAt&&<div className={styles.actionRow}><a href={API+'/certificate/pdf'+(isPrivate?'?course='+course:'')}>Download {credential} (PDF)</a><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(cert.id)}>Verify {credential}</Link>{cert.deliveryState!=='accepted'&&<button disabled={busy} onClick={()=>void run(async()=>{await courseApi('/certificate/send',{});await load();})}>Retry email delivery</button>}</div>}</>}
+    <p>{isPrivate?'Private administrator preview. No payment required.':notice}</p>{!isPrivate&&<p>Levels II–V · Coming soon</p>}
    </section>}
   </section>}
   {message&&<p role="status">{message}</p>}{error&&!signIn&&<p className={styles.errorBanner} role="alert">{error}</p>}
  </section>;
 }
-export function AcademyAccountProgress({locale}:{locale:string}){
+function AccountCourse({locale,course}:{locale:string;course:CourseSlug}){
  const [state,setState]=useState<State|null>(null);
- useEffect(()=>{let active=true;api<State>('/state').then(s=>{if(active)setState(s);}).catch(()=>{});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;api<State>('/state',undefined,course).then(s=>{if(active)setState(s);}).catch(()=>{});return()=>{active=false;};},[course]);
  const e=state?.enrollment,uk=locale==='uk';if(!e)return null;
- return <section className={styles.studentPanel}><h2>Galaxiora Academy</h2><p>{uk?'Уроків завершено':'Lessons completed'}: {e.completed.length}/5</p><progress max={5} value={e.completed.length}/><p>{e.passedAt?(uk?'Іспит складено':'Final exam passed'):(uk?'Навчання триває':'Learning in progress')}</p><Link href={lessonHref(locale,resumeLesson(e.completed,e.lastLesson))+(LESSON_IDS.every(id=>e.completed.includes(id))?'#academy-assessment':'')}>{uk?'Продовжити навчання':'Resume learning'}</Link>{e.certificate&&!e.certificate.revokedAt&&<p><a href={API+'/certificate/pdf'}>{uk?'Завантажити сертифікат':'Download certificate'}</a></p>}</section>;
+ const diploma=course==='timing-iv',done=courseLessonIds(course).every(id=>e.completed.includes(id));
+ const href=lessonHref(locale,resumeLesson(e.completed,e.lastLesson,course),course)+(done?'#academy-assessment':'');
+ return <section className={styles.studentPanel}>
+  <h2>Galaxiora Academy{diploma?' · Level IV':''}</h2>
+  <p>{uk?'Уроків завершено':'Lessons completed'}: {e.completed.length}/5</p><progress max={5} value={e.completed.length}/>
+  <p>{e.passedAt?(uk?'Іспит складено':'Final exam passed'):(uk?'Навчання триває':'Learning in progress')}</p>
+  <Link href={href}>{diploma&&done?(uk?'Іспит та диплом':'Exam and diploma'):(uk?'Продовжити навчання':'Resume learning')}</Link>
+  {e.certificate&&!e.certificate.revokedAt&&<p><a href={API+'/certificate/pdf'+(diploma?'?course=timing-iv':'')}>{diploma?(uk?'Завантажити диплом':'Download diploma'):(uk?'Завантажити сертифікат':'Download certificate')}</a></p>}
+ </section>;
+}
+export function AcademyAccountProgress({locale}:{locale:string}){
+ return <><AccountCourse locale={locale} course="beginner-i"/><AccountCourse locale={locale} course="timing-iv"/></>;
 }

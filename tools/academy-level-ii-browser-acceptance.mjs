@@ -64,7 +64,7 @@ try{
  for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0]])assert.equal(await status(page,api+path+q),403);
  await go(page,'/en/academy');await expect(page.getByRole('link',{name:/Level II:/})).toHaveCount(0);pass('GUEST_MEMBER_PRIVATE_DENIAL');
  step='admin_catalog';await signIn(c,admin);await page.reload();await page.getByRole('link',{name:/Level II:/}).click();
- await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('Private admin preview · Free',{exact:false})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('5 English lessons · Private admin preview · Free',{exact:true})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
  const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level II Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
