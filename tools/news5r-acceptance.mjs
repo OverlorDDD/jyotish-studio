@@ -16,7 +16,8 @@ assert.ok(now<=Date.now(),'Evaluation time cannot be future');
 assert.equal(data.meta.ruleset,NEWS5R_RULESET);
 assert.ok(typeof data.meta.reviewProtocol==='string'&&data.meta.reviewProtocol.trim().length>=30,'Document blind labeling protocol');
 const oldKeys=new Set(fixture.samples.map(s=>s.publisher_key)),oldTitles=new Set(fixture.samples.map(s=>s.title.trim().toLowerCase()));
-const seen=new Set(),splits=new Map(),registry=new Map(RSS_SOURCES.map(s=>[s.key,s])),evaluated=[];
+const seen=new Set(),splits=new Map(),hostSplits=new Map(),registry=new Map(RSS_SOURCES.map(s=>[s.key,s])),evaluated=[];
+const oldHosts=new Set(RSS_SOURCES.filter(s=>oldKeys.has(s.key)).map(s=>publisherDomain(s.url)));
 for(const x of rows){
  const s=registry.get(x.publisher_key);assert.ok(s&&!isScd21RightsHeld(s.key),'Unqualified or held publisher');
  const url=canonicalUrl(x.url);assert.ok(url===x.url&&publisherDomain(url)===publisherDomain(s.url),'Real same-host canonical URL required');
@@ -27,12 +28,12 @@ for(const x of rows){
  assert.ok(Array.isArray(x.categories)&&x.categories.every(c=>typeof c==='string'));
  assert.ok(typeof x.feed_url==='string'&&publisherDomain(x.feed_url)===publisherDomain(s.url));
  assert.equal(x.publishedAccuracy,'published');const publishedAt=new Date(x.publishedAt);assert.ok(Number.isFinite(+publishedAt)&&+publishedAt<=now);
- assert.ok(['dev','holdout'].includes(x.split));assert.ok(!splits.has(s.key)||splits.get(s.key)===x.split,'Publisher leakage');splits.set(s.key,x.split);
+ assert.ok(['dev','holdout'].includes(x.split));assert.ok(!splits.has(s.key)||splits.get(s.key)===x.split,'Publisher leakage');splits.set(s.key,x.split);const host=publisherDomain(s.url);assert.ok(!hostSplits.has(host)||hostSplits.get(host)===x.split,'Publisher host leakage');hostSplits.set(host,x.split);
  assert.ok(['F','E','X','N','I','A'].includes(x.human_label),'Missing label');
  assert.ok(typeof x.reviewed_by==='string'&&x.reviewed_by.trim().length>0,'Reviewer provenance required');
  assert.ok(typeof x.label_reason==='string'&&x.label_reason.trim().length>=10,'Label rationale required');
  if(['F','E'].includes(x.human_label)){assert.ok(TOPICS.includes(x.topic_label));assert.ok(['news','evergreen','event'].includes(x.temporal_label));}
- if(x.split==='holdout')assert.ok(!oldKeys.has(s.key),'Holdout publisher used in historical diagnostic');
+ if(x.split==='holdout')assert.ok(!oldKeys.has(s.key)&&!oldHosts.has(host),'Holdout publisher used in historical diagnostic');
  const verdict=evaluateEditorial({url,title:x.title,publishedAt,publishedAccuracy:'published',source:s.name,language:x.language??'en',hint:s.hint,sourceKey:s.key,description:s.allowSnippet&&!headlineOnlyNewsSource(url,s.name)?x.description??undefined:undefined,categories:x.categories,curatedSource:true,identityConfirmed:true,rightsAllowed:true},now);
  const relevant=['F','E'].includes(x.human_label);
  evaluated.push({...x,sourceTopic:s.hint,relevant:x.human_label==='A'?null:relevant,in_metrics:x.human_label!=='A',candidate_decision:verdict.decision,topicCorrect:!relevant||verdict.topic===x.topic_label,kindCorrect:!relevant||verdict.contentKind===x.temporal_label});
