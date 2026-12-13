@@ -774,7 +774,6 @@ model NewsCandidateEvidence {
  // SCD30 external formats stay separate from NewsArticle and text freshness KPIs.
 model NewsReference {
  id String @id @db.VarChar(160)
- embeddable Boolean @default(false)
  sourceKey String @db.VarChar(128)
  format String @db.VarChar(16)
  url String @db.VarChar(2048)

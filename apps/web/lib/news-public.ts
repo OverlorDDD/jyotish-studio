@@ -38,7 +38,7 @@ export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());
  return data&&Array.isArray(data.items)?data:{items:[],total:0};
 }
-export type NewsReference={id:string;embeddable?:boolean;format:'video'|'research'|'social';url:string;title:string;publisher:string;topic:NewsTopic;dateLabel:string;datePrecision:'instant'|'day'};
+export type NewsReference={id:string;format:'video'|'research'|'social';url:string;title:string;publisher:string;topic:NewsTopic;dateLabel:string;datePrecision:'instant'|'day'};
 export function validReference(row:NewsReference){
  if(!row||typeof row.id!=='string'||typeof row.title!=='string'||typeof row.publisher!=='string'||!isNewsTopic(row.topic)||!Number.isFinite(Date.parse(row.dateLabel)))return false;
  try{

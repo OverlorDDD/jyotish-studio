@@ -242,10 +242,10 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
  }
  return c.curatedSource&&c.publishedAccuracy==='published'?age<=RECENT_REPORTING_MS:age<=24*3600000;
 }
-export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
+export function smartEvergreen(c:Candidate,now=Date.now(),maxArchiveDays=SCD_MAX_ARCHIVE_DAYS):boolean{
  if(!c.curatedSource||c.publishedAccuracy==='observed'||!smartNewsTopic(c))return false;
  const age=(now-c.publishedAt.getTime())/86400000;
- if(!Number.isFinite(age)||age<0||age>SCD_MAX_ARCHIVE_DAYS)return false;
+ if(!Number.isFinite(age)||age<0||age>maxArchiveDays)return false;
  const title=foldLatin(cleanDescription(c.title));
  if(timeSensitiveTitle(title)||isCompletedSkyReport(c))return false;
  const desc=cleanPublisherExcerpt(c.description||'').slice(0,600);

@@ -65,7 +65,7 @@ export function referenceSources(env=process.env):Source[]{
 export function runtimeReferenceSources(env=process.env):Source[]{
  return referenceSources(env).filter(s=>s.format!=='video'||env.NEWS_YOUTUBE_PUBLIC_APPROVED==='1');
 }
-type Reference={id:string;embeddable?:boolean;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
+type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const arr=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
@@ -98,7 +98,7 @@ function instantRow(source:Source,id:string,url:string,title:string,publisher:st
  const candidate={title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published' as const,hint:source.topic,curatedSource:true};
  if(source.format==='video'&&timeSensitiveTitle(title)&&!scdEligibleDate(candidate,+now))return null;
  if(+at<+now-7*DAY){
-  if(source.format!=='video'||!smartEvergreen(candidate,+now))return null;
+  if(source.format!=='video'||!smartEvergreen(candidate,+now,Infinity))return null;
  }
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
@@ -228,11 +228,11 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
  if(channels.length!==1||obj(channels[0]).id!==source.id)throw Error('YouTube API channel mismatch');
  const playlist=str(obj(obj(obj(channels[0]).contentDetails).relatedPlaylists).uploads);
  if(!/^UU[A-Za-z0-9_-]{22}$/.test(playlist))throw Error('YouTube API uploads playlist unavailable');
- const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'30',fields:'items(contentDetails/videoId)'},key)).slice(0,30);
+ const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'50',fields:'items(contentDetails/videoId)'},key)).slice(0,50);
  const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
  const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
  let raw7d=0,raw24h=0,latest:Date|null=null;
- const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus,embeddable,madeForKids))'},key)):[];
+ const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus))'},key)):[];
  const byId=new Map(videos.map(v=>[str(obj(v).id),obj(v)]));
  for(const id of ids){
   const v=byId.get(id),snippet=obj(v?.snippet),status=obj(v?.status);
@@ -246,7 +246,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   const recent=+at>=+now-7*DAY;
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push({...row,embeddable:status.embeddable===true&&status.madeForKids===false});else add(recent?'editorial_or_topic_filter':'outside_7d');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
  return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
@@ -290,7 +290,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
     const rows=await fetcher(source,now);
     const ids=rows.map(r=>r.id);
     await db.$transaction([
-     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:{...r,embeddable:r.embeddable===true},update:{...r,embeddable:r.embeddable===true}})),
+     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
     // Video health records only our own network/processing success. Do not
@@ -309,7 +309,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 }
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=runtimeReferenceSources();if(!sources.length)return [];
- const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true,embeddable:true}};
+ const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
  // Per-topic bounded reads prevent busy channels from hiding scarce topics
  // on the main page, irrespective of source upload cadence.
  const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));
