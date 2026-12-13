@@ -1,4 +1,4 @@
-import {validReference,type NewsTopic,type NewsReference} from './news-public';
+import {validReference,type NewsTopic,type NewsReference} from './news-public.ts';
 type Pick={topic:NewsTopic;source:string;url:string;dateLabel?:string;label:{uk:string;en:string}};
 /** Editorial link descriptions in our own words; not copied forum titles or answers.
  * Public thread URLs checked 2026-12-13. No profiles, personal details, scraping or APIs. */
