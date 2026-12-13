@@ -132,3 +132,23 @@ test('specialist source trust does not turn navigation, offers or old named-day 
  assert.equal(evaluateEditorial(alternative,now).topic,'meditation');
  assert.equal(evaluateEditorial(alternative,now).decision,'accept');
 });
+
+test('sitemap page evidence uses original publication metadata only',async()=>{
+ const {archivePageEvidence}=await import('../apps/api/src/news/sitemap-discovery.ts');
+ const url='https://example.org/card';
+ const head='<html><head><title>Learning the meaning of a card</title><meta property="article:modified_time" content="2026-12-12T00:00:00Z"><meta property="article:tag" content="Tarot"></head><body>Must not be stored</body></html>';
+ const a=archivePageEvidence(head,url,'2026-12-12');
+ assert.equal(a.publishedAt,null);assert.equal(a.publicationEvidence,'missing');assert.deepEqual(a.categories,['Tarot']);assert.ok(!JSON.stringify(a).includes('Must not be stored'));
+ const published=head.replace('</head>','<meta property="article:published_time" content="2012-01-01T10:00:00Z"></head>');
+ assert.equal(archivePageEvidence(published,url,null).publishedAt,'2012-01-01T10:00:00.000Z');
+ assert.equal(archivePageEvidence(published.replace('2012-01-01','2012-02-30'),url,null).publishedAt,null);
+ assert.equal(archivePageEvidence(head.replace('</head>','<link rel="canonical" href="https://elsewhere.org/card"></head>'),url,null),null);
+});
+test('archive metadata probe respects robots, same-host redirect, and HTML shape',async()=>{
+ const {probeFeed}=await import('../apps/api/src/news-safe-feed.mjs');
+ let calls=0;const get=async(url)=>{calls++;return url.endsWith('/robots.txt')?{status:200,headers:{},body:'User-agent: *\nDisallow: /private'}:{status:200,headers:{'content-type':'text/html'},body:'<!DOCTYPE html><html><head><title>Learning tarot</title></head></html>'};};
+ await assert.rejects(probeFeed('https://example.org/private',get,async()=>{},'article-meta'),/robots/);assert.equal(calls,1);
+ assert.match((await probeFeed('https://example.org/public',get,async()=>{},'article-meta')).xml,/Learning tarot/);
+ const redirect=async(url)=>url.endsWith('/robots.txt')?{status:200,headers:{},body:''}:{status:302,headers:{location:'https://elsewhere.org/card'},body:''};
+ await assert.rejects(probeFeed('https://example.org/public',redirect,async()=>{},'article-meta'),/cross-site/);
+});

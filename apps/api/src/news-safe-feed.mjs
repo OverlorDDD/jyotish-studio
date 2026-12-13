@@ -100,7 +100,7 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
   if(!rule.allowed)throw Error('robots disallowed or ambiguous');
   if(rule.delayMs>5000||Date.now()+rule.delayMs>=deadlineMs)throw Error('robots crawl-delay requires deferred probe');
   if(rule.delayMs>0)await sleep(rule.delayMs);
-  const r=await get(u.href,{deadlineMs});
+  const r=await get(u.href,{deadlineMs,...(format==='article-meta'?{accept:'text/html, application/xhtml+xml',maxBytes:500000}:{})});
   if(r.status>=300&&r.status<400&&r.status!==304){
    if(hop===2||typeof r.headers.location!=='string')throw Error('redirect limit');
    const next=endpoint(new URL(r.headers.location,u).href);
@@ -108,9 +108,9 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
    u=next;continue;
   }
   if(r.status!==200)throw httpError('feed',r);
-  const shape=format==='news-sitemap'?/<urlset(?:\s|>)/i.test(r.body)&&/<\/urlset\s*>/i.test(r.body):
+  const shape=format==='article-meta'?/text\/html|application\/xhtml\+xml/i.test(r.headers['content-type']||'')&&/<head(?:\s|>)/i.test(r.body)&&/<\/head\s*>/i.test(r.body):format==='news-sitemap'?/<urlset(?:\s|>)/i.test(r.body)&&/<\/urlset\s*>/i.test(r.body):
    /<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)&&/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body);
-  if(!shape||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');
+  if(!shape||/<!ENTITY/i.test(r.body)||(format!=='article-meta'&&/<!DOCTYPE/i.test(r.body)))throw Error('invalid or unsafe feed XML');
   return {xml:r.body,finalUrl:u.href,validators:{etag:safeValidator(r.headers.etag),lastModified:safeValidator(r.headers['last-modified'])}};
  }
  throw Error('redirect limit');
