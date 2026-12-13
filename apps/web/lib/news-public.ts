@@ -117,9 +117,9 @@ function publisherHeadline(title:string,source:string){
  const parts=t.split(/\s+_\s+/u);
  if(parts.length!==2)return t;
  const [first,second]=parts.map(s=>s.trim());
- const words=(s:string)=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+ const words=(s:string):string[]=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
  const a=words(first),b=words(second);
- if(a.length<3||b.length<3||!/[\p{Lu}]/u.test(first)||/\p{Ll}/u.test(first)||! /\p{Ll}/u.test(second))return t;
+ if(a.length<3||b.length<3||!/[\p{Lu}]/u.test(first)||/\p{Ll}/u.test(first)||!/\p{Ll}/u.test(second))return t;
  if(a[0]!==b[0]||a[1]!==b[1])return t;
  const shared=new Set(a.filter(w=>b.includes(w)));
  if(shared.size<3||shared.size<Math.ceil(new Set(a).size/2))return t;
