@@ -29,7 +29,9 @@ export function routeEditorialTopic(c:Candidate&{sourceKey:string;identityConfir
  const p=editorialProfile(c.sourceKey,c.hint??'self-development');
  const title=smartNewsTopic({...c,description:undefined,curatedSource:c.identityConfirmed});
  const contextual=smartNewsTopic({...c,curatedSource:c.identityConfirmed});
- const counts=categoriesFor(c.categories??[]);
+ // A publisher's own brand/favourites label is not subject evidence.
+ const categories=(c.categories??[]).filter(label=>!(c.sourceKey==='tarot-lady'&&/^tarot lady (?:favorites|hit list)$/i.test(normalize(label))));
+ const counts=categoriesFor(categories);
  const ranked=[...counts].sort((a,b)=>b[1]-a[1]||Number(b[0]===p.topic)-Number(a[0]===p.topic));
  const top=ranked[0]?.[0];
  const other=ranked[1];

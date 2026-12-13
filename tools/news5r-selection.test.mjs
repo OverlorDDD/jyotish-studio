@@ -161,3 +161,20 @@ test('recurring tarot spread is reusable only with an explicit method taxonomy a
  assert.notEqual(evaluateEditorial({...c,title:'Full Moon in Libra 2025 predictions for every zodiac sign'},now).decision,'accept');
  assert.equal(evaluateEditorial({...c,rightsAllowed:false},now).decision,'reject');
 });
+
+test('named monthly forecast keeps actual month end and branded newsletter tags do not establish topic',()=>{
+ const c={...item,sourceKey:'astrotwins',hint:'astrology',title:'December 2026 Horoscope: Finish Lines and Do-Over Chances',publishedAt:new Date('2026-12-05T12:00:00Z')};
+ const v=evaluateEditorial(c,now);assert.equal(v.decision,'accept');assert.equal(v.validUntil,'2026-12-31');assert.equal(evaluateEditorial(c,Date.parse('2027-01-01T12:00:00Z')).decision,'reject');
+ const hit={...item,sourceKey:'tarot-lady',hint:'tarot',title:'The Hit List – Super random things',categories:['The Hit List','tarot lady favorites','tarot lady hit list']};
+ assert.notEqual(evaluateEditorial(hit,now).decision,'accept');
+ assert.equal(evaluateEditorial({...hit,title:'A guide to tarot card symbolism',categories:['Tarot']},now).decision,'accept');
+ assert.equal(evaluateEditorial({...item,sourceKey:'lions-roar',hint:'meditation',title:'We’d love to speak to you!'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...item,sourceKey:'biddy-tarot',hint:'tarot',title:'Introducing the Tarot Advisor Certification: The Next Evolution of Biddy Tarot’s Certification Program'},now).decision,'reject');
+});
+test('official card library extracts only approved same-host card paths and no invented dates',async()=>{
+ const {cardLibraryIndexCandidates,BIDDY_LIBRARY_INDEX}=await import('../apps/api/src/news/sitemap-discovery.ts');
+ const html='<a href="/tarot-card-meanings/major-arcana/the-fool/">Fool</a><a href="/tarot-card-meanings/minor-arcana/suit-of-cups/six-of-cups/">Six</a><a href="/tarot-card-meanings/major-arcana/">Index</a><a href="https://evil.example.org/tarot-card-meanings/major-arcana/foo">Other</a><a href="/tarot-card-meanings/major-arcana/the-fool/">Duplicate</a>';
+ const rows=cardLibraryIndexCandidates(html,BIDDY_LIBRARY_INDEX);
+ assert.equal(rows.length,2);assert.ok(rows.every(r=>r.publishedAt===null&&r.lastModifiedHint===null));
+ assert.deepEqual(cardLibraryIndexCandidates(html,'https://other.example.org/'),[]);
+});

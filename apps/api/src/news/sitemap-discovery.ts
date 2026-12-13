@@ -44,3 +44,23 @@ export function archivePageEvidence(html:string,url:string,lastModifiedHint:stri
  }
  return {url,title,publishedAt,categories:[...new Set([...(meta.get('article:section')??[]),...(meta.get('article:tag')??[])])].map(x=>x.slice(0,100)).slice(0,12),publicationEvidence,lastModifiedHint};
 }
+
+/** Independently published library index, not a guessed sitemap URL.
+ * Only same-host single-card paths; no navigation, assets or arbitrary crawl. */
+export const BIDDY_LIBRARY_INDEX='https://biddytarot.com/tarot-card-meanings/';
+export function cardLibraryIndexCandidates(html:string,indexUrl:string,limit=100){
+ if(!Number.isInteger(limit)||limit<0||limit>100)throw Error('invalid library bound');
+ if(indexUrl!==BIDDY_LIBRARY_INDEX||html.length>500000||/<!ENTITY/i.test(html))return [];
+ const rows=new Map<string,{url:string;lastModifiedHint:null;publishedAt:null}>();
+ for(const [tag] of html.matchAll(/<a\b[^>]*>/gi)){
+  if(rows.size>=limit)break;
+  const m=tag.match(/(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);if(!m)continue;
+  try{
+   const u=new URL(m[1]||m[2]||m[3],indexUrl),url=canonicalUrl(u.href);
+   if(!url||publisherDomain(url)!==publisherDomain(indexUrl)||u.search||u.hash)continue;
+   if(!/^\/tarot-card-meanings\/(?:major-arcana\/[a-z0-9-]+|minor-arcana\/suit-of-(?:cups|swords|wands|pentacles)\/[a-z0-9-]+)\/?$/i.test(u.pathname))continue;
+   rows.set(url,{url,lastModifiedHint:null,publishedAt:null});
+  }catch{}
+ }
+ return [...rows.values()];
+}

@@ -1,7 +1,7 @@
 import {canonicalUrl,editorialDecision,smartEvergreen,timeSensitiveTitle,scdEligibleDate,forecastRangeEnd,explicitEventDay,kyivNewsDay,isCompletedSkyReport,type Candidate,type Topic} from '../news-domain.ts';
 import {editorialProfile} from './source-profile.ts';
 import {routeEditorialTopic} from './topic-routing.ts';
-export const NEWS5R_RULESET='news5r-shadow-v2.2';
+export const NEWS5R_RULESET='news5r-shadow-v2.3';
 // No automatic activation from a CI result. Explicit owner acceptance and
 // a narrow, independently qualified source list are required.
 export function acceptedSourceKeys(env=process.env){
@@ -17,7 +17,7 @@ export type EditorialInput=Candidate&{sourceKey:string;feedUrl?:string;rightsAll
 const promo=/\b(?:buy now|discount|coupon|shopping guide|register now|enroll now|limited.time offer|sponsored|affiliate|guaranteed (?:cure|wealth)|cures? cancer)\b/i;
 // Podcast, press release, newsletter and product *reviews* are formats, not ads.
 const promoCategory=/^(?:shopping|shop|products?|sponsored(?: content)?|advertisements?|affiliate(?: links)?)$/i;
-const navigation=/^(?:(?:daily|weekly|monthly|yearly) (?:individual sign|sign pages?|zodiac sign selector)|(?:all|individual) zodiac signs|(?:home|blog|articles|read more|contact us|subscribe|newsletter|about us))\s*[.!:–-]*$/i;
+const navigation=/^(?:(?:daily|weekly|monthly|yearly) (?:individual sign|sign pages?|zodiac sign selector)|(?:all|individual) zodiac signs|(?:home|blog|articles|read more|contact us|subscribe|newsletter|about us|letters to (?:the )?editors?|we(?:['’]d| would) love to (?:speak to|hear from) you))\s*[.!?:–-]*$/i;
 const commercialTitle=/\b(?:book (?:your|a) (?:reading|consultation)|sale ends|special offer|shop now|sign up for|join (?:our|us for|the upcoming)|teacher training (?:registration|starts|in)|course enrollment|tickets available|affiliate links?|gift guide|give (?:the|a) gift of|unlimited (?:yoga )?passes|class passes|early.bird (?:pricing|offer|registration))\b/i;
 const timedArchive=/\b(?:webinar|workshop|retreat|registration|livestream|live stream|conference|summit|horoscopes?|forecast|predictions?|rashifal|this (?:week|month|year)|next (?:week|month|year)|today|tomorrow|yesterday)\b/i;
 const clearPractice=/\b(?:how to|meaning|symbolism|guide|practice|philosophy|techniques?|exercises?|postures?|poses?|breathing|chanting|teachings?|scriptures?|meditation|reflection|personal growth|wisdom)\b/i;
@@ -30,6 +30,15 @@ export function verifiedEventEnd(title:string,publishedAt:Date):string|null{
  const range=forecastRangeEnd(title,publishedAt);if(range)return range;
  const day=explicitEventDay(title);
  if(day&&/\b(?:today|daily|tomorrow|eclipse|festival|workshop|conference|event|ceremony|ritual|horoscope)\b/i.test(title))return day;
+ // A named monthly horoscope is valid through its explicit month.
+ const months=['january','february','march','april','may','june','july','august','september','october','november','december'];
+ const names=months.join('|');
+ const monthly=title.match(new RegExp('^(?:your\\s+)?('+names+')\\s+(20\\d{2})\\s+(?:monthly\\s+)?(?:horoscopes?|forecast)\\b','i'))??
+  title.match(new RegExp('^(?:your\\s+)?monthly\\s+(?:horoscopes?|forecast)\\s+(?:for\\s+)?('+names+')\\s+(20\\d{2})\\b','i'));
+ if(monthly){
+  const month=months.indexOf(monthly[1].toLowerCase()),year=Number(monthly[2]),start=new Date(Date.UTC(year,month,1));
+  if(Math.abs(+start-+publishedAt)<=62*DAY)return new Date(Date.UTC(year,month+1,0)).toISOString().slice(0,10);
+ }
  const annual=title.match(/\b(?:yearly|annual|year)\b.{0,36}\b(20\d{2})\b/i);
  if(annual&&/\b(?:horoscope|forecast|predictions?|tarot|astrology)\b/i.test(title)){
   const y=+annual[1],p=publishedAt.getUTCFullYear();
@@ -54,7 +63,7 @@ export function evaluateEditorial(c:EditorialInput,now:number):Assessment{
  const editorial=editorialDecision(title,c.description);
  const topical=routed.topic,topic=routed.evidence,score=routed.score;
  const commercialCategory=categories.some(x=>promoCategory.test(x.trim()));
- const promotional=promo.test(title)||commercialTitle.test(title)||(commercialCategory&&(!clearPractice.test(title)||!topical));
+ const promotional=promo.test(title)||commercialTitle.test(title)||/\bintroducing\b.{0,130}\bcertification program\b/i.test(title)||(commercialCategory&&(!clearPractice.test(title)||!topical));
  const descriptiveDate=Number.isFinite(age)&&age>=0;
  const publicationDay=descriptiveDate?kyivNewsDay(+c.publishedAt):'';
  const today=kyivNewsDay(now);
