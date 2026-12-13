@@ -16,7 +16,7 @@ CREATE TABLE "NewsCandidateVerdict" (
  "decision" VARCHAR(16) NOT NULL,
  "topic" VARCHAR(32),
  "contentKind" VARCHAR(24) NOT NULL,
- "validUntil" TIMESTAMP(3),
+ "validUntilDay" VARCHAR(10),
  "score" INTEGER NOT NULL,
  "evidence" JSONB NOT NULL,
  "decidedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -25,3 +25,9 @@ CREATE TABLE "NewsCandidateVerdict" (
 );
 CREATE INDEX "NewsCandidateVerdict_sourceKey_urlHash_decidedAt_idx" ON "NewsCandidateVerdict"("sourceKey","urlHash","decidedAt");
 CREATE INDEX "NewsCandidateVerdict_rulesetVersion_decision_decidedAt_idx" ON "NewsCandidateVerdict"("rulesetVersion","decision","decidedAt");
+
+ALTER TABLE "NewsArticle"
+ ADD COLUMN "editorialRuleset" VARCHAR(32),
+ ADD COLUMN "editorialSourceKey" VARCHAR(128),
+ ADD COLUMN "editorialKind" VARCHAR(24),
+ ADD COLUMN "editorialValidUntilDay" VARCHAR(10);

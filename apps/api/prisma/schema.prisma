@@ -365,6 +365,10 @@ model NewsArticle {
  summaryEn String? @db.VarChar(700)
  publishedAccuracy String @default("published") @db.VarChar(16)
  status String @default("PUBLISHED")
+ editorialRuleset String? @db.VarChar(32)
+ editorialSourceKey String? @db.VarChar(128)
+ editorialKind String? @db.VarChar(24)
+ editorialValidUntilDay String? @db.VarChar(10)
  publishedAt DateTime
  discoveredAt DateTime @default(now())
  lastSeenAt DateTime @default(now())
@@ -834,7 +838,7 @@ model NewsCandidateVerdict {
  decision String @db.VarChar(16)
  topic String? @db.VarChar(32)
  contentKind String @db.VarChar(24)
- validUntil DateTime?
+ validUntilDay String? @db.VarChar(10)
  score Int
  evidence Json
  decidedAt DateTime @default(now())

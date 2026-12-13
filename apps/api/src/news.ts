@@ -23,7 +23,8 @@ import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compare
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
-type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
+import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
+type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null}&PublishedVerdict;
 /** One public shape for feed and story pages.
  * imageUrl: licensed image that may be shown large.
  * thumbUrl: what may be shown small — licensed image, else the publisher's
@@ -49,8 +50,10 @@ export function publicNewsItem<T extends PublicRow>(row:T,repeated:ReadonlySet<s
  // Generic path names and repeated unlicensed publisher previews fall back to
  // original topic artwork. A repeated licensed editorial photo is not a logo.
  const preview=!licensed&&kind!=='own'&&key&&!repeated.has(key)?publisherThumbUrl(row.imageUrl):null;
- return {...row,portalPublishedAt:isArchiveImport(row)?row.discoveredAt??null:null,
-  contentKind:isArchiveImport(row)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
+ const {editorialRuleset,editorialSourceKey,editorialKind,editorialValidUntilDay,...publicRow}=row;
+ void editorialRuleset;void editorialSourceKey;void editorialValidUntilDay;
+ return {...publicRow,portalPublishedAt:isArchiveImport(row)?row.discoveredAt??null:null,
+  contentKind:editorialKind==='evergreen'?'evergreen':editorialKind==='event'?'time-sensitive':editorialKind==='news'?'unknown':isArchiveImport(row)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
   tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
   imageUrl:licensed,thumbUrl:licensed||preview,imageKind:licensed?'licensed':preview?'publisher':null,
   sourceKind:kind,editorialTier:editorialSourceTier(row),event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
@@ -112,7 +115,8 @@ export class NewsController {
   const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
-  const scoped=scope==='all'?articles:articles.filter(a=>{
+  const visibleArticles=articles.filter(a=>storedVerdictVisible(a,visibilityNow));
+  const scoped=scope==='all'?visibleArticles:visibleArticles.filter(a=>{
    const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a,visibilityNow);
   });
   const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
@@ -167,7 +171,7 @@ export class NewsController {
   if(!/^[0-9a-f]{8}$/.test(key))throw new BadRequestException('Invalid story key');
   const rows=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',id:{startsWith:key}},
    take:2,select:PUBLIC_SELECT});
-  if(rows.length!==1)throw new NotFoundException('Story unavailable');
+  if(rows.length!==1||!storedVerdictVisible(rows[0]))throw new NotFoundException('Story unavailable');
   const {score,...row}=rows[0];void score;
   const related=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',topic:row.topic,id:{not:row.id}},
    take:40,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT});
@@ -188,7 +192,7 @@ export class NewsController {
   const found=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',OR:ranked.map(r=>({id:{startsWith:r.key}}))},
    select:PUBLIC_SELECT,take:60});
   const items=ranked.map(r=>found.find(f=>f.id.startsWith(r.key))).filter((x):x is NonNullable<typeof x>=>Boolean(x))
-   .filter(a=>publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
+   .filter(a=>storedVerdictVisible(a)&&publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
   return {items:items.length>=3?items:[]};
  }
  /** Data behind «Тиждень у небі» / «Небо місяця» pages, recomputed from Swiss Ephemeris. */

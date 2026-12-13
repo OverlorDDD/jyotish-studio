@@ -180,7 +180,7 @@ export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
  }
  return null;
 }
-function explicitEventDay(title:string):string|null{
+export function explicitEventDay(title:string):string|null{
  title=calendarEvidence(title);
  // Only explicit, valid event dates; avoid guessing a missing year.
  const m=title.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);

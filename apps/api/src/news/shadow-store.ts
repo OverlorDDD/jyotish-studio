@@ -20,7 +20,7 @@ export function shadowEvidence(item:Candidate,ctx:ShadowContext,now:Date){
  const metadataHash=digest([url,item.title,item.publishedAt.toISOString(),publishedAccuracy,ctx.hint,metadata,rightsAllowed,identityConfirmed]);
  const assessment=evaluateEditorial({...item,url,description:editorialDescription??undefined,categories,sourceKey:base,hint:ctx.hint,feedUrl:ctx.feedUrl,identityConfirmed,rightsAllowed},+now);
  const row={sourceKey:ctx.sourceKey,urlHash,url,title:item.title.slice(0,300),topicHint:ctx.hint,publishedAt:item.publishedAt,publishedAccuracy,lastSeenAt:now,...metadata,metadataHash};
- const verdict={id:digest([ctx.sourceKey,urlHash,metadataHash,NEWS5R_RULESET,assessment]),sourceKey:ctx.sourceKey,urlHash,metadataHash,rulesetVersion:NEWS5R_RULESET,decision:assessment.decision,topic:assessment.topic,contentKind:assessment.contentKind,validUntil:assessment.validUntil?new Date(assessment.validUntil+'T00:00:00Z'):null,score:assessment.score,evidence:assessment.evidence,decidedAt:now};
+ const verdict={id:digest([ctx.sourceKey,urlHash,metadataHash,NEWS5R_RULESET,assessment]),sourceKey:ctx.sourceKey,urlHash,metadataHash,rulesetVersion:NEWS5R_RULESET,decision:assessment.decision,topic:assessment.topic,contentKind:assessment.contentKind,validUntilDay:assessment.validUntil,score:assessment.score,evidence:assessment.evidence,decidedAt:now};
  return {row,verdict};
 }
 export async function captureShadowBatch(db:PrismaService,items:readonly Candidate[],ctx:ShadowContext,now:Date){

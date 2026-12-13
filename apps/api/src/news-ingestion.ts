@@ -22,6 +22,7 @@ import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
 import {news5rShadowEnabled} from './news/selection.ts';
 import {captureShadowBatch} from './news/shadow-store.ts';
+import {activatedSources,promoteEditorialPool} from './news/publication.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
  * silently stop news. CI/test and production remain explicitly opted in.
  */
@@ -267,6 +268,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
     };
     const archiveInsertedThisCycle=new Map<string,number>();
+    const activeNews5rSources=new Set(activatedSources().map(s=>s.key));
     if(smartDiscoveryEnabled()){
      const since=new Date(start.getTime()-24*3600000);
      const counts=await this.prisma.newsArticle.groupBy({by:['topic'],where:{discoveredAt:{gte:since},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}});
@@ -296,6 +298,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
       if(!items.length)status='empty';
       for(const item of items){
+       // For owner-approved sources, selection happens from the persisted pool
+       // after collection. Unapproved sources still run the legacy path.
+       if(activeNews5rSources.has(job.baseKey||job.key))continue;
        const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
        const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason);continue;}
@@ -376,6 +381,10 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       status,candidates,accepted,duplicates,rejected,errors,rejectionReasons:reasonCounts,
       failure,durationMs:Date.now()-began}}).catch(e=>console.warn('[news] audit',String(e)));
      if(job.isGdelt&&status!=='cooldown'&&this.gdeltRetryUntil<=Date.now())await sleep(6500);
+    }
+    if(activeNews5rSources.size&&Date.now()-start.getTime()<LEASE_MS-120000){
+     try{added+=await promoteEditorialPool(this.prisma,new Date(),topic=>olderEvergreenRemaining.get(topic)??archiveLimit(topic));}
+     catch{errorsAll++;console.warn('[news5r] candidate promotion unavailable');}
     }
     await this.prisma.newsScan.create({data:{sources,accepted:added,errors:errorsAll}});
     if(!continuousNewsEnabled()){await this.enrichMetadata().catch(e=>console.warn('[news] metadata lookup failed',String(e)));await this.runEditorial();}

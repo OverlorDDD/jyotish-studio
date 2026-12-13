@@ -45,3 +45,24 @@ test('historical diagnostic replay runs candidate on all 206, does not certify a
  console.log('NEWS5R_DIAGNOSTIC_ONLY',JSON.stringify({all:result.all,holdout:result.bySplit.holdout,bySourceTopic:result.bySourceTopic}));
  assert.equal(result.all.TP+result.all.FP+result.all.FN+result.all.TN,184);
 });
+
+test('explicit annual forecast expires at named year end; ambiguous transit stays review',()=>{
+ const annual={...item,sourceKey:'tarot-lady',hint:'tarot',title:'The Tarot Card of the Year for 2027',publishedAt:new Date('2026-11-07T12:00:00Z')};
+ const r=evaluateEditorial(annual,now);assert.equal(r.contentKind,'event');assert.equal(r.validUntil,'2027-12-31');assert.equal(r.decision,'accept');
+ const transit={...item,sourceKey:'astrosage',hint:'jyotish',title:'Jupiter Retrograde In Leo 2026: Impact On 12 Zodiac Signs',publishedAt:new Date('2026-12-09T12:00:00Z')};
+ assert.equal(evaluateEditorial(transit,now).decision,'review');
+ assert.equal(evaluateEditorial(annual,Date.parse('2028-01-01T12:00:00Z')).decision,'reject');
+});
+test('owner gate and stored publication verdict fail closed; no default activation',async()=>{
+ const {storedVerdictVisible,publicationData}=await import('../apps/api/src/news/publication.ts');
+ const {NEWS5R_RULESET,acceptedSourceKeys}=await import('../apps/api/src/news/selection.ts');
+ assert.equal(acceptedSourceKeys({NEWS5R_SELECTION_MODE:'active'}).size,0);
+ const p={editorialRuleset:NEWS5R_RULESET,editorialSourceKey:'hinduism-today',editorialKind:'evergreen',editorialValidUntilDay:null,publishedAt:item.publishedAt,publishedAccuracy:'published'};
+ assert.equal(storedVerdictVisible(p,now,{}),false);
+ assert.equal(storedVerdictVisible({publishedAt:item.publishedAt},now,{}),true);
+ const env={NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_RULESET:NEWS5R_RULESET,NEWS5R_APPROVED_TEXT_KEYS:'hinduism-today',NEWS_SCD30_ENABLED:'1'};
+ assert.equal(storedVerdictVisible(p,now,env),true);
+ assert.equal(storedVerdictVisible({...p,editorialKind:'event',editorialValidUntilDay:'2026-12-12'},now,env),false);
+ const data=publicationData({...item,urlHash:'x',publisher:item.source},evaluateEditorial(item,now),new Date(now));
+ assert.equal(data.publishedAt,item.publishedAt);assert.equal(data.editorialKind,'evergreen');assert.equal(data.summaryKind,'no_context');assert.equal(data.imageUrl,undefined);
+});
