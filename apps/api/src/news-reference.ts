@@ -3,7 +3,7 @@
  * Research dates have day precision and are not rolling-24h timestamps. */
 import {createHash,randomUUID} from 'node:crypto';
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,kyivNewsDay,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,timeSensitiveTitle,scdEligibleDate,kyivNewsDay,type Topic} from './news-domain.ts';
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
@@ -95,8 +95,10 @@ function topical(title:string,source:Source,now:Date,url:string){
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
  if(+at>+now||!topical(title,source,now,url))return null;
+ const candidate={title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published' as const,hint:source.topic,curatedSource:true};
+ if(source.format==='video'&&timeSensitiveTitle(title)&&!scdEligibleDate(candidate,+now))return null;
  if(+at<+now-7*DAY){
-  if(source.format!=='video'||!smartEvergreen({title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published',hint:source.topic,curatedSource:true},+now))return null;
+  if(source.format!=='video'||!smartEvergreen(candidate,+now))return null;
  }
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }

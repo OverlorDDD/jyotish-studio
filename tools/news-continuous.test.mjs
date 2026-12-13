@@ -332,3 +332,9 @@ test('NEWS4 bounded archive fallback does not require all fresh deficits to be z
  assert.equal(archivesAllowed(rows,{observedKeys:new Set(),coverageVerified:false}),false);
  assert.equal(archivesAllowed(rows.slice(1),{observedKeys:new Set(),coverageVerified:true}),false);
 });
+
+test('NEWS4 recent but expired date-sensitive videos are not surfaced',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const xml='<feed><entry><yt:videoId>abcdefghijk</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>Yoga workshop December 8, 2026</title><published>2026-12-08T12:00:00Z</published></entry></feed>';
+ assert.equal(inspectVideoFeed(xml,s,now).rows.length,0);
+});
