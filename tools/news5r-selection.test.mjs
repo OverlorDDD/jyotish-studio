@@ -116,3 +116,19 @@ test('podcast/press release format is not a commercial veto; stale events remain
  assert.notEqual(evaluateEditorial(daily,now+86400000).decision,'accept');
  assert.equal(evaluateEditorial({...daily,title:'Daily horoscope for December 1, 2026'},now).decision,'reject');
 });
+
+test('specialist source trust does not turn navigation, offers or old named-day forecasts into articles',()=>{
+ const c={...item,sourceKey:'astrotwins',hint:'astrology',publishedAt:new Date(now-3600000)};
+ assert.equal(evaluateEditorial({...c,title:'Weekly Individual Sign'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...c,title:'Daily Individual Sign'},now).decision,'reject');
+ assert.notEqual(evaluateEditorial({...c,title:'Daily Horoscope for Friday December 11'},now).decision,'accept');
+ const y={...c,sourceKey:'integral-yoga',hint:'yoga'};
+ assert.equal(evaluateEditorial({...y,title:'Give the Gift of Inspiration This Holiday Season!'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...y,title:'Unlimited Yoga Passes Are Back!'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...y,title:'The meaning of a balanced life'},now).decision,'accept');
+ const jy={...c,sourceKey:'astrosage',hint:'jyotish',title:'Astrology and the natal chart',categories:['Vedic Astrology']};
+ assert.equal(evaluateEditorial(jy,now).topic,'jyotish');
+ const alternative={...y,sourceKey:'yoga-calm',title:'The role of community in the classroom',categories:['Mindfulness']};
+ assert.equal(evaluateEditorial(alternative,now).topic,'meditation');
+ assert.equal(evaluateEditorial(alternative,now).decision,'accept');
+});

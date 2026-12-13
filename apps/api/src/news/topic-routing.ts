@@ -35,7 +35,12 @@ export function routeEditorialTopic(c:Candidate&{sourceKey:string;identityConfir
  const other=ranked[1];
  const category=top&&(!other||ranked[0][1]>other[1]||top===p.topic)?top:null;
  const matched=[...new Set([...(title?.matched??[]),...counts.keys(),...(contextual?.matched??[])])];
- if(title)return {topic:title.primary,matched,evidence:'explicit',score:6};
+ if(title){
+  // A publisher's specifically Vedic-astrology taxonomy disambiguates generic
+  // astrology vocabulary, but does not override a different explicit subject.
+  const primary=title.primary==='astrology'&&category==='jyotish'&&p.topic==='jyotish'?'jyotish':title.primary;
+  return {topic:primary,matched:[...new Set([primary,...matched])],evidence:'explicit',score:6};
+ }
  if(category&&c.identityConfirmed)return {topic:category,matched,evidence:'publisher_category',score:5};
  if(contextual)return {topic:contextual.primary,matched,evidence:'description',score:4};
  if(c.identityConfirmed&&p.trust==='dedicated')return {topic:p.topic,matched:[...new Set([...matched,p.topic])],evidence:'dedicated_source',score:4};

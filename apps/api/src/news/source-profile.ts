@@ -8,6 +8,9 @@ const profiles:Record<string,EditorialProfile>={
  'lions-roar':{topic:'meditation',trust:'dedicated',library:true},
  'integral-yoga':{topic:'yoga',trust:'dedicated',library:true},
  'yoga-basics':{topic:'yoga',trust:'dedicated',library:true},
+ // Verified editorial scope; commercial class/course announcements still gated.
+ 'renaissance-yoga':{topic:'yoga',trust:'mixed',library:true},
+ 'yoga-calm':{topic:'yoga',trust:'mixed',library:true},
  'good-stars-jyotish':{topic:'jyotish',trust:'dedicated',library:true},
  astrosage:{topic:'jyotish',trust:'dedicated',library:false},
  astrotwins:{topic:'astrology',trust:'dedicated',library:true},
