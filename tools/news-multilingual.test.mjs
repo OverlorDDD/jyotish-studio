@@ -115,3 +115,27 @@ test('wrong month case corrected from verifiable date, unverified literal lunar 
    }]}]),{status:200}),env);
  assert.equal(repaired,'Гороскоп 26 жовтня 2026');
 });
+
+test('NEWS4 declared foreign Latin-script title is not an English public translation',async()=>{
+ const {publicTitleForLocale}=await import('../apps/api/src/news-localization.ts');
+ assert.equal(publicTitleForLocale({title:'Práctica de meditación para principiantes',language:'es'},'en'),null);
+ assert.equal(publicTitleForLocale({title:'Práctica de meditación para principiantes',language:'es',titleEn:'Meditation practice for beginners'},'en'),'Meditation practice for beginners');
+ assert.equal(publicTitleForLocale({title:'Yoga breathing for beginners',language:'en-US'},'en'),'Yoga breathing for beginners');
+});
+
+test('NEWS4 mixed English/Telugu and Ukrainian/Telugu headlines require real localization',()=>{
+ const source='Temple procession begins _ సూర్యప్రభ వాహనంపై';
+ assert.equal(publicTitleForLocale({title:source,language:'en'},'en'),null);
+ assert.equal(publicTitleForLocale({title:source,titleUk:'Храмова процесія సూర్యప్రభ'},'uk'),null);
+ assert.equal(publicTitleForLocale({title:source,titleEn:'Temple procession begins'},'en'),'Temple procession begins');
+ assert.equal(isLocalizedNewsTitle('Медитація та Yoga Nidra','uk'),true);
+});
+
+test('NEWS4 all eight non-localized scripts are rejected without breaking valid UK/EN',()=>{
+ for(const sample of ['తెలుగు','தமிழ்','ಕನ್ನಡ','മലയാളം','বাংলা','ગુજરાતી','ਪੰਜਾਬੀ','ଓଡ଼ିଆ']){
+  assert.equal(isLocalizedNewsTitle('Yoga practice '+sample,'en'),false);
+  assert.equal(isLocalizedNewsTitle('Практика йоги '+sample,'uk'),false);
+ }
+ assert.equal(isLocalizedNewsTitle('Yoga practice for beginners','en'),true);
+ assert.equal(isLocalizedNewsTitle('Практика йоги для початківців','uk'),true);
+});

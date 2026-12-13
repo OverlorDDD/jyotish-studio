@@ -1,4 +1,6 @@
 /** GalaxiNews World: source metadata only; no copied full article texts or AI-invented facts. */
+import {astronomyTitleEvidence} from './news/topic-evidence.ts';
+import {additionalTopicEvidence,chooseExplicitTopic,feedLanguage,atomArticleLink,explicitPublicationInstant,calendarEvidence} from './news/feed-evidence.ts';
 export const TOPICS=['jyotish','astrology','tarot','yoga','meditation','vedic','self-development','astronomy'] as const;
 export type Topic=typeof TOPICS[number];
 export const EXTRA_INTEREST_TAGS=['natal-charts','nakshatras','mantras','pranayama'] as const;
@@ -112,14 +114,19 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  // Named astrological yogas are combinations, not exercise practices.
  const astroYoga=isAstrologicalYogaTitle(title);
  if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
- const inTitle=TOPICS.filter(t=>smartTerms[t].test(title));
+ const extra=additionalTopicEvidence(title);
+ // Dedicated curated source context plus specific content, not source-name-only admission.
+ if(c.curatedSource&&c.hint==='yoga'&&/\b(?:downward[ -]facing dog|child.s pose|warrior (?:i{1,3}|[123])|cat[ -]cow|tree pose|cobra pose|savasana|shavasana|restorative poses?|sun salutations?)\b/i.test(title))extra.push('yoga');
+ if(c.curatedSource&&c.hint==='self-development'&&/\b(?:mobility|flexibility|stretching|gymnastics|bodyweight)\b/i.test(title)&&/\b(?:routine|exercises?|practice|training|beginners?|drills?|workout|progressions?)\b/i.test(title)&&!/\b(?:championship|competition|results|medal|Olympics|injur(?:y|ies))\b/i.test(title))extra.push('self-development');
+ if(c.curatedSource&&c.hint==='meditation'&&/\b(?:guided relaxation|body scan|breath awareness|breathing practice|breathing exercise|silent sitting)\b/i.test(title))extra.push('meditation');
+ const inTitle=TOPICS.filter(t=>smartTerms[t].test(title)||extra.includes(t)||(t==='astronomy'&&astronomyTitleEvidence({...c,title})));
  const inDesc=TOPICS.filter(t=>smartTerms[t].test(desc));
  const matched=[...new Set([...inTitle,...inDesc])];
  const priority:Topic[]=['jyotish','tarot','yoga','vedic','meditation','astrology','self-development','astronomy'];
  // Explicit discipline beats generic benefits: yoga for confidence stays yoga;
  // a title about personal boundaries is growth even if description says mindfulness.
  const titlePriority=priority.filter(t=>inTitle.includes(t));
- const primary=(inTitle.includes('jyotish')?'jyotish':null)
+ const primary=chooseExplicitTopic(title,inTitle)||(inTitle.includes('jyotish')?'jyotish':null)
   ||(c.curatedSource&&c.hint==='astronomy'&&inTitle.includes('astronomy')?'astronomy':null)
   ||(c.curatedSource&&c.hint&&c.hint!=='self-development'&&inTitle.includes(c.hint)?c.hint:null)
   ||titlePriority[0]
@@ -138,7 +145,8 @@ const EDUCATIONAL_TITLE=/\b(?:how to|what (?:is|are|does)|guide to|meaning|symbo
 const CURRENT_TITLE=/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|daily horoscope|weekly horoscope|monthly horoscope|weekly forecast|monthly forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|breaking|just discovered|new discovery|20\d{2}|retrograde begins|retrograde ends|christmas|new year)\b|сьогодні|завтра|вчора|гороскоп на|прогноз на/iu;
 const EVENT_TITLE=/\b(?:forecast|horoscopes?|(?:full|new|super|blood) moon|(?:solar|lunar) eclipse|(?:planetary|mercury|venus|mars|jupiter|saturn|rahu|ketu) transit|transit of|enters? (?:the sign|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)|(?:ravi|guru) pushya yoga|shukla yoga)\b|гороскоп|прогноз|повня|молодик|транзит/iu;
 export function timeSensitiveTitle(title:string):boolean{
- return CURRENT_TITLE.test(title)||(!EDUCATIONAL_TITLE.test(title)&&EVENT_TITLE.test(title));
+ const calendar=calendarEvidence(title);
+ return CURRENT_TITLE.test(calendar)||(!EDUCATIONAL_TITLE.test(calendar)&&EVENT_TITLE.test(calendar));
 }
 export function kyivNewsDay(ms:number):string{
  return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
@@ -153,6 +161,7 @@ const MONTHS='january february march april may june july august september octobe
 /** Explicit weekly forecast range: infer the year only from its original publication,
  * never from the current clock. Keep the original source date and bound duration. */
 export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
+ title=calendarEvidence(title).replace(/\b(\d{1,2})-(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\b/gi,'$3 $1-$2');
  if(!/\b(?:weekly|week|horoscopes?|forecast)\b/i.test(title)||!Number.isFinite(publishedAt.getTime()))return null;
  const m=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\s*[-–—]\s*(?:(january|february|march|april|may|june|july|august|september|october|november|december)\s+)?(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?\b/i);
  const reverse=title.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s*[-–—]\s*(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:,?\s+(20\d{2}))?\b/i);
@@ -171,17 +180,21 @@ export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
  }
  return null;
 }
-export function expiredDatedEvent(title:string,now=Date.now()):boolean{
- if(!timeSensitiveTitle(title))return false;
+function explicitEventDay(title:string):string|null{
+ title=calendarEvidence(title);
  // Only explicit, valid event dates; avoid guessing a missing year.
  const m=title.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
  const named=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/i);
  const reverse=title.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)[,]?\s+(20\d{2})\b/i);
  const parts=m?[+m[1],+m[2],+m[3]]:named?[+named[3],MONTHS.indexOf(named[1].toLowerCase())+1,+named[2]]:reverse?[+reverse[3],MONTHS.indexOf(reverse[2].toLowerCase())+1,+reverse[1]]:null;
- if(!parts)return false;
+ if(!parts)return null;
  const [y,month,d]=parts,iso=[String(y),String(month).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
  const parsed=new Date(iso+'T00:00:00Z');
- return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso&&iso<kyivNewsDay(now);
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso?iso:null;
+}
+export function expiredDatedEvent(title:string,now=Date.now()):boolean{
+ if(!timeSensitiveTitle(title))return false;
+ const day=explicitEventDay(title);return day!==null&&day<kyivNewsDay(now);
 }
 /** A dated report of a completed astronomical release/discovery is not a
  * daily prediction. Narrow positive evidence; no future viewing advice,
@@ -210,17 +223,29 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
   const rangeEnd=forecastRangeEnd(c.title,c.publishedAt);
   if(rangeEnd)return rangeEnd>=kyivNewsDay(now)&&age<=14*86400000;
   if(expiredDatedEvent(c.title,now))return false;
-  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(c.title)){
+  const calendar=calendarEvidence(c.title);
+  // Daily forecasts sometimes appear on the preceding evening. The explicit
+  // target date, not the publication day, decides their expiry. No future
+  // publication, inferred year, archive import or multi-day padding.
+  if(/\b(?:daily|today|tomorrow|panchang[a]?|tarot card reading)\b|पंचांग|पञ्चाङ्ग|पंचाग|гороскоп на сьогодні|гороскоп на завтра/iu.test(calendar)){
+   const target=explicitEventDay(calendar);
+   if(target){
+    const publishedDay=kyivNewsDay(+c.publishedAt),day=kyivNewsDay(now);
+    const nextDay=new Date(Date.parse(publishedDay+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+    return age<=48*3600000&&target>=publishedDay&&target<=nextDay&&day<=target;
+   }
+  }
+  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(calendar)){
    return kyivNewsDay(now)===kyivNewsDay(c.publishedAt.getTime());
   }
   return age<=48*3600000;
  }
  return c.curatedSource&&c.publishedAccuracy==='published'?age<=RECENT_REPORTING_MS:age<=24*3600000;
 }
-export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
+export function smartEvergreen(c:Candidate,now=Date.now(),maxArchiveDays=SCD_MAX_ARCHIVE_DAYS):boolean{
  if(!c.curatedSource||c.publishedAccuracy==='observed'||!smartNewsTopic(c))return false;
  const age=(now-c.publishedAt.getTime())/86400000;
- if(!Number.isFinite(age)||age<0||age>SCD_MAX_ARCHIVE_DAYS)return false;
+ if(!Number.isFinite(age)||age<0||age>maxArchiveDays)return false;
  const title=foldLatin(cleanDescription(c.title));
  if(timeSensitiveTitle(title)||isCompletedSkyReport(c))return false;
  const desc=cleanPublisherExcerpt(c.description||'').slice(0,600);
@@ -229,26 +254,26 @@ export function smartEvergreen(c:Candidate,now=Date.now()):boolean{
  if(/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|weekly forecast|daily horoscope|weekly horoscope|monthly horoscope|webinar|workshop|retreat|registration|sale ends|breaking|just discovered)\b/iu.test(desc))return false;
  if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
  const scriptureCommentary=/\b(?:vedanta|upanishads?|bhagavad.gita)\b/i.test(title)&&/\b(?:commentary|chapter|verse|translation)\b/i.test(title);
- const evergreenEvidence=scriptureCommentary||EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models|benefits?|beginners?|tips|lessons|exercises?|poses?|postures?|meditations?|card combinations?|court cards?|major arcana|minor arcana|tarot deck|tarot cards?|chakras?|breathing|consciousness|awareness|wisdom|scriptures?|teachings?|mythology|rituals?|symbolic|explained|exploring|introduction|a closer look)\b/iu.test(title);
+ const evergreenEvidence=scriptureCommentary||EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models|benefits?|beginners?|tips|lessons|exercises?|poses?|postures?|meditations?|routine|workout|mobility|flexibility|stretching|guided relaxation|body scan|card combinations?|court cards?|major arcana|minor arcana|tarot deck|tarot cards?|chakras?|breathing|consciousness|awareness|wisdom|scriptures?|teachings?|mythology|rituals?|symbolic|explained|exploring|introduction|a closer look)\b/iu.test(title);
  // Topic evidence alone does not make an old announcement timeless.
  return evergreenEvidence&&!/\b(?:died|death of|obituary|launch(?:ed|es)?|opening|conference|festival|summit|interview|podcast episode|episode \d+|celebrat\w*|first look|review of|release(?:d|s)?|won|award|event|tickets|course|webinar|retreat|workshop)\b/iu.test(title);
 }
-export function classifyWithReason(c:Candidate):{article:ReturnType<typeof classify>|null;reason:string}{
+export function classifyWithReason(c:Candidate,now=Date.now()):{article:ReturnType<typeof classify>|null;reason:string}{
  if(c.smartDiscovery){
-  const now=Date.now(),age=now-c.publishedAt.getTime();
+  const age=now-c.publishedAt.getTime();
   if(!Number.isFinite(age))return {article:null,reason:'date_invalid'};
   if(age<0)return {article:null,reason:'date_future'};
   if(c.publishedAccuracy==='observed'&&(c.archiveOnly||timeSensitiveTitle(c.title)||age>24*3600000))return {article:null,reason:'date_unverified'};
-  if(c.archiveOnly&&!smartEvergreen(c))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
+  if(c.archiveOnly&&!smartEvergreen(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
   if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'date_old_non_evergreen'};
  }
- const a=classify(c);
+ const a=classify(c,now);
  if(a)return {article:a,reason:'accepted'};
  if(editorialDecision(c.title,c.description)==='REJECT')return {article:null,reason:'editorial_exclusion'};
  if(editorialDecision(c.title,c.description)==='REVIEW')return {article:null,reason:'editorial_review'};
  if(!canonicalUrl(c.url))return {article:null,reason:'invalid_url'};
- if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>Date.now()+86400000||
-  (c.publishedAt.getTime()<Date.now()-1000*60*60*24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c))))return {article:null,reason:'date_out_of_range'};
+ if(!Number.isFinite(c.publishedAt.getTime())||c.publishedAt.getTime()>now+86400000||
+  (c.publishedAt.getTime()<now-1000*60*60*24*90&&!eligibleEvergreenArchive(c,now)&&!(c.smartDiscovery&&smartEvergreen(c,now))))return {article:null,reason:'date_out_of_range'};
  if(c.title.length<15||c.title.length>240)return {article:null,reason:'invalid_title'};
  if(/astrology is fake|astrology is a pseudoscience|debunk.{0,20}astrology|casino|coupon code/i.test(c.title))return {article:null,reason:'editorial_exclusion'};
  return {article:null,reason:'off_topic'};
@@ -302,13 +327,13 @@ export function articlePreview(c:Candidate,topic:Topic){
 }
 /** What an astronomy-feed story must be about to enter GalaxiNews. */
 const SKY_SCIENCE=/\b(?:planet|moon|lunar|sun|solar|star|stellar|galax|nebula|comet|asteroid|meteor|eclipse|telescope|cosmic|universe|black hole|exoplanet|mars|jupiter|saturn|venus|mercury|uranus|neptune|pluto|apod|night sky|sky|aurora|supernova|orbit)/i;
-export function classify(c:Candidate){
+export function classify(c:Candidate,now=Date.now()){
  const url=canonicalUrl(c.url),title=c.title.replace(/\s+/g,' ').trim();
  if(!url||title.length<15||title.length>240||!Number.isFinite(c.publishedAt.getTime())||
   editorialDecision(title,c.description)!=='ACCEPT'||/casino|coupon code/i.test(title))return null;
- const age=(Date.now()-c.publishedAt.getTime())/3600000;
- if(c.smartDiscovery&&!scdEligibleDate(c))return null;
- if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c)&&!(c.smartDiscovery&&smartEvergreen(c)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c)))return null;
+ const age=(now-c.publishedAt.getTime())/3600000;
+ if(c.smartDiscovery&&!scdEligibleDate(c,now))return null;
+ if(age < -24||(age>24*90&&!eligibleEvergreenArchive(c,now)&&!(c.smartDiscovery&&smartEvergreen(c,now)))||(c.smartDiscovery&&c.archiveOnly&&!smartEvergreen(c,now)))return null;
  const smart=c.smartDiscovery?smartNewsTopic(c):null;
  if(c.smartDiscovery&&!smart)return null;
  const matched=smart?.matched||TOPICS.filter(t=>terms[t].test(title+' '+cleanDescription(c.description||'').slice(0,600)));
@@ -328,7 +353,7 @@ export function classify(c:Candidate){
  const detailTags=EXTRA_INTEREST_TAGS.filter(tag=>interestTerms[tag].test(tagContent));
  const tags:string[]=[primary,...matched.filter(x=>x!==primary),...detailTags].slice(0,8);
  // Educational subject and archive import are different: a fresh guide is news.
- if(c.smartDiscovery&&age>24&&smartEvergreen(c))tags.push(SCD_EVERGREEN_TAG);
+ if(c.smartDiscovery&&age>24&&smartEvergreen(c,now))tags.push(SCD_EVERGREEN_TAG);
  if(c.smartDiscovery&&c.curatedSource&&smart)tags.push(SCD_TOPIC_EVIDENCE_TAG);
  const quality=c.description?.length&&cleanDescription(c.description).length>=70?8:0;
  const topicWeight=primary==='astronomy'?12:primary==='self-development'?24:42;
@@ -356,20 +381,23 @@ export function diversify<T extends {source:string}>(rows:T[],maxPerSource=3):T[
 /** Strictly bounded RSS/Atom metadata reader; no DTD, entity expansion or full body storage. */
 export function parseXml(xml:string,source:string,diagnostics?:Record<string,number>):Candidate[]{
  const reject=(reason:string)=>{if(diagnostics)diagnostics[reason]=(diagnostics[reason]||0)+1;return [];};
- if(xml.length>1500000||/<!DOCTYPE|<!ENTITY/i.test(xml))return [];
+ if(xml.length>1500000)return reject('feed_body_too_large');
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))return reject('feed_unsafe_xml');
+ if(!/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(xml)||!/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(xml))return reject('feed_invalid_envelope');
  const field=(node:string,tag:string)=>node.match(new RegExp('<(?:[\\w-]+:)?'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?'+tag+'>','i'))?.[1]||'';
- const itemRx=/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi;
- return [...xml.matchAll(itemRx)].slice(0,100).flatMap(([,kind,node])=>{
-  const url=kind.toLowerCase()==='entry'
-   ?node.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1]||field(node,'link'):field(node,'link');
+ const itemRx=/<(item|entry)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+ const header=xml.slice(0,xml.search(itemRx)<0?xml.length:xml.search(itemRx));
+ const language=feedLanguage(header,field(header,'language'));
+ return [...xml.matchAll(itemRx)].slice(0,100).flatMap(([,kind,attrs,node])=>{
+  const url=kind.toLowerCase()==='entry'?atomArticleLink(node):field(node,'link');
   const title=cleanDescription(field(node,'title'));
   const originalDate=field(node,'pubDate')||field(node,'published');
-  const when=cleanDescription(originalDate||field(node,'updated'));
-  const publishedAt=new Date(when);
+  const when=cleanDescription(originalDate||field(node,'updated')||field(node,'date'));
+  const publishedAt=explicitPublicationInstant(when);
   if(!title)return reject('feed_missing_title');
   if(!url)return reject('feed_missing_url');
   if(!when)return reject('feed_missing_date');
-  if(!Number.isFinite(publishedAt.getTime()))return reject('feed_invalid_date');
+  if(!publishedAt)return reject('feed_invalid_date');
   // Parse only metadata, not content:encoded or full HTML bodies.
   const description=cleanPublisherExcerpt(field(node,'description')||field(node,'summary')).slice(0,1100);
   const mediaTags=[...node.matchAll(/<(?:media:thumbnail|media:content|enclosure)\b[^>]*>/gi)];
@@ -387,6 +415,6 @@ export function parseXml(xml:string,source:string,diagnostics?:Record<string,num
   const imageUrl=found?attr(found[0],'url'):imageInFeed;
   const imageCredit=cleanDescription(field(node,'media:credit')||source).slice(0,150);
   return [{url:cleanDescription(url),title,publishedAt,source,description,
-   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:'en',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
+   imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:feedLanguage(attrs,'')||language||'unknown',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
  });
 }

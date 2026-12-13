@@ -12,9 +12,20 @@ test('debounced search never clears loaded articles on mount or input changes',(
 });
 
 
-test('localized editorial portal never fetches or inserts unreviewed reference formats',()=>{
+test('localized editorial portal exposes only approved link-only video and forum formats',()=>{
  const source=readFileSync(new URL('../apps/web/app/components/news/NewsPortal.tsx',import.meta.url),'utf8');
- assert.doesNotMatch(source,/NewsReferencePanel|fetchNewsReferences|news-new-formats/);
+ const backend=readFileSync(new URL('../apps/api/src/news-reference.ts',import.meta.url),'utf8');
+ const shelf=readFileSync(new URL('../apps/web/app/components/news/NewsVideoShelf.tsx',import.meta.url),'utf8');
+ const discussions=readFileSync(new URL('../apps/web/lib/news-discussions.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/NewsReferencePanel|news-new-formats/);
+ assert.match(source,/fetchNewsReferences\(topic\)/);
+ assert.match(source,/references\.filter\(r=>r\.format==='video'\)/);
+ assert.match(discussions,/r\.format==='forum'&&validReference\(r\)/);
+ assert.match(backend,/runtimeReferenceSources\(\)/);
+ assert.match(backend,/NEWS_YOUTUBE_PUBLIC_APPROVED==='1'/);
+ assert.match(backend,/NEWS_STACKEXCHANGE_LINKS_ENABLED==='1'/);
+ assert.match(shelf,/v\.format==='video'&&validReference\(v\)/);
+ assert.doesNotMatch(shelf,/<iframe|<img|autoplay|embedApproved/);
  assert.ok(source.indexOf('aria-labelledby="news-fresh-day"')<source.indexOf('aria-labelledby="news-latest"'));
  assert.match(source,/NewsMore locale=\{locale\}/);
 });

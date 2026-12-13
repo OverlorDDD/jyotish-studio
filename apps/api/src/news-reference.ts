@@ -3,13 +3,14 @@
  * Research dates have day precision and are not rolling-24h timestamps. */
 import {createHash,randomUUID} from 'node:crypto';
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,timeSensitiveTitle,scdEligibleDate,kyivNewsDay,type Topic} from './news-domain.ts';
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
+import {FORUM_RULES,forumSource,parseForumLinks,readForumJson} from './news/forum-links.ts';
 import {SCD34_VIDEO_LEADS,SCD34_RESEARCH_LEADS,scd34ExpansionEnabled,SCD34_VIDEO_SLOTS,SCD34_MAX_VIDEO_CHANNELS,SCD34_VIDEO_INTERVAL_MS} from './news-scd34-leads.ts';
 const HOUR=3600000,DAY=24*HOUR;
-export type ReferenceFormat='video'|'research'|'social';
+export type ReferenceFormat='video'|'research'|'social'|'forum';
 type Source={key:string;format:ReferenceFormat;topic:Topic;publisher:string;id:string;interval:number};
 export const VIDEO_CHANNELS:readonly Source[]=[
  {key:'krs',id:'UCAhSM44HoLZQrjGFttqvI5A',publisher:'KRSchannel - Learn Astrology',topic:'jyotish'},
@@ -57,7 +58,7 @@ export function referenceSources(env=process.env):Source[]{
  const safeVideos=videos.length>SCD34_MAX_VIDEO_CHANNELS||new Set(videos.map(s=>s.id)).size!==videos.length?legacy:videos;
  return [...new Map([...safeVideos.map(s=>expanded?{...s,interval:SCD34_VIDEO_INTERVAL_MS}:s),
   ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?[...RESEARCH,...(expanded?SCD34_RESEARCH_SOURCES.filter(s=>extraResearch.has(s.key.slice('scd34-research:'.length))):[])]:[]),
-  ...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
+  ...social,...(env.NEWS_STACKEXCHANGE_LINKS_ENABLED==='1'?FORUM_RULES.map(rule=>forumSource(rule)):[])].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 /** Configuration/probe registry is not permission to collect or expose video data.
  * Keep the video lane closed until the complete provider policy review is accepted.
@@ -94,7 +95,12 @@ function topical(title:string,source:Source,now:Date,url:string){
  return placement||topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
- if(+at>+now||+at<+now-7*DAY||!topical(title,source,now,url))return null;
+ if(+at>+now||!topical(title,source,now,url))return null;
+ const candidate={title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published' as const,hint:source.topic,curatedSource:true};
+ if(source.format==='video'&&timeSensitiveTitle(title)&&!scdEligibleDate(candidate,+now))return null;
+ if(+at<+now-7*DAY){
+  if(source.format!=='video'||!smartEvergreen(candidate,+now,Infinity))return null;
+ }
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
 /** The /xml/ path is a WebSub topic stub; /feeds/ returns channel uploads.
@@ -121,10 +127,10 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   if(seen.has(id)){add('duplicate');continue;}seen.add(id);
   if(+at>+now){add('future_date');continue;}
   if(!latest||at>latest)latest=at;
-  if(+at<+now-7*DAY){add('outside_7d');continue;}
-  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const recent=+at>=+now-7*DAY;
+  if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add('editorial_or_topic_filter');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
  return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
@@ -169,7 +175,7 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
  }
  return [...new Map(output.map(r=>[r.id,r])).values()];
 }
-export const referenceProviderCooldown=(reason:string)=>/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(reason);
+export const referenceProviderCooldown=(reason:string)=>/HTTP 429|HTTP 5\d\d|(?:YouTube|Stack Exchange) API HTTP (?:401|403)|rate.?limit|retry.after/i.test(reason);
 export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date,videoSlots=1){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
  for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&referenceProviderCooldown(s.lastError||''))blocked.add(source.format);}
@@ -223,7 +229,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
  if(channels.length!==1||obj(channels[0]).id!==source.id)throw Error('YouTube API channel mismatch');
  const playlist=str(obj(obj(obj(channels[0]).contentDetails).relatedPlaylists).uploads);
  if(!/^UU[A-Za-z0-9_-]{22}$/.test(playlist))throw Error('YouTube API uploads playlist unavailable');
- const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'30',fields:'items(contentDetails/videoId)'},key)).slice(0,30);
+ const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'50',fields:'items(contentDetails/videoId)'},key)).slice(0,50);
  const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
  const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
  let raw7d=0,raw24h=0,latest:Date|null=null;
@@ -238,10 +244,10 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(!at){add('invalid_original_date');continue;}
   if(+at>+now){add('future_date');continue;}
   if(!latest||at>latest)latest=at;
-  if(+at<+now-7*DAY){add('outside_7d');continue;}
-  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const recent=+at>=+now-7*DAY;
+  if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add('editorial_or_topic_filter');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
  return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
@@ -251,6 +257,7 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
  if(source.format==='video'){
   const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
+ if(source.format==='forum')return parseForumLinks(await readForumJson(source),source,now);
  if(source.format==='research'){
   const url=new URL('https://api.crossref.org/works');
   url.searchParams.set('query.title',source.id);url.searchParams.set('filter','from-pub-date:'+kyivNewsDay(+now-7*DAY)+',until-pub-date:'+kyivNewsDay(+now)+',type:journal-article');
@@ -305,9 +312,12 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=runtimeReferenceSources();if(!sources.length)return [];
  const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
- if(!scd34ExpansionEnabled())return db.newsReference.findMany({...query,take:240});
- // A surge of videos must not push all research or partner posts out of the API.
- const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));
- const rows=(await Promise.all(lanes.map(format=>db.newsReference.findMany({...query,where:{...query.where,format},take:80})))).flat();
+ // Per-topic bounded reads prevent busy channels from hiding scarce topics
+ // on the main page, irrespective of source upload cadence.
+ const lanes=(['video','research','social','forum'] as const).filter(format=>sources.some(s=>s.format===format));
+ const jobs=lanes.flatMap(format=>format==='video'&&!topic?
+  TOPICS.map(t=>db.newsReference.findMany({...query,where:{...query.where,format,topic:t},take:10})):
+  [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);
+ const rows=(await Promise.all(jobs)).flat();
  return rows.sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id));
 }
