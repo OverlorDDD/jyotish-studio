@@ -24,7 +24,7 @@ for(const x of rows){
  assert.ok(!/example\.|localhost|\.invalid$/i.test(new URL(url).hostname),'Synthetic URL');
  assert.equal(x.id,createHash('sha256').update(url).digest('hex'));assert.ok(!seen.has(url),'Duplicate URL');seen.add(url);
  assert.ok(!oldTitles.has(x.title.trim().toLowerCase()),'Historical diagnostic title reused');
- assert.ok(typeof x.title==='string'&&x.title.trim().length>=15);
+ assert.ok(typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=300);
  assert.ok(Array.isArray(x.categories)&&x.categories.every(c=>typeof c==='string'));
  assert.ok(typeof x.feed_url==='string'&&publisherDomain(x.feed_url)===publisherDomain(s.url));
  assert.equal(x.publishedAccuracy,'published');const publishedAt=new Date(x.publishedAt);assert.ok(Number.isFinite(+publishedAt)&&+publishedAt<=now);

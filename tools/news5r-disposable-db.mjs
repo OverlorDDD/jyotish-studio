@@ -20,7 +20,7 @@ try{
  assert.equal(await db.newsCandidateVerdict.count({where:{sourceKey:row.sourceKey,urlHash:row.urlHash}}),2);
  assert.equal(await db.newsArticle.count({where:{url}}),0);
  const shadowEnv={...process.env,NEWS5R_SELECTION_MODE:'shadow'};
- const stats=await shadowPoolSnapshot(db,now,shadowEnv);assert.equal(stats.counts.accept,1);
+ const stats=await shadowPoolSnapshot(db,now,shadowEnv);assert.equal(stats.counts.accept,1);assert.equal(stats.byKind.evergreen,1);assert.equal(stats.bySource[source.key].unique,1);assert.equal(stats.publication.stored,0);
  assert.equal(await promoteEditorialPool(db,now,()=>4,shadowEnv),0);
  const activeEnv={...process.env,NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_RULESET:NEWS5R_RULESET,NEWS5R_APPROVED_TEXT_KEYS:source.key};
  assert.equal(await promoteEditorialPool(db,now,()=>4,activeEnv),1);

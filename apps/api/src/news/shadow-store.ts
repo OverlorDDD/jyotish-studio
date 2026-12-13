@@ -3,6 +3,7 @@ import type {PrismaService} from '../prisma.ts';
 import {canonicalUrl,publisherDomain,type Candidate,type Topic} from '../news-domain.ts';
 import {headlineOnlyNewsSource,isScd21RightsHeld,selectedNewsSources,isScd21Feed} from '../news-sources.ts';
 import {baseSourceKey} from './source-profile.ts';
+import {publicTitleForLocale} from '../news-localization.ts';
 import {evaluateEditorial,NEWS5R_RULESET,news5rShadowEnabled,selectEditorialCandidates} from './selection.ts';
 const digest=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 export type ShadowContext={sourceKey:string;feedUrl?:string;hint:Topic;allowSnippet:boolean;archiveOnly?:boolean;metadataOnly?:boolean;isGdelt:boolean};
@@ -37,7 +38,7 @@ export async function captureShadowBatch(db:PrismaService,items:readonly Candida
 }
 export async function appendLegacyVerdict(db:PrismaService,sourceKey:string,urlHash:string,decision:string,topic?:string){
  const row=await db.newsCandidateEvidence.findUnique({where:{sourceKey_urlHash:{sourceKey,urlHash}},select:{metadataHash:true}});
- if(!row?.metadataHash)return;
+ if(!row?.metadataHash||decision==='news5r_deferred')return;
  const id=digest([sourceKey,urlHash,row.metadataHash,'legacy-v1',decision,topic??null]);
  await db.newsCandidateVerdict.createMany({data:[{id,sourceKey,urlHash,metadataHash:row.metadataHash,rulesetVersion:'legacy-v1',decision:decision==='accepted'||decision==='duplicate'?'accept':'reject',topic:topic??null,contentKind:'unknown',score:0,evidence:{decision}}],skipDuplicates:true});
 }
@@ -48,7 +49,8 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
  if(!news5rShadowEnabled(env))return {enabled:false as const,scope:'shadow disabled'};
  const byKey=new Map(selectedNewsSources(env).rss.map(s=>[s.key,s]));
  const rows=await db.newsCandidateEvidence.findMany({where:{metadataHash:{not:null},lastSeenAt:{gte:new Date(+now-7*86400000)}},orderBy:[{lastSeenAt:'desc'},{sourceKey:'asc'},{urlHash:'asc'}],take:3001});
- const replayable=new Map<string,{urlHash:string;sourceKey:string;publisher:string;publishedAt:Date;assessment:ReturnType<typeof evaluateEditorial>;legacyDecision:string}>();
+ const blockedHosts=new Set((await db.newsDiscoveredSource.findMany({where:{status:'BLOCKED'},select:{domain:true}})).map(r=>r.domain));
+ const replayable=new Map<string,{urlHash:string;sourceKey:string;sourceTopic:Topic;publisher:string;publishedAt:Date;assessment:ReturnType<typeof evaluateEditorial>;legacyDecision:string}>();
  const priority={accept:2,review:1,reject:0};
  let incomplete=0;
  for(const row of rows.slice(0,3000)){
@@ -57,9 +59,9 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
   const item={url:row.url,title:row.title,source:row.publisher,language:row.language,description:row.editorialDescription??undefined,categories:row.categories,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const};
   const v=shadowEvidence(item,{sourceKey:row.sourceKey,feedUrl:source.url,hint:source.hint,allowSnippet:source.allowSnippet&&!row.archiveOnly,metadataOnly:isScd21Feed(source.key),archiveOnly:row.archiveOnly,isGdelt:false},now);
   if(!v||v.row.metadataHash!==row.metadataHash){incomplete++;continue;}
-  const assessment=evaluateEditorial({...item,sourceKey:source.key,hint:source.hint,identityConfirmed:publisherDomain(row.url)===publisherDomain(source.url),rightsAllowed:true},+now);
+  const assessment=evaluateEditorial({...item,sourceKey:source.key,hint:source.hint,identityConfirmed:publisherDomain(row.url)===publisherDomain(source.url),rightsAllowed:!blockedHosts.has(publisherDomain(row.url)||'')},+now);
   const old=replayable.get(row.urlHash);
-  const candidate={urlHash:row.urlHash,sourceKey:row.sourceKey,publisher:row.publisher,publishedAt:row.publishedAt,assessment,legacyDecision:row.decision};
+  const candidate={urlHash:row.urlHash,sourceKey:row.sourceKey,sourceTopic:source.hint,publisher:row.publisher,publishedAt:row.publishedAt,assessment,legacyDecision:row.decision};
   if(old&&['accepted','duplicate'].includes(old.legacyDecision))candidate.legacyDecision=old.legacyDecision;
   if(!old||priority[assessment.decision]>priority[old.assessment.decision])replayable.set(row.urlHash,candidate);
   else if(['accepted','duplicate'].includes(candidate.legacyDecision))old.legacyDecision=candidate.legacyDecision;
@@ -67,15 +69,30 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
  const unique=[...replayable.values()];
  const counts={accept:0,review:0,reject:0,legacyAcceptedOrDuplicate:0,newlyQualified:0,legacyOnly:0,legacyUnknown:0};
  const byTopic:Record<string,{accept:number;review:number;reject:number}>={};
+ const bySource:Record<string,{unique:number;accept:number;review:number;reject:number;rerouted:number}>={};
+ const byKind:Record<string,number>={},routes:Record<string,number>={},reasons:Record<string,number>={};
+ let rerouted=0;
  for(const row of unique){
   const d=row.assessment.decision;counts[d]++;
   const legacy=['accepted','duplicate'].includes(row.legacyDecision);
   if(legacy)counts.legacyAcceptedOrDuplicate++;
-  const known=legacy||!['pending','item_write_error'].includes(row.legacyDecision);
+  const known=legacy||!['pending','item_write_error','news5r_deferred'].includes(row.legacyDecision);
   if(!known)counts.legacyUnknown++;
   if(d==='accept'&&!legacy&&known)counts.newlyQualified++;
   if(d!=='accept'&&legacy)counts.legacyOnly++;
   const key=row.assessment.topic??'unresolved';const group=byTopic[key]??{accept:0,review:0,reject:0};group[d]++;byTopic[key]=group;
+  const sourceKey=baseSourceKey(row.sourceKey),source=bySource[sourceKey]??{unique:0,accept:0,review:0,reject:0,rerouted:0};source.unique++;source[d]++;bySource[sourceKey]=source;
+  if(d==='accept'){byKind[row.assessment.contentKind]=(byKind[row.assessment.contentKind]??0)+1;if(row.assessment.topic!==row.sourceTopic){rerouted++;source.rerouted++;const route=row.sourceTopic+' → '+key;routes[route]=(routes[route]??0)+1;}}
+  else {const e=row.assessment.evidence;const reason=e.rights==='blocked'?'blocked_rights_or_source':e.identity!=='verified'?'identity':e.date!=='verified'?'date_'+e.date:e.format==='promotion'?'promotion':e.temporal==='expired'?'expired':e.topic==='insufficient'?'topic_insufficient':e.temporal;reasons[reason]=(reasons[reason]??0)+1;}
  }
- return {enabled:true as const,ruleset:NEWS5R_RULESET,generatedAt:now.toISOString(),scope:'last 7d observed; at most 3000 source/URL rows; replayable RSS metadata only; distinct canonical URL; not human-labelled accuracy',truncated:rows.length>3000,observations:Math.min(rows.length,3000),incomplete,unique:unique.length,counts,byTopic,selectedPreview:selectEditorialCandidates(unique,24).length};
+ // Join the SAME canonical URL cohort; stored publication and localized
+ // titles are not evidence of actual public-page visibility.
+ const publication={stored:0,storedPublished:0,ukTitleReady:0,enTitleReady:0,bothTitlesReady:0};
+ const accepted=unique.filter(x=>x.assessment.decision==='accept').map(x=>x.urlHash);
+ for(let i=0;i<accepted.length;i+=500){
+  const articles=await db.newsArticle.findMany({where:{urlHash:{in:accepted.slice(i,i+500)}},select:{status:true,title:true,titleUk:true,titleEn:true,language:true}});
+  for(const row of articles){publication.stored++;if(row.status!=='PUBLISHED')continue;publication.storedPublished++;
+   const uk=!!publicTitleForLocale(row,'uk'),en=!!publicTitleForLocale(row,'en');if(uk)publication.ukTitleReady++;if(en)publication.enTitleReady++;if(uk&&en)publication.bothTitlesReady++;}
+ }
+ return {enabled:true as const,ruleset:NEWS5R_RULESET,generatedAt:now.toISOString(),scope:'last 7d observed; at most 3000 source/URL rows; replayable RSS metadata only; distinct canonical URL; not human-labelled accuracy',truncated:rows.length>3000,observations:Math.min(rows.length,3000),incomplete,unique:unique.length,counts,byTopic,bySource,byKind,rerouted,routes,reasons,publication,selectedPreview:selectEditorialCandidates(unique,24).length};
 }

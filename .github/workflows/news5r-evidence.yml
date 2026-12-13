@@ -29,6 +29,16 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: node --experimental-strip-types tools/news5r-collect.mjs news5r-unlabelled.json
+      - run: node --experimental-strip-types tools/news5r-prepare-review.mjs news5r-unlabelled.json news5r-review-input.json
+      - run: node --experimental-strip-types tools/news5r-replay-real.mjs news5r-unlabelled.json news5r-real-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news5r-review-input-no-decisions
+          path: news5r-review-input.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news5r-real-metadata-replay-not-labels
+          path: news5r-real-replay.json
       - uses: actions/upload-artifact@v4
         with:
           name: news5r-public-input-unlabelled

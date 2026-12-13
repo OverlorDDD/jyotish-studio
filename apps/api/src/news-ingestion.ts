@@ -296,9 +296,11 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      }else try{
       const items=await job.run();
       if(monitor){const at=new Date();const observed=await recordSourceCandidates(this.prisma,job.key,job.hint,items,at);rawCount=observed.length;const dated=observed.filter(r=>r.publishedAccuracy==='published'&&+r.publishedAt<=+at);freshCount=dated.filter(r=>+r.publishedAt>=+at-86400000).length;latestDate=dated.reduce<Date|null>((best,r)=>!best||r.publishedAt>best?r.publishedAt:best,null);}
+      let poolReady=false;
       if(monitor&&news5rShadowEnabled()){
        // No shadow error may interrupt the currently active publication path.
-       await captureShadowBatch(this.prisma,items,{sourceKey:job.key,feedUrl:job.feedUrl,hint:job.hint,allowSnippet:job.allowSnippet,archiveOnly:job.archiveOnly,metadataOnly:job.metadataOnly,isGdelt:job.isGdelt},new Date()).catch(()=>console.warn('[news5r] shadow batch unavailable'));
+       const captured=await captureShadowBatch(this.prisma,items,{sourceKey:job.key,feedUrl:job.feedUrl,hint:job.hint,allowSnippet:job.allowSnippet,archiveOnly:job.archiveOnly,metadataOnly:job.metadataOnly,isGdelt:job.isGdelt},new Date()).catch(()=>{console.warn('[news5r] shadow batch unavailable');return -1;});
+       poolReady=captured>=0;
       }
       for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
       candidates=items.length+rejected;
@@ -307,7 +309,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       for(const item of items){
        // For owner-approved sources, selection happens from the persisted pool
        // after collection. Unapproved sources still run the legacy path.
-       if(activeNews5rSources.has(job.baseKey||job.key))continue;
+       if(poolReady&&activeNews5rSources.has(job.baseKey||job.key)){await evidence(item.url,'news5r_deferred');continue;}
        const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
        const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason);continue;}
