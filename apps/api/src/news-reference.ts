@@ -7,9 +7,10 @@ import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
+import {FORUM_RULES,forumSource,parseForumLinks,readForumJson} from './news/forum-links.ts';
 import {SCD34_VIDEO_LEADS,SCD34_RESEARCH_LEADS,scd34ExpansionEnabled,SCD34_VIDEO_SLOTS,SCD34_MAX_VIDEO_CHANNELS,SCD34_VIDEO_INTERVAL_MS} from './news-scd34-leads.ts';
 const HOUR=3600000,DAY=24*HOUR;
-export type ReferenceFormat='video'|'research'|'social';
+export type ReferenceFormat='video'|'research'|'social'|'forum';
 type Source={key:string;format:ReferenceFormat;topic:Topic;publisher:string;id:string;interval:number};
 export const VIDEO_CHANNELS:readonly Source[]=[
  {key:'krs',id:'UCAhSM44HoLZQrjGFttqvI5A',publisher:'KRSchannel - Learn Astrology',topic:'jyotish'},
@@ -57,7 +58,7 @@ export function referenceSources(env=process.env):Source[]{
  const safeVideos=videos.length>SCD34_MAX_VIDEO_CHANNELS||new Set(videos.map(s=>s.id)).size!==videos.length?legacy:videos;
  return [...new Map([...safeVideos.map(s=>expanded?{...s,interval:SCD34_VIDEO_INTERVAL_MS}:s),
   ...(env.NEWS_SCD30_RESEARCH_ENABLED==='1'?[...RESEARCH,...(expanded?SCD34_RESEARCH_SOURCES.filter(s=>extraResearch.has(s.key.slice('scd34-research:'.length))):[])]:[]),
-  ...social].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
+  ...social,...(env.NEWS_STACKEXCHANGE_LINKS_ENABLED==='1'?FORUM_RULES.map(rule=>forumSource(rule)):[])].filter(s=>!blocked.has(s.key)).map(s=>[s.key,s])).values()];
 }
 /** Configuration/probe registry is not permission to collect or expose video data.
  * Keep the video lane closed until the complete provider policy review is accepted.
@@ -174,7 +175,7 @@ export function parseSocialResponse(raw:unknown,source:Source,now:Date):Referenc
  }
  return [...new Map(output.map(r=>[r.id,r])).values()];
 }
-export const referenceProviderCooldown=(reason:string)=>/HTTP 429|HTTP 5\d\d|YouTube API HTTP (?:401|403)|rate.?limit|retry.after/i.test(reason);
+export const referenceProviderCooldown=(reason:string)=>/HTTP 429|HTTP 5\d\d|(?:YouTube|Stack Exchange) API HTTP (?:401|403)|rate.?limit|retry.after/i.test(reason);
 export function dueReferenceSources(sources:readonly Source[],states:readonly {key:string;lastAttemptAt:Date;retryUntil:Date|null;lastError?:string|null}[],now:Date,videoSlots=1){
  const map=new Map(states.map(s=>[s.key,s])),blocked=new Set<ReferenceFormat>();
  for(const source of sources){const s=map.get(source.key);if(s?.retryUntil&&+s.retryUntil>+now&&referenceProviderCooldown(s.lastError||''))blocked.add(source.format);}
@@ -256,6 +257,7 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
  if(source.format==='video'){
   const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
+ if(source.format==='forum')return parseForumLinks(await readForumJson(source),source,now);
  if(source.format==='research'){
   const url=new URL('https://api.crossref.org/works');
   url.searchParams.set('query.title',source.id);url.searchParams.set('filter','from-pub-date:'+kyivNewsDay(+now-7*DAY)+',until-pub-date:'+kyivNewsDay(+now)+',type:journal-article');
@@ -312,7 +314,7 @@ export async function publicReferences(db:PrismaService,topic?:Topic,now=new Dat
  const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
  // Per-topic bounded reads prevent busy channels from hiding scarce topics
  // on the main page, irrespective of source upload cadence.
- const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));
+ const lanes=(['video','research','social','forum'] as const).filter(format=>sources.some(s=>s.format===format));
  const jobs=lanes.flatMap(format=>format==='video'&&!topic?
   TOPICS.map(t=>db.newsReference.findMany({...query,where:{...query.where,format,topic:t},take:10})):
   [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);

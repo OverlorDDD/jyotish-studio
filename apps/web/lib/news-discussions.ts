@@ -1,5 +1,5 @@
-import type {NewsTopic} from './news-public';
-type Pick={topic:NewsTopic;source:string;url:string;label:{uk:string;en:string}};
+import {validReference,type NewsTopic,type NewsReference} from './news-public';
+type Pick={topic:NewsTopic;source:string;url:string;dateLabel?:string;label:{uk:string;en:string}};
 /** Editorial link descriptions in our own words; not copied forum titles or answers.
  * Public thread URLs checked 2026-12-13. No profiles, personal details, scraping or APIs. */
 const picks:readonly Pick[]=[
@@ -10,4 +10,19 @@ const picks:readonly Pick[]=[
  {topic:'self-development',source:'Physical Fitness Stack Exchange',url:'https://fitness.stackexchange.com/questions/41319/difference-in-stretching-routines-that-focus-on-flexibility-vs-mobility',label:{uk:'Чим відрізняються гнучкість і рухливість тіла',en:'Comparing flexibility and mobility in physical practice'}},
  {topic:'self-development',source:'Physical Fitness Stack Exchange',url:'https://fitness.stackexchange.com/questions/960/which-activities-increase-flexibility',label:{uk:'Які види рухової активності розвивають гнучкість',en:'Exploring movement disciplines that develop flexibility'}}
 ];
-export function discussionPicks(topic?:NewsTopic){return topic?picks.filter(p=>p.topic===topic):picks.filter((p,i)=>picks.findIndex(q=>q.topic===p.topic)===i);}
+const ukLabels:Record<string,string>={
+ 'Concentration in meditation':'Концентрація під час медитації',
+ 'Reading and interpreting the Bhagavad Gita':'Читання і трактування Бгаґавад-Ґіти',
+ 'Principles of Vedic chart interpretation':'Принципи трактування ведичної карти',
+ 'Yoga posture and movement practice':'Практика асан і рухів у йозі',
+ 'Building flexibility and mobility':'Розвиток гнучкості й рухливості',
+ 'Amateur observation of the night sky':'Аматорські спостереження нічного неба'
+};
+const identity=(url:string)=>{const u=new URL(url);return u.hostname+u.pathname.split('/').slice(0,3).join('/');};
+export function discussionPicks(topic?:NewsTopic,references:readonly NewsReference[]=[]){
+ const dynamic:Pick[]=references.filter(r=>r.format==='forum'&&validReference(r)&&Object.hasOwn(ukLabels,r.title)).map(r=>({topic:r.topic,source:r.publisher,url:r.url,dateLabel:r.dateLabel,label:{en:r.title,uk:ukLabels[r.title]}}));
+ const unique=[...new Map([...picks,...dynamic].map(p=>[identity(p.url),p])).values()];
+ const candidates=[...dynamic,...unique.filter(p=>!dynamic.some(d=>identity(d.url)===identity(p.url)))];
+ if(topic)return candidates.filter(p=>p.topic===topic).slice(0,2);
+ return candidates.filter((p,i)=>candidates.findIndex(q=>q.topic===p.topic)===i).slice(0,8);
+}

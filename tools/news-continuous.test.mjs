@@ -356,3 +356,26 @@ test('NEWS4 timeless older video keeps original publication date; stale forecast
  const rows=inspectVideoFeed('<feed>'+entry('abcdefghijk','Gentle yoga practice for beginners')+entry('12345678901','Yoga workshop January 2015')+'</feed>',s,now).rows;
  assert.equal(rows.length,1);assert.equal(rows[0].dateLabel,'2015-01-01T12:00:00.000Z');
 });
+
+test('NEWS4 productive expansion is explicit, metadata-only and never bypasses blocked/discovery-only sources',async()=>{
+ const {selectedNewsSources,isScd21Feed,NEWS4_TEXT_CANDIDATES}=await import('../apps/api/src/news-sources.ts');
+ const base={NEWS_SCD30_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1'};
+ assert.equal(selectedNewsSources(base).rss.some(s=>s.key.startsWith('news4-exp-')),false);
+ const keys=[...NEWS4_TEXT_CANDIDATES.map(s=>s.key),'news4-exp-science-spirituality','news4-exp-hindustan-kundali'].join(',');
+ const rows=selectedNewsSources({...base,NEWS4_APPROVED_TEXT_KEYS:keys,NEWS_SOURCE_DISABLED_KEYS:'news4-exp-kino-yoga'}).rss.filter(s=>s.key.startsWith('news4-exp-'));
+ assert.equal(rows.length,8);assert.ok(rows.every(s=>isScd21Feed(s.key)&&!s.allowSnippet));
+ assert.ok(!rows.some(s=>s.key.includes('science')||s.key.includes('hindustan')||s.key.includes('kino')));
+});
+test('NEWS4 forum links use own topic labels, exact public identity, original date and no copied user text',async()=>{
+ const {FORUM_RULES,forumSource,parseForumLinks}=await import('../apps/api/src/news/forum-links.ts');
+ const {validReference}=await import('../apps/web/lib/news-public.ts');
+ const {discussionPicks}=await import('../apps/web/lib/news-discussions.ts');
+ const source=forumSource(FORUM_RULES[0]);
+ const question={question_id:1234,title:'How can concentration during meditation improve?',link:'https://buddhism.stackexchange.com/questions/1234/example',creation_date:Math.floor(+now/1000)-1000,is_answered:true,tags:['meditation-concentration'],owner:{display_name:'DO NOT COPY'},body:'DO NOT COPY'};
+ const rows=parseForumLinks({items:[question,{...question,question_id:2345,link:'https://evil.example/questions/2345/example'},{...question,question_id:3456,link:'https://buddhism.stackexchange.com/questions/3456/example',closed_date:1}],quota_remaining:100},source,now);
+ assert.equal(rows.length,1);assert.equal(rows[0].title,'Concentration in meditation');assert.equal(rows[0].url,'https://buddhism.stackexchange.com/questions/1234');assert.equal(+rows[0].publishedAt,question.creation_date*1000);assert.ok(!JSON.stringify(rows).includes('DO NOT COPY'));assert.ok(validReference(rows[0]));
+ assert.equal(discussionPicks('meditation',rows)[0].label.uk,'Концентрація під час медитації');
+ assert.throws(()=>parseForumLinks({items:[],backoff:60,quota_remaining:100},source,now),/retry after/);
+ assert.throws(()=>parseForumLinks({items:[],quota_remaining:0},source,now),/rate limit/);
+ const gated=referenceSources({...enabled,NEWS_STACKEXCHANGE_LINKS_ENABLED:'1'}).filter(s=>s.format==='forum');assert.equal(gated.length,FORUM_RULES.length);assert.ok(!referenceSources(enabled).some(s=>s.format==='forum'));
+});
