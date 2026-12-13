@@ -651,3 +651,24 @@ test('NEWS5 actual accepted yield improves due-source ordering without bypassing
  const blocked=buildAdaptiveDiscoveryPlan(...args,new Map([['b',+now+H]]),0,now,new Map(),new Map([['b',9]]));
  assert.ok(blocked.every(x=>x.source?.key!=='b'));
 });
+
+
+test('NEWS5 one-time age-policy replay honors latest archive evidence, host interval and cooldown',async()=>{
+ const {archiveAgeReplayKeys,buildAdaptiveDiscoveryPlan}=await import('../apps/api/src/news-adaptive-discovery.ts');
+ const now=new Date('2026-12-13T12:00:00Z'),H=3600000;
+ const source={key:'yoga-basics',name:'Yoga Basics',hint:'yoga',url:'https://www.yogabasics.com/feed/',kind:'magazine',allowSnippet:false};
+ const sources={rss:[source],gdelt:[]},coverage=SCD_TOPICS.map(topic=>({topic,total:20,deficit:5,archiveDeficit:topic==='yoga'?5:0}));
+ const history=[{sourceKey:source.key,createdAt:new Date(+now-H),status:'ok',accepted:0,candidates:10,duplicates:0}];
+ const key='scd-archive:'+source.key+':2',archive=new Map([[key,+now-3*H]]);
+ const row={sourceKey:key,createdAt:new Date(archive.get(key)),status:'ok',rejectionReasons:{archive_age_limit:3}};
+ assert.deepEqual([...archiveAgeReplayKeys([row],archive)],[key]);
+ assert.equal(archiveAgeReplayKeys([row],new Map([[key,+now-2*H]])).size,0);
+ assert.equal(archiveAgeReplayKeys([{...row,status:'error'}],archive).size,0);
+ const opts={observedKeys:new Set([source.key]),coverageVerified:true,archivePolicyReplayKeys:archiveAgeReplayKeys([row],archive)};
+ const call=(times,retry,options)=>buildAdaptiveDiscoveryPlan(sources,coverage,history,times,retry,0,now,new Map(),new Map(),new Map(),options);
+ const next=call(archive,new Map(),opts);
+ assert.equal(next.find(x=>x.page)?.key,key);
+ assert.notEqual(call(archive,new Map([[key,+now+H]]),opts).find(x=>x.page)?.key,key);
+ assert.ok(!call(new Map([[key,+now-H]]),new Map(),opts).some(x=>x.page));
+ assert.notEqual(call(archive,new Map(),{...opts,archivePolicyReplayKeys:new Set()}).find(x=>x.page)?.key,key);
+});

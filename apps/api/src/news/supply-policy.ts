@@ -2,7 +2,7 @@
  * retry deadlines and per-host limits remain authoritative. Never interpret
  * missing coverage as a successful fresh-content target. */
 const HOUR=3600000;
-export type SupplyFirstOptions={observedKeys:ReadonlySet<string>;coverageVerified?:boolean};
+export type SupplyFirstOptions={observedKeys:ReadonlySet<string>;coverageVerified?:boolean;archivePolicyReplayKeys?:ReadonlySet<string>};
 export function firstObservationDue(key:string,deficit:number,ageMs:number,options?:SupplyFirstOptions){
  return Boolean(options&&deficit>0&&!options.observedKeys.has(key)&&ageMs>=HOUR);
 }

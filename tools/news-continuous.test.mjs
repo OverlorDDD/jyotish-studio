@@ -93,7 +93,7 @@ test('live SCD30 regression: WebSub service stub is not a channel feed; actual u
  assert.throws(()=>inspectVideoFeed(stub,source,now),/unverified empty Atom feed/);
  assert.equal(videoFeedUrl(source.id),'https://www.youtube.com/feeds/videos.xml?channel_id='+source.id);
  const entry=(id,title,date)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+source.id+'</yt:channelId><title>'+title+'</title><published>'+date+'</published></entry>';
- const xml='<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>'+source.id.slice(2)+'</yt:channelId>'+entry('kvLjKNpv-GA','Jupiter in the 11th house in Cancer','2026-12-11T06:59:12+00:00')+entry('hd-bytkmtyA','It starts today','2026-12-10T16:15:28+00:00')+entry('aaaaaaaaaaa','Jupiter in the 10th house in Gemini','2026-11-01T04:56:24+00:00')+'</feed>';
+ const xml='<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>'+source.id.slice(2)+'</yt:channelId>'+entry('kvLjKNpv-GA','Jupiter in the 11th house in Cancer','2026-12-11T06:59:12+00:00')+entry('hd-bytkmtyA','It starts today','2026-12-10T16:15:28+00:00')+entry('aaaaaaaaaaa','Jupiter in the 10th house in Gemini this week','2026-11-01T04:56:24+00:00')+'</feed>';
  const result=inspectVideoFeed(xml,source,now);
  assert.equal(result.parsed,3);assert.equal(result.raw7d,2);assert.equal(result.raw24h,1);
  assert.equal(result.rows.length,1);assert.equal(result.rows[0].id,'video:kvLjKNpv-GA');
@@ -122,7 +122,7 @@ test('YouTube credential gate isolates video from research; official API only, e
   if(method==='channels'){assert.equal(params.id,source.id);return {items:[{id:source.id,contentDetails:{relatedPlaylists:{uploads:playlist}}}]};}
   if(method==='playlistItems'){assert.equal(params.playlistId,playlist);assert.equal(params.maxResults,'50');return {items:ids.map(videoId=>({contentDetails:{videoId},snippet:{publishedAt:'2026-12-11T18:00:00Z'}}))};}
   assert.equal(method,'videos');assert.equal(params.id,ids.join(','));
-  return {items:[item(ids[0]),item(ids[1],{status:{privacyStatus:'private'}}),item(ids[2],{snippet:{channelId:'wrong'}}),item(ids[3],{snippet:{publishedAt:'2026-11-01T12:00:00Z'}}),item(ids[4],{snippet:{publishedAt:'2026-12-12T12:00:00Z'}})]};
+  return {items:[item(ids[0]),item(ids[1],{status:{privacyStatus:'private'}}),item(ids[2],{snippet:{channelId:'wrong'}}),item(ids[3],{snippet:{title:'Jupiter in the 11th house in Cancer this week',publishedAt:'2026-11-01T12:00:00Z'}}),item(ids[4],{snippet:{publishedAt:'2026-12-12T12:00:00Z'}})]};
  };
  const evidence=await fetchYouTubeEvidence(source,now,key,read);
  assert.deepEqual(calls,['channels','playlistItems','videos']);
@@ -399,4 +399,15 @@ test('NEWS5 recent video wins over rotated archive; full topic pool remains acce
  assert.equal(all.length,14);assert.equal(all[0].id,'video:0');
  assert.equal(selectVideoPicks(pool,undefined,'2026-12-13').length,8);
  assert.equal(new Set(all.map(x=>x.id)).size,14);
+});
+
+
+test('NEWS5 curated natal-placement tutorial can be old, never an expired forecast',()=>{
+ const source=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:krs');
+ const entry=(id,title)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+source.id+'</yt:channelId><title>'+title+'</title><published>2016-11-01T04:56:24+00:00</published></entry>';
+ const xml='<feed><yt:channelId>'+source.id.slice(2)+'</yt:channelId>'+entry('aaaaaaaaaaa','Jupiter in the 10th house in Gemini')+entry('bbbbbbbbbbb','Jupiter in the 10th house in Gemini this week')+'</feed>';
+ const result=inspectVideoFeed(xml,source,now);
+ assert.equal(result.rows.length,1);assert.equal(result.rows[0].id,'video:aaaaaaaaaaa');
+ assert.equal(result.rows[0].publishedAt.toISOString(),'2016-11-01T04:56:24.000Z');
+ assert.equal(result.raw7d,0);assert.equal(result.counts.outside_7d,1);
 });

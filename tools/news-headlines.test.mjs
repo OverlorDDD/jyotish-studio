@@ -107,3 +107,21 @@ test('limited news readiness still keeps missing factual teasers visible as edit
  assert.match(source,/counts\.translation_pending&&!headlinesOnly/);
  assert.match(source,/Explicit headline-only gate requires approved headlines scope/);
 });
+
+
+test('NEWS5 failed Ukrainian translation does not discard independent English localization',async()=>{
+ const {generateNewsMicrocopy,headlineFailureClass}=await import('../apps/api/src/news-editorial.ts');
+ await envSet({NEWS_TRANSLATION_ENABLED:'1',NEWS_TRANSLATION_PROVIDER:'azure',AZURE_TRANSLATOR_KEY:'fake-ci-key',AZURE_TRANSLATOR_REGION:'eastus'},async()=>{
+  const calls=[],failures=[];
+  const row={id:'mixed',title:'Pratique du yoga pour débutants',titleUk:null,titleEn:null,summaryUk:null,summaryEn:null,feedDescription:null,summary:null,summaryKind:'no_context',language:'fr'};
+  const fake=async url=>{
+   const target=new URL(url).searchParams.get('to');calls.push(target);
+   if(target==='uk')return new Response('',{status:503});
+   return new Response(JSON.stringify([{translations:[{to:'en',text:'Yoga practice for beginners'}]}]),{status:200});
+  };
+  const out=await generateNewsMicrocopy([row],fake,'headlines',(locale,kind)=>failures.push([locale,kind]));
+  assert.deepEqual(calls,['uk','en']);assert.deepEqual(failures,[['uk','http_503']]);assert.equal(out[0].titleEn,'Yoga practice for beginners');assert.equal(out[0].titleUk,'');
+  assert.equal(headlineFailureClass(Error('Incomplete uk localization of mixed-language headline')),'incomplete_localization');
+  assert.equal(headlineFailureClass(Error('secret response body should never be exposed')),'provider_or_validation_error');
+ });
+});

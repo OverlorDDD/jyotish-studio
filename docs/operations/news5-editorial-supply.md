@@ -9,3 +9,5 @@ Baseline: owner audit 2026-12-13 14:58 UTC: 7525 candidate occurrences, 43 accep
 5. Distinguish publisher-date today from archive discovery today; existing analytics measures remain separate. Avoid a fake first-visibility count.
 6. Exact-head CI, populated browser tests including existing NEWS4 geometry. No migration. Review source diff, existing R5 runtime launchers, backup, rollback, release lock. Deploy only after gates. Actual server browser acceptance remains separate.
 7. Read-only production comparison after first complete 24h with actual eligible distinct counts and source/date distribution. No automatic goal inflation, no fabricated freshness. Report true deficits rather than guarantee a fixed daily number.
+
+Archive policy transition: pages whose latest successful scan recorded the removed age-only reason may be rechecked once after the existing two-hour host guard. No direct ledger publication, no 7-day cooldown bypass for other pages, no provider cooldown bypass. New scan replaces old evidence. Existing normal batch and per-topic caps remain.

@@ -32,6 +32,16 @@ export function sourceIntervalMs(fresh7d:number,accepted7d:number,deficit:number
 }
 /** Small tie-breaker only, never overrides one slot per due topic. */
 /** Bounded preference for actual newly inserted articles, not repeated raw RSS entries. */
+/** Only the latest archive result may authorize the one-time policy replay. */
+export function archiveAgeReplayKeys(rows:readonly {sourceKey:string;createdAt:Date;status:string;rejectionReasons:unknown}[],latest:ReadonlyMap<string,number>){
+ const keys=new Set<string>();
+ for(const row of rows){
+  if(!row.sourceKey.startsWith('scd-archive:')||row.createdAt.getTime()!==latest.get(row.sourceKey)||row.status!=='ok'||!row.rejectionReasons||typeof row.rejectionReasons!=='object'||Array.isArray(row.rejectionReasons))continue;
+  const n=(row.rejectionReasons as Record<string,unknown>).archive_age_limit;
+  if(typeof n==='number'&&Number.isFinite(n)&&n>0)keys.add(row.sourceKey);
+ }
+ return keys;
+}
 export function acceptedYieldBonus(accepted:number){return Number.isFinite(accepted)&&accepted>0?Math.min(12,3*Math.log2(1+accepted)):0;}
 export function searchDemandBonus(impressions:number|undefined){return typeof impressions==='number'&&Number.isFinite(impressions)&&impressions>0?Math.min(3,Math.log10(1+impressions)):0;}
 const host=(source:RssSource)=>new URL(source.url).hostname.toLowerCase().replace(/^www\./,'');
@@ -94,7 +104,11 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
    return url?[{key,page,url,last:archiveHistory.get(key)||0}]:[];
   });
   if(!pages.length||pages.some(p=>ms-p.last<2*HOUR))continue;
-  const p=pages.filter(p=>ms-p.last>=7*DAY&&(retry.get(p.key)||0)<=ms).sort((a,b)=>a.last-b.last||a.page-b.page)[0];
+  // NEWS5: re-check pages rejected by the old age-only gate once, after the
+  // existing two-hour host interval. A new scan replaces that old evidence.
+  const replay=(key:string)=>Boolean(supplyFirst?.archivePolicyReplayKeys?.has(key));
+  const p=pages.filter(p=>(ms-p.last>=7*DAY||replay(p.key))&&(retry.get(p.key)||0)<=ms)
+   .sort((a,b)=>Number(replay(b.key))-Number(replay(a.key))||a.last-b.last||a.page-b.page)[0];
   if(p){out.push({key:p.key,topic:source.hint,isGdelt:false,source,page:p.page,url:p.url});usedHosts.add(host(source));archives++;}
  }
  return out;
