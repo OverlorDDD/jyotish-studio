@@ -20,6 +20,8 @@ import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,rec
 import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
+import {news5rShadowEnabled} from './news/selection.ts';
+import {captureShadowBatch} from './news/shadow-store.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
  * silently stop news. CI/test and production remain explicitly opted in.
  */
@@ -194,7 +196,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}
     }});
   }
-  const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,allowSnippet:s.allowSnippet,isGdelt:false,
+  const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,feedUrl:s.url,allowSnippet:s.allowSnippet,isGdelt:false,
    run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,s.name))}));
   const gdeltJobs:Job[]=selected.gdelt.map(([key,query,topic])=>({
    key:'gdelt-'+key,hint:topic,isGdelt:true,allowSnippet:false,
@@ -285,6 +287,10 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      }else try{
       const items=await job.run();
       if(monitor){const at=new Date();const observed=await recordSourceCandidates(this.prisma,job.key,job.hint,items,at);rawCount=observed.length;const dated=observed.filter(r=>r.publishedAccuracy==='published'&&+r.publishedAt<=+at);freshCount=dated.filter(r=>+r.publishedAt>=+at-86400000).length;latestDate=dated.reduce<Date|null>((best,r)=>!best||r.publishedAt>best?r.publishedAt:best,null);}
+      if(monitor&&news5rShadowEnabled()){
+       // No shadow error may interrupt the currently active publication path.
+       await captureShadowBatch(this.prisma,items,{sourceKey:job.key,feedUrl:job.feedUrl,hint:job.hint,allowSnippet:job.allowSnippet,archiveOnly:job.archiveOnly,metadataOnly:job.metadataOnly,isGdelt:job.isGdelt},new Date()).catch(()=>console.warn('[news5r] shadow batch unavailable'));
+      }
       for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
       candidates=items.length+rejected;
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
@@ -392,7 +398,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const claimed=await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+12*60*1000)}});
    if(!claimed.count)return;
    try{await enrichOpenNewsPhotos(this.prisma).catch(e=>console.warn('[news] maintenance photos',String(e)));await this.enrichMetadata().catch(e=>console.warn('[news] maintenance metadata',String(e)));
-    await this.prisma.newsCandidateEvidence.deleteMany({where:{lastSeenAt:{lt:new Date(Date.now()-30*86400000)}}});
+    await this.prisma.newsCandidateEvidence.deleteMany({where:{lastSeenAt:{lt:new Date(Date.now()-(news5rShadowEnabled()?90:30)*86400000)}}});
    }finally{await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
   }catch(e){console.warn('[news] maintenance',String(e));}finally{this.maintenanceRunning=false;}
  }

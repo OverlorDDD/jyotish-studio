@@ -764,6 +764,15 @@ model NewsCandidateEvidence {
  lastSeenAt DateTime
  decision String @db.VarChar(80) @default("pending")
  actualTopic String? @db.VarChar(32)
+ // NEWS5-R: optional provenance captured only by the shadow evaluator.
+ publisher String? @db.VarChar(200)
+ language String? @db.VarChar(16)
+ feedUrl String? @db.VarChar(2048)
+ categories String[] @default([])
+ editorialDescription String? @db.VarChar(600)
+ metadataHash String? @db.VarChar(64)
+ archiveOnly Boolean @default(false)
+ verdicts NewsCandidateVerdict[]
  @@id([sourceKey,urlHash])
  @@index([publishedAt,sourceKey])
  @@index([lastSeenAt])
@@ -813,4 +822,23 @@ model NewsDailyMetric {
  socialCurrent Int
  status String @db.VarChar(40)
  @@id([day,topic])
+}
+
+// Append distinct verdicts, not each repeated polling observation.
+model NewsCandidateVerdict {
+ id String @id @db.VarChar(64)
+ sourceKey String @db.VarChar(128)
+ urlHash String @db.VarChar(64)
+ metadataHash String @db.VarChar(64)
+ rulesetVersion String @db.VarChar(32)
+ decision String @db.VarChar(16)
+ topic String? @db.VarChar(32)
+ contentKind String @db.VarChar(24)
+ validUntil DateTime?
+ score Int
+ evidence Json
+ decidedAt DateTime @default(now())
+ candidate NewsCandidateEvidence @relation(fields:[sourceKey,urlHash],references:[sourceKey,urlHash],onDelete:Cascade)
+ @@index([sourceKey,urlHash,decidedAt])
+ @@index([rulesetVersion,decision,decidedAt])
 }

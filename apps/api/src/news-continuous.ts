@@ -7,6 +7,8 @@ import {portalEligible,selectPublicNewsRows,compareLatestPortalRows,PUBLIC_SELEC
 import {publicTitleForLocale} from './news-localization.ts';
 import {sourceKindFor,selectedNewsSources} from './news-sources.ts';
 import {newsStability,type ReferenceSchedule} from './news-stability.ts';
+import {news5rShadowEnabled} from './news/selection.ts';
+import {appendLegacyVerdict} from './news/shadow-store.ts';
 const DAY=86400000;
 /** Prefer successful or pending evidence over source-specific rejects for duplicate URLs. */
 function uniqueEvidence<T extends {urlHash:string;decision:string}>(rows:readonly T[]){
@@ -38,6 +40,7 @@ export async function recordSourceCandidates(db:PrismaService,sourceKey:string,h
 export async function recordCandidateDecision(db:PrismaService,sourceKey:string,url:string,decision:string,actualTopic?:string){
  const key=evidenceKey(url);if(!key)return;
  await db.newsCandidateEvidence.updateMany({where:{sourceKey,urlHash:key.urlHash},data:{decision:decision.slice(0,80),actualTopic:actualTopic??null}});
+ if(news5rShadowEnabled())await appendLegacyVerdict(db,sourceKey,key.urlHash,decision.slice(0,80),actualTopic).catch(()=>console.warn('[news5r] legacy verdict unavailable'));
 }
 export async function recordSourceState(db:PrismaService,input:{key:string;now:Date;status:string;failure:string|null;retryUntil:number;rawCount:number;freshCount:number;acceptedCount:number;latestDate:Date|null}){
  if(input.status==='cooldown')return; // not a network attempt
