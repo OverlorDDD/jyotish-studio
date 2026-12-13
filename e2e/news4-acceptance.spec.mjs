@@ -22,7 +22,7 @@ test('NEWS4 real API and server-rendered editorial order, links, expiry, locale 
    await expect(primary).toContainText(locale==='uk'?'Основи поз йоги та дихальних вправ':'Yoga posture fundamentals and breathing exercises');
    await expect(video.locator('a[href^="https://www.youtube.com/watch?v="]').first()).toHaveAttribute('target','_blank');
    await expect(forum.locator('a[href^="https://fitness.stackexchange.com/questions/"]')).toContainText(locale==='uk'?'Практика асан і рухів у йозі':'Yoga posture and movement practice');
-   const order=await page.evaluate(()=>['[data-testid="news-primary-stories"]','section[aria-labelledby="news-watch"]','[data-testid="news-reserve-stories"]','section[aria-labelledby="news-discussions"]'].map(s=>document.querySelector(s).getBoundingClientRect().top));
+   const order=await page.evaluate(()=>['section[aria-labelledby="news-watch"]','[data-testid="news-primary-stories"]','[data-testid="news-reserve-stories"]','section[aria-labelledby="news-discussions"]'].map(s=>document.querySelector(s).getBoundingClientRect().top));
    expect(order).toEqual([...order].sort((a,b)=>a-b));expect(new Set(order).size).toBe(4);
    await expect(page.locator('iframe[src*="youtube"],img[src*="ytimg"]')).toHaveCount(0);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -81,4 +81,24 @@ test('NEWS4 real headline stress: compact fresh cards and readable TTD titles in
   }
  }finally{await db.newsArticle.deleteMany({where:{id:{in:ids}}});await db.$disconnect();}
  console.log('PASS: NEWS4_FRESH_HEADLINE_GEOMETRY_10_VIEWPORT_LOCALE_CASES');
+});
+
+
+test('NEWS5 home shows all eight video topics before article feed, link-only at five widths',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const width of [1798,1440,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  for(const locale of ['uk','en']){
+   await page.goto('/'+locale+'/news',{waitUntil:'domcontentloaded'});
+   const video=page.locator('section[aria-labelledby="news-watch"]');
+   await expect(video.locator('[data-video-topic]')).toHaveCount(8);
+   const geometry=await video.evaluate(el=>({top:el.getBoundingClientRect().top,articles:document.getElementById('news-latest').getBoundingClientRect().top,topics:new Set([...el.querySelectorAll('[data-video-topic]')].map(e=>e.dataset.videoTopic)).size,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,heights:[...el.querySelectorAll('[data-video-topic]')].map(e=>e.getBoundingClientRect().height)}));
+   expect(geometry.top).toBeLessThan(geometry.articles);expect(geometry.top).toBeGreaterThan(0);expect(geometry.topics).toBe(8);expect(geometry.overflow).toBeLessThanOrEqual(2);
+   expect(Math.max(...geometry.heights)-Math.min(...geometry.heights)).toBeLessThanOrEqual(2);
+   await expect(page.locator('a[href="#news-watch"]')).toBeVisible();
+   await expect(page.locator('iframe[src*="youtube"],img[src*="ytimg"]')).toHaveCount(0);
+   await video.screenshot({path:testInfo.outputPath('news5-video-'+locale+'-'+width+'.png'),animations:'disabled'});
+  }
+ }
+ console.log('PASS: NEWS5_VISIBLE_VIDEO_SHELF_10_VIEWPORT_LOCALE_CASES');
 });

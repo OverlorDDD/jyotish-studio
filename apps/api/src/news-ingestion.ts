@@ -6,7 +6,7 @@ import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGR
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
-import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
+import {buildAdaptiveDiscoveryPlan,archiveAgeReplayKeys,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {archivesAllowed} from './news/supply-policy.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
@@ -158,12 +158,14 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   const scd=smartDiscoveryEnabled();
   if(scd){
    const now=new Date();
-   const [snapshot,history,archiveRows]=await Promise.all([
+   const [snapshot,history,archiveRows,archiveAttempts]=await Promise.all([
     supply??discoverySnapshot(this.prisma,now),
     this.prisma.newsSourceScan.findMany({where:{createdAt:{gte:new Date(now.getTime()-24*3600000)}},orderBy:{createdAt:'desc'},take:1800,select:{sourceKey:true,createdAt:true,status:true,accepted:true,candidates:true,duplicates:true,failure:true}}),
-    this.prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},_max:{createdAt:true}})
+    this.prisma.newsSourceScan.groupBy({by:['sourceKey'],where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},_max:{createdAt:true}}),
+    continuousNewsEnabled()?this.prisma.newsSourceScan.findMany({where:{sourceKey:{startsWith:'scd-archive:'},createdAt:{gte:new Date(now.getTime()-7*86400000)}},orderBy:{createdAt:'desc'},take:2000,select:{sourceKey:true,createdAt:true,status:true,rejectionReasons:true}}):Promise.resolve([])
    ]);
    const archived=new Map(archiveRows.map(x=>[x.sourceKey,x._max.createdAt?.getTime()??0]));
+   const archivePolicyReplayKeys=archiveAgeReplayKeys(archiveAttempts,archived);
    const restored=sourceRetryStateFromHistory(history,now.getTime());
    for(const [key,until] of restored.retryUntil)this.sourceRetryUntil.set(key,Math.max(until,this.sourceRetryUntil.get(key)||0));
    this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,restored.gdeltRetryUntil);
@@ -184,7 +186,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
-   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible)}:undefined):
+   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible),archivePolicyReplayKeys}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
@@ -403,8 +405,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   try{
    const result=await enrichPendingNews(this.prisma);
    this.lastEditorialOutcome='processed='+result.processed+
-    ('reason' in result&&result.reason?'; reason='+result.reason:'');
-   if(result.processed||('reason' in result&&result.reason))console.log('[news] localization:',this.lastEditorialOutcome);
+    ('reason' in result&&result.reason?'; reason='+result.reason:'')+
+    ('headlineFailures' in result&&result.headlineFailures?'; headlineFailures='+JSON.stringify(result.headlineFailures):'');
+   if(result.processed||('reason' in result&&result.reason)||('headlineFailures' in result&&result.headlineFailures))console.log('[news] localization:',this.lastEditorialOutcome);
   }catch(e){this.lastEditorialOutcome='failed: '+String(e).slice(0,160);
    console.warn('[news] editorial:',String(e));}
   finally{this.editorialRunning=false;}

@@ -62,7 +62,7 @@ test('SCD headline evidence keeps growth separate from meditation and rejects un
  assert.equal(smartEvergreen({...evergreen,title:'Weekly horoscope forecast'},now.getTime()),false);
  assert.equal(smartEvergreen({...evergreen,publishedAccuracy:'observed'},now.getTime()),false);
  assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2024-05-01T12:00:00Z')},now.getTime()),true);
- assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2018-05-01T12:00:00Z')},now.getTime()),false);
+ assert.equal(smartEvergreen({...evergreen,publishedAt:new Date('2018-05-01T12:00:00Z')},now.getTime()),true);
 });
 test('SCD plans bounded deficit-first scans, fair rotation, cooldown and durable archive pages',()=>{
  const now=new Date('2026-12-01T12:00:00Z'),ms=now.getTime();
@@ -614,4 +614,61 @@ test('NEWS4 curated contextual practice topics, without generic source-only admi
  }
  assert.equal(smartNewsTopic({...base,hint:'yoga',title:'Our new office opens this weekend'}),null);
  assert.equal(smartNewsTopic({...base,hint:'self-development',title:'Gymnastics championship results'}),null);
+});
+
+
+test('NEWS5 old educational material keeps original dates, dated events remain excluded',async()=>{
+ const {classifyWithReason,smartEvergreen}=await import('../apps/api/src/news-domain.ts');
+ const {classifyMetadataOnly}=await import('../apps/api/src/news-source-qualification.ts');
+ const now=Date.parse('2026-12-13T12:00:00Z'),at=new Date('2009-03-01T12:00:00Z');
+ const base={url:'https://example.org/guide',source:'Fixture',language:'en',publishedAt:at,publishedAccuracy:'published',curatedSource:true,smartDiscovery:true,archiveOnly:true};
+ for(const [hint,title] of [['jyotish','Jupiter in the 11th house in Cancer'],['yoga','Yoga asana practice for beginners'],['meditation','Guided relaxation and body scan practice'],['tarot','Meaning of the Queen of Cups'],['vedic','Bhagavad Gita chapter commentary'],['self-development','Gymnastics mobility routine for beginners'],['astrology','Understanding the natal chart'],['astronomy','Understanding stellar evolution']]){
+  const c={...base,hint,title};
+  const r=classifyMetadataOnly(c,'https://example.org/feed',now);
+  assert.equal(r.article?.topic,hint,title);assert.equal(r.article?.publishedAt.toISOString(),at.toISOString());assert.ok(r.article?.tags.includes('scd:evergreen-v2'));
+ }
+ for(const title of ['Daily horoscope for today','Yoga workshop registration','Yoga festival celebrated among devotees','Yoga practice for beginners in 2020','Yoga practice and guaranteed cure for cancer']){
+  const c={...base,hint:'yoga',title};assert.equal(classifyWithReason(c,now).article,null,title);
+ }
+ const placement={...base,hint:'jyotish',title:'Jupiter in the 11th house in Cancer'};
+ assert.equal(classifyWithReason({...placement,curatedSource:false},now).article,null);
+ assert.equal(classifyWithReason({...placement,publishedAccuracy:'observed'},now).article,null);
+ assert.equal(classifyWithReason({...placement,publishedAt:new Date(now+1)},now).article,null);
+ assert.equal(classifyMetadataOnly({...placement,url:'https://elsewhere.org/guide'},'https://example.org/feed',now).article,null);
+ assert.equal(smartEvergreen(placement,now,1826),false,'explicit caller age cap remains supported');
+});
+
+test('NEWS5 actual accepted yield improves due-source ordering without bypassing cooldown or host bounds',async()=>{
+ const {acceptedYieldBonus,buildAdaptiveDiscoveryPlan}=await import('../apps/api/src/news-adaptive-discovery.ts');
+ assert.equal(acceptedYieldBonus(0),0);assert.equal(acceptedYieldBonus(NaN),0);assert.ok(acceptedYieldBonus(8)>acceptedYieldBonus(1));assert.ok(acceptedYieldBonus(10000)<=12);
+ const now=new Date('2026-12-13T12:00:00Z'),H=3600000;
+ const rss=['a','b'].map(key=>({key,hint:'yoga',name:key,url:'https://'+key+'.example/feed',allowSnippet:false}));
+ const sources={rss,gdelt:[]},coverage=[{topic:'yoga',total:20,deficit:5,archiveDeficit:5}];
+ const hist=rss.map(s=>({sourceKey:s.key,createdAt:new Date(+now-5*H),status:'ok',accepted:0,candidates:100,duplicates:99}));
+ const args=[sources,coverage,hist,new Map()];
+ const out=buildAdaptiveDiscoveryPlan(...args,new Map(),0,now,new Map(),new Map([['b',9]]));
+ assert.equal(out[0].key,'b');
+ const blocked=buildAdaptiveDiscoveryPlan(...args,new Map([['b',+now+H]]),0,now,new Map(),new Map([['b',9]]));
+ assert.ok(blocked.every(x=>x.source?.key!=='b'));
+});
+
+
+test('NEWS5 one-time age-policy replay honors latest archive evidence, host interval and cooldown',async()=>{
+ const {archiveAgeReplayKeys,buildAdaptiveDiscoveryPlan}=await import('../apps/api/src/news-adaptive-discovery.ts');
+ const now=new Date('2026-12-13T12:00:00Z'),H=3600000;
+ const source={key:'yoga-basics',name:'Yoga Basics',hint:'yoga',url:'https://www.yogabasics.com/feed/',kind:'magazine',allowSnippet:false};
+ const sources={rss:[source],gdelt:[]},coverage=SCD_TOPICS.map(topic=>({topic,total:20,deficit:5,archiveDeficit:topic==='yoga'?5:0}));
+ const history=[{sourceKey:source.key,createdAt:new Date(+now-H),status:'ok',accepted:0,candidates:10,duplicates:0}];
+ const key='scd-archive:'+source.key+':2',archive=new Map([[key,+now-3*H]]);
+ const row={sourceKey:key,createdAt:new Date(archive.get(key)),status:'ok',rejectionReasons:{archive_age_limit:3}};
+ assert.deepEqual([...archiveAgeReplayKeys([row],archive)],[key]);
+ assert.equal(archiveAgeReplayKeys([row],new Map([[key,+now-2*H]])).size,0);
+ assert.equal(archiveAgeReplayKeys([{...row,status:'error'}],archive).size,0);
+ const opts={observedKeys:new Set([source.key]),coverageVerified:true,archivePolicyReplayKeys:archiveAgeReplayKeys([row],archive)};
+ const call=(times,retry,options)=>buildAdaptiveDiscoveryPlan(sources,coverage,history,times,retry,0,now,new Map(),new Map(),new Map(),options);
+ const next=call(archive,new Map(),opts);
+ assert.equal(next.find(x=>x.page)?.key,key);
+ assert.notEqual(call(archive,new Map([[key,+now+H]]),opts).find(x=>x.page)?.key,key);
+ assert.ok(!call(new Map([[key,+now-H]]),new Map(),opts).some(x=>x.page));
+ assert.notEqual(call(archive,new Map(),{...opts,archivePolicyReplayKeys:new Set()}).find(x=>x.page)?.key,key);
 });

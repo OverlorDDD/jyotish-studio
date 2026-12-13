@@ -31,6 +31,18 @@ export function sourceIntervalMs(fresh7d:number,accepted7d:number,deficit:number
  return 12*HOUR;
 }
 /** Small tie-breaker only, never overrides one slot per due topic. */
+/** Bounded preference for actual newly inserted articles, not repeated raw RSS entries. */
+/** Only the latest archive result may authorize the one-time policy replay. */
+export function archiveAgeReplayKeys(rows:readonly {sourceKey:string;createdAt:Date;status:string;rejectionReasons:unknown}[],latest:ReadonlyMap<string,number>){
+ const keys=new Set<string>();
+ for(const row of rows){
+  if(!row.sourceKey.startsWith('scd-archive:')||row.createdAt.getTime()!==latest.get(row.sourceKey)||row.status!=='ok'||!row.rejectionReasons||typeof row.rejectionReasons!=='object'||Array.isArray(row.rejectionReasons))continue;
+  const n=(row.rejectionReasons as Record<string,unknown>).archive_age_limit;
+  if(typeof n==='number'&&Number.isFinite(n)&&n>0)keys.add(row.sourceKey);
+ }
+ return keys;
+}
+export function acceptedYieldBonus(accepted:number){return Number.isFinite(accepted)&&accepted>0?Math.min(12,3*Math.log2(1+accepted)):0;}
 export function searchDemandBonus(impressions:number|undefined){return typeof impressions==='number'&&Number.isFinite(impressions)&&impressions>0?Math.min(3,Math.log10(1+impressions)):0;}
 const host=(source:RssSource)=>new URL(source.url).hostname.toLowerCase().replace(/^www\./,'');
 export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources>,coverage:readonly AdaptiveCoverage[],
@@ -47,7 +59,8 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   const p=profiles.get(source.key),priorityTopic=p?.priorityTopic??source.hint;
   const c=info.get(priorityTopic),deficit=c?.deficit??0,archiveDeficit=c?.archiveDeficit??0;
   const yield7d=Math.max(fresh7d.get(source.key)||0,auditRecent?p?.potential7d??0:0);
-  const accepted=Math.max(accepted7d.get(source.key)||0,auditRecent?p?.archive??0:0);
+  const actualAccepted=accepted7d.get(source.key)||0;
+  const accepted=Math.max(actualAccepted,auditRecent?p?.archive??0:0);
   const normalInterval=sourceIntervalMs(yield7d,accepted,deficit,archiveDeficit,!latest.has(source.key));
   const firstObservation=firstObservationDue(source.key,deficit,age(source.key),supplyFirst);
   const standardInterval=source.reserve?Math.min(normalInterval,6*HOUR):normalInterval;
@@ -56,7 +69,7 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   // Overdue ratio dominates after two intervals; every due topic gets a
   // first-pass slot before additional popular-topic slots.
   const overdue=interval===0?100:age(source.key)/interval;
-  const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic));
+  const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic))+acceptedYieldBonus(actualAccepted);
   // A saturated high-yield queue must not starve the warm reserve. Use its
   // own hard deadline, not the primary 12-hour maximum or a capped score.
   const deadline=(latest.get(source.key)?.createdAt.getTime()??0)+(source.reserve?6:12)*HOUR;
@@ -83,7 +96,7 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
  // and only scheduled for a deficit; no same-domain double request this cycle.
  if(!archivesAllowed(coverage,supplyFirst))return out;
  let archives=0;
- for(const source of [...sources.rss].sort((a,b)=>(info.get(b.hint)?.archiveDeficit??0)-(info.get(a.hint)?.archiveDeficit??0)||a.key.localeCompare(b.key))){
+ for(const source of [...sources.rss].sort((a,b)=>(info.get(b.hint)?.archiveDeficit??0)-(info.get(a.hint)?.archiveDeficit??0)||acceptedYieldBonus(accepted7d.get(b.key)||0)-acceptedYieldBonus(accepted7d.get(a.key)||0)||a.key.localeCompare(b.key))){
   if(archives>=2)break;
   if(usedHosts.has(host(source))||(info.get(source.hint)?.archiveDeficit??0)<=0||latest.get(source.key)?.status!=='ok'||(retry.get(source.key)||0)>ms)continue;
   const pages=Array.from({length:12},(_,i)=>i+2).flatMap(page=>{
@@ -91,7 +104,11 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
    return url?[{key,page,url,last:archiveHistory.get(key)||0}]:[];
   });
   if(!pages.length||pages.some(p=>ms-p.last<2*HOUR))continue;
-  const p=pages.filter(p=>ms-p.last>=7*DAY&&(retry.get(p.key)||0)<=ms).sort((a,b)=>a.last-b.last||a.page-b.page)[0];
+  // NEWS5: re-check pages rejected by the old age-only gate once, after the
+  // existing two-hour host interval. A new scan replaces that old evidence.
+  const replay=(key:string)=>Boolean(supplyFirst?.archivePolicyReplayKeys?.has(key));
+  const p=pages.filter(p=>(ms-p.last>=7*DAY||replay(p.key))&&(retry.get(p.key)||0)<=ms)
+   .sort((a,b)=>Number(replay(b.key))-Number(replay(a.key))||a.last-b.last||a.page-b.page)[0];
   if(p){out.push({key:p.key,topic:source.hint,isGdelt:false,source,page:p.page,url:p.url});usedHosts.add(host(source));archives++;}
  }
  return out;

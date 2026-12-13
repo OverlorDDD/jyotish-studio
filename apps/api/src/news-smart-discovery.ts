@@ -1,7 +1,7 @@
 /** SCD: deterministic discovery planning. No LLM, scraping, schema change or
  * new external billing. Counts are DB facts; cost is a planning estimate. */
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,parseXml,classifyWithReason,SCD_EVERGREEN_TAG,SCD_MAX_ARCHIVE_DAYS,kyivNewsDayStart,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,parseXml,classifyWithReason,SCD_EVERGREEN_TAG,kyivNewsDayStart,type Topic} from './news-domain.ts';
 import {archiveFeedUrl,selectedNewsSources,smartDiscoveryEnabled,type RssSource} from './news-sources.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from './news-translation-budget.ts';
 import {publicTitleForLocale} from './news-localization.ts';
@@ -109,7 +109,7 @@ export async function discoverySnapshot(prisma:PrismaService,now=new Date()){
   quota:{period:utcTranslationPeriod(now),limit,spent,available,remaining:Math.max(0,limit-spent),accruedCeiling:ceiling,
    estimatedCharsPerArticle:avgChars,costSample:costs.length,unplannable,estimatedAvailableArticles:Math.floor(available/avgChars),
    note:'Internal reserved characters include failed attempts; estimated article cost is based on recent publisher metadata, not Azure billing.'},
-  limits:{maxRssPerCycle:12,maxIndexPerCycle:1,maxArchivePerCycle:2,maxArchiveAgeDays:SCD_MAX_ARCHIVE_DAYS}};
+  limits:{maxRssPerCycle:12,maxIndexPerCycle:1,maxArchivePerCycle:2,maxArchiveAgeDays:null,archiveAgePolicy:'positive_evergreen_evidence_no_age_limit'}};
 }
 
 
