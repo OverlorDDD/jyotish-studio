@@ -186,11 +186,11 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    }
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const shadowArchiveCounts=new Map<string,number>();
-   if(visible&&continuousNewsEnabled()&&news5rShadowEnabled()){
-    for(const topic of TOPICS){
+   if(visible&&continuousNewsEnabled()&&activatedSources().length>0){
+    try{for(const topic of TOPICS){
      const rows=await this.prisma.newsCandidateEvidence.findMany({where:{topicHint:topic,archiveOnly:true,metadataHash:{not:null},lastSeenAt:{gte:new Date(+now-7*86400000)}},select:{urlHash:true},distinct:['urlHash'],take:60});
      shadowArchiveCounts.set(topic,rows.length);
-    }
+    }}catch(error){shadowArchiveCounts.clear();console.warn('[news5r] archive pool unavailable; legacy discovery retained',String(error).slice(0,180));}
    }
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:visible?(shadowArchiveCounts.has(c.topic)?Math.max(0,60-(shadowArchiveCounts.get(c.topic)??0)):Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)):0}));

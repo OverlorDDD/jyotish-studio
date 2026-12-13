@@ -142,7 +142,7 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
- return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+ return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:[...seen]};
 }
 export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
  return inspectVideoFeed(xml,source,now).rows;
@@ -259,10 +259,10 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
- return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+ return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:ids};
 }
 
-export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void){
+export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void):Promise<Reference[]>{
  if(source.format==='video'){
   const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
@@ -280,6 +280,13 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
  return parseSocialResponse(await readJson(url),source,now);
 }
 /** Separate distributed lease, bounded work, no public requests on page visits. */
+/** In active mode a successful bounded playlist check is not proof that
+ * unobserved IDs have disappeared. Delete only checked, no-longer-eligible IDs.
+ * Unobserved rows keep their original (bounded) expiry; never extend it here. */
+export function referenceDeletionFilter(sourceKey:string,eligibleIds:string[],checkedVideoIds?:string[]){
+ if(checkedVideoIds!==undefined)return {sourceKey,id:{in:checkedVideoIds.map(id=>'video:'+id),notIn:eligibleIds}};
+ return {sourceKey,...(eligibleIds.length?{id:{notIn:eligibleIds}}:{})};
+}
 export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=fetchReferences){
  const sources=runtimeReferenceSources();
  if(!continuousNewsEnabled())return;
@@ -298,11 +305,12 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
    if(blockedThisRun.has(source.format))continue;
    if(Date.now()-started>(expanded?9:3)*60000)break;
    try{
-    const rows=await fetcher(source,now);
+    let checkedVideoIds:string[]|undefined;
+    const rows=await fetcher(source,now,e=>{checkedVideoIds=e.checkedVideoIds;});
     const ids=rows.map(r=>r.id);
     await db.$transaction([
      ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r,editorialRuleset:r.editorialRuleset??null,editorialKind:r.editorialKind??null,editorialValidUntilDay:r.editorialValidUntilDay??null}})),
-     db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
+     db.newsReference.deleteMany({where:referenceDeletionFilter(source.key,ids,source.format==='video'&&videoEditorialActive(source.key)?checkedVideoIds??[]:undefined)})
     ]);
     // Video health records only our own network/processing success. Do not
     // persist or display derived YouTube content totals or publisher-date trends.

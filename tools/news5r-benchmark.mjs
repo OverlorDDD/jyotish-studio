@@ -5,8 +5,11 @@ export const fixture=JSON.parse(readFileSync(new URL('./fixtures/news5r/galaxine
 export function validate(samples,field){
  assert.equal(samples.length,206);
  assert.equal(new Set(samples.map(s=>s.id)).size,206);
+ const originals=new Map(fixture.samples.map(s=>[s.id,s]));
  for(const s of samples){
   assert.ok(Number.isInteger(s.id)&&s.id>=1&&s.id<=206);
+  const original=originals.get(s.id);
+  for(const [key,value] of Object.entries(original))assert.deepEqual(s[key],value,'Original fixture mutated: '+s.id+' '+key);
   assert.ok(['F','E','X','N','I','A'].includes(s.human_label));
   assert.equal(s.in_metrics,s.human_label!=='A');
   assert.equal(s.relevant,s.human_label==='A'?null:['F','E'].includes(s.human_label));

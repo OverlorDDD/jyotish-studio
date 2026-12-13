@@ -84,3 +84,13 @@ test('generic sitemap does not invent publication dates or accept foreign hosts'
  assert.deepEqual(evergreenSitemapCandidates(xml,'https://example.org/card-sitemap.xml'),[{url:'https://example.org/card',lastModifiedHint:'2026-12-12',publishedAt:null}]);
  assert.deepEqual(evergreenSitemapCandidates('<!DOCTYPE x>'+xml,'https://example.org/card-sitemap.xml'),[]);
 });
+
+test('bounded video refresh distinguishes checked from unobserved IDs',async()=>{
+ const {referenceDeletionFilter}=await import('../apps/api/src/news-reference.ts');
+ assert.deepEqual(referenceDeletionFilter('channel',['video:a'],['a','b']),{sourceKey:'channel',id:{in:['video:a','video:b'],notIn:['video:a']}});
+ assert.deepEqual(referenceDeletionFilter('channel',[],[]),{sourceKey:'channel',id:{in:[],notIn:[]}});
+ assert.deepEqual(referenceDeletionFilter('channel',[]),{sourceKey:'channel'});
+});
+test('diagnostic fixture cannot be relabelled to improve metrics',()=>{
+ const altered=fixture.samples.map(s=>({...s,candidate_decision:'review'}));altered[0].title='changed';assert.throws(()=>evaluate(altered,'candidate_decision'),/Original fixture mutated/);
+});
