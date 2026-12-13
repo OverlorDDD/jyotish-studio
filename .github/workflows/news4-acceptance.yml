@@ -55,6 +55,7 @@ jobs:
           python-version: '3.12'
       - run: npm install --no-audit --no-fund && python -m pip install pyswisseph
       - run: npm run db:generate && npm run db:migrate
+      - run: node --experimental-strip-types tools/news5r-disposable-db.mjs
       - run: node --experimental-strip-types tools/news4-acceptance-seed.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium

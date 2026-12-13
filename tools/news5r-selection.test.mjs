@@ -66,3 +66,21 @@ test('owner gate and stored publication verdict fail closed; no default activati
  const data=publicationData({...item,urlHash:'x',publisher:item.source},evaluateEditorial(item,now),new Date(now));
  assert.equal(data.publishedAt,item.publishedAt);assert.equal(data.editorialKind,'evergreen');assert.equal(data.summaryKind,'no_context');assert.equal(data.imageUrl,undefined);
 });
+
+test('video policy requires independent approval, bounded evidence and explicit expiry',async()=>{
+ const {evaluateVideo,videoEditorialActive,referenceVerdictVisible,VIDEO_RULESET}=await import('../apps/api/src/news/video-editorial.ts');
+ const c={...item,title:'A quiet moment to reflect',hint:'meditation',curatedSource:true};
+ assert.equal(evaluateVideo(c,new Date(now),false,true).decision,'accept');
+ assert.equal(evaluateVideo({...c,title:'Daily horoscope for December 1, 2026'},new Date(now),true,true).decision,'reject');
+ assert.equal(evaluateVideo({...c,title:'A forecast for this week'},new Date(now),true,true).decision,'review');
+ assert.equal(videoEditorialActive('scd30-video:plum-village',{}),false);
+ const env={NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_VIDEO_RULESET:VIDEO_RULESET,NEWS5R_APPROVED_VIDEO_KEYS:'scd30-video:plum-village'};
+ const row={sourceKey:'scd30-video:plum-village',editorialRuleset:VIDEO_RULESET,editorialKind:'event',editorialValidUntilDay:'2026-12-12'};
+ assert.equal(referenceVerdictVisible(row,new Date(now),env),false);
+});
+test('generic sitemap does not invent publication dates or accept foreign hosts',async()=>{
+ const {evergreenSitemapCandidates}=await import('../apps/api/src/news/sitemap-discovery.ts');
+ const xml='<urlset><url><loc>https://example.org/card</loc><lastmod>2026-12-12</lastmod></url><url><loc>https://elsewhere.org/card</loc></url></urlset>';
+ assert.deepEqual(evergreenSitemapCandidates(xml,'https://example.org/card-sitemap.xml'),[{url:'https://example.org/card',lastModifiedHint:'2026-12-12',publishedAt:null}]);
+ assert.deepEqual(evergreenSitemapCandidates('<!DOCTYPE x>'+xml,'https://example.org/card-sitemap.xml'),[]);
+});

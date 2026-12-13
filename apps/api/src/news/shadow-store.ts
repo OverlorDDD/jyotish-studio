@@ -60,16 +60,20 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
   const assessment=evaluateEditorial({...item,sourceKey:source.key,hint:source.hint,identityConfirmed:publisherDomain(row.url)===publisherDomain(source.url),rightsAllowed:true},+now);
   const old=replayable.get(row.urlHash);
   const candidate={urlHash:row.urlHash,sourceKey:row.sourceKey,publisher:row.publisher,publishedAt:row.publishedAt,assessment,legacyDecision:row.decision};
+  if(old&&['accepted','duplicate'].includes(old.legacyDecision))candidate.legacyDecision=old.legacyDecision;
   if(!old||priority[assessment.decision]>priority[old.assessment.decision])replayable.set(row.urlHash,candidate);
+  else if(['accepted','duplicate'].includes(candidate.legacyDecision))old.legacyDecision=candidate.legacyDecision;
  }
  const unique=[...replayable.values()];
- const counts={accept:0,review:0,reject:0,legacyAcceptedOrDuplicate:0,newlyQualified:0,legacyOnly:0};
+ const counts={accept:0,review:0,reject:0,legacyAcceptedOrDuplicate:0,newlyQualified:0,legacyOnly:0,legacyUnknown:0};
  const byTopic:Record<string,{accept:number;review:number;reject:number}>={};
  for(const row of unique){
   const d=row.assessment.decision;counts[d]++;
   const legacy=['accepted','duplicate'].includes(row.legacyDecision);
   if(legacy)counts.legacyAcceptedOrDuplicate++;
-  if(d==='accept'&&!legacy)counts.newlyQualified++;
+  const known=legacy||!['pending','item_write_error'].includes(row.legacyDecision);
+  if(!known)counts.legacyUnknown++;
+  if(d==='accept'&&!legacy&&known)counts.newlyQualified++;
   if(d!=='accept'&&legacy)counts.legacyOnly++;
   const key=row.assessment.topic??'unresolved';const group=byTopic[key]??{accept:0,review:0,reject:0};group[d]++;byTopic[key]=group;
  }

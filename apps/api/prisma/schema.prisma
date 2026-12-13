@@ -799,6 +799,9 @@ model NewsReference {
  firstSeenAt DateTime @default(now())
  checkedAt DateTime
  expiresAt DateTime
+ editorialRuleset String? @db.VarChar(32)
+ editorialKind String? @db.VarChar(24)
+ editorialValidUntilDay String? @db.VarChar(10)
  @@index([format,topic,expiresAt])
  @@index([sourceKey])
 }

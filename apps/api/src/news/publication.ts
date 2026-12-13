@@ -38,7 +38,9 @@ export async function promoteEditorialPool(db:PrismaService,now:Date,archiveRema
  if(!active.length)return 0;
  const keys=active.flatMap(s=>[s.key,...Array.from({length:12},(_,i)=>'scd-archive:'+s.key+':'+(i+2))]);
  const where={sourceKey:{in:keys},metadataHash:{not:null},publishedAccuracy:'published',publishedAt:{lte:now},lastSeenAt:{gte:new Date(+now-90*DAY)}};
- const pool=(await Promise.all(TOPICS.map(topic=>db.newsCandidateEvidence.findMany({where:{...where,topicHint:topic},orderBy:[{firstSeenAt:'desc'},{urlHash:'asc'}],take:250})))).flat();
+ const batches=[];
+ for(let i=0;i<TOPICS.length;i+=2)batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>db.newsCandidateEvidence.findMany({where:{...where,topicHint:topic},orderBy:[{firstSeenAt:'desc'},{urlHash:'asc'}],take:250}))));
+ const pool=batches.flat();
  if(!pool.length)return 0;
  const known=await db.newsArticle.findMany({where:{urlHash:{in:[...new Set(pool.map(x=>x.urlHash))]}},select:{urlHash:true}});
  const existing=new Set(known.map(x=>x.urlHash));

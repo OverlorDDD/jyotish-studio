@@ -31,3 +31,8 @@ ALTER TABLE "NewsArticle"
  ADD COLUMN "editorialSourceKey" VARCHAR(128),
  ADD COLUMN "editorialKind" VARCHAR(24),
  ADD COLUMN "editorialValidUntilDay" VARCHAR(10);
+
+ALTER TABLE "NewsReference"
+ ADD COLUMN "editorialRuleset" VARCHAR(32),
+ ADD COLUMN "editorialKind" VARCHAR(24),
+ ADD COLUMN "editorialValidUntilDay" VARCHAR(10);

@@ -1,0 +1,35 @@
+name: NEWS5-R benchmark and public input capture
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/news5r-*','tools/fixtures/news5r/**','apps/api/src/news/**','apps/api/src/news-domain.ts','.github/workflows/news5r-evidence.yml']
+permissions:
+  contents: read
+concurrency:
+  group: news5r-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node --experimental-strip-types --test tools/news5r-benchmark.test.mjs tools/news5r-selection.test.mjs
+  public-input-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node --experimental-strip-types tools/news5r-collect.mjs news5r-unlabelled.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news5r-public-input-unlabelled
+          path: news5r-unlabelled.json

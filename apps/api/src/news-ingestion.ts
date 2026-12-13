@@ -185,8 +185,15 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     }
    }
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
+   const shadowArchiveCounts=new Map<string,number>();
+   if(visible&&continuousNewsEnabled()&&news5rShadowEnabled()){
+    for(const topic of TOPICS){
+     const rows=await this.prisma.newsCandidateEvidence.findMany({where:{topicHint:topic,archiveOnly:true,metadataHash:{not:null},lastSeenAt:{gte:new Date(+now-7*86400000)}},select:{urlHash:true},distinct:['urlHash'],take:60});
+     shadowArchiveCounts.set(topic,rows.length);
+    }
+   }
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
-    archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
+    archiveDeficit:visible?(shadowArchiveCounts.has(c.topic)?Math.max(0,60-(shadowArchiveCounts.get(c.topic)??0)):Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)):0}));
    const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible)}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
