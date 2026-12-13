@@ -26,7 +26,7 @@ export function publicationData(row:{urlHash:string;url:string;title:string;publ
  if(assessment.contentKind==='news'&&+now-+row.publishedAt>7*DAY)return null;
  if(!['news','evergreen','event'].includes(assessment.contentKind))return null;
  return {urlHash:row.urlHash,url:row.url,title:row.title,source:row.publisher,language:row.language,topic:assessment.topic,score:assessment.score*5,
-  tags:[...new Set([assessment.topic,...(assessment.evidence.matchedTopics??[])])].concat(SCD_TOPIC_EVIDENCE_TAG,...(assessment.contentKind==='evergreen'?[SCD_EVERGREEN_TAG,'scd:archive-link-only']:[])),
+  tags:[...new Set<string>([assessment.topic,...(assessment.evidence.matchedTopics??[])])].concat(SCD_TOPIC_EVIDENCE_TAG,...(assessment.contentKind==='evergreen'?[SCD_EVERGREEN_TAG,'scd:archive-link-only']:[])),
   summaryKind:'no_context',publishedAccuracy:'published',publishedAt:row.publishedAt,editorialRuleset:NEWS5R_RULESET,editorialSourceKey:baseSourceKey(row.sourceKey),editorialKind:assessment.contentKind,editorialValidUntilDay:assessment.validUntil};
 }
 /** Called under the existing world lease, only after explicit owner activation.
