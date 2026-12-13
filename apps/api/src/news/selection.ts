@@ -101,9 +101,9 @@ export function evaluateEditorial(c:EditorialInput,now:number):Assessment{
 export type RankedCandidate={urlHash:string;sourceKey:string;publisher:string;publishedAt:Date;assessment:Assessment};
 /** Separate selection from assessment. Deduplicate by canonical URL hash;
  * balance topic coverage and publisher variety before filling remaining slots. */
-export function selectEditorialCandidates(rows:readonly RankedCandidate[],limit:number,perPublisherTopic=2){
+export function selectEditorialCandidates(rows:readonly RankedCandidate[],limit:number,perPublisherTopic=2,now=Date.now()){
  if(!Number.isInteger(limit)||limit<0||limit>1000||!Number.isInteger(perPublisherTopic)||perPublisherTopic<1)throw Error('Invalid selection bounds');
- const sorted=rows.filter(r=>r.assessment.decision==='accept'&&r.assessment.topic&&Number.isFinite(+r.publishedAt)).sort((a,b)=>Number(b.assessment.contentKind!=='evergreen')-Number(a.assessment.contentKind!=='evergreen')||b.assessment.score-a.assessment.score||+b.publishedAt-+a.publishedAt||a.urlHash.localeCompare(b.urlHash)||a.sourceKey.localeCompare(b.sourceKey));
+ const sorted=rows.filter(r=>r.assessment.decision==='accept'&&r.assessment.topic&&Number.isFinite(+r.publishedAt)).sort((a,b)=>Number(+b.publishedAt<=now&&now-+b.publishedAt<=DAY)-Number(+a.publishedAt<=now&&now-+a.publishedAt<=DAY)||Number(b.assessment.contentKind!=='evergreen')-Number(a.assessment.contentKind!=='evergreen')||b.assessment.score-a.assessment.score||+b.publishedAt-+a.publishedAt||a.urlHash.localeCompare(b.urlHash)||a.sourceKey.localeCompare(b.sourceKey));
  const buckets=new Map<Topic,RankedCandidate[]>(),seen=new Set<string>(),counts=new Map<string,number>(),out:RankedCandidate[]=[];
  for(const r of sorted){const t=r.assessment.topic!;const b=buckets.get(t)??[];b.push(r);buckets.set(t,b);}
  while(out.length<limit&&[...buckets.values()].some(b=>b.length)){

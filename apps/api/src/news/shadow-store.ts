@@ -30,15 +30,19 @@ export async function captureShadowBatch(db:PrismaService,items:readonly Candida
  const unique=new Map<string,NonNullable<ReturnType<typeof shadowEvidence>>>();
  for(const item of items.slice(0,150)){const value=shadowEvidence(item,ctx,now);if(value)unique.set(value.row.urlHash,value);}
  const values=[...unique.values()];if(!values.length)return 0;
+ // Legacy evidence may retain a previously verified publisher date when a
+ // later feed omits it. Do not bind a new observed-date verdict to that row.
+ const observed=values.filter(({row})=>row.publishedAccuracy!=='published').map(({row})=>row.urlHash);
+ const verifiedBefore=new Set(observed.length?(await db.newsCandidateEvidence.findMany({where:{sourceKey:ctx.sourceKey,urlHash:{in:observed},publishedAccuracy:'published'},select:{urlHash:true}})).map(row=>row.urlHash):[]);
  await db.$transaction([
-  ...values.map(({row})=>db.newsCandidateEvidence.upsert({where:{sourceKey_urlHash:{sourceKey:row.sourceKey,urlHash:row.urlHash}},create:row,update:{publisher:row.publisher,language:row.language,feedUrl:row.feedUrl,categories:row.categories,editorialDescription:row.editorialDescription,archiveOnly:row.archiveOnly,metadataHash:row.metadataHash}})),
+  ...values.map(({row})=>db.newsCandidateEvidence.upsert({where:{sourceKey_urlHash:{sourceKey:row.sourceKey,urlHash:row.urlHash}},create:row,update:{url:row.url,title:row.title,topicHint:row.topicHint,lastSeenAt:row.lastSeenAt,publisher:row.publisher,language:row.language,feedUrl:row.feedUrl,categories:row.categories,editorialDescription:row.editorialDescription,archiveOnly:row.archiveOnly,...(verifiedBefore.has(row.urlHash)?{metadataHash:null}:{publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy,metadataHash:row.metadataHash})}})),
   db.newsCandidateVerdict.createMany({data:values.map(v=>v.verdict),skipDuplicates:true})
  ]);
  return values.length;
 }
 export async function appendLegacyVerdict(db:PrismaService,sourceKey:string,urlHash:string,decision:string,topic?:string){
  const row=await db.newsCandidateEvidence.findUnique({where:{sourceKey_urlHash:{sourceKey,urlHash}},select:{metadataHash:true}});
- if(!row?.metadataHash||decision==='news5r_deferred')return;
+ if(!row?.metadataHash||['news5r_deferred','news5r_capture_unavailable'].includes(decision))return;
  const id=digest([sourceKey,urlHash,row.metadataHash,'legacy-v1',decision,topic??null]);
  await db.newsCandidateVerdict.createMany({data:[{id,sourceKey,urlHash,metadataHash:row.metadataHash,rulesetVersion:'legacy-v1',decision:decision==='accepted'||decision==='duplicate'?'accept':'reject',topic:topic??null,contentKind:'unknown',score:0,evidence:{decision}}],skipDuplicates:true});
 }
@@ -76,7 +80,7 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
   const d=row.assessment.decision;counts[d]++;
   const legacy=['accepted','duplicate'].includes(row.legacyDecision);
   if(legacy)counts.legacyAcceptedOrDuplicate++;
-  const known=legacy||!['pending','item_write_error','news5r_deferred'].includes(row.legacyDecision);
+  const known=legacy||!['pending','item_write_error','news5r_deferred','news5r_capture_unavailable'].includes(row.legacyDecision);
   if(!known)counts.legacyUnknown++;
   if(d==='accept'&&!legacy&&known)counts.newlyQualified++;
   if(d!=='accept'&&legacy)counts.legacyOnly++;
@@ -94,5 +98,5 @@ export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=pro
   for(const row of articles){publication.stored++;if(row.status!=='PUBLISHED')continue;publication.storedPublished++;
    const uk=!!publicTitleForLocale(row,'uk'),en=!!publicTitleForLocale(row,'en');if(uk)publication.ukTitleReady++;if(en)publication.enTitleReady++;if(uk&&en)publication.bothTitlesReady++;}
  }
- return {enabled:true as const,ruleset:NEWS5R_RULESET,generatedAt:now.toISOString(),scope:'last 7d observed; at most 3000 source/URL rows; replayable RSS metadata only; distinct canonical URL; not human-labelled accuracy',truncated:rows.length>3000,observations:Math.min(rows.length,3000),incomplete,unique:unique.length,counts,byTopic,bySource,byKind,rerouted,routes,reasons,publication,selectedPreview:selectEditorialCandidates(unique,24).length};
+ return {enabled:true as const,ruleset:NEWS5R_RULESET,generatedAt:now.toISOString(),scope:'last 7d observed; at most 3000 source/URL rows; replayable RSS metadata only; distinct canonical URL; not human-labelled accuracy',truncated:rows.length>3000,observations:Math.min(rows.length,3000),incomplete,unique:unique.length,counts,byTopic,bySource,byKind,rerouted,routes,reasons,publication,selectedPreview:selectEditorialCandidates(unique,24,2,+now).length};
 }

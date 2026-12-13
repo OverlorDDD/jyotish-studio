@@ -298,7 +298,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       if(monitor){const at=new Date();const observed=await recordSourceCandidates(this.prisma,job.key,job.hint,items,at);rawCount=observed.length;const dated=observed.filter(r=>r.publishedAccuracy==='published'&&+r.publishedAt<=+at);freshCount=dated.filter(r=>+r.publishedAt>=+at-86400000).length;latestDate=dated.reduce<Date|null>((best,r)=>!best||r.publishedAt>best?r.publishedAt:best,null);}
       let poolReady=false;
       if(monitor&&news5rShadowEnabled()){
-       // No shadow error may interrupt the currently active publication path.
+       // Shadow errors must not interrupt legacy publication for unapproved sources.
        const captured=await captureShadowBatch(this.prisma,items,{sourceKey:job.key,feedUrl:job.feedUrl,hint:job.hint,allowSnippet:job.allowSnippet,archiveOnly:job.archiveOnly,metadataOnly:job.metadataOnly,isGdelt:job.isGdelt},new Date()).catch(()=>{console.warn('[news5r] shadow batch unavailable');return -1;});
        poolReady=captured>=0;
       }
@@ -309,7 +309,12 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       for(const item of items){
        // For owner-approved sources, selection happens from the persisted pool
        // after collection. Unapproved sources still run the legacy path.
-       if(poolReady&&activeNews5rSources.has(job.baseKey||job.key)){await evidence(item.url,'news5r_deferred');continue;}
+       if(activeNews5rSources.has(job.baseKey||job.key)){
+        // An explicitly activated source must never fall back to the legacy
+        // classifier on a persistence failure; leave the batch for retry.
+        if(!poolReady){await evidence(item.url,'news5r_capture_unavailable');throw Error('NEWS5R active candidate capture unavailable');}
+        await evidence(item.url,'news5r_deferred');continue;
+       }
        const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
        const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason);continue;}
@@ -392,7 +397,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      if(job.isGdelt&&status!=='cooldown'&&this.gdeltRetryUntil<=Date.now())await sleep(6500);
     }
     if(activeNews5rSources.size&&Date.now()-start.getTime()<LEASE_MS-120000){
-     try{added+=await promoteEditorialPool(this.prisma,new Date(),topic=>olderEvergreenRemaining.get(topic)??archiveLimit(topic));}
+     try{added+=await promoteEditorialPool(this.prisma,new Date(),topic=>Math.min(olderEvergreenRemaining.get(topic)??archiveLimit(topic),Math.max(0,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE-(archiveInsertedThisCycle.get(topic)??0))));}
      catch{errorsAll++;console.warn('[news5r] candidate promotion unavailable');}
     }
     await this.prisma.newsScan.create({data:{sources,accepted:added,errors:errorsAll}});

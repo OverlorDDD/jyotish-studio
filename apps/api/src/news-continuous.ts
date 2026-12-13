@@ -32,7 +32,7 @@ export async function recordSourceCandidates(db:PrismaService,sourceKey:string,h
  // a detectable pending candidate rather than silently losing it.
  if(rows.length)await db.$transaction(rows.map(row=>db.newsCandidateEvidence.upsert({
   where:{sourceKey_urlHash:{sourceKey:row.sourceKey,urlHash:row.urlHash}},
-  create:row,update:{lastSeenAt:now,title:row.title,
+  create:row,update:{lastSeenAt:now,title:row.title,topicHint:row.topicHint,metadataHash:null,
    ...(row.publishedAccuracy==='published'?{publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy}:{})}
  })));
  return rows;

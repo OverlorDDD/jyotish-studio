@@ -3,6 +3,7 @@ import {PrismaClient} from '@prisma/client';
 import {captureShadowBatch,appendLegacyVerdict,shadowPoolSnapshot} from '../apps/api/src/news/shadow-store.ts';
 import {promoteEditorialPool,storedVerdictVisible,loadEditorialPromotionPool} from '../apps/api/src/news/publication.ts';
 import {NEWS5R_RULESET} from '../apps/api/src/news/selection.ts';
+import {recordSourceCandidates} from '../apps/api/src/news-continuous.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 if(process.env.CI!=='true'||process.env.NEWS_INGESTION_ENABLED!=='0'||new URL(process.env.DATABASE_URL||'').pathname!=='/news4_acceptance')throw Error('disposable CI DB required');
 const db=new PrismaClient(),now=new Date(),source=selectedNewsSources().rss.find(s=>s.key==='hinduism-today');
@@ -14,6 +15,7 @@ try{
  await captureShadowBatch(db,[item],ctx,now);
  await captureShadowBatch(db,[item],ctx,new Date(+now+1000));
  const row=await db.newsCandidateEvidence.findFirstOrThrow({where:{url}});
+ assert.equal(+row.lastSeenAt,+now+1000);
  assert.equal(await db.newsCandidateVerdict.count({where:{sourceKey:row.sourceKey,urlHash:row.urlHash}}),1);
  await appendLegacyVerdict(db,row.sourceKey,row.urlHash,'date_old_non_evergreen');
  await appendLegacyVerdict(db,row.sourceKey,row.urlHash,'date_old_non_evergreen');
@@ -35,11 +37,28 @@ try{
  const pool=await loadEditorialPromotionPool(db,[source.key],new Date(+now+2000),1);
  assert.equal(pool.length,1);assert.equal(pool[0].url,next.url);
  console.log('PASS: NEWS5R_POOL_EXCLUDES_PUBLISHED_AND_REJECTED_BEFORE_LIMIT');
+ const fresh={...item,url:url+'-fresh',title:'A guide to spiritual wisdom and ethics',publishedAt:new Date(+now-3600000)};
+ await captureShadowBatch(db,[fresh],ctx,now);
+ assert.equal((await loadEditorialPromotionPool(db,[source.key],now,1))[0].url,fresh.url);
+ const changed={...next,title:'The practice of spiritual wisdom and ethics',publishedAt:new Date('2011-01-01T00:00:00Z')};
+ await recordSourceCandidates(db,source.key,source.hint,[changed],now);
+ assert.equal((await db.newsCandidateEvidence.findFirstOrThrow({where:{url:next.url}})).metadataHash,null);
+ await captureShadowBatch(db,[changed],ctx,now);
+ const changedRow=await db.newsCandidateEvidence.findFirstOrThrow({where:{url:next.url}});
+ assert.equal(changedRow.title,changed.title);assert.equal(+changedRow.publishedAt,+changed.publishedAt);assert.ok(changedRow.metadataHash);
+ const undated={...changed,publishedAt:now,publishedAccuracy:'observed'};
+ await recordSourceCandidates(db,source.key,source.hint,[undated],now);
+ await captureShadowBatch(db,[undated],ctx,now);
+ const undatedRow=await db.newsCandidateEvidence.findFirstOrThrow({where:{url:next.url}});
+ assert.equal(+undatedRow.publishedAt,+changed.publishedAt);assert.equal(undatedRow.publishedAccuracy,'published');assert.equal(undatedRow.metadataHash,null);
+ await captureShadowBatch(db,[changed],ctx,now);
+ assert.ok((await db.newsCandidateEvidence.findFirstOrThrow({where:{url:next.url}})).metadataHash);
+ console.log('PASS: NEWS5R_FRESH_PRIORITY_AND_METADATA_REBIND');
  await db.newsArticle.updateMany({where:{editorialRuleset:NEWS5R_RULESET,url},data:{status:'HIDDEN'}});
  assert.equal(await db.newsArticle.count({where:{url,status:'PUBLISHED'}}),0);
  console.log('PASS: NEWS5R_POSTGRES_POOL_SHADOW_PROMOTION_ROLLBACK');
 }finally{
  await db.newsArticle.deleteMany({where:{url}});
- await db.newsCandidateEvidence.deleteMany({where:{url:{in:[url,url+'-next',url+'-offer']}}});
+ await db.newsCandidateEvidence.deleteMany({where:{url:{in:[url,url+'-next',url+'-offer',url+'-fresh']}}});
  await db.$disconnect();
 }

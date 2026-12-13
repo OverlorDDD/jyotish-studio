@@ -51,7 +51,8 @@ export async function loadEditorialPromotionPool(db:PrismaService,keys:string[],
        AND (v."contentKind"='evergreen'
         OR (v."contentKind"='news' AND c."publishedAt">=${new Date(+now-7*DAY)})
         OR (v."contentKind"='event' AND v."validUntilDay">=${kyivNewsDay(+now)})))
-   ORDER BY c."firstSeenAt" ASC,c."urlHash" ASC,c."sourceKey" ASC LIMIT ${perTopic}
+   ORDER BY CASE WHEN c."publishedAt">=${new Date(+now-DAY)} THEN 0 ELSE 1 END,
+     c."publishedAt" DESC,c."firstSeenAt" ASC,c."urlHash" ASC,c."sourceKey" ASC LIMIT ${perTopic}
   `))));
  }
  return batches.flat();
@@ -82,7 +83,7 @@ export async function promoteEditorialPool(db:PrismaService,now:Date,archiveRema
   const data=publicationData({...row,publisher:row.publisher,language:row.language},assessment,now);
   if(data)candidates.push({urlHash:row.urlHash,sourceKey:row.sourceKey,publisher:row.publisher,publishedAt:row.publishedAt,assessment,data});
  }
- const selected=selectEditorialCandidates(candidates.filter(c=>c.assessment.contentKind!=='evergreen'||+now-+c.publishedAt<=DAY||archiveRemaining(c.assessment.topic!)>0),24);
+ const selected=selectEditorialCandidates(candidates.filter(c=>c.assessment.contentKind!=='evergreen'||+now-+c.publishedAt<=DAY||archiveRemaining(c.assessment.topic!)>0),24,2,+now);
  const remaining=new Map<Topic,number>(),chosen=new Map(candidates.map(c=>[c.urlHash+'|'+c.sourceKey,c]));
  let inserted=0;
  for(const r of selected){

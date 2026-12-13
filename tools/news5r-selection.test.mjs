@@ -178,3 +178,9 @@ test('official card library extracts only approved same-host card paths and no i
  assert.equal(rows.length,2);assert.ok(rows.every(r=>r.publishedAt===null&&r.lastModifiedHint===null));
  assert.deepEqual(cardLibraryIndexCandidates(html,'https://other.example.org/'),[]);
 });
+
+test('fresh publisher content wins over old events and evergreen candidates before publisher caps',()=>{
+ const assessment=evaluateEditorial(item,now);
+ const rows=[{urlHash:'old-event',sourceKey:'fixture',publisher:'P',publishedAt:new Date(now-2*86400000),assessment:{...assessment,contentKind:'event',score:99}},{urlHash:'fresh-education',sourceKey:'fixture',publisher:'P',publishedAt:new Date(now-3600000),assessment:{...assessment,contentKind:'evergreen',score:4}}];
+ assert.equal(selectEditorialCandidates(rows,1,1,now)[0].urlHash,'fresh-education');
+});
