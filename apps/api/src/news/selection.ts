@@ -1,6 +1,7 @@
-import {canonicalUrl,editorialDecision,smartNewsTopic,smartEvergreen,timeSensitiveTitle,scdEligibleDate,forecastRangeEnd,explicitEventDay,kyivNewsDay,type Candidate,type Topic} from '../news-domain.ts';
+import {canonicalUrl,editorialDecision,smartEvergreen,timeSensitiveTitle,scdEligibleDate,forecastRangeEnd,explicitEventDay,kyivNewsDay,isCompletedSkyReport,type Candidate,type Topic} from '../news-domain.ts';
 import {editorialProfile} from './source-profile.ts';
-export const NEWS5R_RULESET='news5r-shadow-v1';
+import {routeEditorialTopic} from './topic-routing.ts';
+export const NEWS5R_RULESET='news5r-shadow-v2';
 // No automatic activation from a CI result. Explicit owner acceptance and
 // a narrow, independently qualified source list are required.
 export function acceptedSourceKeys(env=process.env){
@@ -11,11 +12,15 @@ export const news5rShadowEnabled=(env=process.env)=>env.NEWS5R_SELECTION_MODE===
 const DAY=86400000;
 export type Kind='news'|'evergreen'|'event'|'promotion'|'unknown';
 export type Decision='accept'|'reject'|'review';
-export type Assessment={decision:Decision;topic:Topic|null;contentKind:Kind;validUntil:string|null;score:number;evidence:{identity:string;date:string;topic:string;format:string;rights:string;temporal:string}};
+export type Assessment={decision:Decision;topic:Topic|null;contentKind:Kind;validUntil:string|null;score:number;evidence:{identity:string;date:string;topic:string;format:string;rights:string;temporal:string;matchedTopics?:Topic[]}};
 export type EditorialInput=Candidate&{sourceKey:string;feedUrl?:string;rightsAllowed:boolean;identityConfirmed:boolean};
 const promo=/\b(?:buy now|discount|coupon|shopping guide|register now|enroll now|limited.time offer|sponsored|affiliate|guaranteed (?:cure|wealth)|cures? cancer)\b/i;
-const promoCategory=/\b(?:shopping|shop|products?|sponsored|advertis\w*|affiliate|newsletter|personal update|podcast|press release)\b/i;
-const editorialCategory=/\b(?:education|learn\w*|tutorials?|guides?|practice|philosophy|teachings?|techniques?|card meanings?|self.development|meditation|yoga|jyotish|vedic astrology|astrology|astronomy|tarot)\b/i;
+// Podcast, press release, newsletter and product *reviews* are formats, not ads.
+const promoCategory=/^(?:shopping|shop|products?|sponsored(?: content)?|advertisements?|affiliate(?: links)?)$/i;
+const commercialTitle=/\b(?:book (?:your|a) (?:reading|consultation)|sale ends|special offer|shop now|sign up for|join (?:our|us for|the upcoming)|teacher training (?:registration|starts|in)|course enrollment|tickets available|affiliate links?|gift guide)\b/i;
+const timedArchive=/\b(?:webinar|workshop|retreat|registration|livestream|live stream|conference|summit|horoscopes?|forecast|predictions?|rashifal|this (?:week|month|year)|next (?:week|month|year)|today|tomorrow|yesterday)\b/i;
+const clearPractice=/\b(?:how to|meaning|symbolism|guide|practice|philosophy|techniques?|exercises?|postures?|poses?|breathing|chanting|teachings?|scriptures?|meditation|reflection|personal growth|wisdom)\b/i;
+const unrelated=/\b(?:sports betting|casino|cryptocurrency trading|celebrity gossip|football scores|stock picks|real estate listings|job vacancies)\b/i;
 const reports=/\b(?:died|obituary|launch(?:ed|es)?|opening|conference|festival|summit|inaugurat\w*|award|won|record|ends after|breaking|announc\w*)\b/i;
 const junk=/^\s*[.#][a-z0-9_-]+(?:[–—-][a-z0-9_-]+)*\s*$/i;
 /** Resolve only an explicit event end/day or a clearly named annual forecast.
@@ -33,38 +38,47 @@ export function verifiedEventEnd(title:string,publishedAt:Date):string|null{
 }
 export function evaluateEditorial(c:EditorialInput,now:number):Assessment{
  const p=editorialProfile(c.sourceKey,c.hint??'self-development');
- const age=now-+c.publishedAt,title=c.title.trim(),categories=(c.categories??[]).join(' ');
+ const age=now-+c.publishedAt,title=c.title.trim(),categories=c.categories??[];
  const identity=canonicalUrl(c.url)&&c.identityConfirmed?'verified':'unverified';
  const rights=c.rightsAllowed?'allowed':'blocked';
  const date=!Number.isFinite(age)?'invalid':age<0?'future':c.publishedAccuracy!=='published'?'unverified':'verified';
- const explicit=smartNewsTopic({...c,curatedSource:c.identityConfirmed});
+ const routed=routeEditorialTopic(c);
  const editorial=editorialDecision(title,c.description);
- const strongCategory=editorialCategory.test(categories)&&!promoCategory.test(categories);
- const topical=explicit?.primary??(p.trust==='dedicated'||p.trust==='mixed'&&strongCategory?p.topic:null);
- const topic=explicit?'explicit':topical?(strongCategory?'category_and_source':'dedicated_source'):'insufficient';
- const score=(explicit?4:0)+(p.trust==='dedicated'?4:p.trust==='mixed'?1:0)+(strongCategory?3:0);
- const promotional=promo.test(title)||promoCategory.test(categories);
+ const topical=routed.topic,topic=routed.evidence,score=routed.score;
+ const commercialCategory=categories.some(x=>promoCategory.test(x.trim()));
+ const promotional=promo.test(title)||commercialTitle.test(title)||(commercialCategory&&(!clearPractice.test(title)||!topical));
+ const descriptiveDate=Number.isFinite(age)&&age>=0;
+ const publicationDay=descriptiveDate?kyivNewsDay(+c.publishedAt):'';
+ const today=kyivNewsDay(now);
  let contentKind:Kind='unknown',temporal='unresolved',validUntil:string|null=null;
  if(promotional)contentKind='promotion';
- else if(timeSensitiveTitle(title)){
+ else if(timeSensitiveTitle(title)&&!isCompletedSkyReport({...c,curatedSource:c.identityConfirmed})){
   contentKind='event';
   const end=verifiedEventEnd(title,c.publishedAt);
   // A day range is verified by the existing explicit range parser. Keep day
   // precision; do not invent an instant or a planetary event end date.
   if(end){temporal=end>=kyivNewsDay(now)?'current_range':'expired';validUntil=end;}
+  // An undated recurring forecast is eligible on its publication day only.
+  // This is a display deadline, not a claim about an astronomical event's end.
+  else if(date==='verified'&&publicationDay===today&&!/\b20\d{2}\b/.test(title)&&/\b(?:daily|weekly|today)\s+horoscopes?\b|\b(?:daily|weekly)\s+forecast\b|\bhoroscopes?: today\b/i.test(title)&&scdEligibleDate({...c,archiveOnly:false,smartDiscovery:true,curatedSource:true},now)){
+   temporal='publication_day_window';validUntil=publicationDay;
+  }
   else if(scdEligibleDate({...c,smartDiscovery:true,curatedSource:true},now))temporal='legacy_current_unresolved_end';
   else temporal='needs_event_evidence';
  }else if(date==='verified'){
-  if(smartEvergreen({...c,curatedSource:c.identityConfirmed},now,Infinity)||(!reports.test(title)&&p.library&&(p.trust==='dedicated'||strongCategory))) {
+  // A specialist library may use evocative titles without a keyword. Still
+  // distinguish old dated reporting/announcements from reusable articles.
+  const reusable=!reports.test(title)&&!timedArchive.test(title)&&!timedArchive.test(c.description??'')&&!isCompletedSkyReport({...c,curatedSource:c.identityConfirmed});
+  if(smartEvergreen({...c,curatedSource:c.identityConfirmed},now,Infinity)||(reusable&&topical&&(p.library&&(p.trust==='dedicated'||topic==='publisher_category'||topic==='explicit')||topic==='publisher_category'&&clearPractice.test(title)))) {
    contentKind='evergreen';temporal='timeless';
   }else if(age<=7*DAY){contentKind='news';temporal='recent';}
   else if(reports.test(title)||p.trust==='dedicated'&&!p.library){contentKind='news';temporal='old_news';}
  }
  let decision:Decision='review';
- if(rights==='blocked'||date==='future'||date==='invalid'||identity!=='verified'||title.length<15||title.length>240||junk.test(title)||editorial==='REJECT'||promotional||temporal==='expired'||temporal==='old_news')decision='reject';
- else if(date==='verified'&&editorial==='ACCEPT'&&topical&&score>=4&&['recent','timeless','current_range'].includes(temporal))decision='accept';
+ if(rights==='blocked'||date==='future'||date==='invalid'||identity!=='verified'||title.length<15||title.length>240||junk.test(title)||unrelated.test(title)||editorial==='REJECT'||promotional||temporal==='expired'||temporal==='old_news')decision='reject';
+ else if(date==='verified'&&editorial==='ACCEPT'&&topical&&score>=4&&['recent','timeless','current_range','publication_day_window'].includes(temporal))decision='accept';
  // Unresolved event dates remain review-only, even if the legacy age gate passes.
- return {decision,topic:topical,contentKind,validUntil,score,evidence:{identity,date,topic,format:promotional?'promotion':editorial==='REVIEW'?'editorial_review':contentKind,rights,temporal}};
+ return {decision,topic:topical,contentKind,validUntil,score,evidence:{identity,date,topic,format:promotional?'promotion':editorial==='REVIEW'?'editorial_review':contentKind,rights,temporal,matchedTopics:routed.matched}};
 }
 export type RankedCandidate={urlHash:string;sourceKey:string;publisher:string;publishedAt:Date;assessment:Assessment};
 /** Separate selection from assessment. Deduplicate by canonical URL hash;

@@ -94,3 +94,25 @@ test('bounded video refresh distinguishes checked from unobserved IDs',async()=>
 test('diagnostic fixture cannot be relabelled to improve metrics',()=>{
  const altered=fixture.samples.map(s=>({...s,candidate_decision:'review'}));altered[0].title='changed';assert.throws(()=>evaluate(altered,'candidate_decision'),/Original fixture mutated/);
 });
+
+test('source-aware relevance: yoga essays without yoga keywords and publisher categories across lanes',()=>{
+ const yoga={...item,sourceKey:'integral-yoga',hint:'yoga',title:'What Makes Us Whole',publishedAt:new Date('2018-05-01T12:00:00Z')};
+ assert.equal(evaluateEditorial(yoga,now).decision,'accept');
+ assert.equal(evaluateEditorial(yoga,now).topic,'yoga');
+ const meditation=evaluateEditorial({...yoga,categories:['Meditation','Featured Philosophy']},now);
+ assert.equal(meditation.topic,'meditation');assert.equal(meditation.decision,'accept');assert.equal(meditation.evidence.topic,'publisher_category');
+ assert.equal(evaluateEditorial({...yoga,title:'Understanding tarot card symbolism',categories:['Yoga']},now).topic,'tarot');
+ assert.equal(evaluateEditorial({...yoga,title:'Join our upcoming teacher training',categories:['Yoga']},now).decision,'reject');
+ assert.equal(evaluateEditorial({...yoga,title:'A conference opened last winter'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...yoga,title:'Football scores and sports betting'},now).decision,'reject');
+ assert.equal(evaluateEditorial({...yoga,sourceKey:'unknown',categories:['Meditation']},now).topic,'meditation');
+ assert.equal(evaluateEditorial({...yoga,sourceKey:'unknown',categories:[]},now).decision,'review');
+});
+test('podcast/press release format is not a commercial veto; stale events remain blocked',()=>{
+ const article={...item,sourceKey:'astrotwins',hint:'astrology',publishedAt:new Date(now-3600000),title:'Understanding the birth chart',categories:['Podcasts','Astrology']};
+ assert.equal(evaluateEditorial(article,now).decision,'accept');
+ const daily={...article,title:'Daily Horoscopes: Today In Your Stars'};
+ const verdict=evaluateEditorial(daily,now);assert.equal(verdict.decision,'accept');assert.equal(verdict.validUntil,'2026-12-13');
+ assert.notEqual(evaluateEditorial(daily,now+86400000).decision,'accept');
+ assert.equal(evaluateEditorial({...daily,title:'Daily horoscope for December 1, 2026'},now).decision,'reject');
+});
