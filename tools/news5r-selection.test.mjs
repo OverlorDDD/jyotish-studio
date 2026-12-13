@@ -196,3 +196,21 @@ test('translation queue honors versioned expiry, activation and reusable archive
  assert.equal(translationVerdictEligible({...row,editorialKind:'event',editorialValidUntilDay:'2026-12-31'},now,env),true);
  assert.equal(translationVerdictEligible({},now,{}),true);
 });
+
+test('versioned video must have a real original publication date and valid expiry even after approval',async()=>{
+ const {referenceVerdictVisible,VIDEO_RULESET}=await import('../apps/api/src/news/video-editorial.ts');
+ const env={NEWS_YOUTUBE_PUBLIC_APPROVED:'1',NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_VIDEO_RULESET:VIDEO_RULESET,NEWS5R_APPROVED_VIDEO_KEYS:'scd30-video:plum-village'};
+ const row={sourceKey:'scd30-video:plum-village',editorialRuleset:VIDEO_RULESET,editorialKind:'evergreen',editorialValidUntilDay:null,publishedAt:new Date(now-86400000)};
+ assert.equal(referenceVerdictVisible(row,new Date(now),env),true);
+ for(const publishedAt of [null,new Date(NaN),new Date(now+1)])assert.equal(referenceVerdictVisible({...row,publishedAt},new Date(now),env),false);
+ assert.equal(referenceVerdictVisible({...row,editorialKind:'event',editorialValidUntilDay:'not-a-date'},new Date(now),env),false);
+});
+test('forum review export can inspect all eligible links but runtime keeps one, no copied question title',async()=>{
+ const {FORUM_RULES,forumSource,forumReviewCandidates,parseForumLinks}=await import('../apps/api/src/news/forum-links.ts');
+ const s=forumSource(FORUM_RULES[0]),at=Math.floor(now/1000)-3600;
+ const raw={items:[1,2,3].map(question_id=>({question_id,is_answered:true,tags:['meditation-concentration'],creation_date:at,title:'How can I improve concentration in meditation?',link:'https://buddhism.stackexchange.com/questions/'+question_id+'/question'}))};
+ const rows=forumReviewCandidates(raw,s,new Date(now));
+ assert.equal(rows.length,3);assert.equal(parseForumLinks(raw,s,new Date(now)).length,1);
+ assert.ok(rows.every(r=>r.title===FORUM_RULES[0].label&&!r.url.includes('/question/')));
+ assert.throws(()=>forumReviewCandidates({...raw,backoff:20},s,new Date(now)),/retry after/);
+});

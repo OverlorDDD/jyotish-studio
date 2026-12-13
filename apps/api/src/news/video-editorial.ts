@@ -20,8 +20,8 @@ export function evaluateVideo(c:Candidate,now:Date,topical:boolean,sourcePrior:b
 }
 export function referenceVerdictVisible(row:{sourceKey:string;editorialRuleset?:string|null;editorialValidUntilDay?:string|null;editorialKind?:string|null;publishedAt?:Date|null},now:Date,env=process.env){
  if(!row.editorialRuleset)return true;
- if(row.editorialRuleset!==VIDEO_RULESET||!videoEditorialActive(row.sourceKey,env))return false;
+ if(row.editorialRuleset!==VIDEO_RULESET||!videoEditorialActive(row.sourceKey,env)||!row.publishedAt||!Number.isFinite(+row.publishedAt)||+row.publishedAt>+now)return false;
  if(row.editorialKind==='evergreen')return !row.editorialValidUntilDay;
  if(row.editorialKind==='news')return !!row.publishedAt&&+row.publishedAt<=+now&&+now-+row.publishedAt<=7*24*HOUR;
- return row.editorialKind==='event'&&Boolean(row.editorialValidUntilDay&&row.editorialValidUntilDay>=kyivNewsDay(+now));
+ return row.editorialKind==='event'&&Boolean(row.editorialValidUntilDay&&/^\d{4}-\d{2}-\d{2}$/.test(row.editorialValidUntilDay)&&row.editorialValidUntilDay>=kyivNewsDay(+now));
 }

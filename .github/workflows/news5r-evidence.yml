@@ -64,3 +64,19 @@ jobs:
         with:
           name: news5r-sitemap-evidence-no-publication
           path: news5r-sitemap-evidence.json
+
+  forum-review-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node --experimental-strip-types tools/news5r-reference-review.mjs forum news5r-forum-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news5r-forum-review-no-labels
+          path: news5r-forum-review.json
+          retention-days: 14

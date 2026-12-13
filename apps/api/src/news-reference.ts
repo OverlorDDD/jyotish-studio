@@ -231,7 +231,7 @@ function apiItems(raw:unknown){
  if(!Array.isArray(obj(raw).items))throw Error('YouTube API missing items');
  return arr(obj(raw).items);
 }
-export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson):Promise<ReturnType<typeof inspectVideoFeed>>{
+export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson,onReviewCandidate?:(candidate:{id:string;channelId:string;sourceKey:string;topic:Topic;url:string;title:string;publishedAt:string})=>void):Promise<ReturnType<typeof inspectVideoFeed>>{
  if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
  if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
  const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
@@ -255,6 +255,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(!latest||at>latest)latest=at;
   const recent=+at>=+now-7*DAY;
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
+  onReviewCandidate?.({id,channelId:source.id,sourceKey:source.key,topic:source.topic,url:'https://www.youtube.com/watch?v='+id,title,publishedAt:at.toISOString()});
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
   if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
