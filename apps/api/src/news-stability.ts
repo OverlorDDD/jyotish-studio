@@ -3,7 +3,7 @@
  * No provider calls or changes to rights, translation budgets or article dates. */
 import {TOPICS,kyivNewsDay,kyivNewsDayStart,type Topic} from './news-domain.ts';
 const HOUR=3600000,DAY=24*HOUR,STEP=30*60000;
-export type ReferenceSchedule={key:string;topic:Topic;format:'video'|'research'|'social';interval:number};
+export type ReferenceSchedule={key:string;topic:Topic;format:'video'|'research'|'social'|'forum';interval:number};
 type Schedule={key:string;topic:Topic;format:'text'|'index'|ReferenceSchedule['format'];interval:number;reserve?:boolean};
 type State={key:string;lastAttemptAt:Date;lastSuccessAt:Date|null;lastPublisherDate:Date|null;retryUntil:Date|null;lastStatus:string;failureStreak:number};
 type Daily={day:string;topic:string;firstRunAt:Date;lastRunAt:Date;runs:number;visibleBoth:number;candidateCount:number;videoCurrent:number;researchCurrent:number;socialCurrent:number};
@@ -29,9 +29,9 @@ export function sourceContinuity(source:Schedule,state:State|undefined,now:Date)
   +now-attempt>source.interval+HOUR?'overdue':
   state.lastStatus==='error'?'error':
   !state.lastSuccessAt||!Number.isFinite(+state.lastSuccessAt)||+state.lastSuccessAt>+now||+now-+state.lastSuccessAt>source.interval+HOUR?'no_recent_success':
-  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&last!==null&&Number.isFinite(last)&&last<=+now-7*DAY?'quiet':
+  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&source.format!=='forum'&&last!==null&&Number.isFinite(last)&&last<=+now-7*DAY?'quiet':
   source.format!=='video'&&state.lastStatus==='empty'?'empty':
-  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&(last===null||!Number.isFinite(last)||last>+now)?'undated':'ok';
+  source.format!=='index'&&source.format!=='research'&&source.format!=='video'&&source.format!=='forum'&&(last===null||!Number.isFinite(last)||last>+now)?'undated':'ok';
  return {key:source.key,topic:source.topic,format:source.format,reserve:source.reserve===true,status,lastAttemptAt:state?.lastAttemptAt??null,lastSuccessAt:state?.lastSuccessAt??null,lastPublisherDate:source.format==='video'?null:state?.lastPublisherDate??null,retryUntil:state?.retryUntil??null,failureStreak:state?.failureStreak??null};
 }
 export function newsStability(daily:readonly Daily[],rolling:Readonly<Partial<Record<Topic,number>>>,sources:readonly Schedule[],states:readonly State[],now:Date){
@@ -54,7 +54,7 @@ export function newsStability(daily:readonly Daily[],rolling:Readonly<Partial<Re
  const latestByTopic=TOPICS.map(topic=>daily.filter(r=>r.topic===topic&&Number.isFinite(+r.lastRunAt)&&+r.lastRunAt<=+now).reduce((last,r)=>Math.max(last,+r.lastRunAt),0));
  const heartbeat=latestByTopic.every(v=>v>0)?Math.min(...latestByTopic):null;
  const watchdog=heartbeat===null?'unobserved':+now-heartbeat>75*60000?'stale':'ok';
- const sourceCounts=Object.fromEntries(['text','index','video','research','social'].map(format=>{const rows=sourceRows.filter(r=>r.format===format);return [format,{configured:rows.length,ok:rows.filter(r=>r.status==='ok').length,quiet:rows.filter(r=>r.status==='quiet').length,empty:rows.filter(r=>r.status==='empty').length,undated:rows.filter(r=>r.status==='undated').length,unobserved:rows.filter(r=>r.status==='unobserved').length,overdue:rows.filter(r=>r.status==='overdue').length,cooldown:rows.filter(r=>r.status==='cooldown').length,error:rows.filter(r=>r.status==='error'||r.status==='no_recent_success').length}];}));
+ const sourceCounts=Object.fromEntries(['text','index','video','research','social','forum'].map(format=>{const rows=sourceRows.filter(r=>r.format===format);return [format,{configured:rows.length,ok:rows.filter(r=>r.status==='ok').length,quiet:rows.filter(r=>r.status==='quiet').length,empty:rows.filter(r=>r.status==='empty').length,undated:rows.filter(r=>r.status==='undated').length,unobserved:rows.filter(r=>r.status==='unobserved').length,overdue:rows.filter(r=>r.status==='overdue').length,cooldown:rows.filter(r=>r.status==='cooldown').length,error:rows.filter(r=>r.status==='error'||r.status==='no_recent_success').length}];}));
  // Existing daily reference fields are snapshots, not daily unique production.
  // Track their near-day-end stock independently, never sum successive polls.
  const stockTrend=(format:'video'|'research'|'social',field:'videoCurrent'|'researchCurrent'|'socialCurrent')=>{

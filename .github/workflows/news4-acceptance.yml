@@ -1,0 +1,77 @@
+name: NEWS4 isolated worker and browser acceptance
+on:
+  push:
+    branches: [feat/news4-supply-first-foundation, main]
+    paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
+  pull_request:
+    branches: [main]
+    paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: news4-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: news4_acceptance
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci -d news4_acceptance"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CI: 'true'
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5433/news4_acceptance?schema=public
+      AUTH_SECRET: news4-disposable-ci-signing-secret-not-for-production
+      AI_MODE: local
+      TAROT_AI_ENABLED: 'false'
+      NEXT_PUBLIC_SITE_URL: https://galaxiora.example
+      SITE_NOINDEX: '0'
+      PORT: '4000'
+      WEB_PORT: '3000'
+      ALLOW_PYTHON_SWISSEPH: '1'
+      NEWS_INGESTION_ENABLED: '0'
+      NEWS_SCD30_ENABLED: '1'
+      NEWS_SCD34_EXPANSION_ENABLED: '1'
+      NEWS_YOUTUBE_PUBLIC_APPROVED: '1'
+      NEWS_YOUTUBE_API_KEY: fixture_key_not_a_real_credential
+      NEWS_SCD30_VIDEO_KEYS: krs,astrology-podcast,biddy,adriene,plum-village,vedanta-ny,habits,nasa
+      NEWS_STACKEXCHANGE_LINKS_ENABLED: '1'
+      NEWS4_ACCEPTANCE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-audit --no-fund && python -m pip install pyswisseph
+      - run: npm run db:generate && npm run db:migrate
+      - run: node --experimental-strip-types tools/news4-acceptance-seed.mjs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated production build
+        run: |
+          printf 'DATABASE_URL=%s\nAUTH_SECRET=%s\nAI_MODE=local\nSITE_NOINDEX=0\nNEXT_PUBLIC_SITE_URL=https://galaxiora.example\n' "$DATABASE_URL" "$AUTH_SECRET" > .env
+          npm run start:full > /tmp/news4-acceptance.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/uk >/dev/null && curl -fsS http://127.0.0.1:4000/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          tail -80 /tmp/news4-acceptance.log
+          exit 1
+      - run: npx playwright test e2e/news4-acceptance.spec.mjs --project=desktop-chromium --retries=0
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: news4-acceptance-failure
+          path: test-results/
+          if-no-files-found: ignore

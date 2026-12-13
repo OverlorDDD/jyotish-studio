@@ -120,7 +120,7 @@ test('YouTube credential gate isolates video from research; official API only, e
  const read=async(method,params,credential)=>{
   assert.equal(credential,key);calls.push(method);
   if(method==='channels'){assert.equal(params.id,source.id);return {items:[{id:source.id,contentDetails:{relatedPlaylists:{uploads:playlist}}}]};}
-  if(method==='playlistItems'){assert.equal(params.playlistId,playlist);assert.equal(params.maxResults,'30');return {items:ids.map(videoId=>({contentDetails:{videoId},snippet:{publishedAt:'2026-12-11T18:00:00Z'}}))};}
+  if(method==='playlistItems'){assert.equal(params.playlistId,playlist);assert.equal(params.maxResults,'50');return {items:ids.map(videoId=>({contentDetails:{videoId},snippet:{publishedAt:'2026-12-11T18:00:00Z'}}))};}
   assert.equal(method,'videos');assert.equal(params.id,ids.join(','));
   return {items:[item(ids[0]),item(ids[1],{status:{privacyStatus:'private'}}),item(ids[2],{snippet:{channelId:'wrong'}}),item(ids[3],{snippet:{publishedAt:'2026-11-01T12:00:00Z'}}),item(ids[4],{snippet:{publishedAt:'2026-12-12T12:00:00Z'}})]};
  };
@@ -301,4 +301,92 @@ test('SCD38: YouTube polling status is own operational telemetry, not aggregate 
  const state={key:source.key,lastAttemptAt:new Date(+now-H),lastSuccessAt:new Date(+now-H),lastPublisherDate:new Date(+now-8*DAY),retryUntil:null,lastStatus:'ok',failureStreak:0};
  const result=sourceContinuity(source,state,now);assert.equal(result.status,'ok');assert.equal(result.lastPublisherDate,null);
  const report=newsStability([],{},[source],[state],now);assert.equal(report.referenceStockTrends.video,null);assert.equal(report.sourceCounts.video.ok,1);
+});
+
+
+test('NEWS4 supply-first probes previously unobserved approved feeds without bypassing provider cooldown and preserves primary polling priority',()=>{
+ const rss=TOPICS.map(topic=>({key:topic,name:topic,hint:topic,url:'https://'+topic+'.example.org/feed/',kind:'news',allowSnippet:false}));
+ const sources={rss,gdelt:[],disabled:[]};
+ const coverage=TOPICS.map(topic=>({topic,deficit:5,archiveDeficit:70,total:70}));
+ const hist=rss.map(s=>({sourceKey:s.key,createdAt:new Date(+now-2*H),status:'ok',accepted:0,candidates:10,duplicates:0}));
+ const options={observedKeys:new Set(['jyotish'])};
+ const plan=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map([['yoga',+now+H]]),0,now,new Map(),new Map(),new Map(),options);
+ assert.equal(plan.some(x=>x.key==='jyotish'),false,'already observed and normal interval not due');
+ assert.equal(plan.some(x=>x.key==='yoga'),false,'cooldown wins');
+ assert.equal(plan.filter(x=>!x.page).length,6);
+ assert.equal(plan.some(x=>x.page),false);
+ const recent=hist.map(s=>({...s,createdAt:new Date(+now-30*60000)}));
+ assert.equal(buildAdaptiveDiscoveryPlan(sources,coverage,recent,new Map(),new Map(),0,now,new Map(),new Map(),new Map(),options).length,0,'no immediate re-poll');
+});
+
+test('NEWS4 evergreen video admission preserves original dates and excludes expired predictions',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const entry=(id,title)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>'+title+'</title><published>2023-11-01T12:00:00Z</published></entry>';
+ const data=inspectVideoFeed('<feed>'+entry('abcdefghijk','Gentle yoga practice for beginners')+entry('12345678901','Yoga workshop December 2023')+'</feed>',s,now);
+ assert.equal(data.rows.length,1);assert.equal(data.raw7d,0);assert.equal(data.rows[0].dateLabel,'2023-11-01T12:00:00.000Z');
+});
+test('NEWS4 bounded archive fallback does not require all fresh deficits to be zero',async()=>{
+ const {archivesAllowed}=await import('../apps/api/src/news/supply-policy.ts');
+ const rows=TOPICS.map(topic=>({topic,deficit:5}));
+ assert.equal(archivesAllowed(rows,{observedKeys:new Set(),coverageVerified:true}),true);
+ assert.equal(archivesAllowed(rows,{observedKeys:new Set(),coverageVerified:false}),false);
+ assert.equal(archivesAllowed(rows.slice(1),{observedKeys:new Set(),coverageVerified:true}),false);
+});
+
+test('NEWS4 recent but expired date-sensitive videos are not surfaced',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const xml='<feed><entry><yt:videoId>abcdefghijk</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>Yoga workshop December 8, 2026</title><published>2026-12-08T12:00:00Z</published></entry></feed>';
+ assert.equal(inspectVideoFeed(xml,s,now).rows.length,0);
+});
+
+test('NEWS4 presentation rotates distinct video picks by Kyiv day and fills empty topic slots without fake dates',async()=>{
+ const {selectVideoPicks}=await import('../apps/web/lib/news-video-picks.ts');
+ const row=(id,topic,publisher)=>({id:'video:'+id,format:'video',url:'https://www.youtube.com/watch?v='+id,title:'Practice tutorial',publisher,topic,dateLabel:'2023-11-01T12:00:00Z',datePrecision:'instant'});
+ const pool=[row('abcdefghijk','yoga','A'),row('12345678901','yoga','A'),row('22222222222','yoga','B'),row('33333333333','tarot','C'),row('44444444444','meditation','D')];
+ const a=selectVideoPicks([...pool,pool[0]],undefined,'2026-12-13');
+ assert.equal(a.length,5);assert.equal(new Set(a.map(x=>x.id)).size,5);assert.equal(new Set(a.slice(0,3).map(x=>x.topic)).size,3);
+ assert.deepEqual(selectVideoPicks(pool,undefined,'2026-12-13'),selectVideoPicks(pool,undefined,'2026-12-13'));
+ assert.notEqual(selectVideoPicks(pool,'yoga','2026-12-13')[0].id,selectVideoPicks(pool,'yoga','2026-12-14')[0].id);
+ assert.ok(a.every(x=>x.dateLabel==='2023-11-01T12:00:00Z'));
+});
+
+test('NEWS4 timeless older video keeps original publication date; stale forecast is never promoted',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const entry=(id,title)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>'+title+'</title><published>2015-01-01T12:00:00Z</published></entry>';
+ const rows=inspectVideoFeed('<feed>'+entry('abcdefghijk','Gentle yoga practice for beginners')+entry('12345678901','Yoga workshop January 2015')+'</feed>',s,now).rows;
+ assert.equal(rows.length,1);assert.equal(rows[0].dateLabel,'2015-01-01T12:00:00.000Z');
+});
+
+test('NEWS4 productive expansion is explicit, metadata-only and never bypasses blocked/discovery-only sources',async()=>{
+ const {selectedNewsSources,isScd21Feed,NEWS4_TEXT_CANDIDATES}=await import('../apps/api/src/news-sources.ts');
+ const base={NEWS_SCD30_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1'};
+ assert.equal(selectedNewsSources(base).rss.some(s=>s.key.startsWith('news4-exp-')),false);
+ const keys=[...NEWS4_TEXT_CANDIDATES.map(s=>s.key),'news4-exp-science-spirituality','news4-exp-hindustan-kundali'].join(',');
+ const rows=selectedNewsSources({...base,NEWS4_APPROVED_TEXT_KEYS:keys,NEWS_SOURCE_DISABLED_KEYS:'news4-exp-kino-yoga'}).rss.filter(s=>s.key.startsWith('news4-exp-'));
+ assert.equal(rows.length,8);assert.ok(rows.every(s=>isScd21Feed(s.key)&&!s.allowSnippet));
+ assert.ok(!rows.some(s=>s.key.includes('science')||s.key.includes('hindustan')||s.key.includes('kino')));
+});
+test('NEWS4 forum links use own topic labels, exact public identity, original date and no copied user text',async()=>{
+ const {FORUM_RULES,forumSource,parseForumLinks}=await import('../apps/api/src/news/forum-links.ts');
+ const {validReference}=await import('../apps/web/lib/news-public.ts');
+ const {discussionPicks}=await import('../apps/web/lib/news-discussions.ts');
+ const source=forumSource(FORUM_RULES[0]);
+ const question={question_id:1234,title:'How can concentration during meditation improve?',link:'https://buddhism.stackexchange.com/questions/1234/example',creation_date:Math.floor(+now/1000)-1000,is_answered:true,tags:['meditation-concentration'],owner:{display_name:'DO NOT COPY'},body:'DO NOT COPY'};
+ const rows=parseForumLinks({items:[question,{...question,question_id:2345,link:'https://evil.example/questions/2345/example'},{...question,question_id:3456,link:'https://buddhism.stackexchange.com/questions/3456/example',closed_date:1}],quota_remaining:100},source,now);
+ assert.equal(rows.length,1);assert.equal(rows[0].title,'Concentration in meditation');assert.equal(rows[0].url,'https://buddhism.stackexchange.com/questions/1234');assert.equal(+rows[0].publishedAt,question.creation_date*1000);assert.ok(!JSON.stringify(rows).includes('DO NOT COPY'));assert.ok(validReference(rows[0]));
+ assert.equal(discussionPicks('meditation',rows)[0].label.uk,'Концентрація під час медитації');
+ assert.throws(()=>parseForumLinks({items:[],backoff:60,quota_remaining:100},source,now),/retry after/);
+ assert.throws(()=>parseForumLinks({items:[],quota_remaining:0},source,now),/rate limit/);
+ const gated=referenceSources({...enabled,NEWS_STACKEXCHANGE_LINKS_ENABLED:'1'}).filter(s=>s.format==='forum');assert.equal(gated.length,FORUM_RULES.length);assert.ok(!referenceSources(enabled).some(s=>s.format==='forum'));
+});
+
+test('NEWS4 editorial order prefers established publisher hosts, preserves topical diversity and never discards reserve',async()=>{
+ const {editorialSourceTier}=await import('../apps/api/src/news-sources.ts');
+ const {editorialPortalOrder}=await import('../apps/api/src/news-portal-policy.ts');
+ const make=(id,url,topic,relevance)=>({id,url,topic,relevance,source:'Publisher',publishedAt:new Date(+now-3600000),publishedAccuracy:'published',tags:[]});
+ const a=make('a','https://science.nasa.gov/a','astronomy',25),b=make('b','https://biddytarot.com/a','tarot',12),c=make('c','https://independent.example/a','yoga',999),d=make('d','https://science.nasa.gov/b','astronomy',30),e=make('e','https://science.nasa.gov/c','astronomy',40);
+ assert.equal(editorialSourceTier({...a,url:'https://science.nasa.gov.evil.example/a'}),'reserve');
+ assert.equal(editorialSourceTier({...c,source:'NASA Science'}),'reserve');
+ assert.equal(editorialSourceTier(a),'primary');
+ const sorted=editorialPortalOrder([c,a,b,d,e],true,+now);assert.equal(sorted.length,5);assert.equal(sorted.at(-1).id,'c');assert.ok(sorted.slice(0,2).some(x=>x.id==='b'));assert.ok(sorted.indexOf(a)>sorted.indexOf(b));
 });

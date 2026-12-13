@@ -2,7 +2,7 @@
 import type {Prisma} from '@prisma/client';
 import type {PrismaService} from './prisma.ts';
 import {TOPICS,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,timeSensitiveTitle,scdEligibleDate,smartNewsTopic,editorialDecision} from './news-domain.ts';
-import {sourceKindFor} from './news-sources.ts';
+import {sourceKindFor,editorialSourceTier} from './news-sources.ts';
 import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
 import {publicTitleForLocale} from './news-localization.ts';
 export const PUBLIC_SELECT={
@@ -81,4 +81,19 @@ export async function loadBalancedPublicNewsCandidates(prisma:PrismaService,wher
   batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>loadPublicNewsCandidates(prisma,{...where,topic},120))));
  }
  return batches.flat();
+}
+
+/** Stable tiered selection for the public editorial page; freshness section and
+ * search retain their own existing order. Keep all eligible records reachable. */
+export function editorialPortalOrder<T extends LatestRow&{url:string;source:string;topic:string;relevance:number}>(rows:readonly T[],allTopics:boolean,now=Date.now()){
+ const order=(items:T[])=>{
+  const sorted=items.sort((a,b)=>recentPublisherPriority(b,now)-recentPublisherPriority(a,now)||b.relevance-a.relevance||compareLatestPortalRows(a,b,now));
+  const seen=new Map<string,number>(),first:T[]=[],rest:T[]=[];
+  for(const row of sorted){
+   let host=row.source;try{host=new URL(row.url).hostname.replace(/^www\./,'').toLowerCase();}catch{}const count=seen.get(host)||0;
+   (count<2?first:rest).push(row);seen.set(host,count+1);
+  }
+  return allTopics?[...balancePortalTopics(first),...balancePortalTopics(rest)]:[...first,...rest];
+ };
+ return [...order(rows.filter(r=>editorialSourceTier(r)==='primary')),...order(rows.filter(r=>editorialSourceTier(r)==='reserve'))];
 }

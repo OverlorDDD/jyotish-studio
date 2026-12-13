@@ -2,12 +2,13 @@ import {Inject,Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {newsIngestionEnabled} from './news-operational.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {PrismaService} from './prisma.ts';
-import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,type Candidate,type Topic} from './news-domain.ts';
+import {classifyWithReason,parseXml,publisherDomain,publisherThumbUrl,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,TOPICS,type Candidate,type Topic} from './news-domain.ts';
 import {selectedNewsSources,isBalancedFeed,headlineOnlyNewsSource,smartDiscoveryEnabled,isScd21Feed} from './news-sources.ts';
 import {enrichPendingNews} from './news-editorial.ts';
 import {buildDiscoveryPlan,discoverySnapshot} from './news-smart-discovery.ts';
 import {buildAdaptiveDiscoveryPlan,scd21AdaptiveEnabled,balancedArchiveDailyLimit,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE} from './news-adaptive-discovery.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
+import {archivesAllowed} from './news/supply-policy.ts';
 import {createConditionalFeedReader} from './news-safe-feed.mjs';
 import {parseNewsSitemap} from './news-sitemap-discovery.ts';
 import {classifyMetadataOnly} from './news-source-qualification.ts';
@@ -15,7 +16,7 @@ import {cachedNewsCategoryDemand} from './admin-growth-performance.ts';
 import {fetchArticleMetadata,metadataHosts} from './news-metadata.ts';
 import {sourceRetryDeadline,gdeltCircuitFailure,sourceRetryStateFromHistory} from './news-source-health.ts';
 import {publishAstronomicalNews} from './news-astronomy.ts';
-import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,rawSourceYield,observeDailyNews} from './news-continuous.ts';
+import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,recordSourceState,observeDailyNews} from './news-continuous.ts';
 import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
@@ -27,7 +28,9 @@ const PERIOD_MS=15*60*1000,LEASE_MS=12*60*1000;
 type FeedItems=Candidate[]&{parseReasons?:Record<string,number>};
 function parseRssEvidence(xml:string,source:string):FeedItems{
  const parseReasons:Record<string,number>={};
- return Object.assign(parseXml(xml,source,parseReasons),{parseReasons});
+ const items=parseXml(xml,source,parseReasons);
+ if(parseReasons.feed_unsafe_xml||parseReasons.feed_invalid_envelope||parseReasons.feed_body_too_large)throw Error('Invalid or unsafe feed XML');
+ return Object.assign(items,{parseReasons});
 }
 type Job={metadataOnly?:boolean;feedUrl?:string;key:string;run:()=>Promise<FeedItems>;hint:Topic;allowSnippet:boolean;isGdelt:boolean;archiveOnly?:boolean;baseKey?:string};
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -50,8 +53,11 @@ async function read(url:string,accept:string,timeoutMs=9000){
  if(Number(r.headers.get('content-length')||0)>1500000)throw Error('Feed too large');
  const type=r.headers.get('content-type')||'';
  if(!/xml|rss|atom|json|text|octet-stream/i.test(type))throw Error('Unexpected content type');
- const text=await r.text();if(text.length>1500000)throw Error('Feed too large');
- return text;
+ const reader=r.body?.getReader();if(!reader)throw Error('Missing feed body');
+ const chunks:Uint8Array[]=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>1500000)throw Error('Feed too large');chunks.push(value);}}
+ finally{await reader.cancel().catch(()=>{});}
+ return new TextDecoder().decode(Buffer.concat(chunks));
 }
 function gdelt(raw:unknown):Candidate[]{
  const list=(raw as {articles?:unknown})?.articles;
@@ -162,11 +168,13 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    for(const [key,until] of restored.retryUntil)this.sourceRetryUntil.set(key,Math.max(until,this.sourceRetryUntil.get(key)||0));
    this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,restored.gdeltRetryUntil);
    const fresh7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.fresh7d]));
+   const observedKeys=new Set<string>();
    if(continuousNewsEnabled()){
-    const raw=await rawSourceYield(this.prisma,now);
-    for(const [key,count] of raw)fresh7d.set(key,Math.max(count,fresh7d.get(key)??0));
+    // Raw dated entries include catalog pages and rejected items. They are
+    // diagnostic supply evidence, not a reason to poll a noisy source faster.
     const persisted=await this.prisma.newsSourceState.findMany({where:{key:{in:[...selected.rss.map(s=>s.key),...selected.gdelt.map(([key])=>'gdelt-'+key)]}}});
     for(const state of persisted){
+     observedKeys.add(state.key);
      if(state.lastStatus==='error')this.sourceFailures.set(state.key,Math.max(this.sourceFailures.get(state.key)||0,state.failureStreak));
      else this.sourceFailures.delete(state.key);
      if(state.retryUntil&&+state.retryUntil>+now){this.sourceRetryUntil.set(state.key,Math.max(+state.retryUntil,this.sourceRetryUntil.get(state.key)||0));if(state.key.startsWith('gdelt-'))this.gdeltRetryUntil=Math.max(this.gdeltRetryUntil,+state.retryUntil);}
@@ -176,7 +184,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
     archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
-   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime())):
+   const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible)}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
    return plan.map(p=>p.source?{metadataOnly:isScd21Feed(p.source.key),feedUrl:p.source.url,key:p.key,hint:p.topic,allowSnippet:p.page?false:p.source.allowSnippet,isGdelt:false,archiveOnly:Boolean(p.page),baseKey:p.source.key,
@@ -252,6 +260,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     const visible=scd21AdaptiveEnabled()?await publicCoverageSnapshot(this.prisma,start).catch(error=>{console.warn('[news] coverage unavailable; fresh-only planning',String(error).slice(0,120));return undefined;}):undefined;
     const supply=scd21AdaptiveEnabled()?await discoverySnapshot(this.prisma,start):undefined;
     const archiveLimit=(topic:string)=>{
+     if(continuousNewsEnabled()&&!archivesAllowed(TOPICS.map(t=>({topic:t,deficit:visible?.categories[t]?.freshDeficit??Infinity})),{observedKeys:new Set(),coverageVerified:Boolean(visible)}))return 0;
      const c=supply?.coverage.find(x=>x.topic===topic);
      return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
     };

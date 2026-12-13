@@ -17,9 +17,9 @@ import {publicTitleForLocale} from './news-localization.ts';
 import {rankPersonalNews} from './news-relevance.ts';
 import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
-import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
+import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor,editorialSourceTier} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates,editorialPortalOrder} from './news-portal-policy.ts';
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
@@ -53,7 +53,7 @@ export function publicNewsItem<T extends PublicRow>(row:T,repeated:ReadonlySet<s
   contentKind:isArchiveImport(row)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
   tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
   imageUrl:licensed,thumbUrl:licensed||preview,imageKind:licensed?'licensed':preview?'publisher':null,
-  sourceKind:kind,event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
+  sourceKind:kind,editorialTier:editorialSourceTier(row),event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
 }
 class ModerateDto{@IsIn(['PUBLISHED','HIDDEN'])status!:'PUBLISHED'|'HIDDEN';}
 class SourcePolicyDto{@IsIn(['DISCOVERED','BLOCKED','TRUSTED'])status!:'DISCOVERED'|'BLOCKED'|'TRUSTED';}
@@ -89,7 +89,7 @@ export class NewsController {
    tag&&!INTEREST_TAGS.includes(tag as typeof INTEREST_TAGS[number]))throw new BadRequestException('Invalid category');
   if(!/^\d{1,2}$/.test(limit)||Number(limit)<1||Number(limit)>48||
    !/^\d{1,3}$/.test(page)||Number(page)<1||Number(page)>20)throw new BadRequestException('Invalid pagination');
-  if(!['relevance','latest','personal','balanced'].includes(sort))throw new BadRequestException('Invalid sort');
+  if(!['relevance','latest','personal','balanced','editorial'].includes(sort))throw new BadRequestException('Invalid sort');
   if(!['uk','en','all'].includes(lang))throw new BadRequestException('Invalid news locale');
   if(!['all','portal','own'].includes(scope))throw new BadRequestException('Invalid scope');
   const selectedTags=tags?tags.split(','):[];
@@ -109,7 +109,7 @@ export class NewsController {
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
   const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const articles=sort==='balanced'&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
+  const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
@@ -141,6 +141,7 @@ export class NewsController {
   // not hide an already localized version of the same event.
   ranked=selectPublicNewsRows(ranked,lang);
   if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
+  if(sort==='editorial')ranked=editorialPortalOrder(ranked,topic==='all',visibilityNow);
   const kyivStart=kyivNewsDayStart(new Date(visibilityNow)).getTime();
   const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
   const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,

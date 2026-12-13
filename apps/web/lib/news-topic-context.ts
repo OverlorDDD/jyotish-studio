@@ -34,7 +34,9 @@ export function storyContextTerms(item:NewsItem,locale:NewsLocale){return NEWS_C
 export function activeNewsTopics(items:readonly NewsItem[],locale:NewsLocale,now=Date.now()){
  const seen=new Set<string>(),recent=items.filter(i=>{
   if(seen.has(i.id)||!newsTitle(i,locale)||(!isOwn(i)&&i.publishedAccuracy!=='published'))return false;
-  const date=Date.parse(newsFeedDate(i));if(!Number.isFinite(date)||date>now||now-date>7*86400000)return false;
+  // Recent archive imports are not evidence of current publication demand.
+  if(!isOwn(i)&&i.portalPublishedAt)return false;
+  const date=Date.parse(i.publishedAt);if(!Number.isFinite(date)||date>now||now-date>7*86400000)return false;
   seen.add(i.id);return true;
  }).slice(0,48);
  return NEWS_CONTEXT_TERMS.map(term=>({term,stories:recent.filter(i=>matches(i,locale,term))}))
