@@ -122,3 +122,11 @@ test('NEWS4 declared foreign Latin-script title is not an English public transla
  assert.equal(publicTitleForLocale({title:'Práctica de meditación para principiantes',language:'es',titleEn:'Meditation practice for beginners'},'en'),'Meditation practice for beginners');
  assert.equal(publicTitleForLocale({title:'Yoga breathing for beginners',language:'en-US'},'en'),'Yoga breathing for beginners');
 });
+
+test('NEWS4 mixed English/Telugu and Ukrainian/Telugu headlines require real localization',()=>{
+ const source='Temple procession begins _ సూర్యప్రభ వాహనంపై';
+ assert.equal(publicTitleForLocale({title:source,language:'en'},'en'),null);
+ assert.equal(publicTitleForLocale({title:source,titleUk:'Храмова процесія సూర్యప్రభ'},'uk'),null);
+ assert.equal(publicTitleForLocale({title:source,titleEn:'Temple procession begins'},'en'),'Temple procession begins');
+ assert.equal(isLocalizedNewsTitle('Медитація та Yoga Nidra','uk'),true);
+});

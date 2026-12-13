@@ -579,3 +579,28 @@ test('NEWS4 specific temple ceremony and devotional program evidence is not gene
  for(const title of ['Devotional music, Vedic chanting and Harikatha at five venues in Tirupati','Adhyayanotsavams commence in Tirumala temple'])assert.equal(classify({...base,title},now)?.topic,'vedic',title);
  for(const title of ['TTD administrative committee approves budget','Minister arrives in Tirupati for meeting'])assert.equal(classify({...base,title},now),null,title);
 });
+
+test('NEWS4 ritual title evidence accepts specific temple traditions without blanket source admission',()=>{
+ const now=Date.parse('2026-12-13T08:00:00Z');
+ const base={url:'https://news.tirumala.org/story',source:'TTD News',language:'en',publishedAt:new Date(now-60000),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true,hint:'vedic'};
+ for(const title of ['Goddess Padmavathi blesses devotees on Surya Prabha Vahanam','Devotees pull the divine chariot during Rathotsavam','Special Abhishekam performed at Tirumala temple']){
+  assert.equal(classifyMetadataOnly({...base,title},'https://news.tirumala.org/feed/',now).article?.topic,'vedic',title);
+ }
+ for(const title of ['Tirumala committee issues transport budget','Regional minister attends administrative meeting','Devotees receive a general traffic update']){
+  assert.equal(classify({...base,title},now),null,title);
+ }
+});
+test('NEWS4 RSS named RFC 822 timezone offsets retain exact publisher time, no timezone inference',()=>{
+ const xml=date=>'<rss><channel><item><title>Mindfulness practice and attention</title><link>https://example.org/story</link><pubDate>'+date+'</pubDate></item></channel></rss>';
+ for(const [date,iso] of [
+  ['Sat, 12 Dec 2026 10:00:00 EST','2026-12-12T15:00:00.000Z'],
+  ['Sat, 12 Dec 2026 10:00:00 PST','2026-12-12T18:00:00.000Z'],
+  ['Sat, 12 Dec 2026 10:00:00 +0530','2026-12-12T04:30:00.000Z']
+ ]){
+  const [row]=parseXml(xml(date),'Fixture');
+  assert.equal(row.publishedAt.toISOString(),iso);assert.equal(row.publishedAccuracy,'published');
+ }
+ for(const date of ['2026-12-12','Sat, 12 Dec 2026 10:00:00','Sat, 12 Dec 2026 10:00:00 IST']){
+  const reasons={};assert.equal(parseXml(xml(date),'Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_date,1);
+ }
+});

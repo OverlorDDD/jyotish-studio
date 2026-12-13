@@ -17,6 +17,7 @@ export function additionalTopicEvidence(title:string):Topic[]{
  if(/वेदांत|वेदान्त|उपनिषद|भगवद्?\s*गीता|हिंदू मंदिर|हिन्दू मंदिर|सनातन धर्म/u.test(title))out.push('vedic');
  if(/आत्म विकास|आत्म-विकास|व्यक्तित्व विकास|आत्म सुधार/u.test(title))out.push('self-development');
  if(/खगोल विज्ञान|खगोलशास्त्र|दूरबीन|उल्का वर्षा|चंद्र ग्रहण|सूर्य ग्रहण/u.test(title))out.push('astronomy');
+ if(/\b(?:vahanam|vahana|rathotsavam|abhishekam|abhisheka|sankeertana|sankirtana|brahmotsavam[s]?)\b/i.test(title)&&/\b(?:goddess|deity|divine|devotees?|temple|procession|padmavathi|swamy|govinda|tiruchanoor|tirumala|chariot)\b/i.test(title))out.push('vedic');
  if((FESTIVAL.test(title)&&CULTURAL.test(title))||/\bhindu\s+(?:temple|festival|community|pilgrim|ritual)/i.test(title)||/\b(?:vedic chanting|religious discourses?|harikatha|adhyayanotsavam[s]?|brahmotsavam[s]?|pavitrotsavam[s]?)\b/i.test(title)&&/\b(?:temple|tirumala|tirupati|tiruchanoor|devotees?|festival|chanting|spiritual|programmes?|commences?|ceremony)\b/i.test(title))out.push('vedic');
  if(PLANET.test(title)&&ASTRO_CONTEXT.test(title)&&ZODIAC.test(title))out.push('astrology');
  if(/\b(?:rashi|rashis)\b/i.test(title)&&/\b(?:horoscope|astrolog\w*|planetary|nakshatra|panchang|gochar)\b/i.test(title))out.push('jyotish');
@@ -48,7 +49,7 @@ export function feedLanguage(header:string,language:string){
 export function explicitPublicationInstant(value:string):Date|null{
  // ISO 8601 with timezone, or RSS RFC822 date with explicit timezone. A
  // date-only or local wall time cannot be called a verified publication instant.
- if(!value||!/(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})|\d{1,2}:\d{2}(?::\d{2})?\s*(?:GMT|UTC|UT|[+-]\d{4}))$/i.test(value))return null;
+ if(!value||!/(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})|\d{1,2}:\d{2}(?::\d{2})?\s*(?:GMT|UTC|UT|EST|EDT|CST|CDT|MST|MDT|PST|PDT|[+-]\d{4}))$/i.test(value))return null;
  const ms=Date.parse(value);return Number.isFinite(ms)?new Date(ms):null;
 }
 

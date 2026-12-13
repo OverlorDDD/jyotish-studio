@@ -3,6 +3,9 @@
  * Azure performs source-language identification during translation. */
 export type NewsTitleLocale='uk'|'en';
 const DEVANAGARI=/[\u0900-\u097F]/u;
+// Script safety, not language detection. These scripts are not valid
+// untranslated UK/EN headline text, even when mixed with Latin/Cyrillic.
+const UNLOCALIZED_SCRIPT=/[\p{Script=Telugu}\p{Script=Tamil}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Bengali}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Odia}]/u;
 const CYRILLIC=/[\u0400-\u052F]/u;
 const LATIN=/[A-Za-z]/;
 const ROMAN_HINDI=/\b(?:kal ka rashifal|aaj ka rashifal|rashifal 26|kundli ka)\b/i;
@@ -24,7 +27,7 @@ export function headlineEditorialWarnings(value:string,locale:NewsTitleLocale):s
 export function hasDevanagari(value:string):boolean{return DEVANAGARI.test(value)}
 export function isLocalizedNewsTitle(value:string|null|undefined,locale:NewsTitleLocale):boolean{
  const text=value?.trim()||'';
- if(!text||text.length>300||DEVANAGARI.test(text)||ROMAN_HINDI.test(text)||
+ if(!text||text.length>300||DEVANAGARI.test(text)||UNLOCALIZED_SCRIPT.test(text)||ROMAN_HINDI.test(text)||
   headlineEditorialWarnings(text,locale).length)return false;
  return locale==='uk'?CYRILLIC.test(text):LATIN.test(text)&&!CYRILLIC.test(text);
 }
