@@ -111,9 +111,9 @@ const HINDI=/[ऀ-ॿ]/u,CYR=/[Ѐ-ԯ]/u,LAT=/[A-Za-z]/;
  * an all-caps headline, underscore, and the same headline in normal case.
  * Remove only the verified duplicate convention, not arbitrary subtitles.
  * This is presentation-only: preserve source text, story IDs and URLs. */
-function publisherHeadline(title:string,source:string){
+function publisherHeadline(title:string,source?:string){
  const t=title.trim();
- if(source.trim().toLowerCase()!=='ttd news')return t;
+ if(source?.trim().toLowerCase()!=='ttd news')return t;
  const parts=t.split(/\s+_\s+/u);
  if(parts.length!==2)return t;
  const [first,second]=parts.map(s=>s.trim());

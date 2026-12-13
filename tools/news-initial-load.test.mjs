@@ -41,6 +41,7 @@ test('TTD presentation removes only its repeated uppercase headline in each loca
  const second='ШРІ ПАДМАВАТІ АММАВАРІ РАТОТСАВАМ УРОЧИСТО ВІДБУВСЯ СЕРЕД ВІДДАНИХ _ Шрі Падмаваті Аммаварі Ратхотсавам був урочисто відзначений серед натовпу відданих';
  assert.equal(newsTitle({...item,titleUk:second},'uk'),second.split(' _ ')[1]);
  assert.equal(newsTitle({...item,source:'Another source'},'uk'),uk);
+ assert.equal(newsTitle({...item,source:undefined},'uk'),uk);
  const unrelated='TEMPLE FESTIVAL BEGINS TODAY _ Temple festival volunteers announce road closures';
  assert.equal(newsTitle({...item,titleEn:unrelated},'en'),unrelated);
  assert.equal(newsTitle({...item,titleEn:'NASA observes a new star'},'en'),'NASA observes a new star');
