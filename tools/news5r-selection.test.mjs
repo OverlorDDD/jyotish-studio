@@ -184,3 +184,15 @@ test('fresh publisher content wins over old events and evergreen candidates befo
  const rows=[{urlHash:'old-event',sourceKey:'fixture',publisher:'P',publishedAt:new Date(now-2*86400000),assessment:{...assessment,contentKind:'event',score:99}},{urlHash:'fresh-education',sourceKey:'fixture',publisher:'P',publishedAt:new Date(now-3600000),assessment:{...assessment,contentKind:'evergreen',score:4}}];
  assert.equal(selectEditorialCandidates(rows,1,1,now)[0].urlHash,'fresh-education');
 });
+
+test('translation queue honors versioned expiry, activation and reusable archive verdicts',async()=>{
+ const {translationVerdictEligible}=await import('../apps/api/src/news-editorial.ts');
+ const {NEWS5R_RULESET}=await import('../apps/api/src/news/selection.ts');
+ const env={NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_RULESET:NEWS5R_RULESET,NEWS5R_APPROVED_TEXT_KEYS:'hinduism-today',NEWS_SCD30_ENABLED:'1'};
+ const row={editorialRuleset:NEWS5R_RULESET,editorialSourceKey:'hinduism-today',editorialKind:'evergreen',editorialValidUntilDay:null,publishedAt:item.publishedAt,publishedAccuracy:'published'};
+ assert.equal(translationVerdictEligible(row,now,env),true);
+ assert.equal(translationVerdictEligible(row,now,{}),false);
+ assert.equal(translationVerdictEligible({...row,editorialKind:'event',editorialValidUntilDay:'2026-12-12'},now,env),false);
+ assert.equal(translationVerdictEligible({...row,editorialKind:'event',editorialValidUntilDay:'2026-12-31'},now,env),true);
+ assert.equal(translationVerdictEligible({},now,{}),true);
+});

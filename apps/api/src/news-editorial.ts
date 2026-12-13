@@ -5,6 +5,7 @@ import type {PrismaService} from './prisma.ts';
 import {randomUUID} from 'node:crypto';
 import {cleanDescription,TOPICS,SCD_EVERGREEN_TAG,timeSensitiveTitle,scdEligibleDate} from './news-domain.ts';
 import {smartDiscoveryEnabled} from './news-sources.ts';
+import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 import {editorialSourceFacts,hasEditorialEvidence} from './news-editorial-coverage.ts';
 import {checkNewsTranslator,newsScopeApproved,newsTranslationScope,selectedNewsTranslationProvider,translateNewsText,translateLocalizedHeadline,type TranslationFetch} from './news-translation.ts';
 import {reserveAzureNewsCharacters,NewsTranslationBudgetExceeded,NewsTranslationPaceExceeded} from './news-translation-budget.ts';
@@ -18,6 +19,8 @@ type Draft={id:string;title:string;titleUk?:string|null;titleEn?:string|null;sum
  feedDescription:string|null;summary:string|null;summaryKind:string;language:string};
 type Output={headlineNmt?:true;id:string;titleUk:string;titleEn?:string;summaryUk:string;summaryEn:string};
 export const NEWS_TRANSLATION_MODE='local_nmt_only';
+/** Never reserve translation quota for an expired or disabled NEWS5-R row. */
+export const translationVerdictEligible=(row:PublishedVerdict,now=Date.now(),env=process.env)=>!row.editorialRuleset||storedVerdictVisible(row,now,env);
 /** Stop repeated billed attempts on permanently untranslatable publisher titles. */
 export const MAX_NEWS_TRANSLATION_ATTEMPTS=NEWS_HEADLINE_RETRY_LIMIT;
 const MAX_TEASER_SOURCE=280;
@@ -203,27 +206,28 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
      {OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''},{summaryUk:null},{summaryUk:''},{summaryEn:null},{summaryEn:''}]}
    ]};
  const select={id:true,title:true,titleUk:true,titleEn:true,feedDescription:true,summary:true,summaryUk:true,summaryEn:true,summaryKind:true,
-   language:true,editorialAttempts:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,tags:true,source:true,url:true} as const;
+   language:true,editorialAttempts:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,tags:true,source:true,url:true,
+    editorialRuleset:true,editorialSourceKey:true,editorialKind:true,editorialValidUntilDay:true} as const;
  const localLegacy=scope==='full'&&selectedNewsTranslationProvider()!=='azure';
- const needsWork=(x:Draft)=>scope==='headlines'?headlineNeedsWork(x):
+ const needsWork=(x:Draft&PublishedVerdict)=>translationVerdictEligible(x,+now)&&(scope==='headlines'?headlineNeedsWork(x):
   localLegacy?(!x.titleUk?.trim()||(!x.summaryUk?.trim()&&hasEditorialEvidence(x))):
-  (headlineNeedsWork(x)||teaserNeedsWork(x));
+  (headlineNeedsWork(x)||teaserNeedsWork(x)));
  // Explicit opt-in for the balanced Azure rollout. No change to other providers.
  const scd=smartDiscoveryEnabled();
  const balanced=(scd||process.env.NEWS_TRANSLATION_TOPIC_BALANCE==='1')&&selectedNewsTranslationProvider()==='azure';
  const candidates=balanced?[]:await prisma.newsArticle.findMany({
   where,orderBy:[{discoveredAt:'desc'},{id:'desc'}],take:scope==='headlines'?10000:1000,select});
- type QueueRow=Draft&{topic:string;editorialAttempts:number;publishedAt:Date;publishedAccuracy?:string;discoveredAt?:Date;tags?:string[];source?:string;url?:string};
+ type QueueRow=Draft&PublishedVerdict&{topic:string;editorialAttempts:number;publishedAt:Date;publishedAccuracy?:string;discoveredAt?:Date;tags?:string[];source?:string;url?:string};
  let rows:QueueRow[]=balanced?await balancedNewsQueue<QueueRow>(limit,now,async(topic,cursor)=>{
   return prisma.newsArticle.findMany({
    where:{...where,topic},select,orderBy:[{publishedAt:'desc'},{id:'desc'}],take:200,
    ...(cursor?{cursor:{id:cursor},skip:1}:{})
   });
- },row=>needsWork(row)&&(!row.publishedAt||now.getTime()-row.publishedAt.getTime()<=7*86400000||
+ },row=>needsWork(row)&&(Boolean(row.editorialRuleset)||!row.publishedAt||now.getTime()-row.publishedAt.getTime()<=7*86400000||
   !/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|rashifal)\b|гороскоп на сьогодні|гороскоп на завтра|आज का राशिफल|कल का राशिफल/iu.test(row.title))):candidates.filter(needsWork).slice(0,limit);
  if(scd&&balanced){
   const since=new Date(now.getTime()-24*3600000),seen=new Set<string>();
-  const eligible=(row:QueueRow)=>needsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+  const eligible=(row:QueueRow)=>needsWork(row)&&(Boolean(row.editorialRuleset)||!timeSensitiveTitle(row.title)||scdEligibleDate({
    title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
    url:row.url||'',source:row.source||'',language:row.language
   },now.getTime()));
@@ -243,7 +247,7 @@ async function enrichPendingNewsUnlocked(prisma:PrismaService,fetcher:Translatio
  if(scd&&balanced&&scope==='full'){
   const headlineSince=new Date(now.getTime()-7*86400000);
   const headlineWhere={AND:[where,{OR:[{titleUk:null},{titleUk:''},{titleEn:null},{titleEn:''}]}]};
-  const headlineEligible=(row:QueueRow)=>headlineNeedsWork(row)&&(!timeSensitiveTitle(row.title)||scdEligibleDate({
+  const headlineEligible=(row:QueueRow)=>headlineNeedsWork(row)&&translationVerdictEligible(row,+now)&&(Boolean(row.editorialRuleset)||!timeSensitiveTitle(row.title)||scdEligibleDate({
    title:row.title,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published':'observed',
    url:row.url||'',source:row.source||'',language:row.language,curatedSource:true,hint:TOPICS.find(t=>t===row.topic)
   },now.getTime()));
