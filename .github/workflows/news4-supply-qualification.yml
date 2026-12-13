@@ -5,6 +5,10 @@ on:
     paths:
       - 'tools/news4-supply-probe.mjs'
       - 'apps/api/src/news/supply-catalog.ts'
+      - 'apps/api/src/news/supply-expansion.ts'
+      - 'apps/api/src/news-domain.ts'
+      - 'apps/api/src/news/feed-evidence.ts'
+      - 'apps/api/src/news-source-qualification.ts'
       - '.github/workflows/news4-supply-qualification.yml'
   workflow_dispatch:
 permissions:

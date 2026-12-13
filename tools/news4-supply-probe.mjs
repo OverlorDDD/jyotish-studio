@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {RSS_SOURCES} from '../apps/api/src/news-sources.ts';
 import {NEWS4_BASELINE_KEYS,NEWS4_OPEN_PROBE_LEADS} from '../apps/api/src/news/supply-catalog.ts';
+import {NEWS4_EXPANSION_LEADS} from '../apps/api/src/news/supply-expansion.ts';
 import {probeFeed} from '../apps/api/src/news-safe-feed.mjs';
 import {classifyWithReason,parseXml,canonicalUrl,kyivNewsDay,TOPICS} from '../apps/api/src/news-domain.ts';
 import {collapseNewsEvents} from '../apps/api/src/news-quality.ts';
@@ -16,7 +17,7 @@ const args=process.argv.slice(2);
 if(args.length!==2)throw Error('Usage: node --experimental-strip-types tools/news4-supply-probe.mjs <baseline-worktree> <output.json>');
 const old=await import(pathToFileURL(resolve(args[0],'apps/api/src/news-domain.ts')).href);
 const index=new Map(RSS_SOURCES.map(s=>[s.key,s]));
-const sources=NEWS4_BASELINE_KEYS.map(k=>{const s=index.get(k);if(!s)throw Error('Unknown baseline source '+k);return {...s,cohort:'baseline'};}).concat(NEWS4_OPEN_PROBE_LEADS.map(s=>({...s,cohort:'open-probe'})));
+const sources=NEWS4_BASELINE_KEYS.map(k=>{const s=index.get(k);if(!s)throw Error('Unknown baseline source '+k);return {...s,cohort:'baseline'};}).concat(NEWS4_OPEN_PROBE_LEADS.map(s=>({...s,cohort:'open-probe'})),NEWS4_EXPANSION_LEADS.map(s=>({...s,cohort:'expansion-probe'})));
 const ids=s=>createHash('sha256').update(s).digest('hex');
 const outcomes=[],current=[],historical=[],previous=[];
 const host=url=>new URL(url).hostname.replace(/^www\./,'');
@@ -24,7 +25,7 @@ const groups=new Map();
 for(const s of sources){const h=host(s.url);if(!groups.has(h))groups.set(h,[]);groups.get(h).push(s);}
 const blocked=new Set(),queues=[...groups.values()];
 async function check(s){
- const result={key:s.key,cohort:s.cohort,topic:s.hint,status:'unknown',raw24h:0,raw7d:0,current24h:0,old24h:0,historical7d:0,reasons:{},parseReasons:{},rights:s.cohort==='baseline'?'previously configured, not re-certified':'probe only, no activation'};
+ const result={key:s.key,cohort:s.cohort,topic:s.hint,endpointEvidence:s.endpointEvidence||null,status:'unknown',raw24h:0,raw7d:0,current24h:0,old24h:0,historical7d:0,reasons:{},parseReasons:{},rights:s.cohort==='baseline'?'previously configured, not re-certified':'probe only, no activation'};
  const inc=(m,k)=>{m[k]=(m[k]||0)+1;};
  try{
   if(blocked.has(host(s.url))){result.status='provider_cooldown';return;}
@@ -36,7 +37,7 @@ async function check(s){
    if(item.publishedAccuracy!=='published'||+item.publishedAt<since||+item.publishedAt>now)continue;
    result.raw7d++;const fresh=+item.publishedAt>=now-DAY;if(fresh)result.raw24h++;
    const c={...item,url,hint:s.hint,smartDiscovery:true,curatedSource:true,allowSnippet:false};
-   const decide=(at)=>s.cohort==='open-probe'?classifyMetadataOnly(c,s.url,at):classifyWithReason(c,at);
+   const decide=(at)=>s.cohort!=='baseline'?classifyMetadataOnly(c,s.url,at,s.documentedArticleOrigins||[]):classifyWithReason(c,at);
    const replay=decide(Math.min(now,+item.publishedAt+60000));
    if(replay.article){result.historical7d++;historical.push({id:ids(url),url,title:replay.article.title,source:s.name,topic:replay.article.topic,publishedAt:item.publishedAt,cohort:s.cohort});}
    if(!fresh)continue;
@@ -56,6 +57,6 @@ function counts(rows){
  return {urls:unique.length,events:events.length,byTopic:Object.fromEntries(TOPICS.map(t=>[t,events.filter(x=>x.topic===t).length]))};
 }
 const days=[...new Set(historical.map(x=>kyivNewsDay(+x.publishedAt)))].sort().map(day=>({day,...counts(historical.filter(x=>kyivNewsDay(+x.publishedAt)===day))}));
-const report={version:1,observedAt:new Date(now).toISOString(),scope:'Live feed snapshots; lower bound inside returned entries; historical replay at publication, not actual historical visibility or legal approval. No translation or production. Current counts are technical eligibility, not public portal acceptance. Baseline comparison is current parser input through old and new classifiers.',attempted:outcomes.length,ok:outcomes.filter(x=>x.status==='ok').length,errors:outcomes.filter(x=>x.status!=='ok').length,current24h:counts(current),oldClassifier24h:counts(previous),baseline24h:counts(current.filter(x=>x.cohort==='baseline')),openProbe24h:counts(current.filter(x=>x.cohort==='open-probe')),historicalDays:days,sources:outcomes.sort((a,b)=>a.key.localeCompare(b.key))};
+const report={version:1,observedAt:new Date(now).toISOString(),scope:'Live feed snapshots; lower bound inside returned entries; historical replay at publication, not actual historical visibility or legal approval. No translation or production. Current counts are technical eligibility, not public portal acceptance. Baseline comparison is current parser input through old and new classifiers.',attempted:outcomes.length,ok:outcomes.filter(x=>x.status==='ok').length,errors:outcomes.filter(x=>x.status!=='ok').length,current24h:counts(current),oldClassifier24h:counts(previous),oldBaseline24h:counts(previous.filter(x=>x.cohort==='baseline')),expansionProbe24h:counts(current.filter(x=>x.cohort==='expansion-probe')),baseline24h:counts(current.filter(x=>x.cohort==='baseline')),openProbe24h:counts(current.filter(x=>x.cohort==='open-probe')),historicalDays:days,sources:outcomes.sort((a,b)=>a.key.localeCompare(b.key))};
 await writeFile(args[1],JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify(report,null,2));

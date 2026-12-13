@@ -547,3 +547,35 @@ test('NEWS4 Hindi title evidence does not route Tarot or daily Panchanga to an u
  assert.equal(classify({...base,title:'आज का पंचांग 11 दिसंबर 2026: तिथि और शुभ मुहूर्त'},now),null);
  assert.equal(classify({...base,title:'साप्ताहिक टैरो राशिफल 14 से 20 दिसंबर 2026'},Date.parse('2026-12-21T12:00:00Z')),null);
 });
+
+
+test('NEWS4 next-day explicitly dated daily forecast retains its original date and expires after the target day',()=>{
+ const publishedAt=new Date('2026-12-12T16:00:00Z');
+ const base={url:'https://example.org/story',source:'Fixture',language:'en',publishedAt,publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ for(const [title,topic] of [
+  ['Daily horoscope for December 13, 2026','astrology'],
+  ['Daily Tarot reading for December 13, 2026','tarot'],
+  ['आज का पंचांग 13 दिसंबर 2026: तिथि और शुभ मुहूर्त','jyotish']
+ ]){
+  const row={...base,title};
+  assert.equal(classify(row,Date.parse('2026-12-13T08:00:00Z'))?.topic,topic);
+  assert.equal(classify(row,Date.parse('2026-12-13T08:00:00Z'))?.publishedAt.toISOString(),publishedAt.toISOString());
+  assert.equal(classify(row,Date.parse('2026-12-14T08:00:00Z')),null);
+  assert.equal(classify({...row,publishedAccuracy:'observed'},Date.parse('2026-12-13T08:00:00Z')),null);
+ }
+ assert.equal(classify({...base,title:'Daily horoscope for December 25, 2026'},Date.parse('2026-12-13T08:00:00Z')),null);
+});
+test('NEWS4 documented feed API origin can be qualified separately from publisher article origin; no implicit cross-host approval',()=>{
+ const now=Date.parse('2026-12-13T08:00:00Z');
+ const c={url:'https://www.example.org/story',source:'Fixture',language:'en',title:'Understanding the Navamsa chart in Jyotish',publishedAt:new Date(now-60000),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true};
+ const feed='https://api.example.org/rss';
+ assert.equal(classifyMetadataOnly(c,feed,now).reason,'metadata_cross_publisher');
+ assert.equal(classifyMetadataOnly(c,feed,now,['https://www.example.org']).article?.topic,'jyotish');
+ assert.equal(classifyMetadataOnly({...c,url:'https://www.example.org.evil.com/story'},feed,now,['https://www.example.org']).reason,'metadata_cross_publisher');
+});
+test('NEWS4 specific temple ceremony and devotional program evidence is not general political or administrative news',()=>{
+ const now=Date.parse('2026-12-13T08:00:00Z');
+ const base={url:'https://news.tirumala.org/story',source:'TTD News',language:'en',publishedAt:new Date(now-60000),publishedAccuracy:'published',smartDiscovery:true,curatedSource:true,hint:'vedic'};
+ for(const title of ['Devotional music, Vedic chanting and Harikatha at five venues in Tirupati','Adhyayanotsavams commence in Tirumala temple'])assert.equal(classify({...base,title},now)?.topic,'vedic',title);
+ for(const title of ['TTD administrative committee approves budget','Minister arrives in Tirupati for meeting'])assert.equal(classify({...base,title},now),null,title);
+});

@@ -176,18 +176,21 @@ export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
  }
  return null;
 }
-export function expiredDatedEvent(title:string,now=Date.now()):boolean{
- if(!timeSensitiveTitle(title))return false;
+function explicitEventDay(title:string):string|null{
  title=calendarEvidence(title);
  // Only explicit, valid event dates; avoid guessing a missing year.
  const m=title.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
  const named=title.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/i);
  const reverse=title.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)[,]?\s+(20\d{2})\b/i);
  const parts=m?[+m[1],+m[2],+m[3]]:named?[+named[3],MONTHS.indexOf(named[1].toLowerCase())+1,+named[2]]:reverse?[+reverse[3],MONTHS.indexOf(reverse[2].toLowerCase())+1,+reverse[1]]:null;
- if(!parts)return false;
+ if(!parts)return null;
  const [y,month,d]=parts,iso=[String(y),String(month).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
  const parsed=new Date(iso+'T00:00:00Z');
- return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso&&iso<kyivNewsDay(now);
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso?iso:null;
+}
+export function expiredDatedEvent(title:string,now=Date.now()):boolean{
+ if(!timeSensitiveTitle(title))return false;
+ const day=explicitEventDay(title);return day!==null&&day<kyivNewsDay(now);
 }
 /** A dated report of a completed astronomical release/discovery is not a
  * daily prediction. Narrow positive evidence; no future viewing advice,
@@ -216,7 +219,19 @@ export function scdEligibleDate(c:Candidate,now=Date.now()):boolean{
   const rangeEnd=forecastRangeEnd(c.title,c.publishedAt);
   if(rangeEnd)return rangeEnd>=kyivNewsDay(now)&&age<=14*86400000;
   if(expiredDatedEvent(c.title,now))return false;
-  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(calendarEvidence(c.title))){
+  const calendar=calendarEvidence(c.title);
+  // Daily forecasts sometimes appear on the preceding evening. The explicit
+  // target date, not the publication day, decides their expiry. No future
+  // publication, inferred year, archive import or multi-day padding.
+  if(/\b(?:daily|today|tomorrow|panchang[a]?|tarot card reading)\b|पंचांग|पञ्चाङ्ग|पंचाग|гороскоп на сьогодні|гороскоп на завтра/iu.test(calendar)){
+   const target=explicitEventDay(calendar);
+   if(target){
+    const publishedDay=kyivNewsDay(+c.publishedAt),day=kyivNewsDay(now);
+    const nextDay=new Date(Date.parse(publishedDay+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+    return age<=48*3600000&&target>=publishedDay&&target<=nextDay&&day<=target;
+   }
+  }
+  if(/\b(?:today|tonight|tomorrow|daily horoscope)\b|сьогодні|завтра/iu.test(calendar)){
    return kyivNewsDay(now)===kyivNewsDay(c.publishedAt.getTime());
   }
   return age<=48*3600000;

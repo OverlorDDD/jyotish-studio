@@ -17,7 +17,7 @@ export function additionalTopicEvidence(title:string):Topic[]{
  if(/वेदांत|वेदान्त|उपनिषद|भगवद्?\s*गीता|हिंदू मंदिर|हिन्दू मंदिर|सनातन धर्म/u.test(title))out.push('vedic');
  if(/आत्म विकास|आत्म-विकास|व्यक्तित्व विकास|आत्म सुधार/u.test(title))out.push('self-development');
  if(/खगोल विज्ञान|खगोलशास्त्र|दूरबीन|उल्का वर्षा|चंद्र ग्रहण|सूर्य ग्रहण/u.test(title))out.push('astronomy');
- if((FESTIVAL.test(title)&&CULTURAL.test(title))||/\bhindu\s+(?:temple|festival|community|pilgrim|ritual)/i.test(title))out.push('vedic');
+ if((FESTIVAL.test(title)&&CULTURAL.test(title))||/\bhindu\s+(?:temple|festival|community|pilgrim|ritual)/i.test(title)||/\b(?:vedic chanting|religious discourses?|harikatha|adhyayanotsavam[s]?|brahmotsavam[s]?|pavitrotsavam[s]?)\b/i.test(title)&&/\b(?:temple|tirumala|tirupati|tiruchanoor|devotees?|festival|chanting|spiritual|programmes?|commences?|ceremony)\b/i.test(title))out.push('vedic');
  if(PLANET.test(title)&&ASTRO_CONTEXT.test(title)&&ZODIAC.test(title))out.push('astrology');
  if(/\b(?:rashi|rashis)\b/i.test(title)&&/\b(?:horoscope|astrolog\w*|planetary|nakshatra|panchang|gochar)\b/i.test(title))out.push('jyotish');
  if(/\b(?:breathwork|breathing exercises?)\b/i.test(title)&&/\b(?:yoga|pranayama|asana)\b/i.test(title))out.push('yoga');
@@ -29,7 +29,7 @@ export function chooseExplicitTopic(title:string,matches:readonly Topic[]):Topic
  if(matches.includes('tarot')&&/टैरो/u.test(title))return 'tarot';
  if(matches.includes('jyotish')&&/पंचांग|पञ्चाङ्ग|पंचाग|ज्योतिष|नक्षत्र|कुंडली|कुण्डली|मुहूर्त|राशिफल/u.test(title))return 'jyotish';
  // Do not send temple/festival news to Jyotish just because it names a tithi.
- if(matches.includes('vedic')&&FESTIVAL.test(title)&&CULTURAL.test(title)&&!JYOTISH.test(title))return 'vedic';
+ if(matches.includes('vedic')&&((FESTIVAL.test(title)&&CULTURAL.test(title))||/\b(?:vedic chanting|harikatha|adhyayanotsavam[s]?|brahmotsavam[s]?|pavitrotsavam[s]?)\b/i.test(title))&&!JYOTISH.test(title))return 'vedic';
  return null;
 }
 function attr(tag:string,key:string){

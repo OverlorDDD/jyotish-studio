@@ -57,10 +57,11 @@ function samePublisherHost(articleUrl:string,feedUrl:string){
  const host=(value:string)=>new URL(value).hostname.toLowerCase().replace(/^www\./,'');
  return host(articleUrl)===host(feedUrl);
 }
-export function classifyMetadataOnly(candidate:Candidate,feedUrl:string,now=Date.now()){
+export function classifyMetadataOnly(candidate:Candidate,feedUrl:string,now=Date.now(),documentedArticleOrigins:readonly string[]=[]){
  const rejected=classifyWithReason(candidate,now);
  if(!rejected.article)return rejected;
- if(!samePublisherHost(rejected.article.url,feedUrl))return {article:null,reason:'metadata_cross_publisher'};
+ const articleOrigin=new URL(rejected.article.url).origin;
+ if(!samePublisherHost(rejected.article.url,feedUrl)&&!documentedArticleOrigins.includes(articleOrigin))return {article:null,reason:'metadata_cross_publisher'};
  const safe=classifyWithReason({...candidate,description:undefined,imageUrl:undefined,imageCredit:undefined,imageLicense:undefined,allowSnippet:false},now);
  if(!safe.article||safe.article.topic!==rejected.article.topic)return {article:null,reason:'metadata_title_insufficient'};
  return safe;
