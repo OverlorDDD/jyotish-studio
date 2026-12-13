@@ -48,3 +48,15 @@ test('supply evidence separates verified publisher freshness from archive and ob
  assert.deepEqual(result.freshByRoutedTopic,{yoga:1,tarot:0});
  assert.deepEqual(result.byPublisher.source,{raw24h:1,legacyEligible24h:0,newEligible24h:1});
 });
+
+import {supplyCatalog,supplementPlan} from './news5r-supply-catalog.mjs';
+test('fresh supply catalog retains cohorts, deduplicates endpoints and respects holds',()=>{
+ const rows=supplyCatalog();
+ assert.equal(new Set(rows.map(s=>new URL(s.url).href)).size,rows.length);
+ assert.equal(new Set(rows.map(s=>s.key)).size,rows.length);
+ assert.ok(rows.some(s=>s.key==='news4-exp-ttd-press'));
+ assert.ok(rows.some(s=>s.key==='scd21-todaysjourneytarot-com'));
+ assert.ok(!rows.some(s=>s.key==='scd21-askastrology-com'||s.key.startsWith('news4-exp-hindustan-')));
+ const plan=supplementPlan([{key:'a',url:'https://example.org/feed'},{key:'b',url:'https://www.example.org/other'},{key:'c',url:'https://other.org/feed'}],[{key:'a',endpoint:'https://example.org/feed',reason:'feed HTTP 429'}]);
+ assert.deepEqual(plan.pending.map(s=>s.key),['c']);assert.deepEqual(plan.deferred.map(s=>s.key),['b']);
+});
