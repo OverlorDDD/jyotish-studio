@@ -3,7 +3,7 @@
  * Research dates have day precision and are not rolling-24h timestamps. */
 import {createHash,randomUUID} from 'node:crypto';
 import type {PrismaService} from './prisma.ts';
-import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,kyivNewsDay,type Topic} from './news-domain.ts';
+import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,kyivNewsDay,type Topic} from './news-domain.ts';
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
@@ -94,7 +94,10 @@ function topical(title:string,source:Source,now:Date,url:string){
  return placement||topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
- if(+at>+now||+at<+now-7*DAY||!topical(title,source,now,url))return null;
+ if(+at>+now||!topical(title,source,now,url))return null;
+ if(+at<+now-7*DAY){
+  if(source.format!=='video'||!smartEvergreen({title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published',hint:source.topic,curatedSource:true},+now))return null;
+ }
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
 /** The /xml/ path is a WebSub topic stub; /feeds/ returns channel uploads.
@@ -121,10 +124,10 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   if(seen.has(id)){add('duplicate');continue;}seen.add(id);
   if(+at>+now){add('future_date');continue;}
   if(!latest||at>latest)latest=at;
-  if(+at<+now-7*DAY){add('outside_7d');continue;}
-  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const recent=+at>=+now-7*DAY;
+  if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add('editorial_or_topic_filter');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
  return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
@@ -238,10 +241,10 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(!at){add('invalid_original_date');continue;}
   if(+at>+now){add('future_date');continue;}
   if(!latest||at>latest)latest=at;
-  if(+at<+now-7*DAY){add('outside_7d');continue;}
-  raw7d++;if(+at>=+now-DAY)raw24h++;
+  const recent=+at>=+now-7*DAY;
+  if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add('editorial_or_topic_filter');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
  return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};

@@ -130,3 +130,12 @@ test('NEWS4 mixed English/Telugu and Ukrainian/Telugu headlines require real loc
  assert.equal(publicTitleForLocale({title:source,titleEn:'Temple procession begins'},'en'),'Temple procession begins');
  assert.equal(isLocalizedNewsTitle('Медитація та Yoga Nidra','uk'),true);
 });
+
+test('NEWS4 all eight non-localized scripts are rejected without breaking valid UK/EN',()=>{
+ for(const sample of ['తెలుగు','தமிழ்','ಕನ್ನಡ','മലയാളം','বাংলা','ગુજરાતી','ਪੰਜਾਬੀ','ଓଡ଼ିଆ']){
+  assert.equal(isLocalizedNewsTitle('Yoga practice '+sample,'en'),false);
+  assert.equal(isLocalizedNewsTitle('Практика йоги '+sample,'uk'),false);
+ }
+ assert.equal(isLocalizedNewsTitle('Yoga practice for beginners','en'),true);
+ assert.equal(isLocalizedNewsTitle('Практика йоги для початківців','uk'),true);
+});

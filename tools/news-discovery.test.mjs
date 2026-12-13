@@ -604,3 +604,14 @@ test('NEWS4 RSS named RFC 822 timezone offsets retain exact publisher time, no t
   const reasons={};assert.equal(parseXml(xml(date),'Fixture',reasons).length,0);assert.equal(reasons.feed_invalid_date,1);
  }
 });
+
+test('NEWS4 curated contextual practice topics, without generic source-only admission',async()=>{
+ const {smartNewsTopic,smartEvergreen}=await import('../apps/api/src/news-domain.ts');
+ const at=new Date('2024-06-15T08:00:00Z'),now=Date.parse('2026-12-13T09:00:00Z');
+ const base={url:'https://example.org/story',source:'Fixture',language:'en',publishedAt:at,publishedAccuracy:'published',curatedSource:true};
+ for(const [hint,title] of [['yoga','Downward-facing dog practice for beginners'],['meditation','Guided relaxation and body scan practice'],['self-development','Gymnastics mobility routine for beginners']]){
+  const candidate={...base,hint,title};assert.equal(smartNewsTopic(candidate)?.primary,hint);assert.equal(smartEvergreen(candidate,now),true);
+ }
+ assert.equal(smartNewsTopic({...base,hint:'yoga',title:'Our new office opens this weekend'}),null);
+ assert.equal(smartNewsTopic({...base,hint:'self-development',title:'Gymnastics championship results'}),null);
+});

@@ -5,7 +5,7 @@ export type NewsTitleLocale='uk'|'en';
 const DEVANAGARI=/[\u0900-\u097F]/u;
 // Script safety, not language detection. These scripts are not valid
 // untranslated UK/EN headline text, even when mixed with Latin/Cyrillic.
-const UNLOCALIZED_SCRIPT=/[\p{Script=Telugu}\p{Script=Tamil}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Bengali}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Odia}]/u;
+const UNLOCALIZED_SCRIPT=/[\p{Script=Telugu}\p{Script=Tamil}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Bengali}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Oriya}]/u;
 const CYRILLIC=/[\u0400-\u052F]/u;
 const LATIN=/[A-Za-z]/;
 const ROMAN_HINDI=/\b(?:kal ka rashifal|aaj ka rashifal|rashifal 26|kundli ka)\b/i;

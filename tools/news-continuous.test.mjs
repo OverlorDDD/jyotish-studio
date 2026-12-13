@@ -304,7 +304,7 @@ test('SCD38: YouTube polling status is own operational telemetry, not aggregate 
 });
 
 
-test('NEWS4 supply-first probes previously unobserved approved feeds without bypassing provider cooldown and pauses archive work on fresh deficits',()=>{
+test('NEWS4 supply-first probes previously unobserved approved feeds without bypassing provider cooldown and preserves primary polling priority',()=>{
  const rss=TOPICS.map(topic=>({key:topic,name:topic,hint:topic,url:'https://'+topic+'.example.org/feed/',kind:'news',allowSnippet:false}));
  const sources={rss,gdelt:[],disabled:[]};
  const coverage=TOPICS.map(topic=>({topic,deficit:5,archiveDeficit:70,total:70}));
@@ -317,4 +317,18 @@ test('NEWS4 supply-first probes previously unobserved approved feeds without byp
  assert.equal(plan.some(x=>x.page),false);
  const recent=hist.map(s=>({...s,createdAt:new Date(+now-30*60000)}));
  assert.equal(buildAdaptiveDiscoveryPlan(sources,coverage,recent,new Map(),new Map(),0,now,new Map(),new Map(),new Map(),options).length,0,'no immediate re-poll');
+});
+
+test('NEWS4 evergreen video admission preserves original dates and excludes expired predictions',()=>{
+ const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const entry=(id,title)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>'+title+'</title><published>2023-11-01T12:00:00Z</published></entry>';
+ const data=inspectVideoFeed('<feed>'+entry('abcdefghijk','Gentle yoga practice for beginners')+entry('12345678901','Yoga workshop December 2023')+'</feed>',s,now);
+ assert.equal(data.rows.length,1);assert.equal(data.raw7d,0);assert.equal(data.rows[0].dateLabel,'2023-11-01T12:00:00.000Z');
+});
+test('NEWS4 bounded archive fallback does not require all fresh deficits to be zero',async()=>{
+ const {archivesAllowed}=await import('../apps/api/src/news/supply-policy.ts');
+ const rows=TOPICS.map(topic=>({topic,deficit:5}));
+ assert.equal(archivesAllowed(rows,{observedKeys:new Set(),coverageVerified:true}),true);
+ assert.equal(archivesAllowed(rows,{observedKeys:new Set(),coverageVerified:false}),false);
+ assert.equal(archivesAllowed(rows.slice(1),{observedKeys:new Set(),coverageVerified:true}),false);
 });

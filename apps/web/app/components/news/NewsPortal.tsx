@@ -14,7 +14,7 @@ import NewsLive from './NewsLive';
 import NewsCommunityPanel from './NewsCommunityPanel';
 export {NewsTabs};
 import styles from './News.module.css';
-import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+import {TOPIC_COPY,fetchNewsFeed,fetchNewsReferences,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
@@ -146,13 +146,16 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
- const [top,latest,own,events,popular]=await Promise.all([
+ const [top,latest,own,events,popular,references]=await Promise.all([
   fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
-  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)
+  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale),
+  fetchNewsReferences(topic).catch(()=>[])
  ]);
+ const videoPool=references.filter(r=>r.format==='video');
+ const videos=topic?videoPool.slice(0,8):Object.keys(TOPIC_COPY).flatMap(t=>videoPool.filter(r=>r.topic===t).slice(0,1)).slice(0,8);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
  const world=top.items.filter(i=>!isOwn(i)&&!i.portalPublishedAt&&i.publishedAccuracy==='published'&&Date.parse(i.publishedAt)<=now&&Date.parse(i.publishedAt)>=now-86400000&&newsTitle(i,locale));
@@ -182,6 +185,11 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
+   {videos.length>0&&<section className={styles.panel} aria-labelledby="news-watch">
+    <h2 id="news-watch">{locale==='uk'?'Відео за темою':'Videos to explore'}</h2>
+    <p>{locale==='uk'?'YouTube · Оригінальні назви та дати публікації. Навчальні відео можуть залишатися корисними роками.':'YouTube · Original titles and publication dates. Educational videos may remain useful for years.'}</p>
+    <ul className={styles.mini}>{videos.map(v=><li key={v.id}><a href={v.url} target="_blank" rel="noopener noreferrer">{v.title}</a><span>{v.publisher+' · '+formatKyiv(v.dateLabel,locale,{year:'numeric',month:'short',day:'numeric'})}</span></li>)}</ul>
+   </section>}
 
    <section className={styles.freshSection} aria-labelledby="news-fresh-day">
     <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2></div>
