@@ -152,3 +152,12 @@ test('archive metadata probe respects robots, same-host redirect, and HTML shape
  const redirect=async(url)=>url.endsWith('/robots.txt')?{status:200,headers:{},body:''}:{status:302,headers:{location:'https://elsewhere.org/card'},body:''};
  await assert.rejects(probeFeed('https://example.org/public',redirect,async()=>{},'article-meta'),/cross-site/);
 });
+
+test('recurring tarot spread is reusable only with an explicit method taxonomy and no dated prediction',()=>{
+ const c={...item,sourceKey:'biddy-tarot',hint:'tarot',title:'Full Moon in Libra Tarot Spread',publishedAt:new Date('2025-04-10T12:00:00Z'),categories:['Tarot Spreads']};
+ const v=evaluateEditorial(c,now);assert.equal(v.decision,'accept');assert.equal(v.contentKind,'evergreen');assert.equal(v.validUntil,null);
+ assert.notEqual(evaluateEditorial({...c,categories:[]},now).decision,'accept');
+ assert.notEqual(evaluateEditorial({...c,title:'Full Moon in Libra Tarot Spread April 10 2025'},now).contentKind,'evergreen');
+ assert.notEqual(evaluateEditorial({...c,title:'Full Moon in Libra 2025 predictions for every zodiac sign'},now).decision,'accept');
+ assert.equal(evaluateEditorial({...c,rightsAllowed:false},now).decision,'reject');
+});

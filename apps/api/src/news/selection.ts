@@ -1,7 +1,7 @@
 import {canonicalUrl,editorialDecision,smartEvergreen,timeSensitiveTitle,scdEligibleDate,forecastRangeEnd,explicitEventDay,kyivNewsDay,isCompletedSkyReport,type Candidate,type Topic} from '../news-domain.ts';
 import {editorialProfile} from './source-profile.ts';
 import {routeEditorialTopic} from './topic-routing.ts';
-export const NEWS5R_RULESET='news5r-shadow-v2.1';
+export const NEWS5R_RULESET='news5r-shadow-v2.2';
 // No automatic activation from a CI result. Explicit owner acceptance and
 // a narrow, independently qualified source list are required.
 export function acceptedSourceKeys(env=process.env){
@@ -37,6 +37,13 @@ export function verifiedEventEnd(title:string,publishedAt:Date):string|null{
  }
  return null;
 }
+/** A reusable named-phase spread is not a prediction about a dated lunation.
+ * Require a publisher taxonomy signal and a narrow, date-free method title;
+ * never generalize this exception to horoscope/transit articles. */
+function recurringTarotPractice(title:string,categories:readonly string[]){
+ return categories.some(c=>/^(?:tarot spreads?|astrological tarot spreads?)$/i.test(c.trim()))&&
+ /^(?:full|new)\s+moon\s+in\s+(?:aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)\s+tarot\s+spread[.!]?$/i.test(title);
+}
 export function evaluateEditorial(c:EditorialInput,now:number):Assessment{
  const p=editorialProfile(c.sourceKey,c.hint??'self-development');
  const age=now-+c.publishedAt,title=c.title.trim(),categories=c.categories??[];
@@ -53,6 +60,7 @@ export function evaluateEditorial(c:EditorialInput,now:number):Assessment{
  const today=kyivNewsDay(now);
  let contentKind:Kind='unknown',temporal='unresolved',validUntil:string|null=null;
  if(promotional)contentKind='promotion';
+ else if(date==='verified'&&c.identityConfirmed&&topical==='tarot'&&recurringTarotPractice(title,categories)){contentKind='evergreen';temporal='timeless';}
  else if(timeSensitiveTitle(title)&&!isCompletedSkyReport({...c,curatedSource:c.identityConfirmed})){
   contentKind='event';
   const end=verifiedEventEnd(title,c.publishedAt);
