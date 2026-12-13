@@ -12,6 +12,8 @@ import NewsMore from './NewsMore';
 import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
 import NewsCommunityPanel from './NewsCommunityPanel';
+import NewsVideoShelf from './NewsVideoShelf';
+import {discussionPicks} from '../../../lib/news-discussions';
 export {NewsTabs};
 import styles from './News.module.css';
 import {TOPIC_COPY,fetchNewsFeed,fetchNewsReferences,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
@@ -185,12 +187,6 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
-   {videos.length>0&&<section className={styles.panel} aria-labelledby="news-watch">
-    <h2 id="news-watch">{locale==='uk'?'Відео за темою':'Videos to explore'}</h2>
-    <p>{locale==='uk'?'YouTube · Оригінальні назви та дати публікації. Навчальні відео можуть залишатися корисними роками.':'YouTube · Original titles and publication dates. Educational videos may remain useful for years.'}</p>
-    <ul className={styles.mini}>{videos.map(v=><li key={v.id}><a href={v.url} target="_blank" rel="noopener noreferrer">{v.title}</a><span>{v.publisher+' · '+formatKyiv(v.dateLabel,locale,{year:'numeric',month:'short',day:'numeric'})}</span></li>)}</ul>
-   </section>}
-
    <section className={styles.freshSection} aria-labelledby="news-fresh-day">
     <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2></div>
     {sideWorld.length?<div className={styles.freshGrid}>{sideWorld.map(i=><WorldCard key={i.id} item={i} locale={locale} now={now}/>)}</div>:
@@ -205,6 +201,8 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
      {rows.length?<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{rows.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
       <p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
      <NewsMore locale={locale} topic={topic} startPage={1} pageSize={PAGE} total={latest.total} seen={[...shown,...rows.map(r=>r.id)]}/>
+     <NewsVideoShelf locale={locale} videos={videos} embedApproved={process.env.NEWS_YOUTUBE_EMBED_APPROVED==='1'}/>
+     {discussionPicks(topic).length>0&&<section className={styles.mixedShelf} aria-labelledby="news-discussions"><h2 id="news-discussions">{locale==='uk'?'Обговорення спільнот':'Community discussions'}</h2><p>{locale==='uk'?'Редакційна добірка відкритих дискусій англійською. Думки учасників не є перевіреними рекомендаціями.':'Editorial picks of public discussions in English. Participants’ opinions are not verified advice.'}</p><ul className={styles.mixedGrid}>{discussionPicks(topic).map(d=><li key={d.url} className={styles.card}><span className={styles.meta}>{d.source}</span><h3><a href={d.url} target="_blank" rel="noopener noreferrer">{d.label[locale]}</a></h3></li>)}</ul></section>}
     </section>
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
      <TodayPanel locale={locale}/>

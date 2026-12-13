@@ -65,7 +65,7 @@ export function referenceSources(env=process.env):Source[]{
 export function runtimeReferenceSources(env=process.env):Source[]{
  return referenceSources(env).filter(s=>s.format!=='video'||env.NEWS_YOUTUBE_PUBLIC_APPROVED==='1');
 }
-type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
+type Reference={id:string;embeddable?:boolean;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const arr=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
@@ -232,7 +232,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
  const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
  const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
  let raw7d=0,raw24h=0,latest:Date|null=null;
- const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus))'},key)):[];
+ const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus,embeddable,madeForKids))'},key)):[];
  const byId=new Map(videos.map(v=>[str(obj(v).id),obj(v)]));
  for(const id of ids){
   const v=byId.get(id),snippet=obj(v?.snippet),status=obj(v?.status);
@@ -246,7 +246,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   const recent=+at>=+now-7*DAY;
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
+  if(row)rows.push({...row,embeddable:status.embeddable===true&&status.madeForKids===false});else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
  return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
@@ -290,7 +290,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
     const rows=await fetcher(source,now);
     const ids=rows.map(r=>r.id);
     await db.$transaction([
-     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
+     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:{...r,embeddable:r.embeddable===true},update:{...r,embeddable:r.embeddable===true}})),
      db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
     ]);
     // Video health records only our own network/processing success. Do not
@@ -309,7 +309,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 }
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=runtimeReferenceSources();if(!sources.length)return [];
- const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
+ const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true,embeddable:true}};
  if(!scd34ExpansionEnabled())return db.newsReference.findMany({...query,take:240});
  // A surge of videos must not push all research or partner posts out of the API.
  const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));

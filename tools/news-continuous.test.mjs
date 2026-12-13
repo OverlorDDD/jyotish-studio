@@ -116,7 +116,7 @@ test('YouTube credential gate isolates video from research; official API only, e
  assert.equal(referenceSources({...enabled,NEWS_YOUTUBE_API_KEY:''}).filter(s=>s.format==='research').length,4);
  const calls=[],key='fixture_key_not_a_real_credential',playlist='UU'+source.id.slice(2);
  const ids=['abcdefghijk','12345678901','22222222222','33333333333','44444444444','55555555555'];
- const item=(id,over={})=>({id,snippet:{channelId:source.id,title:'Jupiter in the 11th house in Cancer',publishedAt:'2026-12-11T12:00:00Z',liveBroadcastContent:'none',...over.snippet},status:{privacyStatus:'public',uploadStatus:'processed',...over.status}});
+ const item=(id,over={})=>({id,snippet:{channelId:source.id,title:'Jupiter in the 11th house in Cancer',publishedAt:'2026-12-11T12:00:00Z',liveBroadcastContent:'none',...over.snippet},status:{privacyStatus:'public',uploadStatus:'processed',embeddable:true,madeForKids:false,...over.status}});
  const read=async(method,params,credential)=>{
   assert.equal(credential,key);calls.push(method);
   if(method==='channels'){assert.equal(params.id,source.id);return {items:[{id:source.id,contentDetails:{relatedPlaylists:{uploads:playlist}}}]};}
@@ -128,6 +128,7 @@ test('YouTube credential gate isolates video from research; official API only, e
  assert.deepEqual(calls,['channels','playlistItems','videos']);
  assert.equal(evidence.parsed,6);assert.equal(evidence.raw7d,1);assert.equal(evidence.raw24h,1);assert.equal(evidence.rows.length,1);
  assert.equal(evidence.rows[0].publishedAt.toISOString(),'2026-12-11T12:00:00.000Z');
+ assert.equal(evidence.rows[0].embeddable,true);
  assert.equal(evidence.counts.unavailable_or_nonpublic,2);assert.equal(evidence.counts.identity_mismatch,1);assert.equal(evidence.counts.outside_7d,1);assert.equal(evidence.counts.future_date,1);
  await assert.rejects(fetchYouTubeEvidence(source,now,'',()=>{throw Error('must not call');}),/credentials unavailable/);
  await assert.rejects(fetchYouTubeEvidence(source,now,key,async()=>({items:[{id:'wrong'}]})),/channel mismatch/);
@@ -337,4 +338,12 @@ test('NEWS4 recent but expired date-sensitive videos are not surfaced',()=>{
  const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
  const xml='<feed><entry><yt:videoId>abcdefghijk</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>Yoga workshop December 8, 2026</title><published>2026-12-08T12:00:00Z</published></entry></feed>';
  assert.equal(inspectVideoFeed(xml,s,now).rows.length,0);
+});
+
+test('NEWS4 player eligibility fails closed on missing, false or child-directed API status',async()=>{
+ const source=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
+ const ids=['abcdefghijk','12345678901','22222222222','33333333333'];
+ const read=async(method)=>method==='channels'?{items:[{id:source.id,contentDetails:{relatedPlaylists:{uploads:'UU'+source.id.slice(2)}}}]}:method==='playlistItems'?{items:ids.map(videoId=>({contentDetails:{videoId}}))}:{items:ids.map((id,i)=>({id,snippet:{channelId:source.id,title:'Yoga practice for beginners',publishedAt:'2026-12-10T12:00:00Z',liveBroadcastContent:'none'},status:{privacyStatus:'public',uploadStatus:'processed',...[{embeddable:true,madeForKids:false},{embeddable:false,madeForKids:false},{embeddable:true,madeForKids:true},{}][i]}}))};
+ const rows=(await fetchYouTubeEvidence(source,now,'fixture_key_not_a_real_credential',read)).rows;
+ assert.deepEqual(rows.map(r=>r.embeddable),[true,false,false,false]);
 });

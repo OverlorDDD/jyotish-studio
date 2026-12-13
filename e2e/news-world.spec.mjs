@@ -225,3 +225,18 @@ test('NEWS4 community sidebar uses the exact localized academy and Telegram rout
   }
  }
 });
+
+test('NEWS4 curated discussions are labeled, localized and do not load external frames',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const locale of ['uk','en']){
+   await page.goto('/'+locale+'/news/meditation');
+   const shelf=page.locator('section[aria-labelledby="news-discussions"]');
+   await expect(shelf).toBeVisible();
+   await expect(shelf.locator('a[href^="https://buddhism.stackexchange.com/questions/"]').first()).toBeVisible();
+   await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+   expect(overflow).toBeLessThanOrEqual(2);
+  }
+ }
+});
