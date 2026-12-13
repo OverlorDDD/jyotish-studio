@@ -4,10 +4,12 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {canonicalUrl,publisherDomain,TOPICS} from '../apps/api/src/news-domain.ts';
-import {RSS_SOURCES,isScd21RightsHeld,headlineOnlyNewsSource} from '../apps/api/src/news-sources.ts';
-import {evaluateEditorial,NEWS5R_RULESET} from '../apps/api/src/news/selection.ts';
+import {RSS_SOURCES,isScd21RightsHeld,isScd21Feed} from '../apps/api/src/news-sources.ts';
+import {NEWS5R_RULESET} from '../apps/api/src/news/selection.ts';
 import {fixture,score} from './news5r-benchmark.mjs';
-const file=process.argv[2];if(!file)throw Error('Usage: node --experimental-strip-types tools/news5r-acceptance.mjs independent-labelled.json');
+import {verifyReviewCapture} from './news5r-review-integrity.mjs';
+import {shadowEvidence} from '../apps/api/src/news/shadow-store.ts';
+const file=process.argv[2],capture=process.argv[3];if(!file||!capture)throw Error('Usage: node --experimental-strip-types tools/news5r-acceptance.mjs independent-labelled.json original-unlabelled.json');
 const bytes=readFileSync(file),data=JSON.parse(bytes),rows=data.samples;
 assert.ok(Array.isArray(rows)&&rows.length>=300,'At least 300 distinct real candidates required');
 assert.ok(data.meta?.evaluationAt&&Number.isFinite(Date.parse(data.meta.evaluationAt)),'Frozen evaluation timestamp required');
@@ -16,6 +18,7 @@ assert.ok(now<=Date.now(),'Evaluation time cannot be future');
 assert.equal(data.meta.ruleset,NEWS5R_RULESET);
 assert.ok(typeof data.meta.reviewProtocol==='string'&&data.meta.reviewProtocol.trim().length>=30&&!/^PENDING/i.test(data.meta.reviewProtocol.trim()),'Document actual independent labeling protocol');
 const oldKeys=new Set(fixture.samples.map(s=>s.publisher_key)),oldTitles=new Set(fixture.samples.map(s=>s.title.trim().toLowerCase()));
+const captureSha256=verifyReviewCapture(data,readFileSync(capture),oldTitles,NEWS5R_RULESET);
 const seen=new Set(),splits=new Map(),hostSplits=new Map(),registry=new Map(RSS_SOURCES.map(s=>[s.key,s])),evaluated=[];
 const oldHosts=new Set(RSS_SOURCES.filter(s=>oldKeys.has(s.key)).map(s=>publisherDomain(s.url)));
 for(const x of rows){
@@ -34,7 +37,10 @@ for(const x of rows){
  assert.ok(typeof x.label_reason==='string'&&x.label_reason.trim().length>=10,'Label rationale required');
  if(['F','E'].includes(x.human_label)){assert.ok(TOPICS.includes(x.topic_label));assert.ok(['news','evergreen','event'].includes(x.temporal_label));if(x.topic_labels!=null){assert.ok(Array.isArray(x.topic_labels)&&x.topic_labels.length>0&&x.topic_labels.every(t=>TOPICS.includes(t))&&x.topic_labels.includes(x.topic_label)&&new Set(x.topic_labels).size===x.topic_labels.length,'Invalid admissible topic set');}}
  if(x.split==='holdout')assert.ok(!oldKeys.has(s.key)&&!oldHosts.has(host),'Holdout publisher used in historical diagnostic');
- const verdict=evaluateEditorial({url,title:x.title,publishedAt,publishedAccuracy:'published',source:s.name,language:x.language??'en',hint:s.hint,sourceKey:s.key,description:s.allowSnippet&&!headlineOnlyNewsSource(url,s.name)?x.description??undefined:undefined,categories:x.categories,curatedSource:true,identityConfirmed:true,rightsAllowed:true},now);
+ const archiveOnly=x.feed_page>1;
+ const replay=shadowEvidence({url,title:x.title,publishedAt,publishedAccuracy:'published',source:s.name,language:x.language??'unknown',description:x.description??undefined,categories:x.categories},{sourceKey:archiveOnly?'scd-archive:'+s.key+':'+x.feed_page:s.key,feedUrl:s.url,hint:s.hint,allowSnippet:s.allowSnippet&&!archiveOnly,archiveOnly,metadataOnly:isScd21Feed(s.key),isGdelt:false},new Date(now));
+ assert.ok(replay,'Candidate not replayable');
+ const verdict=replay.verdict;
  const relevant=['F','E'].includes(x.human_label);
  evaluated.push({...x,sourceTopic:s.hint,relevant:x.human_label==='A'?null:relevant,in_metrics:x.human_label!=='A',candidate_decision:verdict.decision,topicCorrect:!relevant||(x.topic_labels??[x.topic_label]).includes(verdict.topic),kindCorrect:!relevant||verdict.contentKind===x.temporal_label});
 }
@@ -50,5 +56,5 @@ const publisherDiagnostics=Object.fromEntries([...splits].filter(([,split])=>spl
 const misclassified=evaluated.filter(x=>x.relevant&&x.candidate_decision==='accept'&&(!x.topicCorrect||!x.kindCorrect)).length;
 checks.push({name:'accepted topic and temporal labels',ok:misclassified===0,misclassified});
 const ok=checks.every(x=>x.ok);
-console.log(JSON.stringify({status:ok?'TEXT_METRIC_GATE_PASS':'TEXT_METRIC_GATE_BLOCKED',ruleset:NEWS5R_RULESET,corpusSha256:createHash('sha256').update(bytes).digest('hex'),checks,publisherDiagnostics,note:'Human provenance still requires owner verification; video, shadow and production gates are separate.'},null,2));
+console.log(JSON.stringify({status:ok?'TEXT_METRIC_GATE_PASS':'TEXT_METRIC_GATE_BLOCKED',ruleset:NEWS5R_RULESET,corpusSha256:createHash('sha256').update(bytes).digest('hex'),captureSha256,checks,publisherDiagnostics,note:'Human provenance still requires owner verification; video, shadow and production gates are separate.'},null,2));
 if(!ok)process.exitCode=1;

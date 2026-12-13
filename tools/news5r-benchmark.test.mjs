@@ -18,3 +18,33 @@ test('NEWS5R immutable legacy evidence and strict evaluator',()=>{
   assert.equal(actual.article?.topic??null,s.baseline_topic,'sample '+s.id);
  }
 });
+
+import {makeReviewPack,verifyReviewCapture} from './news5r-review-integrity.mjs';
+import {freshnessBreakdown} from './news5r-freshness.mjs';
+test('independent review cannot change dates, categories, publisher, split or cohort',()=>{
+ const raw=Buffer.from(JSON.stringify({meta:{capturedAt:'2026-12-13T15:00:00Z'},samples:[{id:'a',title:'A real source title',publishedAccuracy:'published',publishedAt:'2026-12-12T14:00:00Z',categories:['Yoga'],split:'holdout'},{id:'b',title:'Another real title',publishedAccuracy:'published',publishedAt:'2026-12-12T14:00:00Z'}]}));
+ const pack=makeReviewPack(raw,new Set(),'ruleset');
+ pack.samples[0].human_label='E';
+ assert.ok(verifyReviewCapture(pack,raw,new Set(),'ruleset'));
+ for(const [key,value] of [['publishedAt','2026-12-13T14:00:00Z'],['categories',['Tarot']],['split','dev'],['publisher_key','other']]){
+  const changed=structuredClone(pack);changed.samples[0][key]=value;
+  assert.throws(()=>verifyReviewCapture(changed,raw,new Set(),'ruleset'),/Frozen source metadata changed/);
+ }
+ const subset=structuredClone(pack);subset.samples.pop();
+ assert.throws(()=>verifyReviewCapture(subset,raw,new Set(),'ruleset'),/cohort size/);
+ assert.throws(()=>verifyReviewCapture(pack,Buffer.from(raw.toString()+' '),new Set(),'ruleset'),/captureSha256/);
+});
+test('supply evidence separates verified publisher freshness from archive and observation time',()=>{
+ const now=new Date('2026-12-13T15:00:00Z');
+ const base={sourceKey:'source',topic:'yoga',old:'reject',new:'accept',publishedAccuracy:'published'};
+ const result=freshnessBreakdown([
+  {...base,publishedAt:'2026-12-12T15:00:00Z'},
+  {...base,publishedAt:'2026-12-06T15:00:00Z'},
+  {...base,publishedAt:'2026-12-06T14:59:59Z'},
+  {...base,publishedAt:'2026-12-13T14:00:00Z',publishedAccuracy:'observed'},
+  {...base,publishedAt:'2026-12-13T16:00:00Z'}
+ ],['yoga','tarot'],now);
+ assert.deepEqual(Object.values(result.byAge).map(x=>x.unique),[1,1,1,1,1]);
+ assert.deepEqual(result.freshByRoutedTopic,{yoga:1,tarot:0});
+ assert.deepEqual(result.byPublisher.source,{raw24h:1,legacyEligible24h:0,newEligible24h:1});
+});
