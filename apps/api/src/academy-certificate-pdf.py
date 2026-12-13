@@ -57,7 +57,11 @@ def render(data):
     else:
         for a in (0,60,120):
             c.saveState();c.translate(w/2,h-90);c.rotate(a);c.setStrokeColor(gold);c.ellipse(-22,-8,22,8,stroke=1,fill=0);c.restoreState()
-    center('GALAXIORA ACADEMY',h-(143 if diploma else 135),13,gold);center('Diploma of Completion' if diploma else 'Certificate of Achievement',h-188,30,navy);center('This certifies that',h-230,13,muted)
+    center('GALAXIORA ACADEMY',h-(143 if diploma else 135),13,gold)
+    center('Diploma of Completion' if diploma else 'Certificate of Achievement',h-188,30,navy)
+    if diploma:
+        center('Vedic Astrology (Jyotish)',h-210,15,gold)
+    center('This certifies that',h-230,13,muted)
     size=36
     while size>11 and pdfmetrics.stringWidth(name,'Academy',size)>w-140:size-=1
     if pdfmetrics.stringWidth(name,'Academy',size)>w-140:
