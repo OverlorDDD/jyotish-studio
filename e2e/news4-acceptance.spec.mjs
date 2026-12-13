@@ -31,3 +31,54 @@ test('NEWS4 real API and server-rendered editorial order, links, expiry, locale 
  expect(thirdParty).toEqual([]);
  console.log('PASS: NEWS4_BROWSER_EDITORIAL_LINKS_2_LOCALES_2_WIDTHS');
 });
+
+
+test('NEWS4 real headline stress: compact fresh cards and readable TTD titles in both locales',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ expect(process.env.NEWS4_ACCEPTANCE).toBe('1');
+ const {PrismaClient}=await import('@prisma/client');
+ const db=new PrismaClient();
+ const rows=[
+  ['fac10001','TTD News','https://news.tirumala.org/news4-visual-a','ANNAMACHARYA KALAMANDIRAM RESONATES WITH BHAGAVAD GITA CHANTS _ Annamacharya Kalamandiram resonates with Bhagavad Gita verses!','ANNAMACHARYA KALAMANDIRAM РЕЗОНУЄ З СПІВАМИ БХАГАВАД ГІТИ _ Annamacharya Kalamandiram резонує з віршами Бхагавад-Гіти!','vedic'],
+  ['fac10002','TTD News','https://news.tirumala.org/news4-visual-b','SRI PADMAVATHI AMMAVARI RATHOTSAVAM CELEBRATED AMONG DEVOTEES _ Sri Padmavathi Ammavari Rathotsavam celebrated among devotees','ШРІ ПАДМАВАТІ АММАВАРІ РАТОТСАВАМ УРОЧИСТО ВІДБУВСЯ СЕРЕД ВІДДАНИХ _ Шрі Падмаваті Аммаварі Ратхотсавам був урочисто відзначений серед натовпу відданих','vedic'],
+  ['fac10003','EarthSky','https://earthsky.org/news4-visual-c','Three newborn exomoons orbiting a giant planet in the Orion Nebula?','3 новонароджені екзомісяці, що обертаються навколо гігантської планети в туманності Оріона?','astronomy'],
+  ['fac10004','EarthSky','https://earthsky.org/news4-visual-d','Orion the Hunter','Оріон Мисливець','astronomy'],
+  ['fac10005','AstroSage Magazine','https://astrosage.com/news4-visual-e','Weekly Tarot horoscope: discover what the cards reveal for all twelve zodiac signs','Щотижневий гороскоп Таро: дізнайтеся, що відкривають карти для всіх 12 знаків зодіаку','tarot'],
+  ['fac10006','NASA Science','https://science.nasa.gov/news4-visual-f','APOD: Geminid meteors above the MAGIC telescopes','APOD: Метеори Джемінідів над телескопами MAGIC','astronomy']
+ ];
+ const ids=rows.map(r=>r[0]+'-news4-ui');
+ try{
+  await db.newsArticle.createMany({data:rows.map(([key,source,url,title,titleUk,topic],i)=>({
+   id:ids[i],urlHash:ids[i],source,url,title,titleEn:title,titleUk,topic,language:'en',tags:[topic],score:50,publishedAt:new Date(Date.now()-(i+1)*60000),publishedAccuracy:'published',status:'PUBLISHED',
+   ...(i===2?{imageUrl:'https://images.example.org/news4-cover.jpg',imageCredit:'Fixture credit',imageLicense:'CC BY 4.0'}:{})
+  }))});
+  for(const width of [1798,1440,768,390,320]){
+   await page.setViewportSize({width,height:900});
+   for(const locale of ['uk','en']){
+    await page.goto('/'+locale+'/news',{waitUntil:'domcontentloaded'});
+    const cards=page.getByTestId('news-fresh-card');
+    for(const id of ids)await expect(page.locator('[data-testid="news-fresh-card"][data-story-id="'+id+'"]')).toBeVisible();
+    const first=page.locator('[data-testid="news-fresh-card"][data-story-id="'+ids[0]+'"] h3');
+    const clean=rows[0][locale==='uk'?4:3].split(' _ ')[1];
+    await expect(first).toHaveText(clean);
+    await expect(first).toHaveAttribute('title',clean);
+    const geometry=await cards.evaluateAll(nodes=>nodes.map(el=>{
+     const rect=el.getBoundingClientRect(),h=el.querySelector('h3'),b=h.getBoundingClientRect(),cs=getComputedStyle(h),thumb=el.querySelector('img')?.getBoundingClientRect();
+     return {x:rect.x,y:rect.y,w:rect.width,h:rect.height,titleH:b.height,line:parseFloat(cs.lineHeight),thumbW:thumb?.width||0,overflow:el.scrollWidth-el.clientWidth,metaBottom:el.querySelector('h3+span').getBoundingClientRect().bottom};
+    }));
+    expect(geometry.length).toBeGreaterThanOrEqual(6);
+    for(const card of geometry){
+     expect(card.titleH).toBeLessThanOrEqual(card.line*3+1);
+     expect(card.h).toBeLessThanOrEqual(190);
+     expect(card.thumbW).toBeLessThanOrEqual(102);
+     expect(card.overflow).toBeLessThanOrEqual(2);
+    }
+    expect(Math.max(...geometry.map(c=>c.h))-Math.min(...geometry.map(c=>c.h))).toBeLessThanOrEqual(2);
+    expect(new Set(geometry.map(c=>Math.round(c.x))).size).toBe(width>1000?3:width>640?2:1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    await page.locator('section[aria-labelledby="news-fresh-day"]').screenshot({path:testInfo.outputPath('news-fresh-'+locale+'-'+width+'.png'),animations:'disabled'});
+   }
+  }
+ }finally{await db.newsArticle.deleteMany({where:{id:{in:ids}}});await db.$disconnect();}
+ console.log('PASS: NEWS4_FRESH_HEADLINE_GEOMETRY_10_VIEWPORT_LOCALE_CASES');
+});

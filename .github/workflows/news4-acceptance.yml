@@ -70,8 +70,8 @@ jobs:
           exit 1
       - run: npx playwright test e2e/news4-acceptance.spec.mjs --project=desktop-chromium --retries=0
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: news4-acceptance-failure
+          name: news4-acceptance-evidence
           path: test-results/
           if-no-files-found: ignore

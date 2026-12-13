@@ -107,9 +107,27 @@ export function newsDateLabel(item:NewsItem,locale:NewsLocale,now=Date.now()){
  return age;
 }
 const HINDI=/[ऀ-ॿ]/u,CYR=/[Ѐ-ԯ]/u,LAT=/[A-Za-z]/;
+/** TTD's bilingual/duplicated RSS title convention may survive translation:
+ * an all-caps headline, underscore, and the same headline in normal case.
+ * Remove only the verified duplicate convention, not arbitrary subtitles.
+ * This is presentation-only: preserve source text, story IDs and URLs. */
+function publisherHeadline(title:string,source?:string){
+ const t=title.trim();
+ if(source?.trim().toLowerCase()!=='ttd news')return t;
+ const parts=t.split(/\s+_\s+/u);
+ if(parts.length!==2)return t;
+ const [first,second]=parts.map(s=>s.trim());
+ const words=(s:string):string[]=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+ const a=words(first),b=words(second);
+ if(a.length<3||b.length<3||!/[\p{Lu}]/u.test(first)||/\p{Ll}/u.test(first)||!/\p{Ll}/u.test(second))return t;
+ if(a[0]!==b[0]||a[1]!==b[1])return t;
+ const shared=new Set(a.filter(w=>b.includes(w)));
+ if(shared.size<3||shared.size<Math.ceil(new Set(a).size/2))return t;
+ return second;
+}
 export function newsTitle(item:NewsItem,locale:NewsLocale){
  const t=locale==='uk'?item.titleUk:item.titleEn||(LAT.test(item.title)&&!CYR.test(item.title)?item.title:null);
- return t&&!HINDI.test(t)?t.trim():null;
+ return t&&!HINDI.test(t)?publisherHeadline(t,item.source):null;
 }
 /** Only real, language-matched teasers; never title-restating boilerplate. */
 export function newsTeaser(item:NewsItem,locale:NewsLocale){
