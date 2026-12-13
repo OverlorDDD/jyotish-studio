@@ -310,9 +310,12 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=runtimeReferenceSources();if(!sources.length)return [];
  const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true,embeddable:true}};
- if(!scd34ExpansionEnabled())return db.newsReference.findMany({...query,take:240});
- // A surge of videos must not push all research or partner posts out of the API.
+ // Per-topic bounded reads prevent busy channels from hiding scarce topics
+ // on the main page, irrespective of source upload cadence.
  const lanes=(['video','research','social'] as const).filter(format=>sources.some(s=>s.format===format));
- const rows=(await Promise.all(lanes.map(format=>db.newsReference.findMany({...query,where:{...query.where,format},take:80})))).flat();
+ const jobs=lanes.flatMap(format=>format==='video'&&!topic?
+  TOPICS.map(t=>db.newsReference.findMany({...query,where:{...query.where,format,topic:t},take:10})):
+  [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);
+ const rows=(await Promise.all(jobs)).flat();
  return rows.sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id));
 }

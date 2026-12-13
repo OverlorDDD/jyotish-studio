@@ -347,3 +347,14 @@ test('NEWS4 player eligibility fails closed on missing, false or child-directed 
  const rows=(await fetchYouTubeEvidence(source,now,'fixture_key_not_a_real_credential',read)).rows;
  assert.deepEqual(rows.map(r=>r.embeddable),[true,false,false,false]);
 });
+
+test('NEWS4 presentation rotates distinct video picks by Kyiv day and fills empty topic slots without fake dates',async()=>{
+ const {selectVideoPicks}=await import('../apps/web/lib/news-video-picks.ts');
+ const row=(id,topic,publisher)=>({id:'video:'+id,format:'video',url:'https://www.youtube.com/watch?v='+id,title:'Practice tutorial',publisher,topic,dateLabel:'2023-11-01T12:00:00Z',datePrecision:'instant'});
+ const pool=[row('abcdefghijk','yoga','A'),row('12345678901','yoga','A'),row('22222222222','yoga','B'),row('33333333333','tarot','C'),row('44444444444','meditation','D')];
+ const a=selectVideoPicks([...pool,pool[0]],undefined,'2026-12-13');
+ assert.equal(a.length,5);assert.equal(new Set(a.map(x=>x.id)).size,5);assert.equal(new Set(a.slice(0,3).map(x=>x.topic)).size,3);
+ assert.deepEqual(selectVideoPicks(pool,undefined,'2026-12-13'),selectVideoPicks(pool,undefined,'2026-12-13'));
+ assert.notEqual(selectVideoPicks(pool,'yoga','2026-12-13')[0].id,selectVideoPicks(pool,'yoga','2026-12-14')[0].id);
+ assert.ok(a.every(x=>x.dateLabel==='2023-11-01T12:00:00Z'));
+});
