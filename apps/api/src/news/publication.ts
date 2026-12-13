@@ -1,4 +1,5 @@
 import type {PrismaService} from '../prisma.ts';
+import {Prisma,type NewsCandidateEvidence} from '@prisma/client';
 import {canonicalUrl,publisherDomain,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,TOPICS,kyivNewsDay,type Topic} from '../news-domain.ts';
 import {selectedNewsSources,isScd21RightsHeld,isScd21Feed} from '../news-sources.ts';
 import {acceptedSourceKeys,evaluateEditorial,NEWS5R_RULESET,selectEditorialCandidates,type RankedCandidate} from './selection.ts';
@@ -29,6 +30,32 @@ export function publicationData(row:{urlHash:string;url:string;title:string;publ
   tags:[...new Set<string>([assessment.topic,...(assessment.evidence.matchedTopics??[])])].concat(SCD_TOPIC_EVIDENCE_TAG,...(assessment.contentKind==='evergreen'?[SCD_EVERGREEN_TAG,'scd:archive-link-only']:[])),
   summaryKind:'no_context',publishedAccuracy:'published',publishedAt:row.publishedAt,editorialRuleset:NEWS5R_RULESET,editorialSourceKey:baseSourceKey(row.sourceKey),editorialKind:assessment.contentKind,editorialValidUntilDay:assessment.validUntil};
 }
+/** Apply eligibility and duplicate exclusion BEFORE the bounded query.
+ * Already published or rejected URLs cannot consume the entire archive window.
+ * All SQL values are bound parameters; promotion still rechecks current policy. */
+export async function loadEditorialPromotionPool(db:PrismaService,keys:string[],now:Date,perTopic=250){
+ if(!keys.length)return [];
+ if(!Number.isInteger(perTopic)||perTopic<1||perTopic>250)throw Error('invalid promotion pool bound');
+ const batches:NewsCandidateEvidence[][]=[];
+ for(let i=0;i<TOPICS.length;i+=2){
+  batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>db.$queryRaw<NewsCandidateEvidence[]>(Prisma.sql`
+   SELECT c.* FROM "NewsCandidateEvidence" c
+   WHERE c."sourceKey" IN (${Prisma.join(keys)}) AND c."topicHint"=${topic}
+     AND c."metadataHash" IS NOT NULL AND c."publishedAccuracy"='published'
+     AND c."publishedAt"<=${now} AND c."lastSeenAt">=${new Date(+now-90*DAY)}
+     AND NOT EXISTS (SELECT 1 FROM "NewsArticle" a WHERE a."urlHash"=c."urlHash")
+     AND EXISTS (SELECT 1 FROM "NewsCandidateVerdict" v
+       WHERE v."sourceKey"=c."sourceKey" AND v."urlHash"=c."urlHash"
+       AND v."metadataHash"=c."metadataHash" AND v."rulesetVersion"=${NEWS5R_RULESET}
+       AND v."decision"='accept'
+       AND (v."contentKind"='evergreen'
+        OR (v."contentKind"='news' AND c."publishedAt">=${new Date(+now-7*DAY)})
+        OR (v."contentKind"='event' AND v."validUntilDay">=${kyivNewsDay(+now)})))
+   ORDER BY c."firstSeenAt" ASC,c."urlHash" ASC,c."sourceKey" ASC LIMIT ${perTopic}
+  `))));
+ }
+ return batches.flat();
+}
 /** Called under the existing world lease, only after explicit owner activation.
  * Re-evaluate stored input using current policy, not a stale verdict, and
  * reserve publication capacity independently of discovery. Legacy records
@@ -37,10 +64,7 @@ export async function promoteEditorialPool(db:PrismaService,now:Date,archiveRema
  const active=activatedSources(env),byKey=new Map(active.map(s=>[s.key,s]));
  if(!active.length)return 0;
  const keys=active.flatMap(s=>[s.key,...Array.from({length:12},(_,i)=>'scd-archive:'+s.key+':'+(i+2))]);
- const where={sourceKey:{in:keys},metadataHash:{not:null},publishedAccuracy:'published',publishedAt:{lte:now},lastSeenAt:{gte:new Date(+now-90*DAY)}};
- const batches=[];
- for(let i=0;i<TOPICS.length;i+=2)batches.push(...await Promise.all(TOPICS.slice(i,i+2).map(topic=>db.newsCandidateEvidence.findMany({where:{...where,topicHint:topic},orderBy:[{firstSeenAt:'desc'},{urlHash:'asc'}],take:250}))));
- const pool=batches.flat();
+ const pool=await loadEditorialPromotionPool(db,keys,now);
  if(!pool.length)return 0;
  const known=await db.newsArticle.findMany({where:{urlHash:{in:[...new Set(pool.map(x=>x.urlHash))]}},select:{urlHash:true}});
  const existing=new Set(known.map(x=>x.urlHash));

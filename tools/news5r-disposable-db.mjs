@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {PrismaClient} from '@prisma/client';
 import {captureShadowBatch,appendLegacyVerdict,shadowPoolSnapshot} from '../apps/api/src/news/shadow-store.ts';
-import {promoteEditorialPool,storedVerdictVisible} from '../apps/api/src/news/publication.ts';
+import {promoteEditorialPool,storedVerdictVisible,loadEditorialPromotionPool} from '../apps/api/src/news/publication.ts';
 import {NEWS5R_RULESET} from '../apps/api/src/news/selection.ts';
 import {selectedNewsSources} from '../apps/api/src/news-sources.ts';
 if(process.env.CI!=='true'||process.env.NEWS_INGESTION_ENABLED!=='0'||new URL(process.env.DATABASE_URL||'').pathname!=='/news4_acceptance')throw Error('disposable CI DB required');
@@ -28,11 +28,18 @@ try{
  const article=await db.newsArticle.findFirstOrThrow({where:{url}});
  assert.equal(article.publishedAt.toISOString(),item.publishedAt.toISOString());assert.equal(article.editorialKind,'evergreen');assert.equal(article.summary,null);
  assert.equal(storedVerdictVisible(article,+now,activeEnv),true);assert.equal(storedVerdictVisible(article,+now,shadowEnv),false);
+ // A published URL and a rejected candidate cannot consume a bounded pool.
+ const next={...item,url:url+'-next',title:'A guide to spiritual wisdom'};
+ const reject={...item,url:url+'-offer',title:'Buy now: limited-time offer'};
+ await captureShadowBatch(db,[next,reject],ctx,new Date(+now+2000));
+ const pool=await loadEditorialPromotionPool(db,[source.key],new Date(+now+2000),1);
+ assert.equal(pool.length,1);assert.equal(pool[0].url,next.url);
+ console.log('PASS: NEWS5R_POOL_EXCLUDES_PUBLISHED_AND_REJECTED_BEFORE_LIMIT');
  await db.newsArticle.updateMany({where:{editorialRuleset:NEWS5R_RULESET,url},data:{status:'HIDDEN'}});
  assert.equal(await db.newsArticle.count({where:{url,status:'PUBLISHED'}}),0);
  console.log('PASS: NEWS5R_POSTGRES_POOL_SHADOW_PROMOTION_ROLLBACK');
 }finally{
  await db.newsArticle.deleteMany({where:{url}});
- await db.newsCandidateEvidence.deleteMany({where:{url}});
+ await db.newsCandidateEvidence.deleteMany({where:{url:{in:[url,url+'-next',url+'-offer']}}});
  await db.$disconnect();
 }
