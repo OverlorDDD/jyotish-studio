@@ -29,3 +29,21 @@ test('localized editorial portal exposes only approved link-only video and forum
  assert.ok(source.indexOf('aria-labelledby="news-fresh-day"')<source.indexOf('aria-labelledby="news-latest"'));
  assert.match(source,/NewsMore locale=\{locale\}/);
 });
+
+
+test('TTD presentation removes only its repeated uppercase headline in each locale',async()=>{
+ const {newsTitle,storySlug}=await import('../apps/web/lib/news-public.ts');
+ const uk='ANNAMACHARYA KALAMANDIRAM РЕЗОНУЄ З СПІВАМИ БХАГАВАД ГІТИ _ Annamacharya Kalamandiram резонує з віршами Бхагавад-Гіти!';
+ const en='ANNAMACHARYA KALAMANDIRAM RESONATES WITH BHAGAVAD GITA CHANTS _ Annamacharya Kalamandiram resonates with Bhagavad Gita verses!';
+ const item={id:'12345678-test',source:'TTD News',title:en,titleUk:uk,titleEn:en};
+ assert.equal(newsTitle(item,'uk'),uk.split(' _ ')[1]);
+ assert.equal(newsTitle(item,'en'),en.split(' _ ')[1]);
+ const second='ШРІ ПАДМАВАТІ АММАВАРІ РАТОТСАВАМ УРОЧИСТО ВІДБУВСЯ СЕРЕД ВІДДАНИХ _ Шрі Падмаваті Аммаварі Ратхотсавам був урочисто відзначений серед натовпу відданих';
+ assert.equal(newsTitle({...item,titleUk:second},'uk'),second.split(' _ ')[1]);
+ assert.equal(newsTitle({...item,source:'Another source'},'uk'),uk);
+ const unrelated='TEMPLE FESTIVAL BEGINS TODAY _ Temple festival volunteers announce road closures';
+ assert.equal(newsTitle({...item,titleEn:unrelated},'en'),unrelated);
+ assert.equal(newsTitle({...item,titleEn:'NASA observes a new star'},'en'),'NASA observes a new star');
+ assert.equal(storySlug(item,'uk'),storySlug({...item,source:'Another source'},'uk'));
+ assert.equal(item.titleUk,uk);
+});

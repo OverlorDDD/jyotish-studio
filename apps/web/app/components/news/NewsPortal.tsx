@@ -67,13 +67,13 @@ function WorldCard({item,locale,now}:{item:NewsItem;locale:NewsLocale;now:number
  const credit=item.imageKind==='publisher'?sourceLabel(item,locale):null;
  const text=<div className={styles.sideBody}>
    <span className={styles.topicDot} style={{color:topic.color}}>{locale==='uk'?topic.uk:topic.en}</span>
-   <h3>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+newsDateLabel(item,locale,now)}</span>
+   <h3 title={title}>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+newsDateLabel(item,locale,now)}</span>
   </div>;
- // Only openly licensed photos may be shown large; a publisher preview stays a thumbnail.
- if(item.imageKind==='licensed')return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={newsFeedDate(item)}>
-  <NewsThumb src={item.imageUrl} topic={item.topic} seed={item.id} className={styles.sideThumb} locale={locale}/>{text}</Link>;
- return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={newsFeedDate(item)}>
-  {text}<NewsThumb src={item.thumbUrl} topic={item.topic} seed={item.id} locale={locale} credit={credit}/></Link>;
+ // Fresh cards share one compact geometry regardless of image provenance.
+ // A licensed photo can still appear large on its story page; publisher previews stay small.
+ const src=item.imageKind==='licensed'?item.imageUrl||item.thumbUrl:item.thumbUrl;
+ return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={newsFeedDate(item)} data-testid="news-fresh-card">
+  {text}<NewsThumb src={src} topic={item.topic} seed={item.id} locale={locale} credit={credit||(item.imageKind==='licensed'?item.imageCredit:null)}/></Link>;
 }
 
 /** «Тиждень у небі» and «Небо місяця»: newest of each kind (they publish themselves). */
