@@ -9,7 +9,7 @@ export type NewsItem={id:string;url:string;title:string;source:string;language:s
  summaryUk?:string|null;summaryEn?:string|null;titleUk?:string|null;titleEn?:string|null;
  imageUrl?:string|null;thumbUrl?:string|null;imageKind?:'licensed'|'publisher'|null;imageCredit?:string|null;
  imageLicense?:string|null;imageLicenseUrl?:string|null;imagePageUrl?:string|null;
- sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
+ editorialTier?:'primary'|'reserve';sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
 export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null;freshness?:{publisherDatedToday:number;publisherDated24h:number;latestExternalPublishedAt:string|null;scope:string}};
 
 export const NEWS_TOPICS:readonly NewsTopic[]=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
@@ -32,7 +32,7 @@ async function getJson<T>(path:string,timeout=3500):Promise<T|null>{
   return res.ok?await res.json() as T:null;
  }catch{return null;}
 }
-export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'}):Promise<NewsFeed>{
+export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'|'editorial'}):Promise<NewsFeed>{
  const q=new URLSearchParams({lang:o.locale,limit:String(o.limit??24),sort:o.sort??'relevance',scope:o.scope??'portal'});
  if(o.topic)q.set('topic',o.topic);
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());

@@ -130,6 +130,14 @@ export function headlineOnlyNewsSource(url:string,source=''){
 }
 export const RSS_SOURCES:readonly RssSource[]=[...[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand' as SourceKind})),...SCD2_CANDIDATE_FEEDS];
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
+/** Explicit editorial preference, not a traffic/popularity or licensing claim. Unknown and independent hosts stay reserve. */
+const NEWS4_PRIMARY_KEYS=new Set(['astrology-podcast','astrosage','astrotwins','hinduism-today','hindu-press','tricycle','lions-roar','mindful','yoga-basics','earthsky','nasa-science','universe-today','integral-yoga','farnam-street','biddy-tarot','saptarishis','news4-exp-oxford-mindfulness','news4-exp-ttd-press','scd23-nasa-photojournal','scd24-nasa-apod','scd30-universe-today-sitemap','scd30-pib']);
+export function editorialSourceTier(article:{url:string;source:string}):'primary'|'reserve'{
+ if(/^Galaxiora\b/.test(article.source))return 'primary';
+ const host=hostOf(article.url);
+ const known=[...RSS_SOURCES,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS,...NEWS4_TEXT_CANDIDATES];
+ return known.some(s=>NEWS4_PRIMARY_KEYS.has(s.key)&&host&&host===hostOf(s.url))?'primary':'reserve';
+}
 /** Kind for a stored article. Own Galaxiora items are 'own'; GDELT-indexed
  * outlets (mainstream press) count as 'news'; curated RSS uses KIND. */
 export function sourceKindFor(article:{url:string;source:string}):SourceKind|'own'{

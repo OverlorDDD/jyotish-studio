@@ -151,7 +151,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const now=Date.now(),today=kyivDate(new Date(now));
  const [top,latest,own,events,popular,references]=await Promise.all([
   fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
-  fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
+  fetchNewsFeed({locale,topic,limit:PAGE,sort:'editorial'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
   topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale),
@@ -168,6 +168,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const sideWorld=world.slice(0,topic?3:8);
  const shown=new Set([leadItem?.id,...sideOwn.map(i=>i.id),...sideWorld.map(i=>i.id)].filter(Boolean) as string[]);
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
+ const primary=rows.filter(i=>i.editorialTier==='primary'),reserve=rows.filter(i=>i.editorialTier!=='primary');
  const copy=topic?TOPIC_COPY[topic]:null;
  const scan=latest.lastScan?.createdAt||top.lastScan?.createdAt;
  const newestAt=latest.items.map(newsFeedDate).filter(x=>Number.isFinite(Date.parse(x))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
@@ -200,10 +201,10 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     <section className={styles.colMain} aria-labelledby="news-latest">
      <div className={styles.sectionHead}><h2 id="news-latest">{topic?(locale==='uk'?'Останні матеріали':'Latest stories'):(locale==='uk'?'Новини та цікаві матеріали':'News & worthwhile reads')}</h2></div>
      {!topic&&<p className={styles.feedIntro}>{locale==='uk'?'Усі вісім тем в одній стрічці. Свіжі новини та актуальні матеріали з архівів.':'All eight topics in one feed, with recent news and relevant archive reads.'}</p>}
-     {rows.length?<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{rows.slice(0,videos.length?4:rows.length).map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
-      !videos.length&&!discussions.length&&<p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
-     <NewsVideoShelf locale={locale} videos={videos}/>
-     {videos.length>0&&rows.length>4&&<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{rows.slice(4).map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
+     {primary.length?<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{primary.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
+      !reserve.length&&!videos.length&&!discussions.length&&<p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
+     <NewsVideoShelf locale={locale} videos={videos.slice(0,topic?3:6)}/>
+     {reserve.length>0&&<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{reserve.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
      <NewsMore locale={locale} topic={topic} startPage={1} pageSize={PAGE} total={latest.total} seen={[...shown,...rows.map(r=>r.id)]}/>
      {discussions.length>0&&<section className={styles.mixedShelf} aria-labelledby="news-discussions"><h2 id="news-discussions">{locale==='uk'?'Обговорення спільнот':'Community discussions'}</h2><p>{locale==='uk'?'Редакційна добірка відкритих дискусій англійською. Думки учасників не є перевіреними рекомендаціями.':'Editorial picks of public discussions in English. Participants’ opinions are not verified advice.'}</p><ul className={styles.mixedGrid}>{discussions.map(d=><li key={d.url} className={styles.card}><span className={styles.meta}>{d.source}{d.dateLabel?' · '+formatKyiv(d.dateLabel,locale,{year:'numeric',month:'short',day:'numeric'}):''}</span><h3><a href={d.url} target="_blank" rel="noopener noreferrer">{d.label[locale]}</a></h3></li>)}</ul></section>}
     </section>

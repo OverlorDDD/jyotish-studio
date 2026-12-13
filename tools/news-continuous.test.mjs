@@ -379,3 +379,14 @@ test('NEWS4 forum links use own topic labels, exact public identity, original da
  assert.throws(()=>parseForumLinks({items:[],quota_remaining:0},source,now),/rate limit/);
  const gated=referenceSources({...enabled,NEWS_STACKEXCHANGE_LINKS_ENABLED:'1'}).filter(s=>s.format==='forum');assert.equal(gated.length,FORUM_RULES.length);assert.ok(!referenceSources(enabled).some(s=>s.format==='forum'));
 });
+
+test('NEWS4 editorial order prefers established publisher hosts, preserves topical diversity and never discards reserve',async()=>{
+ const {editorialSourceTier}=await import('../apps/api/src/news-sources.ts');
+ const {editorialPortalOrder}=await import('../apps/api/src/news-portal-policy.ts');
+ const make=(id,url,topic,relevance)=>({id,url,topic,relevance,source:'Publisher',publishedAt:new Date(+now-3600000),publishedAccuracy:'published',tags:[]});
+ const a=make('a','https://science.nasa.gov/a','astronomy',25),b=make('b','https://biddytarot.com/a','tarot',12),c=make('c','https://independent.example/a','yoga',999),d=make('d','https://science.nasa.gov/b','astronomy',30),e=make('e','https://science.nasa.gov/c','astronomy',40);
+ assert.equal(editorialSourceTier({...a,url:'https://science.nasa.gov.evil.example/a'}),'reserve');
+ assert.equal(editorialSourceTier({...c,source:'NASA Science'}),'reserve');
+ assert.equal(editorialSourceTier(a),'primary');
+ const sorted=editorialPortalOrder([c,a,b,d,e],true,+now);assert.equal(sorted.length,5);assert.equal(sorted.at(-1).id,'c');assert.ok(sorted.slice(0,2).some(x=>x.id==='b'));assert.ok(sorted.indexOf(a)>sorted.indexOf(b));
+});
