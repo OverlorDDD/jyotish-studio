@@ -20,7 +20,7 @@ test('independent evidence, no age-only veto, no weak-source admission, rights a
  assert.equal(evaluateEditorial({...item,identityConfirmed:false},now).decision,'reject');
  assert.equal(evaluateEditorial({...item,publishedAt:new Date(now+1)},now).decision,'reject');
  assert.equal(evaluateEditorial({...item,categories:['Shopping']},now).decision,'reject');
- assert.equal(evaluateEditorial({...item,title:'Daily horoscope for December 1, 2026'},now).decision,'review');
+ assert.equal(evaluateEditorial({...item,title:'Daily horoscope for December 1, 2026'},now).decision,'reject');
  assert.equal(news5rShadowEnabled({}),false);assert.equal(news5rShadowEnabled({NEWS5R_SELECTION_MODE:'active'}),false);
 });
 test('repeated poll does not duplicate verdict, changed metadata does, rights-safe storage',()=>{

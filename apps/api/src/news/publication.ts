@@ -56,7 +56,7 @@ export async function promoteEditorialPool(db:PrismaService,now:Date,archiveRema
   const data=publicationData({...row,publisher:row.publisher,language:row.language},assessment,now);
   if(data)candidates.push({urlHash:row.urlHash,sourceKey:row.sourceKey,publisher:row.publisher,publishedAt:row.publishedAt,assessment,data});
  }
- const selected=selectEditorialCandidates(candidates,24);
+ const selected=selectEditorialCandidates(candidates.filter(c=>c.assessment.contentKind!=='evergreen'||+now-+c.publishedAt<=DAY||archiveRemaining(c.assessment.topic!)>0),24);
  const remaining=new Map<Topic,number>(),chosen=new Map(candidates.map(c=>[c.urlHash+'|'+c.sourceKey,c]));
  let inserted=0;
  for(const r of selected){

@@ -1,9 +1,9 @@
 import {createHash} from 'node:crypto';
 import type {PrismaService} from '../prisma.ts';
 import {canonicalUrl,publisherDomain,type Candidate,type Topic} from '../news-domain.ts';
-import {headlineOnlyNewsSource,isScd21RightsHeld} from '../news-sources.ts';
+import {headlineOnlyNewsSource,isScd21RightsHeld,selectedNewsSources,isScd21Feed} from '../news-sources.ts';
 import {baseSourceKey} from './source-profile.ts';
-import {evaluateEditorial,NEWS5R_RULESET} from './selection.ts';
+import {evaluateEditorial,NEWS5R_RULESET,news5rShadowEnabled,selectEditorialCandidates} from './selection.ts';
 const digest=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 export type ShadowContext={sourceKey:string;feedUrl?:string;hint:Topic;allowSnippet:boolean;archiveOnly?:boolean;metadataOnly?:boolean;isGdelt:boolean};
 export function shadowEvidence(item:Candidate,ctx:ShadowContext,now:Date){
@@ -40,4 +40,38 @@ export async function appendLegacyVerdict(db:PrismaService,sourceKey:string,urlH
  if(!row?.metadataHash)return;
  const id=digest([sourceKey,urlHash,row.metadataHash,'legacy-v1',decision,topic??null]);
  await db.newsCandidateVerdict.createMany({data:[{id,sourceKey,urlHash,metadataHash:row.metadataHash,rulesetVersion:'legacy-v1',decision:decision==='accepted'||decision==='duplicate'?'accept':'reject',topic:topic??null,contentKind:'unknown',score:0,evidence:{decision}}],skipDuplicates:true});
+}
+
+/** Read-only replay: only current registered RSS sources and recorded metadata.
+ * Old evidence without a matching metadata hash is explicitly not replayable. */
+export async function shadowPoolSnapshot(db:PrismaService,now=new Date(),env=process.env){
+ if(!news5rShadowEnabled(env))return {enabled:false as const,scope:'shadow disabled'};
+ const byKey=new Map(selectedNewsSources(env).rss.map(s=>[s.key,s]));
+ const rows=await db.newsCandidateEvidence.findMany({where:{metadataHash:{not:null},lastSeenAt:{gte:new Date(+now-7*86400000)}},orderBy:[{lastSeenAt:'desc'},{sourceKey:'asc'},{urlHash:'asc'}],take:3001});
+ const replayable=new Map<string,{urlHash:string;sourceKey:string;publisher:string;publishedAt:Date;assessment:ReturnType<typeof evaluateEditorial>;legacyDecision:string}>();
+ const priority={accept:2,review:1,reject:0};
+ let incomplete=0;
+ for(const row of rows.slice(0,3000)){
+  const source=byKey.get(baseSourceKey(row.sourceKey));
+  if(!source||!row.publisher||!row.language||row.feedUrl!==source.url||row.publisher!==source.name||row.topicHint!==source.hint||isScd21RightsHeld(source.key)){incomplete++;continue;}
+  const item={url:row.url,title:row.title,source:row.publisher,language:row.language,description:row.editorialDescription??undefined,categories:row.categories,publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy==='published'?'published' as const:'observed' as const};
+  const v=shadowEvidence(item,{sourceKey:row.sourceKey,feedUrl:source.url,hint:source.hint,allowSnippet:source.allowSnippet&&!row.archiveOnly,metadataOnly:isScd21Feed(source.key),archiveOnly:row.archiveOnly,isGdelt:false},now);
+  if(!v||v.row.metadataHash!==row.metadataHash){incomplete++;continue;}
+  const assessment=evaluateEditorial({...item,sourceKey:source.key,hint:source.hint,identityConfirmed:publisherDomain(row.url)===publisherDomain(source.url),rightsAllowed:true},+now);
+  const old=replayable.get(row.urlHash);
+  const candidate={urlHash:row.urlHash,sourceKey:row.sourceKey,publisher:row.publisher,publishedAt:row.publishedAt,assessment,legacyDecision:row.decision};
+  if(!old||priority[assessment.decision]>priority[old.assessment.decision])replayable.set(row.urlHash,candidate);
+ }
+ const unique=[...replayable.values()];
+ const counts={accept:0,review:0,reject:0,legacyAcceptedOrDuplicate:0,newlyQualified:0,legacyOnly:0};
+ const byTopic:Record<string,{accept:number;review:number;reject:number}>={};
+ for(const row of unique){
+  const d=row.assessment.decision;counts[d]++;
+  const legacy=['accepted','duplicate'].includes(row.legacyDecision);
+  if(legacy)counts.legacyAcceptedOrDuplicate++;
+  if(d==='accept'&&!legacy)counts.newlyQualified++;
+  if(d!=='accept'&&legacy)counts.legacyOnly++;
+  const key=row.assessment.topic??'unresolved';const group=byTopic[key]??{accept:0,review:0,reject:0};group[d]++;byTopic[key]=group;
+ }
+ return {enabled:true as const,ruleset:NEWS5R_RULESET,generatedAt:now.toISOString(),scope:'last 7d observed; at most 3000 source/URL rows; replayable RSS metadata only; distinct canonical URL; not human-labelled accuracy',truncated:rows.length>3000,observations:Math.min(rows.length,3000),incomplete,unique:unique.length,counts,byTopic,selectedPreview:selectEditorialCandidates(unique,24).length};
 }
