@@ -3,7 +3,7 @@ import {useState} from 'react';
 import type {NewsLocale,NewsReference} from '../../../lib/news-public';
 import styles from './News.module.css';
 export default function NewsReferencePanel({locale,items}:{locale:NewsLocale;items:NewsReference[]}){
- const [format,setFormat]=useState<NewsReference['format']>('video');
+ const [format,setFormat]=useState<Exclude<NewsReference['format'],'forum'>>('video');
  const uk=locale==='uk';
  const names={video:uk?'Відео':'Videos',research:uk?'Дослідження':'Research',social:uk?'Дописи партнерів':'Partner posts'};
  const formats=(['video','research','social'] as const).filter(f=>items.some(r=>r.format===f));

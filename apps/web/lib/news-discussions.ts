@@ -20,7 +20,7 @@ const ukLabels:Record<string,string>={
 };
 const identity=(url:string)=>{const u=new URL(url);return u.hostname+u.pathname.split('/').slice(0,3).join('/');};
 export function discussionPicks(topic?:NewsTopic,references:readonly NewsReference[]=[]){
- const dynamic:Pick[]=references.filter(r=>r.format==='forum'&&validReference(r)&&Object.hasOwn(ukLabels,r.title)).map(r=>({topic:r.topic,source:r.publisher,url:r.url,dateLabel:r.dateLabel,label:{en:r.title,uk:ukLabels[r.title]}}));
+ const dynamic:Pick[]=references.filter(r=>r.format==='forum'&&validReference(r)&&Object.prototype.hasOwnProperty.call(ukLabels,r.title)).map(r=>({topic:r.topic,source:r.publisher,url:r.url,dateLabel:r.dateLabel,label:{en:r.title,uk:ukLabels[r.title]}}));
  const unique=[...new Map([...picks,...dynamic].map(p=>[identity(p.url),p])).values()];
  const candidates=[...dynamic,...unique.filter(p=>!dynamic.some(d=>identity(d.url)===identity(p.url)))];
  if(topic)return candidates.filter(p=>p.topic===topic).slice(0,2);
