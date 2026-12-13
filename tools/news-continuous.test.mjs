@@ -390,3 +390,13 @@ test('NEWS4 editorial order prefers established publisher hosts, preserves topic
  assert.equal(editorialSourceTier(a),'primary');
  const sorted=editorialPortalOrder([c,a,b,d,e],true,+now);assert.equal(sorted.length,5);assert.equal(sorted.at(-1).id,'c');assert.ok(sorted.slice(0,2).some(x=>x.id==='b'));assert.ok(sorted.indexOf(a)>sorted.indexOf(b));
 });
+
+
+test('NEWS5 recent video wins over rotated archive; full topic pool remains accessible',async()=>{
+ const {selectVideoPicks}=await import('../apps/web/lib/news-video-picks.ts');
+ const pool=Array.from({length:14},(_,i)=>({id:'video:'+i,format:'video',topic:'yoga',publisher:'P'+i,title:'Yoga practice',dateLabel:i===0?'2026-12-12T12:00:00Z':'2018-01-01T12:00:00Z'}));
+ const all=selectVideoPicks(pool,'yoga','2026-12-13');
+ assert.equal(all.length,14);assert.equal(all[0].id,'video:0');
+ assert.equal(selectVideoPicks(pool,undefined,'2026-12-13').length,8);
+ assert.equal(new Set(all.map(x=>x.id)).size,14);
+});

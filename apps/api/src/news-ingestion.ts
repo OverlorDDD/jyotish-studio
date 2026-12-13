@@ -403,8 +403,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   try{
    const result=await enrichPendingNews(this.prisma);
    this.lastEditorialOutcome='processed='+result.processed+
-    ('reason' in result&&result.reason?'; reason='+result.reason:'');
-   if(result.processed||('reason' in result&&result.reason))console.log('[news] localization:',this.lastEditorialOutcome);
+    ('reason' in result&&result.reason?'; reason='+result.reason:'')+
+    ('headlineFailures' in result&&result.headlineFailures?'; headlineFailures='+JSON.stringify(result.headlineFailures):'');
+   if(result.processed||('reason' in result&&result.reason)||('headlineFailures' in result&&result.headlineFailures))console.log('[news] localization:',this.lastEditorialOutcome);
   }catch(e){this.lastEditorialOutcome='failed: '+String(e).slice(0,160);
    console.warn('[news] editorial:',String(e));}
   finally{this.editorialRunning=false;}

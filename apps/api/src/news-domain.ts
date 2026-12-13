@@ -106,6 +106,10 @@ const smartTerms:Record<Topic,RegExp>={
 export function isAstrologicalYogaTitle(title:string):boolean{return /\b(?:ravi\s+pushya|guru\s+pushya|shukla|shukra|siddha|sarvartha\s+siddhi|amrita\s+siddhi|raj[a]?|gaja\s+kesari|dhan[a]?|vyatipata|vaidhriti)\s+yoga\b/i.test(title);}
 // Fold Sanskrit transliteration marks only on Latin characters, retaining Ukrainian letters.
 function foldLatin(value:string){return value.replace(/\p{Script=Latin}\p{M}*/gu,x=>x.normalize('NFD').replace(/\p{M}/gu,''));}
+/** Named natal placements are positive contextual evidence only for curated Jyotish sources. */
+function natalPlacement(title:string,c:Candidate){
+ return c.curatedSource===true&&c.hint==='jyotish'&&/\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu)\s+in\s+(?:the\s+)?(?:[1-9]|1[0-2])(?:st|nd|rd|th)\s+house\b/i.test(title);
+}
 export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null{
  const title=foldLatin(cleanDescription(c.title)),desc=foldLatin(cleanDescription(c.description||'').slice(0,600));
  // Ads, course launches and commercial/medical promises are not educational
@@ -115,6 +119,7 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
  const astroYoga=isAstrologicalYogaTitle(title);
  if(astroYoga)return {primary:'jyotish',matched:['jyotish','astrology']};
  const extra=additionalTopicEvidence(title);
+ if(natalPlacement(title,c))extra.push('jyotish');
  // Dedicated curated source context plus specific content, not source-name-only admission.
  if(c.curatedSource&&c.hint==='yoga'&&/\b(?:downward[ -]facing dog|child.s pose|warrior (?:i{1,3}|[123])|cat[ -]cow|tree pose|cobra pose|savasana|shavasana|restorative poses?|sun salutations?)\b/i.test(title))extra.push('yoga');
  if(c.curatedSource&&c.hint==='self-development'&&/\b(?:mobility|flexibility|stretching|gymnastics|bodyweight)\b/i.test(title)&&/\b(?:routine|exercises?|practice|training|beginners?|drills?|workout|progressions?)\b/i.test(title)&&!/\b(?:championship|competition|results|medal|Olympics|injur(?:y|ies))\b/i.test(title))extra.push('self-development');
@@ -137,7 +142,8 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
 }
 export const SCD_EVERGREEN_TAG='scd:evergreen-v2';
 export const SCD_TOPIC_EVIDENCE_TAG='scd:topic-evidence-v1';
-export const SCD_MAX_ARCHIVE_DAYS=1826;
+// NEWS5: age alone is not an editorial exclusion for positively qualified evergreen content.
+export const SCD_MAX_ARCHIVE_DAYS=Number.POSITIVE_INFINITY;
 // Ordinary publisher reporting remains useful for a week; dated predictions
 // still have their own shorter expiry. No original dates are rewritten.
 const RECENT_REPORTING_MS=7*86400000;
@@ -254,7 +260,7 @@ export function smartEvergreen(c:Candidate,now=Date.now(),maxArchiveDays=SCD_MAX
  if(/\b(?:today|tonight|tomorrow|yesterday|this (?:week|month|year)|next (?:week|month|year)|weekly forecast|daily horoscope|weekly horoscope|monthly horoscope|webinar|workshop|retreat|registration|sale ends|breaking|just discovered)\b/iu.test(desc))return false;
  if(/\b(?:today|tomorrow|yesterday|this week|next week|daily horoscope|weekly horoscope|monthly horoscope|forecast|rashifal|webinar|workshop|retreat|registration|announce\w*|sale|20\d{2})\b|гороскоп|прогноз|сьогодні|завтра/iu.test(title))return false;
  const scriptureCommentary=/\b(?:vedanta|upanishads?|bhagavad.gita)\b/i.test(title)&&/\b(?:commentary|chapter|verse|translation)\b/i.test(title);
- const evergreenEvidence=scriptureCommentary||EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models|benefits?|beginners?|tips|lessons|exercises?|poses?|postures?|meditations?|routine|workout|mobility|flexibility|stretching|guided relaxation|body scan|card combinations?|court cards?|major arcana|minor arcana|tarot deck|tarot cards?|chakras?|breathing|consciousness|awareness|wisdom|scriptures?|teachings?|mythology|rituals?|symbolic|explained|exploring|introduction|a closer look)\b/iu.test(title);
+ const evergreenEvidence=scriptureCommentary||natalPlacement(title,c)||EDUCATIONAL_TITLE.test(title)||/\b(?:how to|why|what is|guide|meaning|symbolism|practice|technique|principles?|understand\w*|learn\w*|habits?|boundaries|self[ -](?:compassion|worth|awareness|esteem|discovery|acceptance)|letting go|personal growth|reflection|tarot spread|philosophy|interpretation|natal chart|nakshatra|pranayama|asana|mantra|confidence|resilience|forgiveness|gratitude|life lessons|how to say no|stop comparing|being yourself|personal values|make better decisions|mental models|benefits?|beginners?|tips|lessons|exercises?|poses?|postures?|meditations?|routine|workout|mobility|flexibility|stretching|guided relaxation|body scan|card combinations?|court cards?|major arcana|minor arcana|tarot deck|tarot cards?|chakras?|breathing|consciousness|awareness|wisdom|scriptures?|teachings?|mythology|rituals?|symbolic|explained|exploring|introduction|a closer look)\b/iu.test(title);
  // Topic evidence alone does not make an old announcement timeless.
  return evergreenEvidence&&!/\b(?:died|death of|obituary|launch(?:ed|es)?|opening|conference|festival|summit|interview|podcast episode|episode \d+|celebrat\w*|first look|review of|release(?:d|s)?|won|award|event|tickets|course|webinar|retreat|workshop)\b/iu.test(title);
 }
@@ -264,8 +270,8 @@ export function classifyWithReason(c:Candidate,now=Date.now()):{article:ReturnTy
   if(!Number.isFinite(age))return {article:null,reason:'date_invalid'};
   if(age<0)return {article:null,reason:'date_future'};
   if(c.publishedAccuracy==='observed'&&(c.archiveOnly||timeSensitiveTitle(c.title)||age>24*3600000))return {article:null,reason:'date_unverified'};
-  if(c.archiveOnly&&!smartEvergreen(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'archive_not_evergreen'};
-  if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':age>SCD_MAX_ARCHIVE_DAYS*86400000?'archive_age_limit':'date_old_non_evergreen'};
+  if(c.archiveOnly&&!smartEvergreen(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'archive_time_sensitive':'archive_not_evergreen'};
+  if(!scdEligibleDate(c,now))return {article:null,reason:timeSensitiveTitle(c.title)?'date_expired_event':'date_old_non_evergreen'};
  }
  const a=classify(c,now);
  if(a)return {article:a,reason:'accepted'};
