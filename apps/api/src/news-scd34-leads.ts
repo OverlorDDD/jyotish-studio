@@ -292,7 +292,9 @@ export const SCD34_VIDEO_LEADS:readonly VideoLead[]=[
   "topic": "astronomy",
   "provenance": "vidiq_index",
   "url": "https://www.youtube.com/channel/UCVTomc35agH1SM6kCKzwW_g"
- }
+ },
+ {"key":"tom-merrick","id":"UCU0DZhN-8KFLYO6beSaYljg","publisher":"Tom Merrick","topic":"self-development","provenance":"public_channel_page","url":"https://www.youtube.com/channel/UCU0DZhN-8KFLYO6beSaYljg"},
+ {"key":"dani-winks","id":"UCpM60r4RK7iujlilkQyeC8g","publisher":"Dani Winks Flexibility","topic":"self-development","provenance":"public_channel_page","url":"https://www.youtube.com/channel/UCpM60r4RK7iujlilkQyeC8g"}
 ];
 /** Official publisher-listed endpoints, probe only. No new text source is activated here. */
 export const SCD34_TEXT_LEADS:readonly RssSource[]=[
