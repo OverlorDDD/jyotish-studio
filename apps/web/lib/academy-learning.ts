@@ -5,9 +5,11 @@ export const LEVEL_II_IDS=['planetary-dignity','planetary-relationships','planet
 export const LEVEL_II_TOTALS=[10,10,10,10,10] as const;
 export const LEVEL_III_IDS=['house-roles-yogakaraka','planetary-yogas','navamsa-d9','dashamsa-d10','integrated-varga-reading'] as const;
 export const LEVEL_III_TOTALS=[10,10,10,10,10] as const;
-export type CourseSlug='beginner-i'|'beginner-ii'|'practitioner-iii';
-export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
-export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='practitioner-iii'?LEVEL_III_TOTALS:course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
+export const LEVEL_IV_IDS=['vimshottari-foundations','mahadasha-antardasha','period-rulers','gochar-natal-references','timing-synthesis'] as const;
+export const LEVEL_IV_TOTALS=[10,10,10,10,10] as const;
+export type CourseSlug='beginner-i'|'beginner-ii'|'practitioner-iii'|'timing-iv';
+export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='timing-iv'?LEVEL_IV_IDS:course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
+export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='timing-iv'?LEVEL_IV_TOTALS:course==='practitioner-iii'?LEVEL_III_TOTALS:course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
 export type Practice={correct:number;total:number};
 export type LearningState=Record<string,{scene?:number;practice?:Practice}>;
 export type ProgressEvent={scene:number;practice?:Practice;action?:'continue'};

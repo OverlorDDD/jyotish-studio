@@ -10,7 +10,7 @@ import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
-import {courseFromRequestUrl,permitsCourse,type AcademyCourse} from './academy-courses.ts';
+import {courseFromRequestUrl,permitsCourse,LEVEL_IV,type AcademyCourse} from './academy-courses.ts';
 import {privateCourseFlag,requirePrivateAssets,loadPrivateExam,readPrivateLesson,readPrivateGuide,privateMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
@@ -79,7 +79,7 @@ export class AcademyController{
  async privateGuide(@Req()req:IncomingMessage,@Res()res:ServerResponse){
   const {course}=await this.courseActor(req);if(!course.adminOnly)throw new NotFoundException();
   let bytes:Buffer;try{bytes=await readPrivateGuide(course);}catch{throw new ServiceUnavailableException('Guide unavailable');}
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-'+(course.slug==='practitioner-iii'?'Level-III':'Level-II')+'-Reference-Guide.pdf"');res.end(bytes);
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-'+(course===LEVEL_IV?'Level-IV':course.slug==='practitioner-iii'?'Level-III':'Level-II')+'-Reference-Guide.pdf"');res.end(bytes);
  }
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
@@ -130,7 +130,7 @@ export class AcademyController{
    await tx.academyEmailChallenge.updateMany({where:{enrollmentId:e.id,expiresAt:{gt:now}},data:{expiresAt:now}});
    await tx.academyEmailChallenge.create({data:{id,enrollmentId:e.id,email,digest:digest(id,email,code),expiresAt:new Date(now.getTime()+900000)}});
   });
-  try{await sendAcademyMail({to:[email],subject:'Galaxiora Academy — verify certificate email',text:'Your certificate verification code: '+code+'\nValid for 15 minutes. Ignore this email if you did not request it.'},'academy-code-'+id);}
+  try{await sendAcademyMail({to:[email],subject:course===LEVEL_IV?'Galaxiora Academy — verify diploma email':'Galaxiora Academy — verify certificate email',text:(course===LEVEL_IV?'Your diploma verification code: ':'Your certificate verification code: ')+code+'\nValid for 15 minutes. Ignore this email if you did not request it.'},'academy-code-'+id);}
   catch{await this.prisma.academyEmailChallenge.update({where:{id},data:{expiresAt:new Date()}});throw new ServiceUnavailableException('Verification email could not be sent');}
   return {challengeId:id};
  }

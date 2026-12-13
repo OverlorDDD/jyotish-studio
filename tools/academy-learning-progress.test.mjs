@@ -112,8 +112,29 @@ test('GA6.2 III progress is independent and flag defaults closed',async()=>{
  assert.deepEqual(LEVEL_III_IDS,LEVEL_III.lessonIds);assert.deepEqual(LEVEL_III_TOTALS,LEVEL_III.practiceTotals);const id=LEVEL_III_IDS[0],event={type:'galaxiora:academy-progress:v1',lesson:id,scene:11,practice:{correct:8,total:10}};
  assert.equal(parsePlayerProgress(event,id,'beginner-ii'),null);assert.deepEqual(parsePlayerProgress(event,id,'practitioner-iii'),{scene:11,practice:{correct:8,total:10}});assert.equal(updateLearningProgress({},id,{complete:false,scene:11,practice:{correct:8,total:10}},LEVEL_III).complete,true);assert.ok(lessonHref('en',id,'practitioner-iii').includes('course=practitioner-iii'));assert.equal(privateCourseFlag(LEVEL_III,{ACADEMY_LEVEL_II_ENABLED:'1'}),false);assert.equal(privateMediaLesson(LEVEL_III,LEVEL_II_IDS[0]),undefined);await assert.rejects(requirePrivateAssets(LEVEL_III,{}),/PREVIEW_DISABLED/);
 });
-test('GA6.2 exact III media, guide, tamper and symlink', {skip:!process.env.ACADEMY_LEVEL_III_DIR?'Private fixtures intentionally absent in public CI':false},async()=>{
- const root=await mkdtemp(join(tmpdir(),'ga62-asset-test-')),env={NODE_ENV:'development',ACADEMY_LEVEL_III_ENABLED:'1',ACADEMY_LEVEL_III_DIR:root};const names=[...LEVEL_III_MEDIA.map(x=>x.file),'practitioner-iii-exam-private.json','reference-guide.pdf'],guide=join(root,'reference-guide.pdf');
- try{for(const name of names)await copyFile(join(process.env.ACADEMY_LEVEL_III_DIR,name),join(root,name));await requirePrivateAssets(LEVEL_III,env);assert.equal(createHash('sha256').update(await readPrivateGuide(LEVEL_III,env)).digest('hex'),LEVEL_III_GUIDE_SHA256);for(const l of LEVEL_III_MEDIA){const v=await readPrivateLesson(LEVEL_III,l.id,env),old=(await readFile(join(root,l.file))).toString('utf8');assert.equal(v.html.replace('<script>'+bridgeSource(l.id,10)+'</script>',''),old);assert.equal(v.transcript.length,10);}assert.equal((await loadPrivateExam(LEVEL_III,env)).questions.length,25);await writeFile(guide,Buffer.from('%PDF-tampered'));await assert.rejects(requirePrivateAssets(LEVEL_III,env),/PRIVATE_ASSET_INTEGRITY/);await rm(guide);await assert.rejects(requirePrivateAssets(LEVEL_III,env),/ENOENT/);await symlink(join(process.env.ACADEMY_LEVEL_III_DIR,'reference-guide.pdf'),guide);await assert.rejects(requirePrivateAssets(LEVEL_III,env),/PRIVATE_FILE_SYMLINK/);await rm(guide);await copyFile(join(process.env.ACADEMY_LEVEL_III_DIR,'reference-guide.pdf'),guide);await requirePrivateAssets(LEVEL_III,env);await assert.rejects(requirePrivateAssets(LEVEL_III,{...env,ACADEMY_LEVEL_III_ENABLED:'0'}),/PREVIEW_DISABLED/);
+
+import {LEVEL_IV,LEVEL_IV_MEDIA} from '../apps/api/src/academy-courses.ts';
+import {LEVEL_IV_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
+import {courseLessonIds,coursePracticeTotals} from '../apps/web/lib/academy-learning.ts';
+test('GA7 IV progress is independent and flag defaults closed',async()=>{
+ assert.deepEqual(courseLessonIds('timing-iv'),LEVEL_IV.lessonIds);
+ assert.deepEqual(coursePracticeTotals('timing-iv'),LEVEL_IV.practiceTotals);
+ for(const id of LEVEL_IV.lessonIds){
+  const event={type:'galaxiora:academy-progress:v1',lesson:id,scene:11,practice:{correct:8,total:10}};
+  assert.equal(parsePlayerProgress(event,id,'practitioner-iii'),null);
+  assert.deepEqual(parsePlayerProgress(event,id,'timing-iv'),{scene:11,practice:{correct:8,total:10}});
+  assert.equal(updateLearningProgress({},id,{complete:false,scene:11,practice:event.practice},LEVEL_IV).complete,true);
+  assert.ok(lessonHref('en',id,'timing-iv').includes('course=timing-iv'));
+ }
+ assert.equal(privateCourseFlag(LEVEL_IV,{ACADEMY_LEVEL_III_ENABLED:'1'}),false);
+ assert.equal(privateMediaLesson(LEVEL_IV,LEVEL_III.lessonIds[0]),undefined);
+ await assert.rejects(requirePrivateAssets(LEVEL_IV,{}),/PREVIEW_DISABLED/);
+});
+for(const [course,media,guideHash,level,stage] of [[LEVEL_III,LEVEL_III_MEDIA,LEVEL_III_GUIDE_SHA256,'III','GA6.2'],[LEVEL_IV,LEVEL_IV_MEDIA,LEVEL_IV_GUIDE_SHA256,'IV','GA7']]){
+ const dir='ACADEMY_LEVEL_'+level+'_DIR',flag='ACADEMY_LEVEL_'+level+'_ENABLED';
+test(stage+' exact '+level+' media, guide, tamper and symlink', {skip:!process.env[dir]?'Private fixtures intentionally absent in public CI':false},async()=>{
+ const root=await mkdtemp(join(tmpdir(),'ga62-asset-test-')),env={NODE_ENV:'development',[flag]:'1',[dir]:root};const names=[...media.map(x=>x.file),course.slug+'-exam-private.json','reference-guide.pdf'],guide=join(root,'reference-guide.pdf');
+ try{for(const name of names)await copyFile(join(process.env[dir],name),join(root,name));await requirePrivateAssets(course,env);assert.equal(createHash('sha256').update(await readPrivateGuide(course,env)).digest('hex'),guideHash);for(const l of media){const v=await readPrivateLesson(course,l.id,env),old=(await readFile(join(root,l.file))).toString('utf8');assert.equal(v.html.replace('<script>'+bridgeSource(l.id,10)+'</script>',''),old);assert.equal(v.transcript.length,10);}assert.equal((await loadPrivateExam(course,env)).questions.length,25);await writeFile(guide,Buffer.from('%PDF-tampered'));await assert.rejects(requirePrivateAssets(course,env),/PRIVATE_ASSET_INTEGRITY/);await rm(guide);await assert.rejects(requirePrivateAssets(course,env),/ENOENT/);await symlink(join(process.env[dir],'reference-guide.pdf'),guide);await assert.rejects(requirePrivateAssets(course,env),/PRIVATE_FILE_SYMLINK/);await rm(guide);await copyFile(join(process.env[dir],'reference-guide.pdf'),guide);await requirePrivateAssets(course,env);await assert.rejects(requirePrivateAssets(course,{...env,[flag]:'0'}),/PREVIEW_DISABLED/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+}

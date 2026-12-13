@@ -6,7 +6,7 @@ import {dirname,resolve} from 'node:path';
 import {chromium,expect} from '@playwright/test';
 import {bridgeSource} from './academy-progress-media.mjs';
 import {updateLearningProgress} from '../apps/api/src/academy-learning-progress.ts';
-import {LESSON_IDS,LEVEL_II_IDS,LEVEL_III_IDS,PRACTICE_TOTALS,lessonHref} from '../apps/web/lib/academy-learning.ts';
+import {LESSON_IDS,courseLessonIds,PRACTICE_TOTALS,lessonHref} from '../apps/web/lib/academy-learning.ts';
 const require=createRequire(import.meta.url);
 const {build}=require(require.resolve('esbuild',{paths:[dirname(require.resolve('tsx'))]}));
 const site='https://galaxiora.com',media='https://academy-media.galaxiora.com';
@@ -16,7 +16,7 @@ async function bundle(){
  import {AcademyStudentPanel} from './apps/web/app/[locale]/academy/AcademyStudentPanel.tsx';
  import academyStyles from './apps/web/app/[locale]/academy/Academy.module.css';
  import {courseLessonIds} from './apps/web/lib/academy-learning.ts';
- const url=new URL(location.href),course=url.searchParams.get('course')==='practitioner-iii'?'practitioner-iii':url.searchParams.get('course')==='beginner-ii'?'beginner-ii':'beginner-i',LESSON_IDS=courseLessonIds(course),id=url.searchParams.get('lesson')||LESSON_IDS[0],i=LESSON_IDS.indexOf(id),locale=url.pathname.startsWith('/uk/')?'uk':'en';
+ const url=new URL(location.href),course=url.searchParams.get('course')==='timing-iv'?'timing-iv':url.searchParams.get('course')==='practitioner-iii'?'practitioner-iii':url.searchParams.get('course')==='beginner-ii'?'beginner-ii':'beginner-i',LESSON_IDS=courseLessonIds(course),id=url.searchParams.get('lesson')||LESSON_IDS[0],i=LESSON_IDS.indexOf(id),locale=url.pathname.startsWith('/uk/')?'uk':'en';
  const examLayout=url.searchParams.has('exam-layout');
  const panel=<AcademyStudentPanel key={id} course={course} lessonId={examLayout?undefined:id} canMark={!examLayout} locale={locale} outline={LESSON_IDS.map(id=>({id,title:id}))} frame={examLayout?undefined:{title:'OpenMAIC fixture',tracked:true,src:'https://academy-media.galaxiora.com/beginner-i/en/lesson-0'+(i+1)+'-progress-v1.html'}} resources={null} future={null}><h2>{id}</h2></AcademyStudentPanel>;
  createRoot(document.getElementById('root')).render(examLayout?<article className={academyStyles.page}>{panel}</article>:panel);
@@ -86,14 +86,14 @@ test('real React workspace + sandboxed Chromium bridge: guest, persist, reload, 
  }finally{await browser.close();}
 });
 
-test('final assessment with actual global CSS: all three courses, 25 readable questions, 100 native choices, four viewport widths and keyboard selection', {timeout:150000},async()=>{
+test('final assessment with actual global CSS: all four courses, 25 readable questions, 100 native choices, four viewport widths and keyboard selection', {timeout:150000},async()=>{
  const assets=await bundle(),globalCSS=await readFile(resolve('apps/web/app/globals.css'),'utf8'),browser=await chromium.launch({headless:true});
  // Deliberately synthetic public payload; never expose the private bank or its keys.
  const options=['Document the uncertainty and check the historical time-zone conversion before interpreting the chart.','Select a reference frame and verify the relevant birth information.','Treat an approximate time as exact when the chart looks plausible.','Use the chart as a traditional interpretive framework rather than a guaranteed prediction.'];
  const questions=Array.from({length:25},(_,i)=>({id:'fixture-'+i,prompt:'A recorded local time is uncertain by an hour. What should you do first?',options:options.map((text,j)=>({id:String(j),text}))}));
  try{
-  for(const course of ['beginner-i','beginner-ii','practitioner-iii'])for(const [width,height,locale] of [[1440,900,'en'],[768,900,'uk'],[390,844,'en'],[320,720,'uk']]){
-   const ids=course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS,enrollment={completed:[...ids],lastLesson:ids[4],learningState:{},passedAt:null,certificate:null};
+  for(const course of ['beginner-i','beginner-ii','practitioner-iii','timing-iv'])for(const [width,height,locale] of [[1440,900,'en'],[768,900,'uk'],[390,844,'en'],[320,720,'uk']]){
+   const ids=courseLessonIds(course),enrollment={completed:[...ids],lastLesson:ids[4],learningState:{},passedAt:null,certificate:null};
    const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block'}),page=await context.newPage();
    try{
     await context.route('**/*',async route=>{
@@ -103,7 +103,7 @@ test('final assessment with actual global CSS: all three courses, 25 readable qu
      if(path==='/fixture.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:assets.css});
      if(path==='/global.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:globalCSS});
      if(path==='/api/v1/academy/state'){assert.equal(u.searchParams.get('course'),course==='beginner-i'?null:course);return route.fulfill({json:{email:'fixture@example.invalid',enrollment}});}
-     if(path==='/api/v1/academy/exam/start'){assert.equal(u.searchParams.get('course'),course==='beginner-i'?null:course);return route.fulfill({json:{attemptId:'fixture',version:'fixture',questions:course==='practitioner-iii'?questions.map((q,i)=>({...q,case:{id:'case-'+Math.floor(i/5),title:'Case context '+Math.floor(i/5),context:'All required case facts are visible here.',step:i%5+1}})):questions}});}
+     if(path==='/api/v1/academy/exam/start'){assert.equal(u.searchParams.get('course'),course==='beginner-i'?null:course);return route.fulfill({json:{attemptId:'fixture',version:'fixture',questions:['practitioner-iii','timing-iv'].includes(course)?questions.map((q,i)=>({...q,case:{id:'case-'+Math.floor(i/5),title:'Case context '+Math.floor(i/5),context:'All required case facts are visible here.',step:i%5+1}})):questions}});}
      if(path==='/'+locale+'/academy')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/global.css"><link rel="stylesheet" href="/fixture.css"></head><body><div class="as-shell"><main class="as-main"><div id="root"></div></main></div><script src="/fixture.js"></script></body></html>'});
      return route.abort();
     });
@@ -112,7 +112,7 @@ test('final assessment with actual global CSS: all three courses, 25 readable qu
     await panel.getByRole('button',{name:'Start final exam'}).click();
     await expect(panel.locator('fieldset')).toHaveCount(25);
     await expect(panel.getByRole('radio')).toHaveCount(100);
-    if(course==='practitioner-iii'){const groups=panel.locator('[data-exam-case]');await expect(groups).toHaveCount(5);await expect(panel.locator('details')).toHaveCount(0);for(let i=0;i<5;i++){await expect(groups.nth(i).getByText('All required case facts are visible here.',{exact:true})).toBeVisible();await expect(groups.nth(i).locator('fieldset')).toHaveCount(5);assert.deepEqual(await groups.nth(i).locator('fieldset').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.caseStep))),[1,2,3,4,5]);}}
+    if(['practitioner-iii','timing-iv'].includes(course)){const groups=panel.locator('[data-exam-case]');await expect(groups).toHaveCount(5);await expect(panel.locator('details')).toHaveCount(0);for(let i=0;i<5;i++){await expect(groups.nth(i).getByText('All required case facts are visible here.',{exact:true})).toBeVisible();await expect(groups.nth(i).locator('fieldset')).toHaveCount(5);assert.deepEqual(await groups.nth(i).locator('fieldset').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.caseStep))),[1,2,3,4,5]);}}
     const geometry=await panel.locator('fieldset label').evaluateAll(rows=>rows.map(row=>{
      const a=row.querySelector('input').getBoundingClientRect(),span=row.querySelector('span'),t=span.getBoundingClientRect(),r=row.getBoundingClientRect();
      return {radioWidth:a.width,radioHeight:a.height,textWidth:t.width,rowWidth:r.width,rowHeight:r.height,gap:t.left-a.right,rightOverflow:t.right-r.right,textScroll:span.scrollWidth-span.clientWidth,fontSize:parseFloat(getComputedStyle(span).fontSize)};
@@ -138,9 +138,9 @@ test('final assessment with actual global CSS: all three courses, 25 readable qu
 test('private course start is the only primary action and enrolls once on explicit click', {timeout:90000},async()=>{
  const assets=await bundle(),globalCSS=await readFile(resolve('apps/web/app/globals.css'),'utf8'),browser=await chromium.launch({headless:true});
  try{
-  for(const course of ['beginner-ii','practitioner-iii'])for(const [width,locale] of [[1440,'en'],[320,'uk']]){
+  for(const course of ['beginner-ii','practitioner-iii','timing-iv'])for(const [width,locale] of [[1440,'en'],[320,'uk']]){
    let enrollment=null,writes=0,failed=false;
-   const ids=course==='beginner-ii'?LEVEL_II_IDS:LEVEL_III_IDS,context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'}),page=await context.newPage();
+   const ids=courseLessonIds(course),context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'}),page=await context.newPage();
    try{
     await context.route('**/*',async route=>{
      const u=new URL(route.request().url()),p=u.pathname;if(u.origin!==site)return route.abort();

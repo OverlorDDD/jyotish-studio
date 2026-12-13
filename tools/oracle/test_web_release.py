@@ -68,7 +68,8 @@ class ReleaseTests(unittest.TestCase):
                   "ACADEMY_MEDIA_ORIGIN":"https://academy-media.galaxiora.com",
                   "ACADEMY_PREVIEW_DIR":"/srv/academy","ACADEMY_PROGRESS_MEDIA_ENABLED":"1",
                   "NEXT_PUBLIC_SITE_URL":"https://galaxiora.com","DATABASE_URL":"SECRET",
-                  "AUTH_SECRET":"PRIVATE","RESEND_API_KEY":"PRIVATE","ACADEMY_LEVEL_III_ENABLED":"1"}
+                  "AUTH_SECRET":"PRIVATE","RESEND_API_KEY":"PRIVATE","ACADEMY_LEVEL_III_ENABLED":"1",
+                  "ACADEMY_LEVEL_IV_ENABLED":"1","ACADEMY_LEVEL_IV_DIR":"/private/iv"}
         env=w.academy_build_env(config,"http://127.0.0.1:4000")
         self.assertEqual(env["ACADEMY_PROGRESS_MEDIA_ENABLED"],"1")
         self.assertEqual(env["NEXT_PUBLIC_SITE_URL"],"https://galaxiora.com")
@@ -76,6 +77,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotEqual(env["AUTH_SECRET"],"PRIVATE")
         self.assertNotIn("RESEND_API_KEY",env)
         self.assertEqual(env["ACADEMY_LEVEL_III_ENABLED"],"0")
+        self.assertEqual(env["ACADEMY_LEVEL_IV_ENABLED"],"0")
+        self.assertNotIn("ACADEMY_LEVEL_IV_DIR",env)
         self.assertEqual(env["INTERNAL_API_ORIGIN"],"http://127.0.0.1:4000")
         with self.assertRaises(ValueError):
             w.academy_build_env({}, "http://127.0.0.1:4000")

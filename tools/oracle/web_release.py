@@ -96,7 +96,7 @@ def academy_build_env(config, origin):
            "NODE_ENV": "production", "NEXT_TELEMETRY_DISABLED": "1",
            "DATABASE_URL": "postgresql://ga62:unused@127.0.0.1:55435/galaxiora_a1_test?schema=public",
            "AUTH_SECRET": "ga62-build-only-secret-not-production", "ACADEMY_MAIL_ENABLED": "0",
-           "ACADEMY_LEVEL_II_ENABLED": "0", "ACADEMY_LEVEL_III_ENABLED": "0",
+           "ACADEMY_LEVEL_II_ENABLED": "0", "ACADEMY_LEVEL_III_ENABLED": "0", "ACADEMY_LEVEL_IV_ENABLED": "0",
            "NEWS_INGESTION_ENABLED": "0", "AI_MODE": "local", "TAROT_AI_ENABLED": "false",
            "ALLOW_PYTHON_SWISSEPH": "1", "PORT": "4000", "WEB_PORT": "3000",
            "INTERNAL_API_ORIGIN": origin}

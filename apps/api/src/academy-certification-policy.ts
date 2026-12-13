@@ -1,5 +1,5 @@
 import {createHash,randomBytes} from 'node:crypto';
-import {LEVEL_I,LEVEL_III,courseByRevision,type AcademyCourse} from './academy-courses.ts';
+import {LEVEL_I,LEVEL_III,LEVEL_IV,courseByRevision,type AcademyCourse} from './academy-courses.ts';
 export const REVISION=LEVEL_I.revision;
 export const LESSON_IDS=LEVEL_I.lessonIds;
 export const BANK_SHA256=LEVEL_I.bankHash;
@@ -15,15 +15,16 @@ export function readExamBank(bytes:Buffer,course:AcademyCourse=LEVEL_I):Bank{
  if(bank.version!==course.revision||bank.questions.length!==25||new Set(bank.questions.map(q=>q.id)).size!==25)throw new Error('BANK_INVALID');
  for(let l=1;l<=5;l++)if(bank.questions.filter(q=>q.lesson===l).length!==5)throw new Error('BANK_COVERAGE');
  for(const q of bank.questions)if(q.scene<1||q.scene>10||q.options.length!==4||new Set(q.options.map(o=>o.id)).size!==4||!q.options.some(o=>o.id===q.answer))throw new Error('BANK_INVALID');
- if(course.revision===LEVEL_III.revision)validateCaseBank(bank);
+ if(isCaseCourse(course.revision))validateCaseBank(bank);
  return bank;
 }
 // Stable per attempt; never sort by correct answer or expose answer/explanation.
 function order<T extends {id:string}>(values:readonly T[],seed:string):T[]{const key=(v:T)=>createHash('sha256').update(JSON.stringify([seed,v.id])).digest('hex');return [...values].sort((a,b)=>key(a).localeCompare(key(b))||a.id.localeCompare(b.id));}
+function isCaseCourse(revision:string){return revision===LEVEL_III.revision||revision===LEVEL_IV.revision;}
 function validateCaseBank(bank:Bank):Case[]{
  const fail=()=>{throw Error('CASE_BANK_INVALID');};
  const cases=bank.cases;
- if(bank.version!==LEVEL_III.revision||bank.mode!=='case-sequence-v1'||!Array.isArray(cases)||cases.length!==5||bank.questions.length!==25)throw Error('CASE_BANK_INVALID');
+ if(!isCaseCourse(bank.version)||bank.mode!=='case-sequence-v1'||!Array.isArray(cases)||cases.length!==5||bank.questions.length!==25)throw Error('CASE_BANK_INVALID');
  const id=(v:unknown)=>typeof v==='string'&&/^[a-z0-9-]{1,64}$/.test(v);
  const str=(v:unknown)=>typeof v==='string'&&v.trim().length>0;
  const map=new Map(bank.questions.map(q=>[q.id,q])),seen=new Set<string>(),caseIds=new Set<string>(),lessons=new Set<number>();
@@ -44,7 +45,7 @@ function validateCaseBank(bank:Bank):Case[]{
 }
 export function publicExam(bank:Bank,attemptId?:string):{version:string;questions:PublicQuestion[]}{
  const publicQ=(q:Question)=>({id:q.id,prompt:q.prompt,options:(attemptId?order(q.options,JSON.stringify([attemptId,q.id])):q.options).map(o=>({id:o.id,text:o.text}))});
- if(bank.version===LEVEL_III.revision){
+ if(isCaseCourse(bank.version)){
   const cases=validateCaseBank(bank);
   if(!attemptId||attemptId.length>100)throw Error('ATTEMPT_INVALID');
   const map=new Map(bank.questions.map(q=>[q.id,q]));
@@ -54,10 +55,10 @@ export function publicExam(bank:Bank,attemptId?:string):{version:string;question
 }
 export function completeCourse(completed:readonly string[],course:AcademyCourse=LEVEL_I){return course.lessonIds.every(id=>completed.includes(id));}
 export function gradeExam(bank:Bank,answers:unknown){
- if(bank.version===LEVEL_III.revision)validateCaseBank(bank);
+ if(isCaseCourse(bank.version))validateCaseBank(bank);
  if(!Array.isArray(answers)||answers.length!==25)throw new Error('ANSWERS_INVALID');
  const map=new Map<string,string>();
- for(const a of answers){if(!a||typeof a!=='object'||(bank.version===LEVEL_III.revision&&Object.keys(a).some(k=>k!=='id'&&k!=='option'))||typeof a.id!=='string'||typeof a.option!=='string'||map.has(a.id))throw new Error('ANSWERS_INVALID');map.set(a.id,a.option);}
+ for(const a of answers){if(!a||typeof a!=='object'||(isCaseCourse(bank.version)&&Object.keys(a).some(k=>k!=='id'&&k!=='option'))||typeof a.id!=='string'||typeof a.option!=='string'||map.has(a.id))throw new Error('ANSWERS_INVALID');map.set(a.id,a.option);}
  let score=0;
  for(const q of bank.questions){const choice=map.get(q.id);if(!q.options.some(o=>o.id===choice))throw new Error('ANSWERS_INVALID');if(choice===q.answer)score++;}
  return {correct:score,total:25,percent:score*4,passed:score>=20};
@@ -69,7 +70,7 @@ export function certificateName(value:unknown){
 }
 export function certificateEmail(value:unknown){if(typeof value!=='string')throw new Error('EMAIL_INVALID');const email=value.trim().toLowerCase();if(email.length>150||!/^[-a-z0-9.!#$%&'*+/=?^_`{|}~]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(email)||email.includes('..'))throw new Error('EMAIL_INVALID');return email;}
 export function newCertificateId(course:AcademyCourse=LEVEL_I){return course.certificatePrefix+randomBytes(16).toString('hex').toUpperCase();}
-export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-(?:I|II|III)-[0-9A-F]{32}$/.test(value);}
+export function validCertificateId(value:unknown):value is string{return typeof value==='string'&&/^GA-JY-(?:I|II|III|IV)-[0-9A-F]{32}$/.test(value);}
 type Enrollment={userId:string;revision:string;completed:readonly string[];passedAt:Date|null};
 type EmailProof={userId:string;email:string;verifiedAt:Date;expiresAt:Date};
 export function authorizeCertificate(enrollment:Enrollment,actor:string,name:unknown,email:unknown,publicName:unknown,proof:EmailProof,now=new Date(),course:AcademyCourse=LEVEL_I){
@@ -90,5 +91,7 @@ export function certificateMail(cert:Certificate,recipient:string,pdf:Buffer){
  const course=courseByRevision(cert.revision);
  if(!course||!validCertificateId(cert.id)||!cert.id.startsWith(course.certificatePrefix)||cert.revokedAt||pdf.length>2_000_000||pdf.subarray(0,5).toString()!=='%PDF-')throw new Error('MAIL_INVALID');
  const url='https://galaxiora.com/en/academy/verify?number='+encodeURIComponent(cert.id);
- return {to:[certificateEmail(recipient)],subject:'Your Galaxiora Academy '+course.level+' certificate',text:'Congratulations, '+certificateName(cert.displayName)+'!\n\nYou have completed '+course.title+' and passed the '+course.level+' final assessment. Your personal certificate is attached.\n\nCertificate number: '+cert.id+'\nVerify your certificate: '+url+'\n\n'+(course.adminOnly?'This certificate was earned in the private Academy preview.':NEXT_LEVEL_NOTICE)+'\n\nThank you for learning with us.\nGalaxiora Academy',attachments:[{filename:'Galaxiora-'+course.level.replace(' ','-')+'-'+cert.id+'.pdf',content:pdf.toString('base64')}]};
+ const diploma=course===LEVEL_IV;
+ const kind=diploma?'diploma':'certificate',label=diploma?'Diploma':'Certificate';
+ return {to:[certificateEmail(recipient)],subject:'Your Galaxiora Academy '+course.level+' '+kind,text:'Congratulations, '+certificateName(cert.displayName)+'!\n\nYou have completed '+course.title+' and passed the '+course.level+' final assessment. Your personal '+kind+' is attached.\n\n'+label+' number: '+cert.id+'\nVerify your '+kind+': '+url+'\n\n'+(course.adminOnly?'This '+kind+' was earned in the private Academy preview.':NEXT_LEVEL_NOTICE)+'\n\nThank you for learning with us.\nGalaxiora Academy',attachments:[{filename:'Galaxiora-'+course.level.replace(' ','-')+'-'+cert.id+'.pdf',content:pdf.toString('base64')}]};
 }

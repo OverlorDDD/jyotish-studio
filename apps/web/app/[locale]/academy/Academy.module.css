@@ -61,3 +61,56 @@
 .caseHeader h4{font-size:clamp(17px,2vw,22px);margin:6px 0 10px;color:#f4efe3;line-height:1.35}
 .caseHeader p{margin:0;line-height:1.6}.caseHeader .eyebrow{margin:0}
 @media(max-width:760px){.progressHeader .actionRow{align-items:stretch}.progressHeader .actionRow button,.progressHeader .actionRow .startLink{width:100%}.examCase{padding:8px;gap:12px}.studentPanel fieldset{padding:10px}.studentPanel .choice{gap:10px;padding:9px 5px}}
+
+/* Level IV uses the portal palette. Keep the other exams and credentials independent. */
+.timingExam{background:var(--gx-panel);background-color:#101a30;color:var(--gx-ivory);font-family:var(--gx-font);--header-offset:110px;scroll-margin-top:var(--header-offset)}
+.timingExam>p:first-child{color:var(--gx-mist);font-size:14px;margin:0 0 8px}
+.timingExam>h3{font-size:clamp(24px,3vw,34px);line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}
+.examBrief{display:grid;gap:5px;font-size:15px;color:#c0ccdf;margin:0 0 18px}
+.examBrief p{margin:0;line-height:1.55}
+.examBrief p:first-child{font-weight:700;color:var(--gx-gold-2)}
+.timingExam form>p{display:flex;align-items:center;gap:14px;margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gx-gold-2)}
+.timingExam progress{flex:1;min-width:0;height:6px;border:0;border-radius:6px;overflow:hidden;appearance:none;background:#364765;accent-color:var(--gx-gold)}
+.timingExam progress::-webkit-progress-bar{background:#364765}
+.timingExam progress::-webkit-progress-value{background:var(--gx-gold)}
+.timingExam progress::-moz-progress-bar{background:var(--gx-gold)}
+.caseLinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.caseLinks a{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:46px;padding:8px 14px;border-radius:8px;border:1px solid #43536b;background:#141f37;color:var(--gx-ivory);font-size:15px;font-weight:600;text-decoration:none}
+.caseLinks span{font-variant-numeric:tabular-nums;color:var(--gx-gold)}
+.caseLinks a[data-complete=true]{border-color:#a58b5f;background:#2d2a30}
+.caseLinks a[data-complete=true] span{color:var(--gx-gold-2)}
+.caseLinks a:focus-visible{outline:2px solid var(--gx-gold);outline-offset:2px}
+.timingExam .examCase{padding:0;border:none;margin:4px 0 14px}
+.timingExam .caseHeader{background:var(--gx-panel);padding:clamp(14px,2vw,22px);border:1px solid #455673;border-left:3px solid var(--gx-gold);border-radius:10px;color:#d6e0ee}
+.timingExam .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2.2px;color:var(--gx-gold)}
+.timingExam .caseHeader h4{color:var(--gx-ivory);font-size:clamp(20px,2.2vw,25px);letter-spacing:-.02em;margin:4px 0 9px}
+.timingExam fieldset{background:#141f37;border:1px solid #354560;border-radius:12px;padding:clamp(10px,2vw,20px)}
+.timingExam legend{float:left;width:100%;font-size:clamp(16px,1.75vw,19px);padding:0;margin:0 0 12px;line-height:1.45;font-weight:700;color:var(--gx-ivory)}
+.timingExam .choice{clear:both;margin:0;padding:10px 12px;background:#101a30;border-color:#43536b}
+.timingExam .choice+.choice{margin-top:7px}
+.timingExam .choice span{font-size:clamp(15px,1.4vw,16px);color:#e0e6ef}
+.timingExam .choice:has(input:checked){background:rgba(231,189,114,.09);border-color:var(--gx-gold)}
+.timingExam .choice:has(input:checked) span{color:var(--gx-gold-2)}
+.timingExam .choice input[type=radio]{color-scheme:dark;accent-color:var(--gx-gold)}
+.timingExam button{min-height:47px;border-color:var(--gx-gold);background:var(--gx-gold);color:var(--gx-space);font-weight:700}
+.timingExam form button[type=button]{background:#1a2637;color:var(--gx-gold-2);border-color:#887253}
+.caseHeader h4,.examCase input{scroll-margin-top:120px}
+.timingExam .caseHeader h4{scroll-margin-top:calc(var(--header-offset) + 48px)}
+.timingExam .examCase input{scroll-margin-top:var(--header-offset)}
+@media(hover:hover){
+ .timingExam .choice:hover,.caseLinks a:hover{border-color:var(--gx-gold)}
+ .timingExam button:enabled:hover{background:var(--gx-gold-2);color:var(--gx-space)}
+}
+@media(max-width:1130px){
+ .timingExam{--header-offset:165px}
+}
+@media(max-width:760px){
+ .caseLinks{gap:5px}
+ .caseLinks a{flex-direction:column;justify-content:center;gap:2px;font-size:clamp(12px,3.6vw,15px);padding:7px 1px}
+ .timingExam .choice{padding:9px 8px}
+ .timingExam .examCase{gap:10px}
+ .timingExam .caseHeader p:not(.eyebrow){font-size:15px}
+}
+@media(max-width:580px){
+ .timingExam{--header-offset:210px}
+}
