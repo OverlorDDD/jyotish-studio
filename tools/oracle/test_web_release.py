@@ -7,7 +7,58 @@ import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import academy_activation as activation
 import web_release as w
+
+
+class AcademyActivationTests(unittest.TestCase):
+    def contract(self, role):
+        root = "/opt/galaxiora/releases/news5r-shadow-" + role + "-Abcd1234"
+        name = ".news5r-service-launch.py" if role == "api" else ".news4-service-launch.py"
+        argv = ["/usr/bin/python3", root + "/" + name, role, root, "/usr/bin/node"]
+        return root, {"type": "a(sasasttttuii)", "data": [[argv[0], argv, [], 0, 0, 0, 0, 0, 0, 0]]}
+
+    def test_shadow_api_and_r5_web_are_distinct(self):
+        for role in ("api", "web"):
+            root, contract = self.contract(role)
+            digest = activation.LAUNCHERS[role][1]
+            self.assertEqual(activation.validate_launcher(role, root, contract, digest), contract["data"][0][1])
+            with self.assertRaisesRegex(ValueError, "LAUNCHER_BYTES"):
+                activation.validate_launcher(role, root, contract, "0" * 64)
+            other = "api" if role == "web" else "web"
+            contract["data"][0][1][1] = root + "/" + activation.LAUNCHERS[other][0]
+            with self.assertRaisesRegex(ValueError, "EXECSTART"):
+                activation.validate_launcher(role, root, contract, activation.LAUNCHERS[other][1])
+
+    def test_reject_foreign_root_extra_commands_changed_argv_and_flags(self):
+        for edit in (lambda row: row[1].append("--extra"), lambda row: row[2].append("ignore-failure"),
+                     lambda row: row[1].__setitem__(2, "web"), lambda row: row.__setitem__(0, "/bin/sh")):
+            root, contract = self.contract("api")
+            edit(contract["data"][0])
+            with self.assertRaisesRegex(ValueError, "EXECSTART"):
+                activation.validate_launcher("api", root, contract, activation.LAUNCHERS["api"][1])
+        root, contract = self.contract("api")
+        with self.assertRaisesRegex(ValueError, "ROOT"):
+            activation.validate_launcher("api", "/tmp/other", contract, activation.LAUNCHERS["api"][1])
+        contract["data"] *= 2
+        with self.assertRaisesRegex(ValueError, "EXECSTART"):
+            activation.validate_launcher("api", root, contract, activation.LAUNCHERS["api"][1])
+
+    def test_activation_preserves_shadow_and_has_only_two_level_settings(self):
+        settings = dict(activation.SHADOW_FLAGS, NEWS_SCD30_ENABLED="1", NEWS_INGESTION_ENABLED="1")
+        activation.require_shadow(settings)
+        for k in settings:
+            with self.assertRaises(ValueError):
+                activation.require_shadow({**settings, k: "changed"})
+        path = "/home/ubuntu/.galaxiora-release-backups/academy-iv-release-Test1234/level-iv.env"
+        self.assertEqual(activation.api_dropin(path), "[Service]\nEnvironmentFile=" + path + "\n")
+        with self.assertRaises(ValueError):
+            activation.api_dropin(path + "\nExecStart=")
+        folder = "/srv/galaxiora-academy/private/ga7-release-Test1234"
+        self.assertEqual(activation.level_env(folder), {
+            "ACADEMY_LEVEL_IV_ENABLED": "1", "ACADEMY_LEVEL_IV_DIR": folder})
+        with self.assertRaises(ValueError):
+            activation.level_env("/tmp/other")
 
 
 class ReleaseTests(unittest.TestCase):
