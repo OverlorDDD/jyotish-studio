@@ -60,6 +60,61 @@ class AcademyActivationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             activation.level_env("/tmp/other")
 
+    def snapshot(self, role, pid, start, requires="galaxiora-api.service", count=0):
+        values = {"MainPID": str(pid), "InvocationID": f"{pid:032x}",
+                  "ExecMainStartTimestampMonotonic": str(start), "NRestarts": str(count),
+                  "ActiveState": "active", "SubState": "running", "Result": "success",
+                  "Requires": requires if role == "web" else "", "PartOf": "", "BindsTo": ""}
+        def read(*args):
+            self.assertEqual(args[-1], "galaxiora-" + role + ".service")
+            return "\n".join(f"{key}={val}" for key, val in values.items())
+        return activation.service_state("galaxiora-" + role + ".service", str(pid), read)
+
+    def test_web_process_can_stay_or_relaunch_with_required_api(self):
+        old = {"api": self.snapshot("api", 11, 1), "web": self.snapshot("web", 12, 2)}
+        new = dict(old, api=self.snapshot("api", 21, 120))
+        self.assertEqual(activation.check_transition(old, new, 100, 150), "WEB_PROCESS_PRESERVED")
+        new["web"] = self.snapshot("web", 22, 127)
+        self.assertEqual(activation.check_transition(old, new, 100, 150),
+                         "WEB_DEPENDENT_RESTART_VERIFIED")
+        activation.check_stable(new, new)
+
+    def test_unexplained_or_unstable_service_change_is_rejected(self):
+        old = {"api": self.snapshot("api", 11, 1), "web": self.snapshot("web", 12, 2)}
+        new = {"api": self.snapshot("api", 21, 120), "web": self.snapshot("web", 22, 127)}
+        unrelated = "not-galaxiora-api.service"
+        with self.assertRaisesRegex(ValueError, "NO_DEPENDENCY"):
+            activation.check_transition(dict(old, web=self.snapshot("web", 12, 2, unrelated)),
+                                        dict(new, web=self.snapshot("web", 22, 127, unrelated)), 100, 150)
+        for change in ({"main": 12}, {"pid": 12}, {"invocation": old["web"]["invocation"]},
+                       {"started": 99}, {"started": 151}, {"links": ()}, {"restarts": 1}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "WEB_"):
+                activation.check_transition(old, dict(new, web={**new["web"], **change}), 100, 150)
+        for role in ("api", "web"):
+            for change in ({"pid": 99}, {"invocation": "b" * 32}, {"restarts": 2}):
+                with self.subTest(role=role, change=change), self.assertRaisesRegex(ValueError, "UNSTABLE"):
+                    activation.check_stable(new, {**new, role: {**new[role], **change}})
+        for api in (old["api"], self.snapshot("api", 99, 97), self.snapshot("api", 99, 120, count=1)):
+            with self.assertRaisesRegex(ValueError, "API_RESTART_UNVERIFIED"):
+                activation.check_transition(old, dict(new, api=api), 100, 150)
+
+    def test_service_state_rejects_incomplete_or_failed_units(self):
+        for reply in ("", "ActiveState=failed", "ActiveState=active\nActiveState=active",
+                      "ActiveState=active\nSubState=running\nResult=success\nMainPID=0"):
+            with self.assertRaises(ValueError):
+                activation.service_state("galaxiora-web.service", "22", lambda *args: reply)
+
+    @unittest.skipUnless(Path("/run/systemd/system").is_dir(), "requires a booted systemd runner")
+    def test_real_systemd_property_format(self):
+        def read(*args):
+            return subprocess.check_output(args, text=True).strip()
+        service = "systemd-journald.service"
+        main = read("systemctl", "show", "-p", "MainPID", "--value", service)
+        state = activation.service_state(service, main, read)
+        self.assertEqual(state["main"], int(main))
+        self.assertGreater(state["started"], 0)
+
+
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):

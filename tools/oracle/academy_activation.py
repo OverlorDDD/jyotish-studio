@@ -61,3 +61,63 @@ def level_env(folder):
         raise ValueError("INVALID_LEVEL_ASSET_DIRECTORY")
     return {LEVEL_KEYS[0]: "1", LEVEL_KEYS[1]: str(folder)}
 
+
+# Do not identify a deployment by a PID. A systemd dependency may give the
+# same checked release a new invocation during the explicit API restart.
+LINKS = ("Requires", "BindsTo", "PartOf")
+PROPERTIES = LINKS + ("ActiveState", "SubState", "Result", "MainPID", "NRestarts",
+                      "InvocationID", "ExecMainStartTimestampMonotonic")
+
+
+def service_state(unit, listener, read):
+    """Read only non-secret systemd properties from one service snapshot."""
+    props = read("systemctl", "show", "--all", "--no-pager",
+                 "--property=" + ",".join(PROPERTIES), unit)
+    row = {}
+    for line in props.splitlines():
+        key, sep, value = line.partition("=")
+        if not sep or key in row or key not in PROPERTIES:
+            raise ValueError("UNIT_STATE_FORMAT")
+        row[key] = value
+    if (row.get("ActiveState"), row.get("SubState"), row.get("Result")) != (
+            "active", "running", "success"):
+        raise ValueError("UNIT_NOT_RUNNING")
+    for key in ("MainPID", "ExecMainStartTimestampMonotonic", "NRestarts"):
+        if not re.fullmatch(r"[0-9]+", row.get(key, "")):
+            raise ValueError("UNIT_NUMBER_" + key)
+    invocation = row.get("InvocationID", "").replace("-", "").lower()
+    if (not re.fullmatch(r"[0-9a-f]{32}", invocation) or invocation == "0" * 32
+            or not re.fullmatch(r"[1-9][0-9]*", str(listener))
+            or int(row["MainPID"]) < 1 or int(row["ExecMainStartTimestampMonotonic"]) < 1
+            or not all(key in row for key in LINKS)):
+        raise ValueError("UNIT_SNAPSHOT_INCOMPLETE")
+    links = tuple(key for key in LINKS if "galaxiora-api.service" in row[key].split())
+    return dict(links=links, pid=int(listener), main=int(row["MainPID"]), invocation=invocation,
+                started=int(row["ExecMainStartTimestampMonotonic"]), restarts=int(row["NRestarts"]))
+
+
+def check_transition(before, after, start_us, end_us):
+    """Apply only after proving unchanged code and effective service configuration."""
+    old_api, api = before["api"], after["api"]
+    old_web, web = before["web"], after["web"]
+    if (start_us > end_us or api["invocation"] == old_api["invocation"]
+            or not start_us <= api["started"] <= end_us or api["restarts"]):
+        raise ValueError("API_RESTART_UNVERIFIED")
+    if old_web["links"] != web["links"]:
+        raise ValueError("WEB_DEPENDENCY_CHANGED")
+    if old_web == web:
+        return "WEB_PROCESS_PRESERVED"
+    if not old_web["links"]:
+        raise ValueError("WEB_RESTART_NO_DEPENDENCY")
+    if (web["invocation"] == old_web["invocation"] or web["main"] == old_web["main"]
+            or web["pid"] == old_web["pid"] or not start_us <= web["started"] <= end_us
+            or web["restarts"]):
+        raise ValueError("WEB_RESTART_UNVERIFIED")
+    return "WEB_DEPENDENT_RESTART_VERIFIED"
+
+
+def check_stable(first, last):
+    """No listener or service invocation may change during the acceptance checks."""
+    for role in ("api", "web"):
+        if first[role] != last[role]:
+            raise ValueError("UNSTABLE_" + role.upper() + "_SERVICE")
