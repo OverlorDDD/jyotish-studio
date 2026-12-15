@@ -795,6 +795,7 @@ model NewsReference {
  topic String @db.VarChar(32)
  dateLabel String @db.VarChar(32)
  datePrecision String @db.VarChar(16)
+ thumbnailUrl String? @db.VarChar(1000)
  publishedAt DateTime?
  firstSeenAt DateTime @default(now())
  checkedAt DateTime
