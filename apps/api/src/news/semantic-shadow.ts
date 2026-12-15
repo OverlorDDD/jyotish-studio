@@ -34,7 +34,7 @@ export function applyPrivatePage(input:SemanticInput,page:ArticleEvidence,now:Da
  const pageEvidence={publishedAt:page.publishedAt,modifiedAt:page.modifiedAt,publicationConflict:page.publicationConflict,paragraphDigest:digest(page.paragraph),labels:page.labels};
  const effectivePublishedAt=page.publishedAt??input.published_at;
  const categories=page.labels.length?page.labels:input.categories;
- const veto=editorialDecision(input.title,page.paragraph);
+ const veto=input.editorial_veto==='REJECT'?'REJECT':page.paragraph?editorialDecision(input.title,page.paragraph):input.editorial_veto??'ACCEPT';
  let refreshed:SemanticInput={...input,categories,published_at:effectivePublishedAt,published_accuracy:page.publishedAt?'published':input.published_accuracy,editorial_veto:veto};
  // Ranges derived from a different publication date must be re-evaluated.
  if(page.publishedAt&&Date.parse(page.publishedAt)!==Date.parse(input.published_at)){
@@ -61,10 +61,14 @@ export async function captureSemanticVerdicts(db:PrismaService,values:readonly C
  // Metadata-only verdicts are still available when robots/body access fails.
  let pageAttempted=false;
  const data=[];
+ // Only the explicitly permitted page source is queried for date differences.
+ // Do not modify stored article dates in shadow.
+ const pageCandidates=prepared.filter(x=>allowedKeys.has(x.input.source_key));
+ const priorDates=new Map(pageCandidates.length?(await db.newsArticle.findMany({where:{urlHash:{in:pageCandidates.map(x=>x.row.urlHash)}},select:{urlHash:true,publishedAt:true}})).map(x=>[x.urlHash,+x.publishedAt]):[]);
  for(const item of prepared){
   const {row,input}=item;
   let assessment=item.assessment,effectivePublishedAt=input.published_at,pageEvidence:null|ReturnType<typeof applyPrivatePage>['pageEvidence']=null;
-  if(!pageAttempted&&assessment.decision!=='reject'&&allowedKeys.has(input.source_key)&&route(input).needsParagraph&&pageBudget(input,row.metadataHash,+now)){
+  if(!pageAttempted&&assessment.decision!=='reject'&&allowedKeys.has(input.source_key)&&(route(input).needsParagraph||input.published_accuracy!=='published'||(priorDates.has(row.urlHash)&&priorDates.get(row.urlHash)!==+row.publishedAt))&&pageBudget(input,row.metadataHash,+now)){
    pageAttempted=true;
    const page=await reader(input,{allowedKeys,get:pinnedGet,robots:robotsPolicy});
    if(page){const enriched=applyPrivatePage(input,page,now);assessment=enriched.assessment;effectivePublishedAt=enriched.effectivePublishedAt;pageEvidence=enriched.pageEvidence;}

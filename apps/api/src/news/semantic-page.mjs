@@ -20,15 +20,35 @@ export function parseArticleEvidence(html,url){
   if(key==='article:modified_time'&&instant(value))modified.add(instant(value));
   if(key==='article:section'&&value)labels.push(plain(value).slice(0,100));
  }
+ // JSON-LD Article metadata is accepted only for the canonical article.
+ // Never parse or export articleBody; no guessed day-only instant.
+ for(const [tag,json] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)){
+  const opening=tag.slice(0,tag.indexOf('>')+1);
+  if(attr(opening,'type').toLowerCase()!=='application/ld+json'||json.length>150000)continue;
+  try{
+   const root=JSON.parse(json),queue=Array.isArray(root)?root.slice(0,50):[root];
+   for(let i=0;i<queue.length&&i<80;i++){
+    const x=queue[i];if(!x||typeof x!=='object'||Array.isArray(x))continue;
+    if(Array.isArray(x['@graph']))queue.push(...x['@graph'].slice(0,40));
+    const types=Array.isArray(x['@type'])?x['@type']:[x['@type']];
+    if(!types.some(t=>['Article','NewsArticle','BlogPosting','ScholarlyArticle'].includes(t)))continue;
+    const refs=[x.url,x.mainEntityOfPage,typeof x.mainEntityOfPage==='object'?x.mainEntityOfPage?.['@id']:null,x['@id']];
+    if(!refs.some(value=>typeof value==='string'&&canonical(value)===requested))continue;
+    if(instant(x.datePublished))dates.add(instant(x.datePublished));
+    if(instant(x.dateModified))modified.add(instant(x.dateModified));
+    for(const label of (Array.isArray(x.articleSection)?x.articleSection:[x.articleSection]).slice(0,12))if(typeof label==='string'&&label.trim())labels.push(plain(label).slice(0,100));
+   }
+  }catch{}
+ }
  const body=html.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|nav|aside|footer|header|form|figure)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ');
  const articles=[...body.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/gi)];
- if(articles.length!==1)return null;
+ if(articles.length>1)return null;
  let paragraph='';
- for(const m of articles[0][1].matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)){
+ for(const m of (articles[0]?.[1]??'').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)){
   const p=plain(m[1]);if(p.length<80||/^(?:subscribe|sign up|advertisement|sponsored|cookie|this (?:website|site) uses|all rights reserved|read more|by\s+[^.!?]{0,70}$)/i.test(p))continue;
   paragraph=p.slice(0,1200);break;
  }
- if(!paragraph)return null;
+ if(!paragraph&&!dates.size&&!modified.size&&!labels.length)return null;
  return {paragraph,publishedAt:dates.size===1?[...dates][0]:null,modifiedAt:modified.size===1?[...modified][0]:null,publicationConflict:dates.size>1,labels:[...new Set(labels)].slice(0,12)};
 }
 /** One HTML request (plus robots), no redirects beyond exact URL. Caller owns
