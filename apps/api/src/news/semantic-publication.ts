@@ -11,7 +11,7 @@ import {shadowEvidence} from './shadow-store.ts';
 import {assess,RULESET,trustedIdentity,type SemanticInput} from './semantic-taxonomy.mjs';
 import {applyPrivatePage,semanticPageKeys} from './semantic-shadow.ts';
 import {publicTitleForLocale,canReuseEnglishSource,isLocalizedNewsTitle} from '../news-localization.ts';
-import {selectedNewsTranslationProvider,newsScopeApproved,newsTranslationScope} from '../news-translation.ts';
+import {selectedNewsTranslationProvider,newsScopeApproved} from '../news-translation.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from '../news-translation-budget.ts';
 import {headlineNmtBudgetCharacters} from '../news-headline-nmt-plan.ts';
 const DAY=86400000;
@@ -77,8 +77,9 @@ export function chooseSemanticPublications(rows:readonly Prepared[],limit:number
 }
 export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
  const sources=semanticPublicationSources(env),byKey=new Map(sources.map(s=>[s.key,s]));
- // A bounded pilot only with the already approved headline editor.
- if(!sources.length||env.NEWS_TRANSLATION_ENABLED==='0'||!newsScopeApproved(env)||newsTranslationScope(env)!=='headlines'||selectedNewsTranslationProvider(env)!=='azure')return 0;
+ // Accept either existing approved Azure scope. V3 rows are metadata-only;
+ // the existing editor prioritizes headlines and has no excerpt for these rows.
+ if(!sources.length||env.NEWS_TRANSLATION_ENABLED==='0'||!newsScopeApproved(env)||selectedNewsTranslationProvider(env)!=='azure')return 0;
  const since=new Date(+now-DAY),limit=azureNewsMonthlyCharLimit(env),ceiling=env.NEWS_AZURE_PACING_ENABLED==='0'?limit:utcNewsAccruedCharCeiling(now,limit);
  const [usage,added,pending]=await Promise.all([
   db.newsTranslationUsage.findUnique({where:{period:utcTranslationPeriod(now)},select:{characters:true}}),

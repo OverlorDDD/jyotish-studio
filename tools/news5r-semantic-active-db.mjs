@@ -36,7 +36,9 @@ try{
  await db.newsDiscoveredSource.update({where:{domain:'universetoday.com'},data:{status:'TRUSTED'}});
  assert.equal(await promoteEditorialPool(db,now,()=>4,{...env,NEWS5R_V3_PUBLICATION_APPROVED:'0'}),0);
  assert.equal(await promoteEditorialPool(db,now,()=>4,{...env,NEWS_TRANSLATION_HEADLINES_APPROVED:'0'}),0);
- assert.equal(await promoteEditorialPool(db,now,()=>4,env),2);
+ const full={...env,NEWS_TRANSLATION_CONTENT_SCOPE:'full',NEWS_TRANSLATION_QUALITY_APPROVED:'1',NEWS_TRANSLATION_HEADLINES_APPROVED:'0'};
+ assert.equal(await promoteEditorialPool(db,now,()=>4,{...full,NEWS_TRANSLATION_QUALITY_APPROVED:'0'}),0);
+ assert.equal(await promoteEditorialPool(db,now,()=>4,full),2);
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),0);
  const stored=await db.newsArticle.findMany({where:{url:{startsWith:base}},orderBy:{publishedAt:'desc'}});
  assert.equal(stored.length,3);assert.equal(stored.filter(x=>x.editorialRuleset===RULESET).length,2);
