@@ -1,0 +1,39 @@
+name: NEWS5-R semantic RC1 unit evidence
+on:
+  push:
+    branches: [feat/news5r-semantic-v3]
+  pull_request:
+    branches: [feat/news5r-editorial-engine, main]
+    paths: ['apps/api/src/news/semantic-*','tools/news5r-semantic-*','.github/workflows/news5r-semantic.yml']
+permissions:
+  contents: read
+jobs:
+  semantic-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/news5r-semantic.test.mjs
+      - run: node --experimental-strip-types --test tools/news5r-semantic-shadow.test.mjs
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build -w @jyotish/core && npm run build -w @jyotish/api
+  page-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/news5r-semantic-live-probe.mjs

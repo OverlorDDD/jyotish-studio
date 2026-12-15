@@ -1,0 +1,11 @@
+import type {Topic} from '../news-domain.ts';
+export const RULESET:string;
+export const TOPICS:readonly Topic[];
+export type SemanticInput={source_key:string;source_topic:Topic;url:string;feed_url:string|null;title:string;categories:readonly string[];description?:string|null;published_at:string;published_accuracy:string;shadow_decision:string;shadow_topic?:Topic|null;shadow_kind:string;shadow_valid_until?:string|null;shadow_evidence:{identity:string;rights:string;format:string;temporal:string};legacy_reason_current?:string;editorial_veto?:'REJECT'|'REVIEW'|'ACCEPT'};
+export type Route={topic:Topic|null;via:string;tags:Topic[];needsParagraph:boolean};
+export type SemanticAssessment=Route&{decision:'accept'|'review'|'reject';kind:string;reason:string;validUntil:string|null};
+export function profile(key:string):{topic:Topic|null;dedicated:boolean;library:boolean};
+export function sourceKey(key:string):string;
+export function trustedIdentity(row:SemanticInput):boolean;
+export function route(row:SemanticInput,paragraph?:string):Route;
+export function assess(row:SemanticInput,now:number,paragraph?:string):SemanticAssessment;
