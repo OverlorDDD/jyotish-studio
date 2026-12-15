@@ -231,8 +231,7 @@ function apiItems(raw:unknown){
  if(!Array.isArray(obj(raw).items))throw Error('YouTube API missing items');
  return arr(obj(raw).items);
 }
-/** Only the unmodified thumbnail URL from the existing official videos response.
- * Require HTTPS, an exact provider host and a path bound to the verified video ID. */
+/** Only an unmodified, ID-bound URL from the official videos response. */
 export function verifiedVideoThumbnail(thumbnails:unknown,id:string):string|null{
  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
  for(const size of ['medium','high','standard','default','maxres']){
@@ -240,7 +239,13 @@ export function verifiedVideoThumbnail(thumbnails:unknown,id:string):string|null
   try{
    const u=new URL(value);
    if(u.protocol==='https:'&&u.hostname==='i.ytimg.com'&&!u.port&&!u.username&&!u.password&&!u.hash&&!u.search&&
-    new RegExp('^/vi(?:_webp)?/'+id+'/(?:default|mqdefault|hqdefault|sddefault|maxresdefault)\\.(?:jpg|webp)source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson,onReviewCandidate?:(candidate:{id:string;channelId:string;sourceKey:string;topic:Topic;url:string;title:string;publishedAt:string})=>void):Promise<ReturnType<typeof inspectVideoFeed>>{
+    new RegExp('^/vi(?:_webp)?/'+id+'/(?:default|mqdefault|hqdefault|sddefault|maxresdefault)\\.(?:jpg|webp)$').test(u.pathname))return value;
+  }catch{}
+ }
+ return null;
+}
+
+export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson,onReviewCandidate?:(candidate:{id:string;channelId:string;sourceKey:string;topic:Topic;url:string;title:string;publishedAt:string})=>void):Promise<ReturnType<typeof inspectVideoFeed>>{
  if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
  if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
  const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
@@ -347,118 +352,4 @@ export async function publicReferences(db:PrismaService,topic?:Topic,now=new Dat
   [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);
  const rows=(await Promise.all(jobs)).flat();
  return rows.filter(r=>referenceVerdictVisible(r,now)).sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id)).map(({sourceKey,publishedAt,editorialRuleset,editorialKind,editorialValidUntilDay,thumbnailUrl,...r})=>{const preview=r.format==='video'?verifiedVideoThumbnail({medium:{url:thumbnailUrl}},r.id.replace(/^video:/,'')):null;return preview?{...r,thumbnailUrl:preview}:r;});
-}
-).test(u.pathname))return value;
-  }catch{}
- }
- return null;
-}
-
-export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson,onReviewCandidate?:(candidate:{id:string;channelId:string;sourceKey:string;topic:Topic;url:string;title:string;publishedAt:string})=>void):Promise<ReturnType<typeof inspectVideoFeed>>{
- if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
- if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
- const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
- if(channels.length!==1||obj(channels[0]).id!==source.id)throw Error('YouTube API channel mismatch');
- const playlist=str(obj(obj(obj(channels[0]).contentDetails).relatedPlaylists).uploads);
- if(!/^UU[A-Za-z0-9_-]{22}$/.test(playlist))throw Error('YouTube API uploads playlist unavailable');
- const entries=apiItems(await read('playlistItems',{part:'contentDetails',playlistId:playlist,maxResults:'50',fields:'items(contentDetails/videoId)'},key)).slice(0,50);
- const ids=[...new Set(entries.map(e=>str(obj(obj(e).contentDetails).videoId)).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)))];
- const rows:Reference[]=[],counts:Record<string,number>={},add=(k:string)=>{counts[k]=(counts[k]??0)+1;};
- let raw7d=0,raw24h=0,latest:Date|null=null;
- const videos=ids.length?apiItems(await read('videos',{part:'snippet,status',id:ids.join(','),fields:'items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus,uploadStatus))'},key)):[];
- const byId=new Map(videos.map(v=>[str(obj(v).id),obj(v)]));
- for(const id of ids){
-  const v=byId.get(id),snippet=obj(v?.snippet),status=obj(v?.status);
-  if(!v||status.privacyStatus!=='public'||status.uploadStatus!=='processed'){add('unavailable_or_nonpublic');continue;}
-  if(snippet.channelId!==source.id){add('identity_mismatch');continue;}
-  if(snippet.liveBroadcastContent==='upcoming'||snippet.liveBroadcastContent==='live'){add('not_completed');continue;}
-  const at=iso(str(snippet.publishedAt)),title=cleanDescription(str(snippet.title));
-  if(!at){add('invalid_original_date');continue;}
-  if(+at>+now){add('future_date');continue;}
-  if(!latest||at>latest)latest=at;
-  const recent=+at>=+now-7*DAY;
-  if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
-  onReviewCandidate?.({id,channelId:source.id,sourceKey:source.key,topic:source.topic,url:'https://www.youtube.com/watch?v='+id,title,publishedAt:at.toISOString()});
-  const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
- }
- if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
- return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:ids};
-}
-
-export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void):Promise<Reference[]>{
- if(source.format==='video'){
-  const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
- }
- if(source.format==='forum')return parseForumLinks(await readForumJson(source),source,now);
- if(source.format==='research'){
-  const url=new URL('https://api.crossref.org/works');
-  url.searchParams.set('query.title',source.id);url.searchParams.set('filter','from-pub-date:'+kyivNewsDay(+now-7*DAY)+',until-pub-date:'+kyivNewsDay(+now)+',type:journal-article');
-  url.searchParams.set('sort','published');url.searchParams.set('order','desc');url.searchParams.set('rows','30');
-  url.searchParams.set('select','DOI,title,published,publisher,type,update-to');
-  const email=process.env.NEWS_SCD30_CROSSREF_MAILTO;if(email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))url.searchParams.set('mailto',email);
-  return parseResearchResponse(await readJson(url),source,now);
- }
- const url=new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
- url.searchParams.set('actor',source.id);url.searchParams.set('filter','posts_no_replies');url.searchParams.set('limit','30');
- return parseSocialResponse(await readJson(url),source,now);
-}
-/** Separate distributed lease, bounded work, no public requests on page visits. */
-/** In active mode a successful bounded playlist check is not proof that
- * unobserved IDs have disappeared. Delete only checked, no-longer-eligible IDs.
- * Unobserved rows keep their original (bounded) expiry; never extend it here. */
-export function referenceDeletionFilter(sourceKey:string,eligibleIds:string[],checkedVideoIds?:string[]){
- if(checkedVideoIds!==undefined)return {sourceKey,id:{in:checkedVideoIds.map(id=>'video:'+id),notIn:eligibleIds}};
- return {sourceKey,...(eligibleIds.length?{id:{notIn:eligibleIds}}:{})};
-}
-export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=fetchReferences){
- const sources=runtimeReferenceSources();
- if(!continuousNewsEnabled())return;
- const expanded=scd34ExpansionEnabled();
- const started=Date.now();
- const token=randomUUID(),lease='scd30-references';
- await db.newsIngestionLease.upsert({where:{id:lease},create:{id:lease,token:'unclaimed',expiresAt:new Date(0)},update:{}});
- if(!(await db.newsIngestionLease.updateMany({where:{id:lease,expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+(expanded?12:5)*60000)}})).count)return;
- try{
-  const states=await db.newsSourceState.findMany({where:{key:{in:sources.map(s=>s.key)}}});
-  const blockedThisRun=new Set<ReferenceFormat>();
-  const due=dueReferenceSources(sources,states,now,expanded?SCD34_VIDEO_SLOTS:1);
-  // Preserve research/social service even when the video queue is large.
-  if(expanded)due.sort((a,b)=>Number(a.format==='video')-Number(b.format==='video'));
-  for(const source of due){
-   if(blockedThisRun.has(source.format))continue;
-   if(Date.now()-started>(expanded?9:3)*60000)break;
-   try{
-    let checkedVideoIds:string[]|undefined;
-    const rows=await fetcher(source,now,e=>{checkedVideoIds=e.checkedVideoIds;});
-    const ids=rows.map(r=>r.id);
-    await db.$transaction([
-     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r,editorialRuleset:r.editorialRuleset??null,editorialKind:r.editorialKind??null,editorialValidUntilDay:r.editorialValidUntilDay??null}})),
-     db.newsReference.deleteMany({where:referenceDeletionFilter(source.key,ids,source.format==='video'&&videoEditorialActive(source.key)?checkedVideoIds??[]:undefined)})
-    ]);
-    // Video health records only our own network/processing success. Do not
-    // persist or display derived YouTube content totals or publisher-date trends.
-    const video=source.format==='video';
-    await recordSourceState(db,{key:source.key,now:new Date(),status:video||rows.length?'ok':'empty',failure:null,retryUntil:0,rawCount:video?0:rows.length,freshCount:video?0:rows.filter(r=>r.publishedAt&&+r.publishedAt>=+now-DAY).length,acceptedCount:video?0:rows.length,latestDate:video?null:rows.reduce<Date|null>((best,r)=>r.publishedAt&&(!best||r.publishedAt>best)?r.publishedAt:best,null)});
-   }catch(error){
-    const reason=String(error).slice(0,300);
-    if(referenceProviderCooldown(reason))blockedThisRun.add(source.format);
-    const failureStreak=(states.find(s=>s.key===source.key)?.failureStreak??0)+1;
-    await recordSourceState(db,{key:source.key,now:new Date(),status:'error',failure:reason,retryUntil:retryDeadline(reason,(error as {retryAfter?:string})?.retryAfter,now,failureStreak),rawCount:0,freshCount:0,acceptedCount:0,latestDate:null});
-   }
-  }
-  await db.newsReference.deleteMany({where:{OR:[{expiresAt:{lte:now}},{sourceKey:{notIn:sources.map(s=>s.key)}}]}});
- }finally{await db.newsIngestionLease.updateMany({where:{id:lease,token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
-}
-export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
- const sources=runtimeReferenceSources();if(!sources.length)return [];
- const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true,sourceKey:true,publishedAt:true,editorialRuleset:true,editorialKind:true,editorialValidUntilDay:true}};
- // Per-topic bounded reads prevent busy channels from hiding scarce topics
- // on the main page, irrespective of source upload cadence.
- const lanes=(['video','research','social','forum'] as const).filter(format=>sources.some(s=>s.format===format));
- const jobs=lanes.flatMap(format=>format==='video'&&!topic?
-  TOPICS.map(t=>db.newsReference.findMany({...query,where:{...query.where,format,topic:t},take:10})):
-  [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);
- const rows=(await Promise.all(jobs)).flat();
- return rows.filter(r=>referenceVerdictVisible(r,now)).sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id)).map(({sourceKey,publishedAt,editorialRuleset,editorialKind,editorialValidUntilDay,...r})=>r);
 }

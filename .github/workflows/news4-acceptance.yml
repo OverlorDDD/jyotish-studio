@@ -1,7 +1,7 @@
 name: NEWS4 isolated worker and browser acceptance
 on:
   push:
-    branches: [feat/news4-supply-first-foundation, main]
+    branches: [feat/news4-supply-first-foundation, feat/news5r-video-previews, main]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
   pull_request:
     branches: [main]

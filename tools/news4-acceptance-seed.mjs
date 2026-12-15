@@ -2,7 +2,7 @@
  * No provider call, no production credentials, no scheduler. */
 import assert from 'node:assert/strict';
 import {PrismaClient} from '@prisma/client';
-import {refreshReferences,runtimeReferenceSources,fetchYouTubeEvidence,publicReferences} from '../apps/api/src/news-reference.ts';
+import {refreshReferences,runtimeReferenceSources,fetchYouTubeEvidence,verifiedVideoThumbnail,publicReferences} from '../apps/api/src/news-reference.ts';
 import {FORUM_RULES,parseForumLinks} from '../apps/api/src/news/forum-links.ts';
 if(process.env.CI!=='true'||process.env.NEWS_INGESTION_ENABLED!=='0'||new URL(process.env.DATABASE_URL||'').pathname!=='/news4_acceptance'||process.env.NEWS_YOUTUBE_API_KEY!=='fixture_key_not_a_real_credential')throw Error('Disposable CI DB only');
 const db=new PrismaClient(),now=new Date(),at=new Date(+now-2*3600000),older=new Date(+now-2*86400000);
@@ -11,6 +11,9 @@ const questionTitles={concentration:'How can concentration during meditation imp
 const sources=runtimeReferenceSources(),videos=sources.filter(s=>s.format==='video'),forums=sources.filter(s=>s.format==='forum');
 assert.equal(videos.length,8);assert.equal(forums.length,6);assert.equal(new Set(videos.map(s=>s.topic)).size,8);
 const videoId=(i)=>String(i+1).padStart(11,'0');
+const sampleId=videoId(0);
+for(const url of ['https://evil.example/vi/'+sampleId+'/mqdefault.jpg','http://i.ytimg.com/vi/'+sampleId+'/mqdefault.jpg','https://i.ytimg.com/vi/99999999999/mqdefault.jpg','https://i.ytimg.com/vi/'+sampleId+'/mqdefault.jpg?tracking=1'])assert.equal(verifiedVideoThumbnail({medium:{url}},sampleId),null);
+assert.equal(verifiedVideoThumbnail({medium:{url:'https://i.ytimg.com/vi/'+sampleId+'/mqdefault.jpg'}},sampleId),'https://i.ytimg.com/vi/'+sampleId+'/mqdefault.jpg');
 const forumId=(i)=>100000+i;
 try{
  await db.newsReference.deleteMany();
