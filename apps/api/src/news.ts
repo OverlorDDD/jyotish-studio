@@ -23,9 +23,10 @@ import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compare
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
-import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
+import {publicVerdictVisible,storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 import {shadowPoolSnapshot} from './news/shadow-store.ts';
 import {semanticRecoverySnapshot} from './news/semantic-recovery.ts';
+import {RULESET as SEMANTIC_RULESET} from './news/semantic-taxonomy.mjs';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null}&PublishedVerdict;
 /** One public shape for feed and story pages.
  * imageUrl: licensed image that may be shown large.
@@ -117,7 +118,7 @@ export class NewsController {
   const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
-  const visibleArticles=articles.filter(a=>storedVerdictVisible(a,visibilityNow));
+  const visibleArticles=articles.filter(a=>publicVerdictVisible(a,visibilityNow));
   const scoped=scope==='all'?visibleArticles:visibleArticles.filter(a=>{
    const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a,visibilityNow);
   });
@@ -173,7 +174,7 @@ export class NewsController {
   if(!/^[0-9a-f]{8}$/.test(key))throw new BadRequestException('Invalid story key');
   const rows=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',id:{startsWith:key}},
    take:2,select:PUBLIC_SELECT});
-  if(rows.length!==1||!storedVerdictVisible(rows[0]))throw new NotFoundException('Story unavailable');
+  if(rows.length!==1||!publicVerdictVisible(rows[0]))throw new NotFoundException('Story unavailable');
   const {score,...row}=rows[0];void score;
   const related=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',topic:row.topic,id:{not:row.id}},
    take:40,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT});
@@ -194,7 +195,7 @@ export class NewsController {
   const found=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',OR:ranked.map(r=>({id:{startsWith:r.key}}))},
    select:PUBLIC_SELECT,take:60});
   const items=ranked.map(r=>found.find(f=>f.id.startsWith(r.key))).filter((x):x is NonNullable<typeof x>=>Boolean(x))
-   .filter(a=>storedVerdictVisible(a)&&publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
+   .filter(a=>publicVerdictVisible(a)&&publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
   return {items:items.length>=3?items:[]};
  }
  /** Data behind «Тиждень у небі» / «Небо місяця» pages, recomputed from Swiss Ephemeris. */
@@ -231,8 +232,8 @@ export class NewsController {
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(articleId))
    throw new BadRequestException('Invalid article identifier');
   if(!['YES','NO'].includes(data?.vote))throw new BadRequestException('Invalid reaction');
-  const article=await this.prisma.newsArticle.findFirst({where:{id:articleId,status:'PUBLISHED'},select:{id:true}});
-  if(!article)throw new NotFoundException('Article unavailable');
+  const article=await this.prisma.newsArticle.findFirst({where:{id:articleId,status:'PUBLISHED'},select:PUBLIC_SELECT});
+  if(!article||!publicVerdictVisible(article))throw new NotFoundException('Article unavailable');
   const personal=await this.prisma.personalProfile.findUnique({where:{userId},
    select:{newsPersonalizationEnabled:true}});
   if(personal?.newsPersonalizationEnabled===false)
@@ -345,22 +346,34 @@ export class NewsController {
  }
  @Get('status') @Header('Cache-Control','public,no-store')
  async status(){
-  const now=new Date(),confirmedExternal={status:'PUBLISHED',publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
-  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h]=await Promise.all([
+  const now=new Date(),since=new Date(+now-86400000);
+  const legacyWhere={status:'PUBLISHED',OR:[{editorialRuleset:null},{editorialRuleset:{not:SEMANTIC_RULESET}}]};
+  const confirmedExternal={...legacyWhere,publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
+  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h,semanticRows,semanticStored]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
-   this.prisma.newsArticle.count({where:{status:'PUBLISHED'}}),
-   this.prisma.newsArticle.groupBy({by:['source'],where:{status:'PUBLISHED'},_count:{_all:true}}),
-   this.prisma.newsArticle.groupBy({by:['topic'],where:{status:'PUBLISHED'},_count:{_all:true}}),
-   this.prisma.newsArticle.findFirst({where:{status:'PUBLISHED'},orderBy:{discoveredAt:'desc'},select:{discoveredAt:true}}),
+   this.prisma.newsArticle.count({where:legacyWhere}),
+   this.prisma.newsArticle.groupBy({by:['source'],where:legacyWhere,_count:{_all:true}}),
+   this.prisma.newsArticle.groupBy({by:['topic'],where:legacyWhere,_count:{_all:true}}),
+   this.prisma.newsArticle.findFirst({where:legacyWhere,orderBy:{discoveredAt:'desc'},select:{discoveredAt:true}}),
    this.prisma.newsArticle.findFirst({where:{...confirmedExternal,publishedAt:{lte:now}},orderBy:{publishedAt:'desc'},select:{publishedAt:true}}),
-   this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:new Date(now.getTime()-86400000),lte:now}}})
+   this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:since,lte:now}}}),
+   this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',editorialRuleset:SEMANTIC_RULESET},orderBy:[{discoveredAt:'desc'},{id:'asc'}],take:10001,select:{id:true,title:true,titleUk:true,titleEn:true,language:true,source:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,editorialRuleset:true,editorialSourceKey:true,editorialKind:true,editorialValidUntilDay:true}}),
+   this.prisma.newsArticle.count({where:{editorialRuleset:SEMANTIC_RULESET}})
   ]);
-  return {lastScan:last,articleCount:articles,activePublishers:sources.length,
-   byTopic:topics.map(t=>({topic:t.topic,count:t._count._all})),intervalMinutes:15,
-   running:newsIngestionEnabled(),
+  const visible=semanticRows.filter(x=>publicVerdictVisible(x,+now));
+  const pending=semanticRows.filter(x=>storedVerdictVisible(x,+now)&&!publicVerdictVisible(x,+now));
+  const visibleFresh=visible.filter(x=>x.publishedAt>=since&&x.publishedAt<=now);
+  const publisherNames=new Set([...sources.map(x=>x.source),...visible.map(x=>x.source)]);
+  const counts=new Map(topics.map(x=>[x.topic,x._count._all]));
+  for(const row of visible)counts.set(row.topic,(counts.get(row.topic)??0)+1);
+  const newest=(dates:(Date|null|undefined)[])=>dates.reduce<Date|null>((a,b)=>b&&(!a||b>a)?b:a,null);
+  return {lastScan:last,articleCount:articles+visible.length,activePublishers:publisherNames.size,
+   byTopic:[...counts].map(([topic,count])=>({topic,count})),intervalMinutes:15,running:newsIngestionEnabled(),
+   articleCountScope:'legacy stored PUBLISHED rows plus V3 bilingual policy-visible rows; not ranked feed totals',
+   semanticPublication:{ruleset:SEMANTIC_RULESET,stored:semanticStored,publicReady:visible.length,pendingBilingual:pending.length,freshPublicReady24h:visibleFresh.length,sampled:semanticRows.length,truncated:semanticRows.length>=10001},
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
-    lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0,freshExternal24h,now})};
+    lastDiscoveredAt:newest([lastNew?.discoveredAt,...visible.map(x=>x.discoveredAt)]),lastPublishedAt:newest([lastPublished?.publishedAt,...visible.map(x=>x.publishedAt)]),
+    recentErrors:last?.errors??0,freshExternal24h:freshExternal24h+visibleFresh.length,now})};
  }
  @Patch('admin/:id/status') @Header('Cache-Control','private,no-store')
  async moderate(@Req()req:IncomingMessage,@Param('id')id:string,@Body()body:ModerateDto){
