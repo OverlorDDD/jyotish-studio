@@ -139,7 +139,7 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   const recent=+at>=+now-7*DAY;
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push({...row,thumbnailUrl:verifiedVideoThumbnail(snippet.thumbnails,id)});else add(recent?'editorial_or_topic_filter':'outside_7d');
+  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
  return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:[...seen]};
@@ -271,7 +271,7 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
   onReviewCandidate?.({id,channelId:source.id,sourceKey:source.key,topic:source.topic,url:'https://www.youtube.com/watch?v='+id,title,publishedAt:at.toISOString()});
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
-  if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
+  if(row)rows.push({...row,thumbnailUrl:verifiedVideoThumbnail(snippet.thumbnails,id)});else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
  return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:ids};

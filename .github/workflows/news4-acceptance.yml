@@ -4,7 +4,7 @@ on:
     branches: [feat/news4-supply-first-foundation, feat/news5r-video-previews, main]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
   pull_request:
-    branches: [main]
+    branches: [main, feat/news5r-editorial-engine]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
 permissions:
   contents: read
