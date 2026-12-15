@@ -20,7 +20,7 @@ import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,rec
 import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
-import {news5rShadowEnabled} from './news/selection.ts';
+import {news5rShadowEnabled,acceptedSourceKeys} from './news/selection.ts';
 import {captureShadowBatch} from './news/shadow-store.ts';
 import {activatedSources,promoteEditorialPool} from './news/publication.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
@@ -276,6 +276,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     };
     const archiveInsertedThisCycle=new Map<string,number>();
     const activeNews5rSources=new Set(activatedSources().map(s=>s.key));
+    // V3 pilot is additive recovery. Keep the actual legacy pipeline intact;
+    // only V2's pre-existing replacement mode defers its approved sources.
+    const deferredV2Sources=acceptedSourceKeys();
     if(smartDiscoveryEnabled()){
      const since=new Date(start.getTime()-24*3600000);
      const counts=await this.prisma.newsArticle.groupBy({by:['topic'],where:{discoveredAt:{gte:since},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}});
@@ -309,7 +312,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       for(const item of items){
        // For owner-approved sources, selection happens from the persisted pool
        // after collection. Unapproved sources still run the legacy path.
-       if(activeNews5rSources.has(job.baseKey||job.key)){
+       if(deferredV2Sources.has(job.baseKey||job.key)&&activeNews5rSources.has(job.baseKey||job.key)){
         // An explicitly activated source must never fall back to the legacy
         // classifier on a persistence failure; leave the batch for retry.
         if(!poolReady){await evidence(item.url,'news5r_capture_unavailable');throw Error('NEWS5R active candidate capture unavailable');}

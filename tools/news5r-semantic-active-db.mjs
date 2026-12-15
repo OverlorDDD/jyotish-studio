@@ -22,7 +22,7 @@ const policy=await db.newsDiscoveredSource.findUnique({where:{domain:'universeto
 try{
  Object.assign(process.env,env);
  assert.equal(acceptedSourceKeys(env).size,0);assert.equal(acceptedSemanticSourceKeys(env).size,1);
- for(const key of ['NEWS5R_V3_PUBLICATION_APPROVED','NEWS5R_V3_PARALLEL_ENABLED','NEWS_TRANSLATION_HEADLINES_APPROVED'])assert.equal(acceptedSemanticSourceKeys({...env,[key]:'0'}).size,0,key);
+ for(const key of ['NEWS5R_V3_PUBLICATION_APPROVED','NEWS5R_V3_PARALLEL_ENABLED'])assert.equal(acceptedSemanticSourceKeys({...env,[key]:'0'}).size,0,key);
  await captureShadowBatch(db,[fresh,archive,ad,expired,hidden,changed],ctx,now);
  // Existing hidden URL must never be restored or recategorized.
  const h=await db.newsCandidateEvidence.findFirstOrThrow({where:{url:hidden.url}});
@@ -35,6 +35,7 @@ try{
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),0);
  await db.newsDiscoveredSource.update({where:{domain:'universetoday.com'},data:{status:'TRUSTED'}});
  assert.equal(await promoteEditorialPool(db,now,()=>4,{...env,NEWS5R_V3_PUBLICATION_APPROVED:'0'}),0);
+ assert.equal(await promoteEditorialPool(db,now,()=>4,{...env,NEWS_TRANSLATION_HEADLINES_APPROVED:'0'}),0);
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),2);
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),0);
  const stored=await db.newsArticle.findMany({where:{url:{startsWith:base}},orderBy:{publishedAt:'desc'}});
@@ -45,6 +46,7 @@ try{
  assert.equal(publicVerdictVisible(row,+now,env),false);
  const ready=await db.newsArticle.update({where:{id:row.id},data:{titleUk:'Телескоп Джеймса Вебба виявив екзосупутники в Оріоні'}});
  assert.equal(publicVerdictVisible(ready,+now,env),true);
+ assert.equal(publicVerdictVisible(ready,+now,{...env,NEWS_TRANSLATION_ENABLED:'0'}),true,'pausing translation cannot hide already localized articles');
  assert.equal(publicVerdictVisible(ready,+now+8*86400000,env),false);
  const rollback={...env,NEWS5R_SELECTION_MODE:'shadow',NEWS5R_V3_PUBLICATION_APPROVED:'0'};
  assert.equal(publicVerdictVisible(ready,+now,rollback),false);assert.equal(translationVerdictEligible(ready,+now,rollback),false);
