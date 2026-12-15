@@ -5,6 +5,7 @@ import {headlineOnlyNewsSource,isScd21RightsHeld,selectedNewsSources,isScd21Feed
 import {baseSourceKey} from './source-profile.ts';
 import {publicTitleForLocale} from '../news-localization.ts';
 import {evaluateEditorial,NEWS5R_RULESET,news5rShadowEnabled,selectEditorialCandidates} from './selection.ts';
+import {captureSemanticVerdicts,semanticParallelEnabled} from './semantic-shadow.ts';
 const digest=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 export type ShadowContext={sourceKey:string;feedUrl?:string;hint:Topic;allowSnippet:boolean;archiveOnly?:boolean;metadataOnly?:boolean;isGdelt:boolean};
 export function shadowEvidence(item:Candidate,ctx:ShadowContext,now:Date){
@@ -38,6 +39,8 @@ export async function captureShadowBatch(db:PrismaService,items:readonly Candida
   ...values.map(({row})=>db.newsCandidateEvidence.upsert({where:{sourceKey_urlHash:{sourceKey:row.sourceKey,urlHash:row.urlHash}},create:row,update:{url:row.url,title:row.title,topicHint:row.topicHint,lastSeenAt:row.lastSeenAt,publisher:row.publisher,language:row.language,feedUrl:row.feedUrl,categories:row.categories,editorialDescription:row.editorialDescription,archiveOnly:row.archiveOnly,...(verifiedBefore.has(row.urlHash)?{metadataHash:null}:{publishedAt:row.publishedAt,publishedAccuracy:row.publishedAccuracy,metadataHash:row.metadataHash})}})),
   db.newsCandidateVerdict.createMany({data:values.map(v=>v.verdict),skipDuplicates:true})
  ]);
+ // Isolate RC evidence from the current accepted V2.3 write path.
+ if(semanticParallelEnabled())await captureSemanticVerdicts(db,values,verifiedBefore,now).catch(()=>console.warn('[news5r] semantic parallel evidence unavailable'));
  return values.length;
 }
 export async function appendLegacyVerdict(db:PrismaService,sourceKey:string,urlHash:string,decision:string,topic?:string){
