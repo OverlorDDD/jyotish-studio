@@ -12,7 +12,7 @@ test('NEWS4 real API and server-rendered editorial order, links, expiry, locale 
  const a=await feed.json();expect(a.items[0].editorialTier).toBe('primary');expect(a.items[0].id).toBe('aaaaaaaa-news4-primary');
  const second=await page.request.get('/api/v1/news/feed?scope=portal&topic=yoga&sort=editorial&lang=uk&limit=1&page=2');expect(second.ok()).toBeTruthy();
  expect((await second.json()).items[0].id).toBe('bbbbbbbb-news4-reserve');
- const thirdParty=[];page.on('request',r=>{if(/youtube(?:-nocookie)?\.com|ytimg\.com|stackexchange\.com/.test(new URL(r.url()).hostname))thirdParty.push(r.url());});
+ const thirdParty=[];await page.route('https://i.ytimg.com/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGYoAAAAASUVORK5CYII=','base64')}));page.on('request',r=>{if(/youtube(?:-nocookie)?\.com|ytimg\.com|stackexchange\.com/.test(new URL(r.url()).hostname)&&new URL(r.url()).hostname!=='i.ytimg.com')thirdParty.push(r.url());});
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   for(const locale of ['uk','en']){
@@ -24,7 +24,9 @@ test('NEWS4 real API and server-rendered editorial order, links, expiry, locale 
    await expect(forum.locator('a[href^="https://fitness.stackexchange.com/questions/"]')).toContainText(locale==='uk'?'Практика асан і рухів у йозі':'Yoga posture and movement practice');
    const order=await page.evaluate(()=>['section[aria-labelledby="news-watch"]','[data-testid="news-primary-stories"]','[data-testid="news-reserve-stories"]','section[aria-labelledby="news-discussions"]'].map(s=>document.querySelector(s).getBoundingClientRect().top));
    expect(order).toEqual([...order].sort((a,b)=>a-b));expect(new Set(order).size).toBe(4);
-   await expect(page.locator('iframe[src*="youtube"],img[src*="ytimg"]')).toHaveCount(0);
+   await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);
+   await expect(video.locator('img[src^="https://i.ytimg.com/vi/"]')).toHaveCount(1);
+   await expect(video.locator('img')).toHaveAttribute('referrerpolicy','no-referrer');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
  }
@@ -86,6 +88,7 @@ test('NEWS4 real headline stress: compact fresh cards and readable TTD titles in
 
 test('NEWS5 home shows all eight video topics before article feed, link-only at five widths',async({page},testInfo)=>{
  test.setTimeout(120000);
+ await page.route('https://i.ytimg.com/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGYoAAAAASUVORK5CYII=','base64')}));
  for(const width of [1798,1440,768,390,320]){
   await page.setViewportSize({width,height:900});
   for(const locale of ['uk','en']){
@@ -96,7 +99,8 @@ test('NEWS5 home shows all eight video topics before article feed, link-only at 
    expect(geometry.top).toBeLessThan(geometry.articles);expect(geometry.top).toBeGreaterThan(0);expect(geometry.topics).toBe(8);expect(geometry.overflow).toBeLessThanOrEqual(2);
    expect(Math.max(...geometry.heights)-Math.min(...geometry.heights)).toBeLessThanOrEqual(2);
    await expect(page.locator('a[href="#news-watch"]')).toBeVisible();
-   await expect(page.locator('iframe[src*="youtube"],img[src*="ytimg"]')).toHaveCount(0);
+   await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);
+   await expect(video.locator('img[src^="https://i.ytimg.com/vi/"]')).toHaveCount(8);
    await video.screenshot({path:testInfo.outputPath('news5-video-'+locale+'-'+width+'.png'),animations:'disabled'});
   }
  }

@@ -1,10 +1,10 @@
 name: NEWS4 isolated worker and browser acceptance
 on:
   push:
-    branches: [feat/news4-supply-first-foundation, main]
+    branches: [feat/news4-supply-first-foundation, feat/news5r-video-previews, feat/news5r-semantic-integration, main]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
   pull_request:
-    branches: [main]
+    branches: [main, feat/news5r-editorial-engine, feat/news5r-semantic-v3]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
 permissions:
   contents: read
@@ -56,6 +56,7 @@ jobs:
       - run: npm install --no-audit --no-fund && python -m pip install pyswisseph
       - run: npm run db:generate && npm run db:migrate
       - run: node --experimental-strip-types tools/news5r-disposable-db.mjs
+      - run: node --experimental-strip-types tools/news5r-semantic-disposable-db.mjs
       - run: node --experimental-strip-types tools/news4-acceptance-seed.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
