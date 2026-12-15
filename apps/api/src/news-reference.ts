@@ -7,6 +7,7 @@ import {TOPICS,cleanDescription,editorialDecision,smartNewsTopic,smartEvergreen,
 import {pinnedGet} from './news-safe-feed.mjs';
 import {continuousNewsEnabled,recordSourceState} from './news-continuous.ts';
 import {sourceRetryDeadline} from './news-source-health.ts';
+import {evaluateVideo,videoEditorialActive,referenceVerdictVisible,VIDEO_RULESET} from './news/video-editorial.ts';
 import {FORUM_RULES,forumSource,parseForumLinks,readForumJson} from './news/forum-links.ts';
 import {SCD34_VIDEO_LEADS,SCD34_RESEARCH_LEADS,scd34ExpansionEnabled,SCD34_VIDEO_SLOTS,SCD34_MAX_VIDEO_CHANNELS,SCD34_VIDEO_INTERVAL_MS} from './news-scd34-leads.ts';
 const HOUR=3600000,DAY=24*HOUR;
@@ -66,7 +67,7 @@ export function referenceSources(env=process.env):Source[]{
 export function runtimeReferenceSources(env=process.env):Source[]{
  return referenceSources(env).filter(s=>s.format!=='video'||env.NEWS_YOUTUBE_PUBLIC_APPROVED==='1');
 }
-type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date};
+type Reference={id:string;sourceKey:string;format:ReferenceFormat;url:string;title:string;publisher:string;topic:Topic;dateLabel:string;datePrecision:'instant'|'day';publishedAt:Date|null;checkedAt:Date;expiresAt:Date;editorialRuleset?:string|null;editorialKind?:string|null;editorialValidUntilDay?:string|null};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const arr=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
@@ -95,8 +96,16 @@ function topical(title:string,source:Source,now:Date,url:string){
  return placement||topicEvidence[source.topic].test(title)||smartNewsTopic({title,url,source:source.publisher,language:'unknown',publishedAt:now,hint:source.topic,curatedSource:true})?.primary===source.topic;
 }
 function instantRow(source:Source,id:string,url:string,title:string,publisher:string,at:Date,now:Date):Reference|null{
- if(+at>+now||!topical(title,source,now,url))return null;
+ if(+at>+now)return null;
+ const topicMatch=topical(title,source,now,url);
  const candidate={title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published' as const,hint:source.topic,curatedSource:true};
+ // Only explicitly certified individual channels may use the broader policy.
+ if(source.format==='video'&&videoEditorialActive(source.key)){
+  const decision=evaluateVideo(candidate,now,topicMatch,true);
+  if(decision.decision!=='accept')return null;
+  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+12*HOUR),editorialRuleset:VIDEO_RULESET,editorialKind:decision.kind,editorialValidUntilDay:decision.validUntilDay};
+ }
+ if(!topicMatch)return null;
  if(source.format==='video'&&timeSensitiveTitle(title)&&!scdEligibleDate(candidate,+now))return null;
  if(+at<+now-7*DAY){
   if(source.format!=='video'||!smartEvergreen(candidate,+now,Infinity))return null;
@@ -133,7 +142,7 @@ export function inspectVideoFeed(xml:string,source:Source,now:Date){
   if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(nodes.length&&counts.identity_mismatch===nodes.length)throw Error('YouTube feed has no matching channel entries');
- return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+ return {rows,parsed:nodes.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:[...seen]};
 }
 export function parseVideoFeed(xml:string,source:Source,now:Date):Reference[]{
  return inspectVideoFeed(xml,source,now).rows;
@@ -222,7 +231,7 @@ function apiItems(raw:unknown){
  if(!Array.isArray(obj(raw).items))throw Error('YouTube API missing items');
  return arr(obj(raw).items);
 }
-export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson):Promise<ReturnType<typeof inspectVideoFeed>>{
+export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.env.NEWS_YOUTUBE_API_KEY||'',read:YouTubeRead=readYouTubeJson,onReviewCandidate?:(candidate:{id:string;channelId:string;sourceKey:string;topic:Topic;url:string;title:string;publishedAt:string})=>void):Promise<ReturnType<typeof inspectVideoFeed>>{
  if(!/^[A-Za-z0-9_-]{20,128}$/.test(key))throw Error('YouTube API credentials unavailable');
  if(source.format!=='video'||!/^UC[A-Za-z0-9_-]{22}$/.test(source.id))throw Error('Invalid YouTube source');
  const channels=apiItems(await read('channels',{part:'contentDetails',id:source.id,fields:'items(id,contentDetails/relatedPlaylists/uploads)'},key));
@@ -246,14 +255,15 @@ export async function fetchYouTubeEvidence(source:Source,now:Date,key=process.en
   if(!latest||at>latest)latest=at;
   const recent=+at>=+now-7*DAY;
   if(recent){raw7d++;if(+at>=+now-DAY)raw24h++;}
+  onReviewCandidate?.({id,channelId:source.id,sourceKey:source.key,topic:source.topic,url:'https://www.youtube.com/watch?v='+id,title,publishedAt:at.toISOString()});
   const row=instantRow(source,'video:'+id,'https://www.youtube.com/watch?v='+id,title,source.publisher,at,now);
   if(row)rows.push(row);else add(recent?'editorial_or_topic_filter':'outside_7d');
  }
  if(entries.length&&!ids.length)throw Error('YouTube API invalid playlist items');
- return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts};
+ return {rows,parsed:entries.length,raw7d,raw24h,latestPublisherDate:latest,counts,checkedVideoIds:ids};
 }
 
-export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void){
+export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(evidence:ReturnType<typeof inspectVideoFeed>)=>void):Promise<Reference[]>{
  if(source.format==='video'){
   const evidence=await fetchYouTubeEvidence(source,now);onVideoEvidence?.(evidence);return evidence.rows;
  }
@@ -271,6 +281,13 @@ export async function fetchReferences(source:Source,now:Date,onVideoEvidence?:(e
  return parseSocialResponse(await readJson(url),source,now);
 }
 /** Separate distributed lease, bounded work, no public requests on page visits. */
+/** In active mode a successful bounded playlist check is not proof that
+ * unobserved IDs have disappeared. Delete only checked, no-longer-eligible IDs.
+ * Unobserved rows keep their original (bounded) expiry; never extend it here. */
+export function referenceDeletionFilter(sourceKey:string,eligibleIds:string[],checkedVideoIds?:string[]){
+ if(checkedVideoIds!==undefined)return {sourceKey,id:{in:checkedVideoIds.map(id=>'video:'+id),notIn:eligibleIds}};
+ return {sourceKey,...(eligibleIds.length?{id:{notIn:eligibleIds}}:{})};
+}
 export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=fetchReferences){
  const sources=runtimeReferenceSources();
  if(!continuousNewsEnabled())return;
@@ -289,11 +306,12 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
    if(blockedThisRun.has(source.format))continue;
    if(Date.now()-started>(expanded?9:3)*60000)break;
    try{
-    const rows=await fetcher(source,now);
+    let checkedVideoIds:string[]|undefined;
+    const rows=await fetcher(source,now,e=>{checkedVideoIds=e.checkedVideoIds;});
     const ids=rows.map(r=>r.id);
     await db.$transaction([
-     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r}})),
-     db.newsReference.deleteMany({where:{sourceKey:source.key,...(ids.length?{id:{notIn:ids}}:{})}})
+     ...rows.map(r=>db.newsReference.upsert({where:{id:r.id},create:r,update:{...r,editorialRuleset:r.editorialRuleset??null,editorialKind:r.editorialKind??null,editorialValidUntilDay:r.editorialValidUntilDay??null}})),
+     db.newsReference.deleteMany({where:referenceDeletionFilter(source.key,ids,source.format==='video'&&videoEditorialActive(source.key)?checkedVideoIds??[]:undefined)})
     ]);
     // Video health records only our own network/processing success. Do not
     // persist or display derived YouTube content totals or publisher-date trends.
@@ -311,7 +329,7 @@ export async function refreshReferences(db:PrismaService,now=new Date(),fetcher=
 }
 export async function publicReferences(db:PrismaService,topic?:Topic,now=new Date()){
  const sources=runtimeReferenceSources();if(!sources.length)return [];
- const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true}};
+ const query={where:{sourceKey:{in:sources.map(s=>s.key)},expiresAt:{gt:now},...(topic?{topic}:{})},orderBy:[{dateLabel:'desc' as const},{id:'asc' as const}],select:{id:true,format:true,url:true,title:true,publisher:true,topic:true,dateLabel:true,datePrecision:true,sourceKey:true,publishedAt:true,editorialRuleset:true,editorialKind:true,editorialValidUntilDay:true}};
  // Per-topic bounded reads prevent busy channels from hiding scarce topics
  // on the main page, irrespective of source upload cadence.
  const lanes=(['video','research','social','forum'] as const).filter(format=>sources.some(s=>s.format===format));
@@ -319,5 +337,5 @@ export async function publicReferences(db:PrismaService,topic?:Topic,now=new Dat
   TOPICS.map(t=>db.newsReference.findMany({...query,where:{...query.where,format,topic:t},take:10})):
   [db.newsReference.findMany({...query,where:{...query.where,format},take:80})]);
  const rows=(await Promise.all(jobs)).flat();
- return rows.sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id));
+ return rows.filter(r=>referenceVerdictVisible(r,now)).sort((a,b)=>b.dateLabel.localeCompare(a.dateLabel)||a.id.localeCompare(b.id)).map(({sourceKey,publishedAt,editorialRuleset,editorialKind,editorialValidUntilDay,...r})=>r);
 }

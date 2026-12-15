@@ -5,10 +5,12 @@ import {TOPICS,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,timeSensitiveTitle,scdEl
 import {sourceKindFor,editorialSourceTier} from './news-sources.ts';
 import {collapseNewsEvents,type QualityArticle} from './news-quality.ts';
 import {publicTitleForLocale} from './news-localization.ts';
+import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 export const PUBLIC_SELECT={
  id:true,url:true,title:true,source:true,language:true,topic:true,tags:true,publishedAt:true,discoveredAt:true,
  publishedAccuracy:true,score:true,summary:true,summaryKind:true,summaryUk:true,summaryEn:true,
- titleUk:true,titleEn:true,imageUrl:true,imageCredit:true,imageLicense:true,imageLicenseUrl:true,imagePageUrl:true
+ titleUk:true,titleEn:true,imageUrl:true,imageCredit:true,imageLicense:true,imageLicenseUrl:true,imagePageUrl:true,
+ editorialRuleset:true,editorialSourceKey:true,editorialKind:true,editorialValidUntilDay:true
 } as const;
 
 type DatedRow={tags:string[];publishedAt?:Date;discoveredAt?:Date};
@@ -22,7 +24,8 @@ export function isArchiveImport(row:DatedRow):boolean{
 export function portalDate(row:DatedRow):Date|undefined{
  return isArchiveImport(row)?row.discoveredAt:row.publishedAt;
 }
-export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null;tags?:string[]},now=Date.now()){
+export function portalEligible(row:{url:string;source:string;title:string;topic:string;language:string;publishedAt:Date;publishedAccuracy?:string|null;summary?:string|null;tags?:string[]}&PublishedVerdict,now=Date.now()){
+ if(row.editorialRuleset)return storedVerdictVisible(row,now);
  const kind=sourceKindFor(row);
  if(kind==='own')return true;
  if(editorialDecision(row.title,row.summary||'')!=='ACCEPT')return false;

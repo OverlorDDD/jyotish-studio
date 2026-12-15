@@ -20,7 +20,7 @@ function ruleFor(source:{key:string;id:string;topic:Topic}){
 }
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const backoffError=(reason:string,seconds:number)=>Object.assign(Error(reason),{retryAfter:String(seconds)});
-export function parseForumLinks(raw:unknown,source:{key:string;id:string;topic:Topic},now:Date){
+export function forumReviewCandidates(raw:unknown,source:{key:string;id:string;topic:Topic},now:Date){
  const rule=ruleFor(source),data=obj(raw);
  if(typeof data.backoff==='number'&&Number.isFinite(data.backoff)&&data.backoff>0)throw backoffError('Stack Exchange retry after',Math.max(1,Math.ceil(data.backoff)));
  if(data.quota_remaining===0)throw backoffError('Stack Exchange rate limit',86400);
@@ -40,6 +40,10 @@ export function parseForumLinks(raw:unknown,source:{key:string;id:string;topic:T
   seen.add(id);
   rows.push({id:'forum:'+rule.site+':'+id,sourceKey:source.key,format:'forum' as const,url:u.origin+'/questions/'+id,title:rule.label,publisher:rule.publisher,topic:rule.topic,dateLabel:at.toISOString(),datePrecision:'instant' as const,publishedAt:at,checkedAt:now,expiresAt:new Date(+now+24*H)});
  }
+ return rows;
+}
+export function parseForumLinks(raw:unknown,source:{key:string;id:string;topic:Topic},now:Date){
+ const rows=forumReviewCandidates(raw,source,now);
  // At most one independently labelled question per rule; rotate, do not fake freshness.
  const offset=Math.floor(+now/(24*H));return rows.length?[rows[offset%rows.length]]:[];
 }

@@ -239,3 +239,21 @@
 
 
 @media(max-width:760px){.mixedGrid{grid-template-columns:minmax(0,1fr)}}
+
+/* NEWS5: compact, visible video navigation with equal geometry and original metadata. */
+.wrap a.videoJump{color:var(--gx-gold-2);font-weight:600}
+.videoShelf{margin:0 0 28px;min-width:0;scroll-margin-top:90px}
+.videoShelf h2{font-size:22px;margin:0 0 6px}
+.videoShelf p{color:var(--gx-mist);font-size:14px;line-height:1.45;margin:0 0 12px}
+.videoGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;list-style:none;margin:0;padding:0}
+.videoCard{display:flex;min-width:0;gap:10px;padding:12px;border:1px solid var(--gx-line);border-radius:14px;background:rgba(17,29,58,.55)}
+.videoIcon{display:grid;place-items:center;flex:0 0 28px;height:28px;color:var(--gx-gold-2);border:1px solid var(--gx-line);border-radius:8px;font-size:12px}
+.videoText{min-width:0;flex:1;display:flex;flex-direction:column}
+.videoCard h3{font-size:15px;font-weight:600;line-height:1.35;margin:4px 0 7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.videoCard h3 a:hover{color:var(--gx-gold-2)}
+.videoCard .meta{font-size:11px;line-height:1.35;overflow-wrap:anywhere;margin-top:auto}
+.videoMore{margin-top:12px}
+.videoMore summary{cursor:pointer;color:var(--gx-gold-2);font-weight:600;padding:8px 0}
+.videoMore .videoGrid{margin-top:8px}
+@media(max-width:1000px){.videoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.videoGrid{grid-template-columns:minmax(0,1fr)}}

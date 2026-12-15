@@ -20,6 +20,9 @@ import {continuousNewsEnabled,recordSourceCandidates,recordCandidateDecision,rec
 import {refreshReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publishRubrics} from './news-rubrics.ts';
 import {enrichOpenNewsPhotos} from './news-open-media.ts';
+import {news5rShadowEnabled} from './news/selection.ts';
+import {captureShadowBatch} from './news/shadow-store.ts';
+import {activatedSources,promoteEditorialPool} from './news/publication.ts';
 /** Local development with an existing .env and no NEWS_* flag must not
  * silently stop news. CI/test and production remain explicitly opted in.
  */
@@ -182,8 +185,15 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
     }
    }
    const accepted7d=new Map(snapshot.sourcePerformance.map(s=>[s.key,s.acceptedIn7d]));
+   const shadowArchiveCounts=new Map<string,number>();
+   if(visible&&continuousNewsEnabled()&&activatedSources().length>0){
+    try{for(const topic of TOPICS){
+     const rows=await this.prisma.newsCandidateEvidence.findMany({where:{topicHint:topic,archiveOnly:true,metadataHash:{not:null},lastSeenAt:{gte:new Date(+now-7*86400000)}},select:{urlHash:true},distinct:['urlHash'],take:60});
+     shadowArchiveCounts.set(topic,rows.length);
+    }}catch(error){shadowArchiveCounts.clear();console.warn('[news5r] archive pool unavailable; legacy discovery retained',String(error).slice(0,180));}
+   }
    const adaptiveCoverage=snapshot.coverage.map(c=>({...c,deficit:visible?.categories[c.topic]?.freshDeficit??c.deficit,
-    archiveDeficit:visible?Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h):0}));
+    archiveDeficit:visible?(shadowArchiveCounts.has(c.topic)?Math.max(0,60-(shadowArchiveCounts.get(c.topic)??0)):Math.max(0,balancedArchiveDailyLimit(c.target,visible.categories[c.topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h)-c.evergreen24h)):0}));
    const plan=scd21AdaptiveEnabled()?buildAdaptiveDiscoveryPlan(selected,adaptiveCoverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,fresh7d,accepted7d,cachedNewsCategoryDemand(now.getTime()),continuousNewsEnabled()?{observedKeys,coverageVerified:Boolean(visible)}:undefined):
     buildDiscoveryPlan(selected,snapshot.coverage,history,archived,this.sourceRetryUntil,this.gdeltRetryUntil,now,snapshot.quota.available,fresh7d);
    console.log('[news-scd] '+JSON.stringify({new24h:snapshot.new24h,nonempty:snapshot.nonemptyCategories,available:snapshot.quota.available,target:snapshot.coverage[0]?.target,fresh24h:snapshot.fresh24h,freshTodayKyiv:snapshot.freshTodayKyiv,evergreen24h:snapshot.evergreen24h,plan:plan.map(p=>p.key)}));
@@ -194,7 +204,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      const raw=await read(u.toString(),'application/json',14000);try{return gdelt(JSON.parse(raw));}catch{throw Error('GDELT returned non-JSON text or an incomplete response');}
     }});
   }
-  const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,allowSnippet:s.allowSnippet,isGdelt:false,
+  const rss:Job[]=selected.rss.map(s=>({key:s.key,hint:s.hint,feedUrl:s.url,allowSnippet:s.allowSnippet,isGdelt:false,
    run:()=>read(s.url,'application/rss+xml,application/atom+xml,application/xml,text/xml').then(x=>parseRssEvidence(x,s.name))}));
   const gdeltJobs:Job[]=selected.gdelt.map(([key,query,topic])=>({
    key:'gdelt-'+key,hint:topic,isGdelt:true,allowSnippet:false,
@@ -265,6 +275,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      return c?balancedArchiveDailyLimit(c.target,visible?.categories[topic]?.freshBoth??c.fresh24h,c.new24h,c.evergreen24h):3;
     };
     const archiveInsertedThisCycle=new Map<string,number>();
+    const activeNews5rSources=new Set(activatedSources().map(s=>s.key));
     if(smartDiscoveryEnabled()){
      const since=new Date(start.getTime()-24*3600000);
      const counts=await this.prisma.newsArticle.groupBy({by:['topic'],where:{discoveredAt:{gte:since},publishedAt:{lt:since},tags:{has:SCD_EVERGREEN_TAG}},_count:{_all:true}});
@@ -285,11 +296,25 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
      }else try{
       const items=await job.run();
       if(monitor){const at=new Date();const observed=await recordSourceCandidates(this.prisma,job.key,job.hint,items,at);rawCount=observed.length;const dated=observed.filter(r=>r.publishedAccuracy==='published'&&+r.publishedAt<=+at);freshCount=dated.filter(r=>+r.publishedAt>=+at-86400000).length;latestDate=dated.reduce<Date|null>((best,r)=>!best||r.publishedAt>best?r.publishedAt:best,null);}
+      let poolReady=false;
+      if(monitor&&news5rShadowEnabled()){
+       // Shadow errors must not interrupt legacy publication for unapproved sources.
+       const captured=await captureShadowBatch(this.prisma,items,{sourceKey:job.key,feedUrl:job.feedUrl,hint:job.hint,allowSnippet:job.allowSnippet,archiveOnly:job.archiveOnly,metadataOnly:job.metadataOnly,isGdelt:job.isGdelt},new Date()).catch(()=>{console.warn('[news5r] shadow batch unavailable');return -1;});
+       poolReady=captured>=0;
+      }
       for(const [reason,n] of Object.entries(items.parseReasons||{})){reasonCounts[reason]=n;rejected+=n;}
       candidates=items.length+rejected;
       if(smartDiscoveryEnabled())items.sort((a,b)=>b.publishedAt.getTime()-a.publishedAt.getTime());
       if(!items.length)status='empty';
       for(const item of items){
+       // For owner-approved sources, selection happens from the persisted pool
+       // after collection. Unapproved sources still run the legacy path.
+       if(activeNews5rSources.has(job.baseKey||job.key)){
+        // An explicitly activated source must never fall back to the legacy
+        // classifier on a persistence failure; leave the batch for retry.
+        if(!poolReady){await evidence(item.url,'news5r_capture_unavailable');throw Error('NEWS5R active candidate capture unavailable');}
+        await evidence(item.url,'news5r_deferred');continue;
+       }
        const candidate={...item,hint:job.hint,allowSnippet:job.allowSnippet,allowEvergreenArchive:isBalancedFeed(job.baseKey||job.key),smartDiscovery:smartDiscoveryEnabled(),archiveOnly:job.archiveOnly,curatedSource:!job.isGdelt};
        const {article:c,reason}=job.metadataOnly&&job.feedUrl?classifyMetadataOnly(candidate,job.feedUrl):classifyWithReason(candidate);
        if(!c){rejected++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;await evidence(item.url,reason);continue;}
@@ -371,6 +396,10 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
       failure,durationMs:Date.now()-began}}).catch(e=>console.warn('[news] audit',String(e)));
      if(job.isGdelt&&status!=='cooldown'&&this.gdeltRetryUntil<=Date.now())await sleep(6500);
     }
+    if(activeNews5rSources.size&&Date.now()-start.getTime()<LEASE_MS-120000){
+     try{added+=await promoteEditorialPool(this.prisma,new Date(),topic=>Math.min(olderEvergreenRemaining.get(topic)??archiveLimit(topic),Math.max(0,SCD22_ARCHIVE_PER_TOPIC_PER_CYCLE-(archiveInsertedThisCycle.get(topic)??0))));}
+     catch{errorsAll++;console.warn('[news5r] candidate promotion unavailable');}
+    }
     await this.prisma.newsScan.create({data:{sources,accepted:added,errors:errorsAll}});
     if(!continuousNewsEnabled()){await this.enrichMetadata().catch(e=>console.warn('[news] metadata lookup failed',String(e)));await this.runEditorial();}
     return {sources,newArticles:added,duplicates:duplicatesAll,rejected:rejectedAll,errors:errorsAll,backfill};
@@ -392,7 +421,7 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
    const claimed=await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',expiresAt:{lte:now}},data:{token,expiresAt:new Date(+now+12*60*1000)}});
    if(!claimed.count)return;
    try{await enrichOpenNewsPhotos(this.prisma).catch(e=>console.warn('[news] maintenance photos',String(e)));await this.enrichMetadata().catch(e=>console.warn('[news] maintenance metadata',String(e)));
-    await this.prisma.newsCandidateEvidence.deleteMany({where:{lastSeenAt:{lt:new Date(Date.now()-30*86400000)}}});
+    await this.prisma.newsCandidateEvidence.deleteMany({where:{lastSeenAt:{lt:new Date(Date.now()-(news5rShadowEnabled()?90:30)*86400000)}}});
    }finally{await this.prisma.newsIngestionLease.updateMany({where:{id:'maintenance',token},data:{token:'unclaimed',expiresAt:new Date(0)}});}
   }catch(e){console.warn('[news] maintenance',String(e));}finally{this.maintenanceRunning=false;}
  }
@@ -403,8 +432,9 @@ export class NewsIngestionService implements OnModuleInit,OnModuleDestroy{
   try{
    const result=await enrichPendingNews(this.prisma);
    this.lastEditorialOutcome='processed='+result.processed+
-    ('reason' in result&&result.reason?'; reason='+result.reason:'');
-   if(result.processed||('reason' in result&&result.reason))console.log('[news] localization:',this.lastEditorialOutcome);
+    ('reason' in result&&result.reason?'; reason='+result.reason:'')+
+    ('headlineFailures' in result&&result.headlineFailures?'; headlineFailures='+JSON.stringify(result.headlineFailures):'');
+   if(result.processed||('reason' in result&&result.reason)||('headlineFailures' in result&&result.headlineFailures))console.log('[news] localization:',this.lastEditorialOutcome);
   }catch(e){this.lastEditorialOutcome='failed: '+String(e).slice(0,160);
    console.warn('[news] editorial:',String(e));}
   finally{this.editorialRunning=false;}

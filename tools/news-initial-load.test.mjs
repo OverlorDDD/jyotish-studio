@@ -48,3 +48,12 @@ test('TTD presentation removes only its repeated uppercase headline in each loca
  assert.equal(storySlug(item,'uk'),storySlug({...item,source:'Another source'},'uk'));
  assert.equal(item.titleUk,uk);
 });
+
+
+test('NEWS5 video shelf is before main article list with a direct jump, no six-card truncation',()=>{
+ const source=readFileSync(new URL('../apps/web/app/components/news/NewsPortal.tsx',import.meta.url),'utf8');
+ assert.ok(source.indexOf('<NewsVideoShelf locale=')<source.indexOf('aria-labelledby="news-latest"'));
+ assert.match(source,/href="#news-watch"/);
+ assert.doesNotMatch(source,/videos\.slice\(0,topic\?3:6\)/);
+ assert.match(source,/archiveAddedToday/);
+});

@@ -19,7 +19,7 @@ export const EXTRA_INTEREST_LABELS:Record<typeof EXTRA_INTEREST_TAGS[number],{uk
  pranayama:{uk:'Пранаяма',en:'Pranayama'}
 };
 export type Candidate={url:string;title:string;publishedAt:Date;source:string;language:string;
- description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean;allowEvergreenArchive?:boolean;smartDiscovery?:boolean;archiveOnly?:boolean;curatedSource?:boolean};
+ categories?:string[];description?:string;imageUrl?:string;imageLicense?:string;imageCredit?:string;imageFeedPreview?:boolean;publishedAccuracy?:'published'|'observed';hint?:Topic;allowSnippet?:boolean;allowEvergreenArchive?:boolean;smartDiscovery?:boolean;archiveOnly?:boolean;curatedSource?:boolean};
 const terms:Record<Topic,RegExp>={
  jyotish:/jyotish|vedic astrolog|nakshatra|vimshottari|navamsha|dasha|сидерич|джйотіш|накшатр/i,
  astrology:/astrolog|horoscope|zodiac|birth chart|natal chart|retrograde|гороскоп|астролог|зодіак|натальн/i,
@@ -180,7 +180,7 @@ export function forecastRangeEnd(title:string,publishedAt:Date):string|null{
  }
  return null;
 }
-function explicitEventDay(title:string):string|null{
+export function explicitEventDay(title:string):string|null{
  title=calendarEvidence(title);
  // Only explicit, valid event dates; avoid guessing a missing year.
  const m=title.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
@@ -414,7 +414,12 @@ export function parseXml(xml:string,source:string,diagnostics?:Record<string,num
    /<img\b[^>]*?\b(?:src|data-src)=["'](https:\/\/[^"']+\.(?:jpe?g|png|webp)(?:\?[^"']*)?)["']/i)?.[1]||'';
   const imageUrl=found?attr(found[0],'url'):imageInFeed;
   const imageCredit=cleanDescription(field(node,'media:credit')||source).slice(0,150);
-  return [{url:cleanDescription(url),title,publishedAt,source,description,
+  // RSS categories and Atom category terms are optional evidence, never automatic admission.
+  const categories=[...new Set([
+   ...[...node.matchAll(/<(?:[\w-]+:)?category\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?category\s*>/gi)].map(m=>cleanDescription(m[1]).slice(0,100)),
+   ...[...node.matchAll(/<(?:[\w-]+:)?category\b[^>]*\/>/gi)].map(m=>cleanDescription(attr(m[0],'term')).slice(0,100))
+  ].filter(Boolean))].slice(0,12);
+  return [{url:cleanDescription(url),title,publishedAt,source,description,...(categories.length?{categories}:{}),
    imageUrl,imageLicense,imageCredit,imageFeedPreview:Boolean(imageUrl),language:feedLanguage(attrs,'')||language||'unknown',publishedAccuracy:originalDate?'published' as const:'observed' as const}];
  });
 }
