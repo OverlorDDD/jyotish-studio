@@ -25,6 +25,7 @@ import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 import {shadowPoolSnapshot} from './news/shadow-store.ts';
+import {semanticRecoverySnapshot} from './news/semantic-recovery.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null}&PublishedVerdict;
 /** One public shape for feed and story pages.
  * imageUrl: licensed image that may be shown large.
@@ -411,7 +412,8 @@ export class NewsController {
   const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota,true).catch(()=>null):null;
   const continuous=continuousNewsEnabled()?await continuousSnapshot(this.prisma,new Date(),runtimeReferenceSources()).catch(error=>{console.warn('[news] continuous diagnostics',String(error).slice(0,160));return null;}):null;
   const news5r=await shadowPoolSnapshot(this.prisma).catch(()=>({enabled:true,error:'shadow_snapshot_unavailable'}));
-  return {smartDiscovery,scd21,continuous,news5r,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
+  const semanticV3=await semanticRecoverySnapshot(this.prisma).catch(()=>({enabled:true,error:'semantic_snapshot_unavailable'}));
+  return {smartDiscovery,scd21,continuous,news5r,semanticV3,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
     recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),
