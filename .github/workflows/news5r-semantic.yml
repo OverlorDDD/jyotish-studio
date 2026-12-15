@@ -37,19 +37,19 @@ jobs:
         with:
           node-version: 22
       - run: node tools/news5r-semantic-live-probe.mjs
-  independent-input:
+  supplemental-input:
     if: github.event_name == 'push' && github.ref == 'refs/heads/feat/news5r-semantic-integration'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: node --experimental-strip-types tools/news5r-semantic-collect.mjs semantic-independent-input.json
+      - run: node --experimental-strip-types tools/news5r-semantic-supplement.mjs semantic-supplement.json
       - uses: actions/upload-artifact@v4
         with:
-          name: semantic-independent-input-unlabelled
-          path: semantic-independent-input.json
+          name: semantic-supplement-unlabelled
+          path: semantic-supplement.json
           retention-days: 30

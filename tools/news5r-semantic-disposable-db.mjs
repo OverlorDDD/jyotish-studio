@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {PrismaClient} from '@prisma/client';
+import {semanticRecoverySnapshot} from '../apps/api/src/news/semantic-recovery.ts';
 import {captureShadowBatch} from '../apps/api/src/news/shadow-store.ts';
 import {promoteEditorialPool,storedVerdictVisible} from '../apps/api/src/news/publication.ts';
 import {NEWS5R_RULESET,acceptedSourceKeys} from '../apps/api/src/news/selection.ts';
@@ -27,6 +28,11 @@ try{
  const verdict=await db.newsCandidateVerdict.findMany({where:{...where,rulesetVersion:RULESET}});
  assert.equal(verdict.length,1);assert.equal(verdict[0].decision,'accept');assert.equal(verdict[0].topic,'astronomy');
  assert.equal(await db.newsArticle.count({where:{url}}),0);
+ const initial=await semanticRecoverySnapshot(db,now);
+ assert.equal(initial.totals.paired,1);assert.equal(initial.totals.missingFresh24h,1);assert.equal(initial.recoveryPreview[0].url,url);
+ await db.newsCandidateVerdict.create({data:{...verdict[0],id:'a'.repeat(64),decidedAt:new Date(+now-1000),evidence:{page:{publishedAt:'2020-01-01T00:00:00.000Z',publicationConflict:false},effectivePublishedAt:'2020-01-01T00:00:00.000Z'}}});
+ const corrected=await semanticRecoverySnapshot(db,now);
+ assert.equal(corrected.totals.missingFresh24h,0);assert.equal(corrected.totals.missing,0);assert.equal(corrected.totals.pageDateVerified,1);
  const bad={...process.env,NEWS5R_SELECTION_MODE:'active',NEWS5R_ACCEPTED_RULESET:RULESET,NEWS5R_APPROVED_TEXT_KEYS:source.key};
  assert.equal(acceptedSourceKeys(bad).size,0);assert.equal(await promoteEditorialPool(db,now,()=>4,bad),0);
  assert.equal(storedVerdictVisible({editorialRuleset:RULESET,editorialSourceKey:source.key,editorialKind:'news',publishedAt:item.publishedAt,publishedAccuracy:'published'},+now,bad),false);
@@ -35,6 +41,8 @@ try{
  assert.notEqual(row.metadataHash,where.metadataHash);
  const changed=await db.newsCandidateVerdict.findMany({where:{sourceKey:row.sourceKey,urlHash:row.urlHash,metadataHash:row.metadataHash,rulesetVersion:RULESET}});
  assert.equal(changed.length,1);assert.equal(changed[0].decision,'reject');assert.equal(await db.newsArticle.count({where:{url}}),0);
+ const updated=await semanticRecoverySnapshot(db,now);assert.equal(updated.totals.missing,0);assert.equal(updated.totals.pageDateVerified,0);
+ console.log('PASS: RC1_RECOVERY_CURRENT_HASH_AND_CORRECTED_DATE');
  console.log('PASS: RC1_PARALLEL_DB_BASELINE_UNCHANGED_HASH_REBIND_NO_PUBLICATION');
 }finally{
  await db.newsCandidateEvidence.deleteMany({where:{url}});
