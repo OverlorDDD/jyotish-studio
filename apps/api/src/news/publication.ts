@@ -2,22 +2,30 @@ import type {PrismaService} from '../prisma.ts';
 import {Prisma,type NewsCandidateEvidence} from '@prisma/client';
 import {canonicalUrl,publisherDomain,SCD_EVERGREEN_TAG,SCD_TOPIC_EVIDENCE_TAG,TOPICS,kyivNewsDay,type Topic} from '../news-domain.ts';
 import {selectedNewsSources,isScd21RightsHeld,isScd21Feed} from '../news-sources.ts';
-import {acceptedSourceKeys,evaluateEditorial,NEWS5R_RULESET,selectEditorialCandidates,type RankedCandidate} from './selection.ts';
+import {acceptedSourceKeys,acceptedSemanticSourceKeys,evaluateEditorial,NEWS5R_RULESET,selectEditorialCandidates,type RankedCandidate} from './selection.ts';
 import {baseSourceKey} from './source-profile.ts';
 import {shadowEvidence} from './shadow-store.ts';
+import {RULESET as SEMANTIC_RULESET} from './semantic-taxonomy.mjs';
+import {publicTitleForLocale} from '../news-localization.ts';
+import {promoteSemanticPool} from './semantic-publication.ts';
 export type PublishedVerdict={editorialRuleset?:string|null;editorialSourceKey?:string|null;editorialKind?:string|null;editorialValidUntilDay?:string|null;publishedAt?:Date;publishedAccuracy?:string|null};
 const DAY=86400000;
 export function activatedSources(env=process.env){
- const keys=acceptedSourceKeys(env);
+ const keys=new Set([...acceptedSourceKeys(env),...acceptedSemanticSourceKeys(env)]);
  return selectedNewsSources(env).rss.filter(s=>keys.has(s.key)&&!isScd21RightsHeld(s.key));
 }
 export function storedVerdictVisible(row:PublishedVerdict,now=Date.now(),env=process.env){
  if(!row.editorialRuleset)return true; // preserve legacy compatibility
- if(row.editorialRuleset!==NEWS5R_RULESET||!row.editorialSourceKey||row.publishedAccuracy!=='published'||!row.publishedAt||!Number.isFinite(+row.publishedAt)||+row.publishedAt>now)return false;
+ if(![NEWS5R_RULESET,SEMANTIC_RULESET].includes(row.editorialRuleset)||row.editorialRuleset!==env.NEWS5R_ACCEPTED_RULESET||!row.editorialSourceKey||row.publishedAccuracy!=='published'||!row.publishedAt||!Number.isFinite(+row.publishedAt)||+row.publishedAt>now)return false;
  if(!activatedSources(env).some(s=>s.key===row.editorialSourceKey))return false;
  if(row.editorialKind==='evergreen')return !row.editorialValidUntilDay;
  if(row.editorialKind==='news')return now-+row.publishedAt<=7*DAY&&!row.editorialValidUntilDay;
  return row.editorialKind==='event'&&Boolean(row.editorialValidUntilDay&&/^\d{4}-\d{2}-\d{2}$/.test(row.editorialValidUntilDay)&&row.editorialValidUntilDay>=kyivNewsDay(now));
+}
+/** V3 stored queue rows can be translated but not publicly served until BOTH
+ * locale titles pass the existing localization guard. Legacy/V2 unchanged. */
+export function publicVerdictVisible(row:PublishedVerdict&{title:string;titleUk?:string|null;titleEn?:string|null;language?:string|null},now=Date.now(),env=process.env){
+ return storedVerdictVisible(row,now,env)&&(row.editorialRuleset!==SEMANTIC_RULESET||Boolean(publicTitleForLocale(row,'uk')&&publicTitleForLocale(row,'en')));
 }
 /** A pure, fail-closed public row builder. No inferred dates, summary, image,
  * title rewriting, or changes to existing publisher records. */
@@ -62,6 +70,7 @@ export async function loadEditorialPromotionPool(db:PrismaService,keys:string[],
  * reserve publication capacity independently of discovery. Legacy records
  * remain untouched; first promotion is metadata-only. */
 export async function promoteEditorialPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
+ if(acceptedSemanticSourceKeys(env).size)return promoteSemanticPool(db,now,archiveRemaining,env);
  const active=activatedSources(env),byKey=new Map(active.map(s=>[s.key,s]));
  if(!active.length)return 0;
  const keys=active.flatMap(s=>[s.key,...Array.from({length:12},(_,i)=>'scd-archive:'+s.key+':'+(i+2))]);

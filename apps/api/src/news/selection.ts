@@ -1,3 +1,4 @@
+import {RULESET as SEMANTIC_RULESET} from './semantic-taxonomy.mjs';
 import {canonicalUrl,editorialDecision,smartEvergreen,timeSensitiveTitle,scdEligibleDate,forecastRangeEnd,explicitEventDay,kyivNewsDay,isCompletedSkyReport,type Candidate,type Topic} from '../news-domain.ts';
 import {editorialProfile} from './source-profile.ts';
 import {routeEditorialTopic} from './topic-routing.ts';
@@ -8,7 +9,12 @@ export function acceptedSourceKeys(env=process.env){
  if(env.NEWS5R_SELECTION_MODE!=='active'||env.NEWS5R_ACCEPTED_RULESET!==NEWS5R_RULESET||env.NEWS_SCD30_ENABLED!=='1')return new Set<string>();
  return new Set((env.NEWS5R_APPROVED_TEXT_KEYS||'').split(',').map(k=>k.trim()).filter(k=>/^[a-z0-9-]{1,100}$/.test(k)));
 }
-export const news5rShadowEnabled=(env=process.env)=>env.NEWS5R_SELECTION_MODE==='shadow'||acceptedSourceKeys(env).size>0;
+/** V3 authorization is separate from V2; merely changing a ruleset cannot activate it. */
+export function acceptedSemanticSourceKeys(env=process.env){
+ if(env.NEWS5R_SELECTION_MODE!=='active'||env.NEWS5R_ACCEPTED_RULESET!==SEMANTIC_RULESET||env.NEWS5R_V3_PUBLICATION_APPROVED!=='1'||env.NEWS5R_V3_PARALLEL_ENABLED!=='1'||env.NEWS_SCD30_ENABLED!=='1')return new Set<string>();
+ return new Set((env.NEWS5R_APPROVED_TEXT_KEYS||'').split(',').map(k=>k.trim()).filter(k=>/^[a-z0-9-]{1,100}$/.test(k)));
+}
+export const news5rShadowEnabled=(env=process.env)=>env.NEWS5R_SELECTION_MODE==='shadow'||acceptedSourceKeys(env).size>0||acceptedSemanticSourceKeys(env).size>0;
 const DAY=86400000;
 export type Kind='news'|'evergreen'|'event'|'promotion'|'unknown';
 export type Decision='accept'|'reject'|'review';

@@ -23,7 +23,7 @@ import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compare
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
-import {storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
+import {publicVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 import {shadowPoolSnapshot} from './news/shadow-store.ts';
 import {semanticRecoverySnapshot} from './news/semantic-recovery.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null}&PublishedVerdict;
@@ -117,7 +117,7 @@ export class NewsController {
   const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
-  const visibleArticles=articles.filter(a=>storedVerdictVisible(a,visibilityNow));
+  const visibleArticles=articles.filter(a=>publicVerdictVisible(a,visibilityNow));
   const scoped=scope==='all'?visibleArticles:visibleArticles.filter(a=>{
    const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a,visibilityNow);
   });
@@ -173,7 +173,7 @@ export class NewsController {
   if(!/^[0-9a-f]{8}$/.test(key))throw new BadRequestException('Invalid story key');
   const rows=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',id:{startsWith:key}},
    take:2,select:PUBLIC_SELECT});
-  if(rows.length!==1||!storedVerdictVisible(rows[0]))throw new NotFoundException('Story unavailable');
+  if(rows.length!==1||!publicVerdictVisible(rows[0]))throw new NotFoundException('Story unavailable');
   const {score,...row}=rows[0];void score;
   const related=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',topic:row.topic,id:{not:row.id}},
    take:40,orderBy:{publishedAt:'desc'},select:PUBLIC_SELECT});
@@ -194,7 +194,7 @@ export class NewsController {
   const found=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',OR:ranked.map(r=>({id:{startsWith:r.key}}))},
    select:PUBLIC_SELECT,take:60});
   const items=ranked.map(r=>found.find(f=>f.id.startsWith(r.key))).filter((x):x is NonNullable<typeof x>=>Boolean(x))
-   .filter(a=>storedVerdictVisible(a)&&publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
+   .filter(a=>publicVerdictVisible(a)&&publicTitleForLocale(a,lang as 'uk'|'en')).slice(0,5).map(({score:_s,...a})=>publicNewsItem(a));
   return {items:items.length>=3?items:[]};
  }
  /** Data behind «Тиждень у небі» / «Небо місяця» pages, recomputed from Swiss Ephemeris. */
@@ -231,8 +231,8 @@ export class NewsController {
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(articleId))
    throw new BadRequestException('Invalid article identifier');
   if(!['YES','NO'].includes(data?.vote))throw new BadRequestException('Invalid reaction');
-  const article=await this.prisma.newsArticle.findFirst({where:{id:articleId,status:'PUBLISHED'},select:{id:true}});
-  if(!article)throw new NotFoundException('Article unavailable');
+  const article=await this.prisma.newsArticle.findFirst({where:{id:articleId,status:'PUBLISHED'},select:PUBLIC_SELECT});
+  if(!article||!publicVerdictVisible(article))throw new NotFoundException('Article unavailable');
   const personal=await this.prisma.personalProfile.findUnique({where:{userId},
    select:{newsPersonalizationEnabled:true}});
   if(personal?.newsPersonalizationEnabled===false)

@@ -1,13 +1,12 @@
-/** Parallel evidence only. V2.3 remains the owner-approved baseline and
- * this RC cannot be activated by setting NEWS5R_ACCEPTED_RULESET.
- * No article insertion or update, no translation, no new source authorization. */
+/** Parallel evidence, including during explicitly authorized V3 publication.
+ * This module never inserts articles, translates or authorizes new sources. */
 import {createHash} from 'node:crypto';
 import type {PrismaService} from '../prisma.ts';
 import {editorialDecision,publisherDomain,type Topic} from '../news-domain.ts';
 import {selectedNewsSources,isScd21RightsHeld} from '../news-sources.ts';
 import {pinnedGet,robotsPolicy} from '../news-safe-feed.mjs';
 import {baseSourceKey} from './source-profile.ts';
-import {evaluateEditorial} from './selection.ts';
+import {evaluateEditorial,acceptedSemanticSourceKeys} from './selection.ts';
 import {assess,route,RULESET,type SemanticInput,type SemanticAssessment} from './semantic-taxonomy.mjs';
 import {readArticleEvidence,type ArticleEvidence} from './semantic-page.mjs';
 const digest=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -28,7 +27,7 @@ export function createPageBudget(){
  };
 }
 const pageBudget=createPageBudget();
-export function semanticParallelEnabled(env=process.env){return env.NEWS5R_SELECTION_MODE==='shadow'&&env.NEWS_SCD30_ENABLED==='1'&&env.NEWS5R_V3_PARALLEL_ENABLED==='1';}
+export function semanticParallelEnabled(env=process.env){return (env.NEWS5R_SELECTION_MODE==='shadow'||acceptedSemanticSourceKeys(env).size>0)&&env.NEWS_SCD30_ENABLED==='1'&&env.NEWS5R_V3_PARALLEL_ENABLED==='1';}
 export function semanticPageKeys(env=process.env){return new Set((env.NEWS5R_V3_PAGE_SOURCE_KEYS||'').split(',').map(k=>k.trim()).filter(k=>PAGE_POLICY_KEYS.has(k)));}
 export function applyPrivatePage(input:SemanticInput,page:ArticleEvidence,now:Date):{assessment:SemanticAssessment;effectivePublishedAt:string;pageEvidence:{publishedAt:string|null;modifiedAt:string|null;publicationConflict:boolean;paragraphDigest:string;labels:string[]}}{
  const pageEvidence={publishedAt:page.publishedAt,modifiedAt:page.modifiedAt,publicationConflict:page.publicationConflict,paragraphDigest:digest(page.paragraph),labels:page.labels};
