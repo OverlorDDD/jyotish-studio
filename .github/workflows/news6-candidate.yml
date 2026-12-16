@@ -1,10 +1,10 @@
 name: NEWS6 candidate verification
 on:
   push:
-    branches: [feat/news6-stability]
+    branches: [feat/news6-stability, feat/news6-observability]
   pull_request:
-    branches: [feat/news5r-semantic-active, main]
-    paths: ['apps/api/src/news*','apps/api/src/news/**','apps/web/app/**/news/**','apps/web/lib/news*','apps/web/app/sitemap.ts','apps/web/app/components/news/**','apps/web/app/components/NewsDiagnostics.tsx','tools/news6-regression.test.mjs','.github/workflows/news6-candidate.yml']
+    branches: [feat/news5r-semantic-active, feat/news6-stability, main]
+    paths: ['apps/api/src/news*','apps/api/src/news/**','apps/web/app/**/news/**','apps/web/lib/news*','apps/web/app/sitemap.ts','apps/web/app/components/news/**','apps/web/app/components/NewsDiagnostics.tsx','apps/web/app/components/NewsFunnelPanel.tsx','tools/news6-regression.test.mjs','.github/workflows/news6-candidate.yml']
 permissions:
   contents: read
 jobs:

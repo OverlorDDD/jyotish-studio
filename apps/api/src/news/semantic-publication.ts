@@ -14,7 +14,7 @@ import {publicTitleForLocale,canReuseEnglishSource,isLocalizedNewsTitle} from '.
 import {selectedNewsTranslationProvider,newsScopeApproved} from '../news-translation.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from '../news-translation-budget.ts';
 import {headlineNmtBudgetCharacters} from '../news-headline-nmt-plan.ts';
-import {DAY,SEMANTIC_MAX_DAY,semanticCapacity,choosePublicationRows,type SemanticDateCapacity} from './semantic-capacity.ts';
+import {DAY,SEMANTIC_MAX_DAY,SEMANTIC_OLDER_DAY,semanticCapacity,choosePublicationRows,type SemanticDateCapacity} from './semantic-capacity.ts';
 export {SEMANTIC_MAX_CYCLE,SEMANTIC_MAX_DAY,SEMANTIC_PENDING_LIMIT} from './semantic-capacity.ts';
 type PoolRow=NewsCandidateEvidence&{v3Topic:string|null;v3Kind:string;v3End:string|null;v3Evidence:Prisma.JsonValue;v3Decision:string};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
@@ -80,13 +80,11 @@ export async function semanticPublicationBudget(db:PrismaService,now:Date,env=pr
  return {...policy,capacity:!sources.length||!translationApproved||truncated||!estimateValid||chars<=0?0:policy.capacity,
   reason,chars:Math.max(0,chars),approvedSources:sources.length,truncated,translationApproved};
 }
-export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
- const sources=semanticPublicationSources(env),byKey=new Map(sources.map(s=>[s.key,s]));
- // Accept either existing approved Azure scope; no change to provider or ledger.
- if(!sources.length)return 0;
- const policy=await semanticPublicationBudget(db,now,env);
- const {capacity,chars}=policy;
- if(capacity<=0)return 0;
+/** Reuse the exact bounded promoter pool, including current hash replay,
+ * approval and source/domain checks, for on-demand staff evidence. No writes. */
+async function loadSemanticPublicationCandidates(db:PrismaService,now:Date,env:NodeJS.ProcessEnv,sources:ReturnType<typeof semanticPublicationSources>){
+ if(!sources.length)return {rows:0,candidates:[]};
+ const byKey=new Map(sources.map(s=>[s.key,s]));
  const since=new Date(+now-DAY);
  const keys=sources.flatMap(s=>[s.key,...Array.from({length:12},(_,i)=>'scd-archive:'+s.key+':'+(i+2))]);
  const rows=await db.$queryRaw<PoolRow[]>(Prisma.sql`
@@ -107,8 +105,34 @@ export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemai
  const candidates=rows.flatMap(row=>{
   const source=byKey.get(baseSourceKey(row.sourceKey)),host=publisherDomain(row.url);
   if(!source||!host||blocked.has(host)||blocked.has(publisherDomain(source.url)||''))return [];
-  const data=semanticPublicationData(row,source,now,env);return data?[data]:[];
+  const data=semanticPublicationData(row,source,now,env);return data?[{...data,firstSeenAt:row.firstSeenAt}]:[];
  });
+ return {rows:rows.length,candidates};
+}
+export async function semanticPromotionPreview(db:PrismaService,now:Date,env=process.env){
+ const sources=semanticPublicationSources(env),policy=await semanticPublicationBudget(db,now,env);
+ const {rows,candidates}=await loadSemanticPublicationCandidates(db,now,env,sources);
+ const fresh=candidates.filter(r=>+r.publishedAt>=+now-DAY&&+r.publishedAt<=+now);
+ const unique=new Map<string,typeof fresh[number]>();
+ for(const r of fresh){const prev=unique.get(r.urlHash);if(!prev||r.firstSeenAt<prev.firstSeenAt)unique.set(r.urlHash,r);}
+ const distinct=[...unique.values()];
+ const selected=chooseSemanticPublications(fresh,policy.capacity,policy.chars,()=>0,now,policy);
+ return {poolSourceRows:rows,distinctEligibleFresh:distinct.length,selectableFreshThisCycle:new Set(selected.map(r=>r.urlHash)).size,
+  firstSeenOver30m:distinct.filter(r=>+now-+r.firstSeenAt>30*60000).length,
+  oldestFirstSeenAt:distinct.reduce<Date|null>((d,r)=>!d||r.firstSeenAt<d?r.firstSeenAt:d,null)?.toISOString()??null,
+  byTopic:TOPICS.map(topic=>({topic,eligibleFresh:distinct.filter(r=>r.topic===topic).length})),
+  // This is a possible inherited quota pressure, not proof all candidates were eligible on first sight.
+  inheritedArchivePressure:policy.olderDayUsed>SEMANTIC_OLDER_DAY&&policy.dailyFree===0&&distinct.length>0,
+  policy,scope:'exact capped promotion replay, no writes; first-seen age is not time waiting since acceptance'};
+}
+export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
+ const sources=semanticPublicationSources(env),byKey=new Map(sources.map(s=>[s.key,s]));
+ // Accept either existing approved Azure scope; no change to provider or ledger.
+ if(!sources.length)return 0;
+ const policy=await semanticPublicationBudget(db,now,env);
+ const {capacity,chars}=policy;
+ if(capacity<=0)return 0;
+ const {candidates}=await loadSemanticPublicationCandidates(db,now,env,sources);
  const chosen=chooseSemanticPublications(candidates,capacity,chars,archiveRemaining,now,policy);
  let inserted=0;
  for(const c of chosen){
