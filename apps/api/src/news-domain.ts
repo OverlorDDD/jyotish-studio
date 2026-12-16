@@ -131,6 +131,13 @@ export function smartNewsTopic(c:Candidate):{primary:Topic;matched:Topic[]}|null
   ||(c.curatedSource&&c.hint&&c.hint!=='self-development'&&inTitle.includes(c.hint)?c.hint:null)
   ||titlePriority[0]
   ||(c.curatedSource&&c.hint&&inDesc.includes(c.hint)&&/\b(?:how|why|what|guide|learn|understand|practice|meaning|ways|lessons)\b/i.test(title)?c.hint:null);
+ // Trusted publisher taxonomy disambiguates an already eligible astrology
+ // headline; it never admits a new headline or overrides another discipline.
+ // This fixes the legacy AstroSage path without expanding publishing rights.
+ if(primary==='astrology'&&c.curatedSource&&c.hint==='jyotish'&&
+   (c.categories??[]).some(label=>/^(?:vedic[\s_-]+astrology|jyotish|sidereal[\s_-]+astrology)$/iu.test(label.trim()))){
+  return {primary:'jyotish',matched:[...new Set<Topic>(['jyotish',...matched])]};
+ }
  // Index hits require explicit title evidence. A dedicated publisher with a
  // generic educational headline also needs topic evidence in its description.
  return primary?{primary,matched}:null;

@@ -14,8 +14,8 @@ import {publicTitleForLocale,canReuseEnglishSource,isLocalizedNewsTitle} from '.
 import {selectedNewsTranslationProvider,newsScopeApproved} from '../news-translation.ts';
 import {azureNewsMonthlyCharLimit,utcNewsAccruedCharCeiling,utcTranslationPeriod} from '../news-translation-budget.ts';
 import {headlineNmtBudgetCharacters} from '../news-headline-nmt-plan.ts';
-const DAY=86400000;
-export const SEMANTIC_MAX_CYCLE=12,SEMANTIC_MAX_DAY=80,SEMANTIC_PENDING_LIMIT=24;
+import {DAY,SEMANTIC_MAX_DAY,semanticCapacity,choosePublicationRows,type SemanticDateCapacity} from './semantic-capacity.ts';
+export {SEMANTIC_MAX_CYCLE,SEMANTIC_MAX_DAY,SEMANTIC_PENDING_LIMIT} from './semantic-capacity.ts';
 type PoolRow=NewsCandidateEvidence&{v3Topic:string|null;v3Kind:string;v3End:string|null;v3Evidence:Prisma.JsonValue;v3Decision:string};
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 export function semanticPublicationSources(env=process.env){
@@ -58,41 +58,36 @@ export function semanticPublicationData(row:PoolRow,source:RssSource,now:Date,en
  data:{urlHash:row.urlHash,url:row.url,title, titleUk,titleEn,source:row.publisher,language:row.language,topic:a.topic,score:a.via==='publisher_prior'?20:25,tags:[...new Set<string>([a.topic,...a.tags,SCD_TOPIC_EVIDENCE_TAG,...(a.kind==='evergreen'?[SCD_EVERGREEN_TAG,'scd:archive-link-only']:[])])],summaryKind:'no_context',publishedAccuracy:'published',publishedAt:published,editorialRuleset:RULESET,editorialSourceKey:source.key,editorialKind:a.kind,editorialValidUntilDay:a.validUntil}};
 }
 type Prepared=NonNullable<ReturnType<typeof semanticPublicationData>>;
-export function chooseSemanticPublications(rows:readonly Prepared[],limit:number,chars:number,archiveRemaining:(topic:Topic)=>number,now:Date){
- const out:Prepared[]=[],seen=new Set<string>(),publisher=new Map<string,number>(),older=new Map<Topic,number>();
- // All fresh items precede archives, with topic round robin inside each class.
- for(const fresh of [true,false]){
-  const groups=TOPICS.map(t=>rows.filter(r=>r.topic===t&&(+now-+r.publishedAt<=DAY)===fresh).sort((a,b)=>+b.publishedAt-+a.publishedAt||a.urlHash.localeCompare(b.urlHash)||a.sourceKey.localeCompare(b.sourceKey)));
-  while(out.length<limit&&groups.some(g=>g.length)){
-   for(const g of groups)while(g.length&&out.length<limit){
-    const r=g.shift()!,key=r.data.source.toLowerCase(),archive=r.kind==='evergreen'&&!fresh;
-    const left=older.get(r.topic)??Math.max(0,Math.min(4,archiveRemaining(r.topic)));
-    if(seen.has(r.urlHash)||(publisher.get(key)??0)>=3||archive&&left<=0||r.estimatedChars>chars)continue;
-    seen.add(r.urlHash);publisher.set(key,(publisher.get(key)??0)+1);if(archive)older.set(r.topic,left-1);
-    chars-=r.estimatedChars;out.push(r);break;
-   }
-  }
- }
- return out;
+export function chooseSemanticPublications(rows:readonly Prepared[],limit:number,chars:number,archiveRemaining:(topic:Topic)=>number,now:Date,policy?:SemanticDateCapacity){
+ return choosePublicationRows(rows,TOPICS,limit,chars,archiveRemaining,now,policy);
 }
-export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
- const sources=semanticPublicationSources(env),byKey=new Map(sources.map(s=>[s.key,s]));
- // Accept either existing approved Azure scope. V3 rows are metadata-only;
- // the existing editor prioritizes headlines and has no excerpt for these rows.
- if(!sources.length||env.NEWS_TRANSLATION_ENABLED==='0'||!newsScopeApproved(env)||selectedNewsTranslationProvider(env)!=='azure')return 0;
+/** Identical accounting for promotion and private admin diagnostics. */
+export async function semanticPublicationBudget(db:PrismaService,now:Date,env=process.env){
+ const sources=semanticPublicationSources(env);
  const since=new Date(+now-DAY),limit=azureNewsMonthlyCharLimit(env),ceiling=env.NEWS_AZURE_PACING_ENABLED==='0'?limit:utcNewsAccruedCharCeiling(now,limit);
  const [usage,added,pending]=await Promise.all([
   db.newsTranslationUsage.findUnique({where:{period:utcTranslationPeriod(now)},select:{characters:true}}),
-  db.newsArticle.count({where:{editorialRuleset:RULESET,discoveredAt:{gte:since}}}),
+  db.newsArticle.findMany({where:{editorialRuleset:RULESET,discoveredAt:{gt:since,lte:now}},select:{publishedAt:true,discoveredAt:true},orderBy:{discoveredAt:'desc'},take:SEMANTIC_MAX_DAY+1}),
   db.newsArticle.findMany({where:{editorialRuleset:RULESET,status:'PUBLISHED',editorialSourceKey:{in:sources.map(s=>s.key)},editorialAttempts:{lt:6},OR:[{editorialKind:'evergreen'},{editorialKind:'news',publishedAt:{gte:new Date(+now-7*DAY),lte:now}},{editorialKind:'event',editorialValidUntilDay:{gte:kyivNewsDay(+now)}}]},select:{title:true,titleUk:true,titleEn:true,language:true},take:10001})
  ]);
- if(pending.length>=10001)return 0;
  const debt=pending.filter(x=>!publicTitleForLocale(x,'uk')||!publicTitleForLocale(x,'en'));
- const capacity=Math.min(SEMANTIC_MAX_CYCLE,SEMANTIC_MAX_DAY-added,SEMANTIC_PENDING_LIMIT-debt.length);
+ const policy=semanticCapacity(added,debt.length,now);
+ let chars=ceiling-(usage?.characters??0),estimateValid=true;
+ for(const row of debt){try{chars-=(!publicTitleForLocale(row,'uk')?headlineNmtBudgetCharacters(row.title,'uk'):0)+(!publicTitleForLocale(row,'en')?headlineNmtBudgetCharacters(row.title,'en'):0);}catch{estimateValid=false;chars=0;break;}}
+ const truncated=pending.length>=10001||added.length>SEMANTIC_MAX_DAY;
+ const translationApproved=env.NEWS_TRANSLATION_ENABLED!=='0'&&newsScopeApproved(env)&&selectedNewsTranslationProvider(env)==='azure';
+ const reason=!sources.length?'no_approved_sources':!translationApproved?'translation_not_approved':truncated?'accounting_truncated':!estimateValid?'translation_estimate_invalid':policy.capacity<=0?policy.reason:chars<=0?'translation_headroom':policy.reason;
+ return {...policy,capacity:!sources.length||!translationApproved||truncated||!estimateValid||chars<=0?0:policy.capacity,
+  reason,chars:Math.max(0,chars),approvedSources:sources.length,truncated,translationApproved};
+}
+export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemaining:(topic:Topic)=>number,env=process.env){
+ const sources=semanticPublicationSources(env),byKey=new Map(sources.map(s=>[s.key,s]));
+ // Accept either existing approved Azure scope; no change to provider or ledger.
+ if(!sources.length)return 0;
+ const policy=await semanticPublicationBudget(db,now,env);
+ const {capacity,chars}=policy;
  if(capacity<=0)return 0;
- let chars=ceiling-(usage?.characters??0);
- for(const row of debt){try{chars-=(!publicTitleForLocale(row,'uk')?headlineNmtBudgetCharacters(row.title,'uk'):0)+(!publicTitleForLocale(row,'en')?headlineNmtBudgetCharacters(row.title,'en'):0);}catch{return 0;}}
- if(chars<=0)return 0;
+ const since=new Date(+now-DAY);
  const keys=sources.flatMap(s=>[s.key,...Array.from({length:12},(_,i)=>'scd-archive:'+s.key+':'+(i+2))]);
  const rows=await db.$queryRaw<PoolRow[]>(Prisma.sql`
  WITH eligible AS (
@@ -114,7 +109,7 @@ export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemai
   if(!source||!host||blocked.has(host)||blocked.has(publisherDomain(source.url)||''))return [];
   const data=semanticPublicationData(row,source,now,env);return data?[data]:[];
  });
- const chosen=chooseSemanticPublications(candidates,capacity,chars,archiveRemaining,now);
+ const chosen=chooseSemanticPublications(candidates,capacity,chars,archiveRemaining,now,policy);
  let inserted=0;
  for(const c of chosen){
   // The world lease serializes normal ingestion. Recheck current hash and
@@ -125,7 +120,7 @@ export async function promoteSemanticPool(db:PrismaService,now:Date,archiveRemai
    const source=byKey.get(c.sourceKey)!;
    const domains=[publisherDomain(c.data.url),publisherDomain(source.url)].filter((d):d is string=>!!d);
    if(await tx.newsDiscoveredSource.count({where:{domain:{in:domains},status:'BLOCKED'}}))return 0;
-   return (await tx.newsArticle.createMany({data:[c.data],skipDuplicates:true})).count;
+   return (await tx.newsArticle.createMany({data:[{...c.data,discoveredAt:now}],skipDuplicates:true})).count;
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
  }
  return inserted;

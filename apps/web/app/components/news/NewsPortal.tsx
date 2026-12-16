@@ -17,7 +17,7 @@ import {discussionPicks} from '../../../lib/news-discussions';
 import {selectVideoPicks} from '../../../lib/news-video-picks';
 export {NewsTabs};
 import styles from './News.module.css';
-import {TOPIC_COPY,fetchNewsFeed,fetchNewsReferences,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+import {TOPIC_COPY,fetchNewsFeed,freshHighlights,fetchNewsReferences,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
@@ -150,7 +150,7 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
  const [top,latest,own,events,popular,references]=await Promise.all([
-  fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
+  fetchNewsFeed({locale,topic,scope:'fresh',limit:48,sort:'latest'}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:'editorial'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
@@ -165,7 +165,8 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const world=top.items.filter(i=>!isOwn(i)&&!i.portalPublishedAt&&i.publishedAccuracy==='published'&&Date.parse(i.publishedAt)<=now&&Date.parse(i.publishedAt)>=now-86400000&&newsTitle(i,locale));
  const leadItem=leads[0]||null;
  const sideOwn=leads.slice(1,2);
- const sideWorld=world.slice(0,topic?3:8);
+ const sideWorld=freshHighlights(world,topic?3:8);
+ const freshPath='/'+locale+'/news/fresh'+(topic?'?topic='+encodeURIComponent(topic):'');
  const shown=new Set([leadItem?.id,...sideOwn.map(i=>i.id),...sideWorld.map(i=>i.id)].filter(Boolean) as string[]);
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
  const primary=rows.filter(i=>i.editorialTier==='primary'),reserve=rows.filter(i=>i.editorialTier!=='primary');
@@ -184,8 +185,9 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </div>
     <div className={styles.status}>
      {scan&&<span className={styles.meta}>{(locale==='uk'?'Перевірено джерела ':'Sources checked ')+relativeAge(scan,locale,now)}</span>}
-     {top.freshness&&<span className={styles.meta}>{locale==='uk'?'Свіжі сьогодні: ':'Fresh today: '}{top.freshness.publisherDatedToday}</span>}
-     {typeof top.freshness?.archiveAddedToday==='number'&&<span className={styles.meta} data-testid="news-archive-added">{locale==='uk'?'Додано з архіву сьогодні: ':'Archive reads added today: '}{top.freshness.archiveAddedToday}</span>}
+     {top.freshness&&<span className={styles.meta}>{locale==='uk'?'За останні 24 години: ':'Last 24 hours: '}{top.freshness.publisherDated24h}{typeof top.freshness.activePublishers24h==='number'?' · '+(locale==='uk'?'Джерел: ':'Publishers: ')+top.freshness.activePublishers24h:''}</span>}
+     {top.freshness&&<span className={styles.meta}>{locale==='uk'?'Сьогодні за Києвом: ':'Today in Kyiv: '}{top.freshness.publisherDatedToday}</span>}
+     {typeof latest.freshness?.archiveAddedToday==='number'&&<span className={styles.meta} data-testid="news-archive-added">{locale==='uk'?'Додано з архіву сьогодні: ':'Archive reads added today: '}{latest.freshness.archiveAddedToday}</span>}
      {videos.length>0&&<a href="#news-watch" className={styles.videoJump}>{locale==='uk'?'▶ Відео за темами':'▶ Explore videos'}</a>}
      <NewsFresh locale={locale}/>
      <NewsLive locale={locale} topic={topic} newestAt={newestAt}/>
@@ -193,7 +195,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
    <section className={styles.freshSection} aria-labelledby="news-fresh-day">
-    <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2></div>
+    <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2>{top.total>0&&<Link href={freshPath}>{locale==='uk'?'Переглянути всі ':'View all '}{top.total}</Link>}</div>
     {sideWorld.length?<div className={styles.freshGrid}>{sideWorld.map(i=><WorldCard key={i.id} item={i} locale={locale} now={now}/>)}</div>:
      <p className={styles.empty}>{locale==='uk'?'У цій стрічці поки немає підтверджених свіжих публікацій за 24 години. Нижче — інші матеріали.':'No confirmed fresh publisher stories in this feed over the past 24 hours yet. Other stories are below.'}</p>}
    </section>

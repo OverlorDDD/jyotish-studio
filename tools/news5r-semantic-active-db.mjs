@@ -3,7 +3,7 @@ import {PrismaClient} from '@prisma/client';
 import {captureShadowBatch} from '../apps/api/src/news/shadow-store.ts';
 import {acceptedSemanticSourceKeys,acceptedSourceKeys} from '../apps/api/src/news/selection.ts';
 import {promoteEditorialPool,storedVerdictVisible,publicVerdictVisible} from '../apps/api/src/news/publication.ts';
-import {chooseSemanticPublications,SEMANTIC_PENDING_LIMIT} from '../apps/api/src/news/semantic-publication.ts';
+import {chooseSemanticPublications,SEMANTIC_PENDING_LIMIT,semanticPublicationBudget} from '../apps/api/src/news/semantic-publication.ts';
 import {translationVerdictEligible} from '../apps/api/src/news-editorial.ts';
 import {portalEligible} from '../apps/api/src/news-portal-policy.ts';
 import {RULESET} from '../apps/api/src/news/semantic-taxonomy.mjs';
@@ -39,6 +39,9 @@ try{
  const full={...env,NEWS_TRANSLATION_CONTENT_SCOPE:'full',NEWS_TRANSLATION_QUALITY_APPROVED:'1',NEWS_TRANSLATION_HEADLINES_APPROVED:'0'};
  assert.equal(await promoteEditorialPool(db,now,()=>4,{...full,NEWS_TRANSLATION_QUALITY_APPROVED:'0'}),0);
  assert.equal(await promoteEditorialPool(db,now,()=>4,full),2);
+ const capacityAfter=await semanticPublicationBudget(db,now,env);
+ assert.equal(capacityAfter.dayUsed,2);assert.equal(capacityAfter.olderDayUsed,1);assert.equal(capacityAfter.olderThreeHoursUsed,1);
+ assert.equal(capacityAfter.olderCapacity,1);
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),0);
  const stored=await db.newsArticle.findMany({where:{url:{startsWith:base}},orderBy:{publishedAt:'desc'}});
  assert.equal(stored.length,3);assert.equal(stored.filter(x=>x.editorialRuleset===RULESET).length,2);
@@ -60,7 +63,9 @@ try{
  await captureShadowBatch(db,[item('debt-candidate','New astronomy observations from the JWST')],ctx,now);
  for(let i=0;i<SEMANTIC_PENDING_LIMIT;i++)await db.newsArticle.create({data:{urlHash:'semantic-ci-debt-'+i,url:base+'debt-'+i,title:'Astronomy guide for observing stars',source:source.name,language:'en',topic:'astronomy',publishedAt:new Date('2020-01-01T00:00:00Z'),discoveredAt:new Date(+now-8*86400000),editorialRuleset:RULESET,editorialSourceKey:source.key,editorialKind:'evergreen'}});
  assert.equal(await promoteEditorialPool(db,now,()=>4,env),0);
- console.log('PASS: V3_ACTIVE_INSERT_DUPLICATE_BLOCK_DATE_BUDGET_BILINGUAL_ROLLBACK_QUEUE_CAP');
+ const debtBudget=await semanticPublicationBudget(db,now,env);
+ assert.equal(debtBudget.capacity,0);assert.equal(debtBudget.reason,'pending_cap');
+ console.log('PASS: V3_ACTIVE_INSERT_DUPLICATE_BLOCK_DATE_BUDGET_BILINGUAL_ROLLBACK_QUEUE_CAP_NEWS6_ROLLING');
 }finally{
  await db.newsArticle.deleteMany({where:{url:{startsWith:base}}});
  await db.newsCandidateEvidence.deleteMany({where:{url:{startsWith:base}}});

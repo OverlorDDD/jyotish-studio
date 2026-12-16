@@ -11,14 +11,13 @@ import {TAROT_LIBRARY} from '../lib/tarot-meanings';
 import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
 import {publishedList} from '../lib/editorial-public';
-import {NEWS_TOPICS,fetchNewsFeed,storySlug,newsTitle} from '../lib/news-public';
-import {composeSkyArticle} from '../lib/news-sky';
+import {NEWS_TOPICS,fetchOwnNewsIndex} from '../lib/news-public';
+import {ownStorySitemapEntries} from '../lib/news-sitemap';
 const paths=(locale:'en'|'uk',suffix:string)=>'/'+locale+(suffix?'/'+suffix:'');
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  if(!publicIndexingEnabled())return [];
  const base=publicSiteOrigin()!;
- const [yoga,academy,ownUk,ownEn]=await Promise.all([publishedList('YOGA'),publishedList('ACADEMY'),
-  fetchNewsFeed({locale:'uk',scope:'own',limit:48,sort:'latest'}),fetchNewsFeed({locale:'en',scope:'own',limit:48,sort:'latest'})]);
+ const [yoga,academy,own]=await Promise.all([publishedList('YOGA'),publishedList('ACADEMY'),fetchOwnNewsIndex()]);
  // Horoscopes v3: every sign × period in both systems, the hubs, Star Passport and the 78 compatibility pairs.
  const allPages=[...new Set([...SEO_PATHS,...(academyProductionEnabled()?['academy']:[]),...(process.env.GAURA_PREVIEW_ENABLED==='1'&&process.env.GAURA_PUBLIC_INDEXING==='1'?['aura']:[]),'horoscope/vedic','horoscope/my-sign',
   ...MOON_SIGN_GUIDES.flatMap(s=>['','/tomorrow','/week','/month','/'+HORO_YEAR].flatMap(p=>['horoscope/'+s.slug+p,'horoscope/vedic/'+s.slug+p])),
@@ -39,9 +38,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  })));
  // Own GalaxiNews stories only (world stories are noindex): one entry per
  // locale with the slug of that locale, and the date we published them.
- const stories=[...ownUk.items.map(i=>({i,l:'uk' as const})),...ownEn.items.map(i=>({i,l:'en' as const}))]
-  .filter(({i,l})=>i.event&&composeSkyArticle(i.event)||newsTitle(i,l))
-  .map(({i,l})=>({url:[base,l,'news',storySlug(i,l)].join('/'),lastModified:i.publishedAt}));
+ const stories=ownStorySitemapEntries(own,base);
  (localized as MetadataRoute.Sitemap).push(...stories);
  return localized;
 }

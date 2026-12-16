@@ -97,7 +97,7 @@ export class NewsController {
    !/^\d{1,3}$/.test(page)||Number(page)<1||Number(page)>20)throw new BadRequestException('Invalid pagination');
   if(!['relevance','latest','personal','balanced','editorial'].includes(sort))throw new BadRequestException('Invalid sort');
   if(!['uk','en','all'].includes(lang))throw new BadRequestException('Invalid news locale');
-  if(!['all','portal','own'].includes(scope))throw new BadRequestException('Invalid scope');
+  if(!['all','portal','own','fresh'].includes(scope))throw new BadRequestException('Invalid scope');
   const selectedTags=tags?tags.split(','):[];
   if(selectedTags.length>INTEREST_TAGS.length||selectedTags.some(x=>!INTEREST_TAGS.includes(x as typeof INTEREST_TAGS[number])))
    throw new BadRequestException('Invalid tags');
@@ -114,13 +114,16 @@ export class NewsController {
   ]}:{};
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
-  const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
+  const where={status:'PUBLISHED',...(scope==='fresh'?{publishedAccuracy:'published',publishedAt:{gte:new Date(visibilityNow-86400000),lte:new Date(visibilityNow)}}:{}),...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
+  const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const visibleArticles=articles.filter(a=>publicVerdictVisible(a,visibilityNow));
   const scoped=scope==='all'?visibleArticles:visibleArticles.filter(a=>{
-   const kind=sourceKindFor(a);return scope==='own'?kind==='own':portalEligible(a,visibilityNow);
+   const kind=sourceKindFor(a);
+   if(scope==='own')return kind==='own';
+   if(scope==='fresh')return kind!=='own'&&!isArchiveImport(a)&&portalEligible(a,visibilityNow);
+   return portalEligible(a,visibilityNow);
   });
   const date=(a:typeof articles[number])=>(portalDate(a)||a.publishedAt).getTime();
   const ordered=scoped.map(a=>({...a,relevance:rank(a.score,portalDate(a)||a.publishedAt)}))
@@ -146,6 +149,9 @@ export class NewsController {
   // Reduce duplicated event cards only after ranking, before pagination; never delete source records.
   // Locale eligibility precedes grouping; an untranslated duplicate must
   // not hide an already localized version of the same event.
+  // First-party calculated sky articles may be localized by composeSkyArticle
+  // on the web even if the stored translation is empty. Use the dedicated
+  // own-index endpoint for indexing; do not relax external locale guards.
   ranked=selectPublicNewsRows(ranked,lang);
   if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
   if(sort==='editorial')ranked=editorialPortalOrder(ranked,topic==='all',visibilityNow);
@@ -153,6 +159,8 @@ export class NewsController {
   const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
   const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,
    publisherDated24h:freshExternal.filter(a=>a.publishedAt.getTime()>=visibilityNow-86400000).length,
+   activePublishers24h:new Set(freshExternal.filter(a=>a.publishedAt.getTime()>=visibilityNow-86400000).map(a=>a.source)).size,
+   asOf:new Date(visibilityNow).toISOString(),
    archiveAddedToday:ranked.filter(a=>sourceKindFor(a)!=='own'&&isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.discoveredAt.getTime()>=kyivStart&&a.discoveredAt.getTime()<=visibilityNow).length,
    latestExternalPublishedAt:freshExternal.reduce<string|null>((best,a)=>!best||a.publishedAt.getTime()>Date.parse(best)?a.publishedAt.toISOString():best,null),
    scope:'ranked locale-ready candidates before pagination'};
@@ -166,6 +174,17 @@ export class NewsController {
   return {items:ranked.slice(offset,offset+size).map(({score,...rest})=>publicNewsItem(rest,repeated)),
    total:ranked.length,articleCount,page:Number(page),limit:size,lastScan,
    personalized:personalEnabled,sort,freshness};
+ }
+ /** Uncollapsed first-party sitemap index, bounded per request. Locale titles
+  * for calculated sky events are composed by the same web code as story pages. */
+ @Get('own-index') @Header('Cache-Control','public,max-age=120')
+ async ownIndex(@Query('cursor')cursor=''){
+  if(cursor&&!/^[a-zA-Z0-9_-]{1,100}$/.test(cursor))throw new BadRequestException('Invalid cursor');
+  const rows=await this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',source:{startsWith:'Galaxiora'},...(cursor?{id:{gt:cursor}}:{})},
+   take:101,orderBy:{id:'asc'},select:PUBLIC_SELECT});
+  const page=rows.slice(0,100);
+  return {items:page.filter(a=>sourceKindFor(a)==='own'&&publicVerdictVisible(a)).map(({score,...a})=>publicNewsItem(a)),
+   nextCursor:rows.length>100?page[page.length-1].id:null};
  }
  /** Public story page: one published item by the first 8 hex chars of its id,
   * plus same-topic stories. Read-only, no cookies, cacheable. */
@@ -349,7 +368,7 @@ export class NewsController {
   const now=new Date(),since=new Date(+now-86400000);
   const legacyWhere={status:'PUBLISHED',OR:[{editorialRuleset:null},{editorialRuleset:{not:SEMANTIC_RULESET}}]};
   const confirmedExternal={...legacyWhere,publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
-  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h,semanticRows,semanticStored]=await Promise.all([
+  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h,semanticRows,semanticStored,recentRows]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
    this.prisma.newsArticle.count({where:legacyWhere}),
    this.prisma.newsArticle.groupBy({by:['source'],where:legacyWhere,_count:{_all:true}}),
@@ -358,8 +377,17 @@ export class NewsController {
    this.prisma.newsArticle.findFirst({where:{...confirmedExternal,publishedAt:{lte:now}},orderBy:{publishedAt:'desc'},select:{publishedAt:true}}),
    this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:since,lte:now}}}),
    this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',editorialRuleset:SEMANTIC_RULESET},orderBy:[{discoveredAt:'desc'},{id:'asc'}],take:10001,select:{id:true,title:true,titleUk:true,titleEn:true,language:true,source:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,editorialRuleset:true,editorialSourceKey:true,editorialKind:true,editorialValidUntilDay:true}}),
-   this.prisma.newsArticle.count({where:{editorialRuleset:SEMANTIC_RULESET}})
+   this.prisma.newsArticle.count({where:{editorialRuleset:SEMANTIC_RULESET}}),
+   this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',publishedAccuracy:'published',publishedAt:{gte:since,lte:now}},
+    take:601,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
   ]);
+  const recentEligible=recentRows.slice(0,600).filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&publicVerdictVisible(a,+now)&&portalEligible(a,+now));
+  const ukReady=selectPublicNewsRows(recentEligible,'uk'),enReady=selectPublicNewsRows(recentEligible,'en');
+  const enIds=new Set(enReady.map(a=>a.id));
+  const publicBilingual=ukReady.filter(a=>enIds.has(a.id));
+  const visibleFreshness={uk:ukReady.length,en:enReady.length,bilingual:publicBilingual.length,
+   publishersBilingual:new Set(publicBilingual.map(a=>a.source)).size,sampled:recentRows.length,truncated:recentRows.length>600,
+   storedBeforeVisibility:freshExternal24h+semanticRows.filter(a=>a.publishedAccuracy==='published'&&a.publishedAt>=since&&a.publishedAt<=now).length};
   const visible=semanticRows.filter(x=>publicVerdictVisible(x,+now));
   const pending=semanticRows.filter(x=>storedVerdictVisible(x,+now)&&!publicVerdictVisible(x,+now));
   const visibleFresh=visible.filter(x=>x.publishedAt>=since&&x.publishedAt<=now);
@@ -370,10 +398,11 @@ export class NewsController {
   return {lastScan:last,articleCount:articles+visible.length,activePublishers:publisherNames.size,
    byTopic:[...counts].map(([topic,count])=>({topic,count})),intervalMinutes:15,running:newsIngestionEnabled(),
    articleCountScope:'legacy stored PUBLISHED rows plus V3 bilingual policy-visible rows; not ranked feed totals',
+   visibleFreshness,
    semanticPublication:{ruleset:SEMANTIC_RULESET,stored:semanticStored,publicReady:visible.length,pendingBilingual:pending.length,freshPublicReady24h:visibleFresh.length,sampled:semanticRows.length,truncated:semanticRows.length>=10001},
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:newest([lastNew?.discoveredAt,...visible.map(x=>x.discoveredAt)]),lastPublishedAt:newest([lastPublished?.publishedAt,...visible.map(x=>x.publishedAt)]),
-    recentErrors:last?.errors??0,freshExternal24h:freshExternal24h+visibleFresh.length,now})};
+    recentErrors:last?.errors??0,freshExternal24h:visibleFreshness.bilingual,now})};
  }
  @Patch('admin/:id/status') @Header('Cache-Control','private,no-store')
  async moderate(@Req()req:IncomingMessage,@Param('id')id:string,@Body()body:ModerateDto){
@@ -460,6 +489,7 @@ export class NewsController {
 }
 for(const [method,types] of [
  ['feed',[String,String,String,String,String,String,String,Object,String,String]],
+ ['ownIndex',[String]],
  ['story',[String]],
  ['rubric',[String,String]],
  ['popular',[String]],
