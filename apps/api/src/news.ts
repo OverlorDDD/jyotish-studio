@@ -19,12 +19,13 @@ import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor,editorialSourceTier} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates,editorialPortalOrder} from './news-portal-policy.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates,editorialPortalOrder,loadFreshVisibility} from './news-portal-policy.ts';
 import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
 import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 import {publicVerdictVisible,storedVerdictVisible,type PublishedVerdict} from './news/publication.ts';
 import {shadowPoolSnapshot} from './news/shadow-store.ts';
+import {newsFunnelSnapshot} from './news/funnel.ts';
 import {semanticRecoverySnapshot} from './news/semantic-recovery.ts';
 import {RULESET as SEMANTIC_RULESET} from './news/semantic-taxonomy.mjs';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null}&PublishedVerdict;
@@ -368,7 +369,7 @@ export class NewsController {
   const now=new Date(),since=new Date(+now-86400000);
   const legacyWhere={status:'PUBLISHED',OR:[{editorialRuleset:null},{editorialRuleset:{not:SEMANTIC_RULESET}}]};
   const confirmedExternal={...legacyWhere,publishedAccuracy:'published',NOT:{source:{startsWith:'Galaxiora'}}};
-  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h,semanticRows,semanticStored,recentRows]=await Promise.all([
+  const [last,articles,sources,topics,lastNew,lastPublished,freshExternal24h,semanticRows,semanticStored,visibleFreshnessBase]=await Promise.all([
    this.prisma.newsScan.findFirst({orderBy:{createdAt:'desc'},select:{createdAt:true,sources:true,accepted:true,errors:true}}),
    this.prisma.newsArticle.count({where:legacyWhere}),
    this.prisma.newsArticle.groupBy({by:['source'],where:legacyWhere,_count:{_all:true}}),
@@ -378,15 +379,9 @@ export class NewsController {
    this.prisma.newsArticle.count({where:{...confirmedExternal,publishedAt:{gte:since,lte:now}}}),
    this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',editorialRuleset:SEMANTIC_RULESET},orderBy:[{discoveredAt:'desc'},{id:'asc'}],take:10001,select:{id:true,title:true,titleUk:true,titleEn:true,language:true,source:true,topic:true,publishedAt:true,publishedAccuracy:true,discoveredAt:true,editorialRuleset:true,editorialSourceKey:true,editorialKind:true,editorialValidUntilDay:true}}),
    this.prisma.newsArticle.count({where:{editorialRuleset:SEMANTIC_RULESET}}),
-   this.prisma.newsArticle.findMany({where:{status:'PUBLISHED',publishedAccuracy:'published',publishedAt:{gte:since,lte:now}},
-    take:601,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT})
+   loadFreshVisibility(this.prisma,now)
   ]);
-  const recentEligible=recentRows.slice(0,600).filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&publicVerdictVisible(a,+now)&&portalEligible(a,+now));
-  const ukReady=selectPublicNewsRows(recentEligible,'uk'),enReady=selectPublicNewsRows(recentEligible,'en');
-  const enIds=new Set(enReady.map(a=>a.id));
-  const publicBilingual=ukReady.filter(a=>enIds.has(a.id));
-  const visibleFreshness={uk:ukReady.length,en:enReady.length,bilingual:publicBilingual.length,
-   publishersBilingual:new Set(publicBilingual.map(a=>a.source)).size,sampled:recentRows.length,truncated:recentRows.length>600,
+  const visibleFreshness={...visibleFreshnessBase,
    storedBeforeVisibility:freshExternal24h+semanticRows.filter(a=>a.publishedAccuracy==='published'&&a.publishedAt>=since&&a.publishedAt<=now).length};
   const visible=semanticRows.filter(x=>publicVerdictVisible(x,+now));
   const pending=semanticRows.filter(x=>storedVerdictVisible(x,+now)&&!publicVerdictVisible(x,+now));
@@ -432,7 +427,8 @@ export class NewsController {
    this.prisma.newsArticle.count({where:{status:'PUBLISHED',editorialAttempts:{gte:6},
     editorialNextAttemptAt:{not:null}}})
   ]);
-  const activitySince=new Date(Date.now()-24*3600000);
+  const now=new Date(),visibleFreshness=await loadFreshVisibility(this.prisma,now);
+  const activitySince=new Date(+now-24*3600000);
   const activityRows=await this.prisma.newsSourceScan.groupBy({by:['status'],where:{createdAt:{gte:activitySince}},_count:{_all:true},_sum:{candidates:true,accepted:true,duplicates:true,rejected:true,errors:true}});
   const sourceActivity24h={since:activitySince.toISOString(),attempts:activityRows.reduce((n,r)=>n+r._count._all,0),
    candidates:activityRows.reduce((n,r)=>n+(r._sum.candidates??0),0),accepted:activityRows.reduce((n,r)=>n+(r._sum.accepted??0),0),
@@ -455,10 +451,10 @@ export class NewsController {
   const continuous=continuousNewsEnabled()?await continuousSnapshot(this.prisma,new Date(),runtimeReferenceSources()).catch(error=>{console.warn('[news] continuous diagnostics',String(error).slice(0,160));return null;}):null;
   const news5r=await shadowPoolSnapshot(this.prisma).catch(()=>({enabled:true,error:'shadow_snapshot_unavailable'}));
   const semanticV3=await semanticRecoverySnapshot(this.prisma).catch(()=>({enabled:true,error:'semantic_snapshot_unavailable'}));
-  return {smartDiscovery,scd21,continuous,news5r,semanticV3,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
+  return {smartDiscovery,scd21,continuous,news5r,semanticV3,visibleFreshness,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
-    recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),
+    recentErrors:last?.errors??0,freshExternal24h:visibleFreshness.bilingual,now}),
    runtime:this.ingestion.runtimeStatus(),
    editorial:{translationEnabled:process.env.NEWS_TRANSLATION_ENABLED!=='0',
     scope:translationScope,qualityApproved:translationApproved,
@@ -470,6 +466,11 @@ export class NewsController {
    articleCount,publishers:byPublisher.length,untranslated,unsummarized,unillustrated,discoveredSources:publishers,
    byTopic:byTopic.map(t=>({topic:t.topic,count:t._count._all})),
    quality:newsQualitySnapshot(qualitySample),sourceActivity24h,sources:latest,history:scans.slice(0,40)};
+ }
+ @Get('admin/funnel') @Header('Cache-Control','private,no-store')
+ async funnel(@Req()req:IncomingMessage){
+  await this.admin(req);
+  return newsFunnelSnapshot(this.prisma);
  }
  @Patch('admin/sources/:domain') @Header('Cache-Control','private,no-store')
  async sourcePolicy(@Req()req:IncomingMessage,@Param('domain')domain:string,@Body()body:SourcePolicyDto){

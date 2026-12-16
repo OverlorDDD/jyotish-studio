@@ -106,3 +106,9 @@ test('NEWS5 home shows all eight video topics before article feed, link-only at 
  }
  console.log('PASS: NEWS5_VISIBLE_VIDEO_SHELF_10_VIEWPORT_LOCALE_CASES');
 });
+
+// NEWS6 follow-up history contains private operational evidence.
+test("NEWS6 funnel requires administrative authentication",async({request})=>{
+ const blocked=await request.get("/api/v1/news/admin/funnel");
+ expect([401,403]).toContain(blocked.status());
+});

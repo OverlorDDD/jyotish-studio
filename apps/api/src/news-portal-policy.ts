@@ -100,3 +100,18 @@ export function editorialPortalOrder<T extends LatestRow&{url:string;source:stri
  };
  return [...order(rows.filter(r=>editorialSourceTier(r)==='primary')),...order(rows.filter(r=>editorialSourceTier(r)==='reserve'))];
 }
+
+/** Current rolling publisher-dated public feed. One shared contract for
+ * public and staff status; grouped representatives follow latest ordering. */
+export async function loadFreshVisibility(prisma:PrismaService,now:Date){
+ const rows=await prisma.newsArticle.findMany({where:{status:'PUBLISHED',publishedAccuracy:'published',
+  publishedAt:{gte:new Date(+now-86400000),lte:now}},take:PORTAL_CANDIDATE_LIMIT+1,
+  orderBy:[{publishedAt:'desc'},{id:'asc'}],select:PUBLIC_SELECT});
+ const eligible=rows.slice(0,PORTAL_CANDIDATE_LIMIT).filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&publicVerdictVisible(a,+now)&&portalEligible(a,+now))
+  .sort((a,b)=>compareLatestPortalRows(a,b,+now));
+ const uk=selectPublicNewsRows(eligible,'uk'),en=selectPublicNewsRows(eligible,'en');
+ const enIds=new Set(en.map(a=>a.id)),both=uk.filter(a=>enIds.has(a.id));
+ return {uk:uk.length,en:en.length,bilingual:both.length,publishersBilingual:new Set(both.map(a=>a.source)).size,
+  sampled:Math.min(rows.length,PORTAL_CANDIDATE_LIMIT),truncated:rows.length>PORTAL_CANDIDATE_LIMIT,
+  asOf:now.toISOString(),scope:'rolling publisher-dated external articles, latest grouped locale-ready feed'};
+}
