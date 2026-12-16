@@ -10,7 +10,7 @@ export type NewsItem={id:string;url:string;title:string;source:string;language:s
  imageUrl?:string|null;thumbUrl?:string|null;imageKind?:'licensed'|'publisher'|null;imageCredit?:string|null;
  imageLicense?:string|null;imageLicenseUrl?:string|null;imagePageUrl?:string|null;
  editorialTier?:'primary'|'reserve';sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
-export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null;freshness?:{publisherDatedToday:number;publisherDated24h:number;archiveAddedToday?:number;latestExternalPublishedAt:string|null;scope:string}};
+export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null;freshness?:{publisherDatedToday:number;publisherDated24h:number;activePublishers24h?:number;asOf?:string;archiveAddedToday?:number;latestExternalPublishedAt:string|null;scope:string}};
 
 export const NEWS_TOPICS:readonly NewsTopic[]=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
 export const TOPIC_COPY:Record<NewsTopic,{uk:string;en:string;color:string;leadUk:string;leadEn:string}>={
@@ -32,11 +32,44 @@ async function getJson<T>(path:string,timeout=3500):Promise<T|null>{
   return res.ok?await res.json() as T:null;
  }catch{return null;}
 }
-export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'|'editorial'}):Promise<NewsFeed>{
+export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own'|'fresh';limit?:number;page?:number;sort?:'relevance'|'latest'|'balanced'|'editorial'}):Promise<NewsFeed>{
  const q=new URLSearchParams({lang:o.locale,limit:String(o.limit??24),sort:o.sort??'relevance',scope:o.scope??'portal'});
  if(o.topic)q.set('topic',o.topic);
+ if(o.page)q.set('page',String(o.page));
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());
  return data&&Array.isArray(data.items)?data:{items:[],total:0};
+}
+export async function fetchOwnNewsIndex():Promise<NewsItem[]>{
+ const first=await getJson<{items:NewsItem[];nextCursor:string|null}>('/api/v1/news/own-index');
+ if(!first||!Array.isArray(first.items)){
+  // Mixed API/Web rollout: old binaries lack own-index. Normal release must
+  // deploy both together. This fallback retains existing discoverability.
+  const both=await Promise.all([fetchNewsFeed({locale:'uk',scope:'own',limit:48,sort:'latest'}),fetchNewsFeed({locale:'en',scope:'own',limit:48,sort:'latest'})]);
+  return [...new Map(both.flatMap(x=>x.items).map(i=>[i.id,i])).values()];
+ }
+ const rows=new Map(first.items.map(i=>[i.id,i]));
+ let cursor=first.nextCursor;
+ while(cursor){
+  const current=cursor;
+  const page=await getJson<{items:NewsItem[];nextCursor:string|null}>('/api/v1/news/own-index?cursor='+encodeURIComponent(current));
+  // Don't quietly publish an incomplete sitemap if a later request fails.
+  if(!page||!Array.isArray(page.items)||page.nextCursor&&page.nextCursor<=current)throw Error('Own news sitemap pagination failed');
+  for(const i of page.items)rows.set(i.id,i);
+  cursor=page.nextCursor;
+ }
+ return [...rows.values()];
+}
+/** Prefer distinct topics and no more than two cards per publisher when
+ * alternatives exist; never discard articles from the full fresh feed. */
+export function freshHighlights<T extends {topic:string;source:string}>(items:readonly T[],limit:number):T[]{
+ const picked:T[]=[],used=new Set<T>(),counts=new Map<string,number>(),topics=new Set<string>();
+ const add=(item:T)=>{picked.push(item);used.add(item);topics.add(item.topic);const k=item.source.toLowerCase();counts.set(k,(counts.get(k)??0)+1);};
+ for(const pass of [0,1,2])for(const item of items){
+  if(picked.length>=limit)return picked;
+  if(used.has(item)||pass===0&&topics.has(item.topic)||pass<2&&(counts.get(item.source.toLowerCase())??0)>=2)continue;
+  add(item);
+ }
+ return picked;
 }
 export type NewsReference={id:string;format:'video'|'research'|'social'|'forum';url:string;title:string;publisher:string;topic:NewsTopic;dateLabel:string;datePrecision:'instant'|'day';thumbnailUrl?:string|null};
 export function validReference(row:NewsReference){

@@ -1,0 +1,36 @@
+name: NEWS6 candidate verification
+on:
+  push:
+    branches: [feat/news6-stability]
+  pull_request:
+    branches: [feat/news5r-semantic-active, main]
+    paths: ['apps/api/src/news*','apps/api/src/news/**','apps/web/app/**/news/**','apps/web/lib/news*','apps/web/app/sitemap.ts','apps/web/app/components/news/**','apps/web/app/components/NewsDiagnostics.tsx','tools/news6-regression.test.mjs','.github/workflows/news6-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --experimental-strip-types --test tools/news6-regression.test.mjs tools/news-quality.test.mjs tools/news-initial-load.test.mjs
+  build-and-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run db:generate
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5433/ci
+      - run: npm run build -w @jyotish/core
+      - run: npm run test:news
+      - run: npm run build -w @jyotish/api
+      - run: npm run build -w @jyotish/web
+      - run: npm run test:swagger

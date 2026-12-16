@@ -1,10 +1,10 @@
 name: NEWS4 isolated worker and browser acceptance
 on:
   push:
-    branches: [feat/news4-supply-first-foundation, feat/news5r-video-previews, feat/news5r-semantic-integration, feat/news5r-semantic-active, main]
+    branches: [feat/news4-supply-first-foundation, feat/news5r-video-previews, feat/news5r-semantic-integration, feat/news5r-semantic-active, feat/news6-stability, main]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','tools/news5r-semantic-disposable-db.mjs','tools/news5r-semantic-active-db.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
   pull_request:
-    branches: [main, feat/news5r-editorial-engine, feat/news5r-semantic-v3, feat/news5r-semantic-integration]
+    branches: [main, feat/news5r-editorial-engine, feat/news5r-semantic-v3, feat/news5r-semantic-integration, feat/news5r-semantic-active]
     paths: ['apps/api/**','apps/web/**','tools/news4-acceptance-seed.mjs','tools/news5r-semantic-disposable-db.mjs','tools/news5r-semantic-active-db.mjs','e2e/news4-acceptance.spec.mjs','.github/workflows/news4-acceptance.yml']
 permissions:
   contents: read
