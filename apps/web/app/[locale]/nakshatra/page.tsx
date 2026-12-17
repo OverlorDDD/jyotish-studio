@@ -46,7 +46,8 @@ export default async function NakshatraHub({params}:Params){
    <p className={styles.cta}><Link href={prefix+'astrology/jyotish'}>{uk
     ?'Дізнатися свою накшатру: безкоштовна натальна карта':'Find your own nakshatra: free birth chart'}</Link></p>
    <p><Link href={prefix+'panchanga'}>{uk?'Накшатра сьогодні у твоєму місті — Панчанга':'Today’s nakshatra in your city — Panchanga'}</Link>
-    {' · '}<Link href={prefix+'pedia/nakshatras'}>{uk?'Урок: що таке накшатри':'Lesson: what nakshatras are'}</Link></p>
+    {' · '}<Link href={prefix+'pedia/nakshatras'}>{uk?'Урок: що таке накшатри':'Lesson: what nakshatras are'}</Link>
+    {' · '}<Link href={prefix+'pedia/nakshatra-today-location-guide'}>{uk?'Як визначити час зміни накшатри у своєму місті':'How to find the time of a nakshatra change in your city'}</Link></p>
   </article>
  </PortalShell>;
 }

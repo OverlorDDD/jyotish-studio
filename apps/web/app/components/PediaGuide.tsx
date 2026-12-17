@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,BookOpen} from 'lucide-react';
 import PortalShell from './PortalShell';
+import PediaExamples from './PediaExamples';
 import GlossaryText from './GlossaryText';
 import {ACADEMY_LESSONS} from '../../lib/academy-content';
 import {PEDIA_ARTICLES,PEDIA_CATEGORIES,type PediaArticle,type PediaLocale} from '../../lib/pedia-content';
@@ -53,6 +54,7 @@ export default function PediaGuide({article,locale}:{article:PediaArticle;locale
       <Link className="as-button as-button-secondary" href={'/'+locale+'/pedia/glossary'}>
        <BookOpen size={17}/>{uk?'Словник термінів':'Glossary of terms'}</Link>
      </div>
+     <PediaExamples slug={article.slug} locale={locale}/>
      {related.length>0&&<ul>{related.map(r=><li key={r.slug}><Link href={'/'+locale+'/pedia/'+r.slug}>{r.title}</Link></li>)}</ul>}
     </section>
     <section className="as-lesson-section">

@@ -206,3 +206,23 @@ for(const locale of ['uk','en']){
   await expect(page.getByTestId('r33-jyotish-guide').locator('a[href="'+guide+'"]')).toBeVisible();
  });
 }
+
+for(const locale of ['uk','en']){
+ test('TR6 examples appear in server HTML and preserve the reader’s language · '+locale,async({request})=>{
+  const prefix='/'+locale+'/';
+  for(const [slug,target,label] of [
+   ['tarot-reversals','tarot/cards/death',['Карта Смерть','Death upright']],
+   ['nakshatras','nakshatra/uttara-phalguni',['Уттара Пхалгуні','Uttara Phalguni']],
+   ['rahu-kalam-calculation','panchanga/kyiv#pc-sun',['в Києві','in Kyiv']],
+   ['how-to-read-vedic-d1-chart','pedia/twelve-vedic-astrology-houses',['в Терезах','Libra rising']]
+  ]){
+   const response=await request.get(prefix+'pedia/'+slug,{maxRedirects:0});
+   expect(response.status()).toBe(200);
+   const html=await response.text();
+   const block=html.match(/<nav[^>]*data-testid="pedia-examples"[^>]*>([\s\S]*?)<\/nav>/)?.[1]??'';
+   expect(block).toContain('href="'+prefix+target+'"');
+   expect(block).toContain(label[locale==='uk'?0:1]);
+   expect(block).not.toContain('href="/'+(locale==='uk'?'en':'uk')+'/');
+  }
+ });
+}

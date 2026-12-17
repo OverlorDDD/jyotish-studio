@@ -1,3 +1,7 @@
+import {PEDIA_EXAMPLES} from '../apps/web/lib/pedia-reading-paths.ts';
+import {NAKSHATRA_GUIDES} from '../apps/web/lib/nakshatra-guides.ts';
+import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
+import {PANCHANGA_CITIES} from '../apps/web/lib/panchanga-cities.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -94,4 +98,34 @@ test('Progress is pass-only and keyed by stable slug, not by language or persona
  }
  assert.ok(GLOSSARY.length>=20);
  assert.match(file('apps/web/app/components/PediaGlossary.tsx'),/useMemo/);
+});
+
+test('TR6 examples are bilingual, distinct and resolve to public catalog entries',()=>{
+ const sources=new Map(PEDIA_ARTICLES.map(a=>[a.slug,[a.tool,...a.related.map(s=>'pedia/'+s)]]));
+ ACADEMY_LESSONS.forEach((lesson,i)=>{
+  const next=ACADEMY_LESSONS[i+1];
+  sources.set(lesson.slug,[lesson.related,...(next?['pedia/'+next.slug]:[])]);
+ });
+ const targets=new Set([
+  'astrology/divisional-charts','nakshatra',
+  ...Array.from(sources.keys(),s=>'pedia/'+s),
+  ...NAKSHATRA_GUIDES.map(n=>'nakshatra/'+n.slug),
+  ...TAROT_LIBRARY.map(c=>'tarot/cards/'+c.slug),
+  ...PANCHANGA_CITIES.flatMap(c=>['#pc-five','#pc-sun',''].map(hash=>'panchanga/'+c.slug+hash))
+ ]);
+ for(const [slug,examples] of Object.entries(PEDIA_EXAMPLES)){
+  assert.ok(sources.has(slug),slug);
+  assert.ok(examples.length>=1&&examples.length<=3,slug);
+  const seen=new Set(['pedia/'+slug,...sources.get(slug)]);
+  for(const {path,uk,en} of examples){
+   assert.ok(targets.has(path),path);
+   const base=path.split('#')[0];
+   assert.ok(!seen.has(base),slug+' repeats '+base);
+   seen.add(base);
+   assert.match(uk,/[а-яіїєґ]/i);
+   assert.match(en,/[a-z]/i);
+   assert.doesNotMatch(en,/[а-яіїєґ]/i);
+  }
+ }
+ assert.ok(!Object.values(PEDIA_EXAMPLES).flat().some(e=>e.path==='tarot/cards/world'));
 });
