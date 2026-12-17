@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {safeGrowthCampaign,safeGrowthEvent,safeGrowthPath} from '../apps/web/lib/growth-metrics.ts';
+import {safeGrowthCampaign,safeGrowthEvent,safeGrowthPath,safeGrowthToolForPath} from '../apps/web/lib/growth-metrics.ts';
+import {PANCHANGA_CITIES} from '../apps/web/lib/panchanga-cities.ts';
+import {NAKSHATRA_GUIDES} from '../apps/web/lib/nakshatra-guides.ts';
+import {SIGNS,HORO_YEAR} from '../apps/web/lib/horoscope-signs.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('R4.2 accepts only normalized public URL paths, without private query data',()=>{
@@ -114,4 +117,49 @@ test('R4 read-only external audit includes Google discovery and additional root 
  assert.match(code,/galaxiora.com/);
  assert.match(code,/redirect:'manual'/);
  assert.doesNotMatch(code,/method:\s*['"](POST|PUT|PATCH|DELETE)/);
+});
+
+test('TR3 coarse public paths cover both locales and stay in sync with the catalogs',()=>{
+ for(const locale of ['uk','en']){
+  const root='/'+locale+'/';
+  for(const section of ['about-me','partners','academy','aura','astrology/moon-sign-vs-sun-sign','nakshatra']){
+   assert.equal(safeGrowthPath(root+section),root+section);
+  }
+  for(const {slug} of PANCHANGA_CITIES){
+   const path=root+'panchanga/'+slug;
+   assert.equal(safeGrowthPath(path),root+'panchanga/city',path);
+   assert.equal(safeGrowthToolForPath(path),null);
+  }
+  for(const {slug} of NAKSHATRA_GUIDES){
+   const path=root+'nakshatra/'+slug;
+   assert.equal(safeGrowthPath(path),root+'nakshatra/guide',path);
+  }
+  const hub=root+'horoscope';
+  for(const {slug} of SIGNS){
+   for(const prefix of ['/','/vedic/']){
+    const sign=hub+prefix+slug;
+    assert.equal(safeGrowthPath(sign+'/'+HORO_YEAR),hub+'/year');
+    for(const period of ['','/tomorrow','/week','/month'])assert.equal(safeGrowthPath(sign+period),hub);
+   }
+  }
+  for(const child of ['my-sign','compatibility','compatibility/aries-taurus','vedic','western/aries']){
+   assert.equal(safeGrowthPath(hub+'/'+child),hub);
+  }
+ }
+});
+
+test('TR3 reject private, unknown, malformed and deeper routes before GA4 opt-in events',()=>{
+ for(const locale of ['uk','en']){
+  for(const section of [
+   'horoscope/personal','horoscope/vedic/personal','horoscope/private/week','horoscope/aries/2099',
+   'horoscope/compatibility/aries-private','horoscope/aries/week/secret','panchanga/my-place',
+   'panchanga/kyiv/profile','panchanga//kyiv','panchanga/kyiv?name=test','panchanga/kyiv#test',
+   'panchanga/%6byiv','nakshatra/unknown','nakshatra/ashwini/private','academy/progress',
+   'aura/reading','account','admin','personal'
+  ]){
+   const path='/'+locale+'/'+section;
+   assert.equal(safeGrowthPath(path),null,path);
+   assert.equal(safeGrowthToolForPath(path),null,path);
+  }
+ }
 });
