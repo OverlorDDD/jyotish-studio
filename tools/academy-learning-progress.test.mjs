@@ -116,6 +116,16 @@ test('GA6.2 III progress is independent and flag defaults closed',async()=>{
 import {LEVEL_IV,LEVEL_IV_MEDIA} from '../apps/api/src/academy-courses.ts';
 import {LEVEL_IV_GUIDE_SHA256} from '../apps/api/src/academy-level-ii-private.ts';
 import {courseLessonIds,coursePracticeTotals} from '../apps/web/lib/academy-learning.ts';
+test('GA7 IV keeps the existing enrollment and one complete voice edition',()=>{
+ assert.equal(LEVEL_IV.revision,'jyotish-timing-iv-en-v1');
+ assert.deepEqual(LEVEL_IV_MEDIA.map(m=>m.id),LEVEL_IV.lessonIds);
+ assert.deepEqual(LEVEL_IV_MEDIA.map(m=>m.speech),[31,30,30,30,30]);
+ assert.equal(new Set(LEVEL_IV_MEDIA.map(m=>m.hash)).size,5);
+ for(const [index,lesson] of LEVEL_IV_MEDIA.entries()){
+  assert.equal(lesson.file,'lesson-0'+(index+1)+'.html');
+  assert.match(lesson.hash,/^[a-f0-9]{64}$/);
+ }
+});
 test('GA7 IV progress is independent and flag defaults closed',async()=>{
  assert.deepEqual(courseLessonIds('timing-iv'),LEVEL_IV.lessonIds);
  assert.deepEqual(coursePracticeTotals('timing-iv'),LEVEL_IV.practiceTotals);

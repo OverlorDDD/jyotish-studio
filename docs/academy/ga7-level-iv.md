@@ -4,6 +4,12 @@ See [the course brief](https://github.com/OverlorDDD/jyotish-studio/issues/281).
 
 The server selects course `timing-iv` and enrollment revision `jyotish-timing-iv-en-v1`. Existing Academy tables already scope enrollments, attempts, challenges and credentials by enrollment and revision. Keep previous revisions and their private files in place. No database migration or payment change is required.
 
+## Level IV narration
+
+The five private players use the owner’s OpenMAIC recordings in lesson order (31, 30, 30, 30 and 30 clips). In lesson five, scene seven, the D9 and D10 comparison remains on the slide and in the reading notes. Captions and transcripts follow the supplied recording. The existing practice items, guide, exam, course revision and credential policy stay unchanged.
+
+Stage all five players together in a new private directory with the approved guide and exam. Verify their hashes, all 151 audio references, the sandboxed player and access checks before activating the matching API registry. Keep the previous API and its matching private directory together for rollback.
+
 ## Access and assessment
 
 * The default is closed. Use the existing Academy gates, plus API-only `ACADEMY_LEVEL_IV_ENABLED=1` and `ACADEMY_LEVEL_IV_DIR` pointing to a fresh absolute directory beneath `/srv/galaxiora-academy/private/` in production. Serve the five approved lesson HTML files, guide and exam only through the existing authenticated API. Never place private assets in the Next application, a public media directory, CI, a Git checkout or a public log.

@@ -48,9 +48,9 @@ export const LEVEL_III_MEDIA=[
 ] as const;
 
 export const LEVEL_IV_MEDIA=[
- {id:LEVEL_IV.lessonIds[0],file:'lesson-01.html',hash:'792c8096def27d8390a387da2ca62678d4eaeb0daf2c1a16693698dbbdc2a970',speech:31},
- {id:LEVEL_IV.lessonIds[1],file:'lesson-02.html',hash:'c5015082f8a581ea77883a7b3b239a953568b7a42646b7c5295bb60ef816466b',speech:30},
- {id:LEVEL_IV.lessonIds[2],file:'lesson-03.html',hash:'166786dc0dbb1f06960fde1e3faa36ccda481a90751e08a4b5ff5fb35b550da5',speech:30},
- {id:LEVEL_IV.lessonIds[3],file:'lesson-04.html',hash:'f267a0a5f2dfcb6e52a7534e32b224330dd64497a48b9c78de3cc0d43ad9be60',speech:30},
- {id:LEVEL_IV.lessonIds[4],file:'lesson-05.html',hash:'ff1f8167061f62e06940385d0af422d959614030d9dbab3c4ca9f68c14d555ff',speech:31},
+ {id:LEVEL_IV.lessonIds[0],file:'lesson-01.html',hash:'7f696174da3d1539fb7846fed225e10d6828d1e1ba73358b7e3bfef5cf3cfa36',speech:31},
+ {id:LEVEL_IV.lessonIds[1],file:'lesson-02.html',hash:'e1e9feb6fc934a6b3c031ff27a94f95d4633a7d35f11e3f936bea3f1cc6e78f6',speech:30},
+ {id:LEVEL_IV.lessonIds[2],file:'lesson-03.html',hash:'f9fd7d094cd42e78433e1ba47b740a24b1172813547185a385ec98b76dd4baaf',speech:30},
+ {id:LEVEL_IV.lessonIds[3],file:'lesson-04.html',hash:'6adaa4bfb5a7f9f6268aec478adb802bc2a5c8963ded114532f3008d23d5c6b8',speech:30},
+ {id:LEVEL_IV.lessonIds[4],file:'lesson-05.html',hash:'bb6ed4927dd4439f0487d36589a4fd5cbbfafad1d0e5006ea993c88beda43228',speech:30},
 ] as const;
