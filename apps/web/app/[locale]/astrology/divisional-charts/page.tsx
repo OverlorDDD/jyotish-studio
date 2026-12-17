@@ -148,6 +148,7 @@ export default async function DivisionalCharts({params}:Props){
    <section className={styles.context} aria-labelledby="g4-input">
     <h2 id="g4-input">{c.quality}</h2>
     <p>{c.qualityText}</p>
+    <p><Link href={'/'+lang+'/pedia/divisional-charts'}>{lang==='uk'?'Як читати дробові карти разом із D1':'How to read divisional charts alongside D1'}</Link></p>
    </section>
    <section className={styles.faq} aria-labelledby="g4-faq">
     <h2 id="g4-faq">{c.faq}</h2>

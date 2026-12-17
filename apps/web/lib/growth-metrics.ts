@@ -3,6 +3,7 @@
  */
 export const GROWTH_PUBLIC_SECTIONS=new Set([
  '','about','astrology','astrology/jyotish','astrology/divisional-charts','tarot','tarot/cards',
+ 'about-me','partners','academy','aura','astrology/moon-sign-vs-sun-sign','nakshatra',
  'panchanga','eclipses/2027','horoscope','yoga','learn','pedia','news','community','methodology'
 ]);
 export type PublicTool='jyotish'|'panchanga'|'tarot';
@@ -22,15 +23,68 @@ export function safeGrowthToolForPath(pathname:string):PublicTool|null{
  if(/^\/(uk|en)\/tarot$/.test(pathname))return 'tarot';
  return null;
 }
+// Keep the client allowlist compact. The catalogs contain coordinates and long guide text.
+// tools/r42-growth.test.mjs checks these slugs against the source catalogs.
+const citySlugs=new Set([
+ 'kyiv','kharkiv','odesa','dnipro','lviv','zaporizhzhia','kryvyi-rih',
+ 'mykolaiv','vinnytsia','poltava','chernihiv','cherkasy','ivano-frankivsk','ternopil',
+ 'uzhhorod','delhi','mumbai','bengaluru','chennai','kolkata','hyderabad',
+ 'pune','ahmedabad','jaipur','varanasi','lucknow','kochi','kathmandu',
+ 'colombo','dhaka','singapore','kuala-lumpur','bangkok','jakarta','denpasar',
+ 'manila','hong-kong','tokyo','seoul','dubai','abu-dhabi','doha',
+ 'tel-aviv','istanbul','tbilisi','almaty','tashkent','london','dublin',
+ 'paris','berlin','munich','frankfurt','amsterdam','brussels','vienna',
+ 'zurich','madrid','barcelona','lisbon','rome','milan','athens',
+ 'prague','warsaw','krakow','budapest','bucharest','chisinau','vilnius',
+ 'riga','tallinn','stockholm','copenhagen','oslo','helsinki','new-york',
+ 'los-angeles','chicago','houston','dallas','san-francisco','san-jose','seattle',
+ 'boston','washington','philadelphia','atlanta','miami','phoenix','denver',
+ 'toronto','montreal','vancouver','mexico-city','sao-paulo','buenos-aires','sydney',
+ 'melbourne','auckland','johannesburg','port-louis',
+]);
+const nakshatraSlugs=new Set([
+ 'ashwini','bharani','krittika','rohini','mrigashira','ardra','punarvasu',
+ 'pushya','ashlesha','magha','purva-phalguni','uttara-phalguni','hasta','chitra',
+ 'swati','vishakha','anuradha','jyeshtha','mula','purva-ashadha','uttara-ashadha',
+ 'shravana','dhanishta','shatabhisha','purva-bhadrapada','uttara-bhadrapada','revati',
+]);
+const signSlugs=new Set([
+ 'aries','taurus','gemini','cancer','leo','virgo','libra',
+ 'scorpio','sagittarius','capricorn','aquarius','pisces',
+]);
+const publicYear='2027';
+
+function publicHoroscopeGroup(parts:string[]):string|null{
+ const [,,first,second,third]=parts;
+ if(parts.length===3&&['my-sign','vedic','compatibility'].includes(first))return 'horoscope';
+ if(first==='compatibility'&&parts.length===4){
+  const pair=second.split('-');
+  return pair.length===2&&pair.every(x=>signSlugs.has(x))?'horoscope':null;
+ }
+ const explicit=first==='vedic'||first==='western';
+ if(parts.length>(explicit?5:4))return null;
+ const sign=explicit?second:first,period=explicit?third:second;
+ if(!signSlugs.has(sign))return null;
+ if(period===publicYear&&first!=='western')return 'horoscope/year';
+ return !period||['tomorrow','week','month'].includes(period)?'horoscope':null;
+}
+
 export function safeGrowthPath(pathname:string):string|null{
  // The non-localized domain root serves English and canonically points to /en.
  // It is also the site's Google-branded entry point, so it must be measured.
  if(pathname==='/')return '/en';
  if(!/^\/(uk|en)(\/|$)/.test(pathname))return null;
- if(/[?#%]/.test(pathname))return null;
+ if(/[?#%\x00-\x20\\]/.test(pathname)||pathname.includes('//'))return null;
  const parts=pathname.split('/').filter(Boolean);
  const section=parts.slice(1).join('/');
  if(GROWTH_PUBLIC_SECTIONS.has(section))return '/'+parts[0]+(section?'/'+section:'');
+ // Never send the selected city, star, sign or year.
+ if(parts.length===3&&parts[1]==='panchanga'&&citySlugs.has(parts[2]))return '/'+parts[0]+'/panchanga/city';
+ if(parts.length===3&&parts[1]==='nakshatra'&&nakshatraSlugs.has(parts[2]))return '/'+parts[0]+'/nakshatra/guide';
+ if(parts[1]==='horoscope'){
+  const group=publicHoroscopeGroup(parts);
+  return group?'/'+parts[0]+'/'+group:null;
+ }
  if(/^tarot\/cards\/[a-z-]+$/.test(section))return '/'+parts[0]+'/tarot/cards';
  if(/^learn\/[a-z-]+$/.test(section))return '/'+parts[0]+'/learn';
  // GalaxiPedia guides and topical hubs are public editorial content. Record
@@ -39,7 +93,6 @@ export function safeGrowthPath(pathname:string):string|null{
  // Public news rubrics and stories share the feed's coarse analytics path.
  if(/^news\/(?:astrology|jyotish|astronomy|tarot|yoga|meditation|vedic|self-development|(?:[a-z0-9-]+-)?[0-9a-f]{8})$/.test(section))return '/'+parts[0]+'/news';
  if(/^yoga\/[a-z-]+$/.test(section))return '/'+parts[0]+'/yoga';
- if(/^horoscope\/(?:(?:(?:western|vedic)\/)?[a-z-]+(?:\/(?:tomorrow|week|month))?|compatibility\/[a-z]+-[a-z]+)$/.test(section))return '/'+parts[0]+'/horoscope';
  return null;
 }
 export function safeGrowthEvent(name:string):name is GrowthEvent{

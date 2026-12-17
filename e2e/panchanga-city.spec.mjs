@@ -13,6 +13,12 @@ for(const [locale,slug,name] of [['uk','kyiv','Київ'],['en','delhi','Delhi']
   const article=page.getByTestId('panchanga-city-page');
   await expect(article.getByRole('heading',{level:1})).toContainText(name);
   await expect(article.locator('tbody tr')).toHaveCount(5);
+  const link=article.getByTestId('city-rahu-link');
+  await expect(link).toHaveAttribute('href','#pc-sun');
+  const time=await article.getByTestId('city-rahu-time').innerText();
+  expect(time).toMatch(/\d{1,2}:\d{2}.*–.*\d{1,2}:\d{2}/);
+  await expect(link).toContainText(time);
+  await expect(article.locator('#pc-sun')).toHaveCount(1);
   await expect(article.getByText(locale==='uk'?'Раху-кала':'Rahu Kalam',{exact:true})).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp('/'+locale+'/panchanga/'+slug+'$'));
   await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute('href',new RegExp('/uk/panchanga/'+slug+'$'));

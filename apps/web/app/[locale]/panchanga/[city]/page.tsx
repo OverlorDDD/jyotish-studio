@@ -61,6 +61,7 @@ export default async function PanchangaCityPage({params}:Params){
  ]}).replace(/</g,'\\u003c'):null;
  const rows=day?citySunriseRows(day,locale):[],changes=day?cityChanges(day,locale):[];
  const kalas=day?.daytimeKalas;
+ const rahuTime=kalas?cityClock(kalas.rahuKalam.fromUtc,zone,locale)+'–'+cityClock(kalas.rahuKalam.untilUtc,zone,locale):null;
  const star=day?nakshatraByNumber(day.sunrise.nakshatra.number):null;
  return <PortalShell locale={locale} active="panchanga" languagePath={'panchanga/'+city.slug}>
   {breadcrumbs&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:breadcrumbs}}/>}
@@ -72,6 +73,9 @@ export default async function PanchangaCityPage({params}:Params){
    <p className={styles.date}><time dateTime={today}>{cityLongDate(today,locale)}</time>
     <span> · {uk?'місцевий час, пояс ':'local time, zone '}{zone}</span></p>
    {day?<>
+    {rahuTime&&<p className={styles.note}><a href="#pc-sun" data-testid="city-rahu-link">
+     {uk?'Раху-кала сьогодні':'Rahu Kalam today'} · {rahuTime} ↓
+    </a></p>}
     <p className={styles.lead} data-testid="panchanga-city-summary">{uk
      ?'На схід Сонця о '+cityClock(day.sunriseUtc,zone,locale)+' у місті '+name+' триває тітхі '+tithiLabel(day.sunrise.tithi,locale)+', а Місяць проходить накшатру '+nakshatraLabel(day.sunrise.nakshatra,locale)+'. '+varaLabel(day.sunrise.vara,locale)+'. Ведичний день триває від цього сходу до наступного, тож усі п’ять складників нижче прив’язані саме до місцевого світанку.'
      :'At sunrise ('+cityClock(day.sunriseUtc,zone,locale)+') in '+name+' the tithi is '+tithiLabel(day.sunrise.tithi,locale)+' and the Moon is passing through '+nakshatraLabel(day.sunrise.nakshatra,locale)+'. '+varaLabel(day.sunrise.vara,locale)+'. A Vedic day runs from this sunrise to the next, so all five limbs below are anchored to the local dawn.'}</p>
@@ -96,7 +100,7 @@ export default async function PanchangaCityPage({params}:Params){
       <div><dt>{uk?'Захід Сонця':'Sunset'}</dt><dd>{cityClock(day.sunsetUtc,zone,locale)}</dd></div>
       <div><dt>{uk?'Наступний схід':'Next sunrise'}</dt><dd>{cityMoment(day.nextSunriseUtc,day,locale)}</dd></div>
       {kalas&&<>
-       <div><dt>{uk?'Раху-кала':'Rahu Kalam'}</dt><dd>{cityClock(kalas.rahuKalam.fromUtc,zone,locale)}–{cityClock(kalas.rahuKalam.untilUtc,zone,locale)}</dd></div>
+       <div><dt>{uk?'Раху-кала':'Rahu Kalam'}</dt><dd data-testid="city-rahu-time">{rahuTime}</dd></div>
        <div><dt>{uk?'Ямаганда':'Yamaganda'}</dt><dd>{cityClock(kalas.yamaganda.fromUtc,zone,locale)}–{cityClock(kalas.yamaganda.untilUtc,zone,locale)}</dd></div>
        <div><dt>{uk?'Гуліка-кала':'Gulika Kalam'}</dt><dd>{cityClock(kalas.gulikaKalam.fromUtc,zone,locale)}–{cityClock(kalas.gulikaKalam.untilUtc,zone,locale)}</dd></div>
       </>}

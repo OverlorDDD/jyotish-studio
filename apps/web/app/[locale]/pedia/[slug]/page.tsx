@@ -7,6 +7,7 @@ import AcademyQuiz from '../../../components/AcademyQuiz';
 import GlossaryText from '../../../components/GlossaryText';
 import {ACADEMY_LESSONS,ACADEMY_TOPICS,academyBySlug} from '../../../../lib/academy-content';
 import {PEDIA_ARTICLES,pediaArticleBySlug} from '../../../../lib/pedia-content';
+import PediaExamples from '../../../components/PediaExamples';
 import PediaGuide from '../../../components/PediaGuide';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots} from '../../../../lib/site-indexing';
@@ -45,6 +46,7 @@ export default async function AcademyLessonPage({params}:Params){
  }
  const uk=locale==='uk',position=ACADEMY_LESSONS.findIndex(l=>l.slug===slug),
   next=ACADEMY_LESSONS[position+1],topic=ACADEMY_TOPICS.find(t=>t.id===lesson.topic)!;
+ const nextTopic=next&&next.topic!==lesson.topic?ACADEMY_TOPICS.find(t=>t.id===next.topic):undefined;
  const jsonLd=articleStructuredData({locale,path:'/'+locale+'/pedia/'+slug,
   title:lesson.title[locale],description:lesson.description[locale]});
  return <PortalShell locale={locale} active="learn" languagePath={'pedia/'+slug}>
@@ -76,12 +78,13 @@ export default async function AcademyLessonPage({params}:Params){
     )}</div>
     <aside className="as-lesson-takeaways"><h2>{uk?'Головне з уроку':'Key takeaways'}</h2>
      <ul>{lesson.takeaways.map((item,i)=><li key={i}><GlossaryText text={item[locale]} locale={locale}/></li>)}</ul>
+     <PediaExamples slug={slug} locale={locale}/>
     </aside>
     <div id="knowledge-check"><AcademyQuiz locale={locale} quiz={lesson.quiz} slug={slug}/></div>
     <GalaxiComBridge kind="ACADEMY" slug={slug} title={lesson.title[locale]} locale={locale}/>
     <div className="as-lesson-navigation">
      <Link href={'/'+locale+'/'+lesson.related} className="as-button as-button-secondary">{uk?'Спробувати на практиці':'Explore related tool'} <ArrowUpRight size={16}/></Link>
-     {next?<Link className="as-button as-button-primary" href={'/'+locale+'/pedia/'+next.slug}>{uk?'Наступний урок':'Next lesson'} <ArrowRight size={16}/></Link>:
+     {next?<Link className="as-button as-button-primary" href={'/'+locale+'/pedia/'+next.slug}>{nextTopic?(uk?'Далі — ':'Next topic — ')+nextTopic.title[locale]:(uk?'Наступний урок':'Next lesson')} <ArrowRight size={16}/></Link>:
      <Link className="as-button as-button-primary" href={'/'+locale+'/pedia'}>{uk?'До бібліотеки':'Back to library'} <ArrowRight size={16}/></Link>}
     </div>
    </article>

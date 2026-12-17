@@ -49,5 +49,6 @@ test('SEO topical breadcrumb links on original guides and preserved Academy less
  assert.match(styles,/\.as-pedia-result-grid/);
  assert.match(styles,/@media\(max-width:650px\)/);
  assert.match(styles,/\.as-pedia-breadcrumb/);
- assert.match(source('apps/web/app/layout.tsx'),/import '\.\/pedia\.css';/);
+ assert.match(source('apps/web/app/[locale]/pedia/layout.tsx'),/import '\.\.\/\.\.\/pedia\.css';/);
+ assert.doesNotMatch(source('apps/web/app/layout.tsx'),/import '\.\/pedia\.css';/);
 });

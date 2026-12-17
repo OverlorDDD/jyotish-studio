@@ -80,7 +80,12 @@ export default async function TarotCardPage({params}:Props){
     <div>
      <span className={styles.eyebrow}>{group[loc]}</span>
      <h1>{heading}</h1>
-     <ul className={styles.kw}>{t.k.map(k=><li key={k}>{k}</li>)}</ul>
+     {slug==='death'?<dl className={styles.sections} data-testid="death-keywords">
+      <div className={styles.section}><dt><strong>{uk?'Пряме положення':'Upright keywords'}</strong></dt>
+       <dd style={{margin:0}}>{uk?'завершення, звільнення, перехід до нового етапу':'closure, release, transition'}</dd></div>
+      <div className={styles.section}><dt><strong>{uk?'Перевернуте положення':'Reversed keywords'}</strong></dt>
+       <dd style={{margin:0}}>{uk?'опір змінам, страх втрати, прив’язаність до минулого':'resistance to change, fear of loss, holding on'}</dd></div>
+     </dl>:<ul className={styles.kw}>{t.k.map(k=><li key={k}>{k}</li>)}</ul>}
      <p className={styles.lead}>{t.u}</p>
      <dl className={styles.facts}>
       <div><dt>{uk?'Група':'Group'}</dt><dd>{group[loc]}</dd></div>
@@ -96,12 +101,21 @@ export default async function TarotCardPage({params}:Props){
     <section className={styles.section}><h2>{uk?'У контексті розкладу':'In a Tarot spread'}</h2><p>{guide.inSpread[loc]}</p></section>
     <section className={styles.section}><h2>{uk?'Запитання для роздумів':'A question for reflection'}</h2><p>{guide.reflection[loc]}</p></section>
    </div>}
+   {slug==='death'&&<section className={styles.section} data-testid="death-example">
+    <h2>{uk?'Приклад розкладу. Чи збережеться наше партнерство?':'Can our partnership continue?'}</h2>
+    <p>{uk?'Двоє друзів відкрили майстерню. Один хоче залишитися співвласником, але відійти від щоденної роботи.':
+     'Two friends run a workshop together. One wants to stay on as a co-owner but step away from the daily work.'}</p>
+    <p>{uk?'У прямому положенні Смерть показує, що стара домовленість вичерпалася. Друзі можуть зберегти спільну справу, якщо заново вирішать, хто приймає замовлення, веде рахунки й навчає майстрів.':
+     'Upright, Death suggests the old agreement has run its course. The partnership could continue if the friends decide who will take orders, manage the accounts and train apprentices.'}</p>
+    <p>{uk?'У перевернутому положенні карта звертає увагу на розмову, яку обоє відкладають. Поки друзі тримаються за старий розподіл ролей, один із них уже працює за двох. З яким обов’язком кожному найважче попрощатися?':
+     'Reversed, the card points to the conversation they keep putting off. While both hold on to their old roles, one is already doing two jobs. Which responsibility is each friend reluctant to give up?'}</p>
+   </section>}
    <section className={styles.cta}>
     <h2>{uk?'Перевірте карту на практиці':'Try the card in practice'}</h2>
     <p>{uk?'Витягніть карту дня або поставте картам своє питання — безкоштовно й без реєстрації. Значення карти завжди залежить від питання, позиції в розкладі й сусідніх карт.':
      'Draw your card of the day or ask the cards your own question — free, no sign-up. A card’s meaning always depends on the question, its position and neighbouring cards.'}</p>
     <p className={styles.ctaLinks}><Link href={'/'+loc+'/tarot'}>{uk?'Витягнути карту дня':'Draw my card of the day'} →</Link>
-     <Link href={'/'+loc+'/tarot#spreads'}>{uk?'Розклад «так чи ні»':'Yes-or-no reading'} →</Link>
+     <Link href={'/'+loc+'/tarot#spread-yesno'}>{uk?'Розклад «так чи ні»':'Yes-or-no reading'} →</Link>
      <Link href={'/'+loc+'/pedia/tarot-reversals'}>{uk?'Урок про перевернуті карти':'Learn about reversals'} →</Link></p>
    </section>
    <section className={styles.section}>

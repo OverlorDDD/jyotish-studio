@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "base": "b55fff36abcb67b26e0285b85ea9b109c9ccaa87",
+  "files": [
+    {
+      "path": "apps/web/app/components/TarotStudio.tsx",
+      "before": "f45abb0af6e15c473a5248829f7a3a428dc71948",
+      "after": "dea516f6f8742b4599178408372046f93844a11b"
+    },
+    {
+      "path": "apps/web/app/[locale]/tarot/cards/[slug]/page.tsx",
+      "before": "6ba6d10893e94b6250d311ef8ad93434000d0b9d",
+      "after": "6b19bc2d8dd05957039409ca69bc34c64b7c3e0b"
+    },
+    {
+      "path": "apps/web/app/[locale]/panchanga/[city]/page.tsx",
+      "before": "0798c87b3467b5a81511bd33fa05dfd29edc3ce2",
+      "after": "6054fef86b19a91767692557bb3841865bf4b6cb"
+    },
+    {
+      "path": "apps/web/lib/pedia-seo-jyotish.ts",
+      "before": "bd0505abbc4223ca55bcd8b3e9ea9b7089fadfd1",
+      "after": "d3d42b308ce7cf2ff87985a1a0642a839622fa8b"
+    },
+    {
+      "path": "apps/web/app/components/SearchGuides.tsx",
+      "before": "c902bfa05b24067bb500e119663268a8f5cafd7a",
+      "after": "98f9b5b831ba4bc545316ab6098c21a71b0f0e1c"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/en/tarot/cards/death",
+      "html": [
+        "/en/tarot#spread-yesno",
+        "data-testid=\"death-keywords\"",
+        "data-testid=\"death-example\""
+      ],
+      "text": [
+        "Reversed keywords"
+      ]
+    },
+    {
+      "path": "/en/tarot",
+      "html": [
+        "id=\"spread-yesno\""
+      ],
+      "bundle": [
+        "#spread-yesno"
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "href=\"/en/pedia/twelve-vedic-astrology-houses\""
+      ]
+    },
+    {
+      "path": "/en/pedia/twelve-vedic-astrology-houses",
+      "text": [
+        "Calculate my chart and find my first house"
+      ]
+    },
+    {
+      "path": "/en/panchanga/singapore",
+      "html": [
+        "data-testid=\"city-rahu-link\"",
+        "data-testid=\"city-rahu-time\"",
+        "href=\"#pc-sun\""
+      ]
+    },
+    {
+      "path": "/uk/tarot/cards/death",
+      "html": [
+        "/uk/tarot#spread-yesno",
+        "data-testid=\"death-keywords\"",
+        "data-testid=\"death-example\""
+      ],
+      "text": [
+        "Перевернуте положення"
+      ]
+    },
+    {
+      "path": "/uk/tarot",
+      "html": [
+        "id=\"spread-yesno\""
+      ],
+      "bundle": [
+        "#spread-yesno"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "href=\"/uk/pedia/twelve-vedic-astrology-houses\""
+      ]
+    },
+    {
+      "path": "/uk/pedia/twelve-vedic-astrology-houses",
+      "text": [
+        "Побудувати карту й знайти свій перший дім"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/kyiv",
+      "html": [
+        "data-testid=\"city-rahu-link\"",
+        "data-testid=\"city-rahu-time\"",
+        "href=\"#pc-sun\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/astrology/jyotish",
+    "/en/astrology/jyotish",
+    "/uk/tarot",
+    "/en/tarot",
+    "/uk/tarot/cards/death",
+    "/en/tarot/cards/death",
+    "/en/tarot/cards/world",
+    "/uk/panchanga/kyiv",
+    "/en/panchanga/singapore",
+    "/uk/news",
+    "/en/news"
+  ]
+}
