@@ -81,3 +81,32 @@ test('Tarot hub has no horizontal overflow on phones and keeps the reader block 
  const ld=await page.locator('script[type="application/ld+json"]').allTextContents();
  expect(ld.some(x=>x.includes('"FAQPage"'))).toBe(true);
 });
+
+for(const locale of ['uk','en']){
+ test('Card guide selects yes/no without starting a reading · '+locale,async({page})=>{
+  const posted=[];
+  page.on('request',req=>{
+   if(req.method()==='POST'&&new URL(req.url()).pathname.startsWith('/api/v1/tarot/'))posted.push('POST');
+  });
+  const hub='/'+locale+'/tarot';
+  const selected=value=>page.locator('input[name="spread"][value="'+value+'"]');
+  await page.goto(hub+'#spreads');
+  await expect(selected('three')).toBeChecked();
+  await page.goto(hub+'/cards/death');
+  const terms=page.getByTestId('death-keywords');
+  await expect(terms.locator('dt')).toHaveCount(2);
+  await expect(terms).toContainText(locale==='uk'?'опір змінам':'resistance to change');
+  await expect(page.getByTestId('death-example')).toContainText(locale==='uk'?'майстерню':'workshop');
+  await noOverflow(page);
+  const action=page.getByRole('link',{name:locale==='uk'?/Розклад «так чи ні»/:/Yes-or-no reading/});
+  await action.click();
+  await expect(page).toHaveURL(new RegExp(hub+'#spread-yesno$'));
+  await expect(selected('yesno')).toBeChecked();
+  await expect(page.locator('#as-tarot-question')).toHaveValue('');
+  await selected('three').check();
+  await expect(selected('three')).toBeChecked();
+  await page.reload();
+  await expect(selected('yesno')).toBeChecked();
+  expect(posted).toEqual([]);
+ });
+}

@@ -58,6 +58,15 @@ export default function TarotStudio({locale}:{locale:PortalLocale}){
   }catch{setSignedIn(false);setRemaining(guestLeft(readJourney(),localDay()));}
   finally{setLoading(false)}
  }
+ // A guide can request the yes/no spread. Plain #spreads keeps the normal choice.
+ useEffect(()=>{
+  const selectLinkedSpread=()=>{
+   if(window.location.hash==='#spread-yesno')setSpread('yesno');
+  };
+  selectLinkedSpread();
+  window.addEventListener('hashchange',selectLinkedSpread);
+  return ()=>window.removeEventListener('hashchange',selectLinkedSpread);
+ },[locale]);
  useEffect(()=>{
   void load();
   const reload=()=>{setReading(null);setRevealed([]);setRemaining(null);setHistory([]);void load();};
@@ -118,7 +127,7 @@ export default function TarotStudio({locale}:{locale:PortalLocale}){
  }
  const answer=reading&&reading.spread==='yesno'&&allOpen?yesNoOf(reading.cards[0].id,reading.cards[0].reversed):null;
  return <div className="as-tarot-studio" id="spreads">
-  <section className={styles.card} aria-labelledby="tarot-spreads-heading">
+  <section id="spread-yesno" className={styles.card} aria-labelledby="tarot-spreads-heading">
    <div className={styles.secHead}><h2 id="tarot-spreads-heading">{uk?'Запитайте карти':'Ask the cards'}</h2>
     <span>{uk?'Три кроки: тема → питання → карти':'Three steps: topic → question → cards'}</span></div>
    <form className="as-tarot-form" onSubmit={draw}>

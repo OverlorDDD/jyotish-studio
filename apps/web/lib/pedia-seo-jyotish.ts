@@ -191,6 +191,10 @@ export const PEDIA_SEO_JYOTISH:PediaArticle[]=[
           "en": "A concrete worked chart example",
           "uk": "Конкретний приклад розміщення"
         },
+        "toolAction": {
+          "uk": "Побудувати карту й знайти свій перший дім",
+          "en": "Calculate my chart and find my first house"
+        },
         "paragraphs": [
           {
             "en": "Imagine Libra rising. In a whole-sign layout Libra is the first house, Scorpio second, Sagittarius third, Capricorn fourth, Aquarius fifth, Pisces sixth, Aries seventh, Taurus eighth, Gemini ninth, Cancer tenth, Leo eleventh and Virgo twelfth. If the Sun were in Cancer, it would be in the tenth house in this illustrative layout.",

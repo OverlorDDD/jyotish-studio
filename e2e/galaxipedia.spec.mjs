@@ -194,3 +194,15 @@ for(const locale of ['en','uk']){
   }
  });
 }
+
+for(const locale of ['uk','en']){
+ test('D1 guide and calculator preserve locale and connect the worked example · '+locale,async({page})=>{
+  const guide='/'+locale+'/pedia/twelve-vedic-astrology-houses';
+  const chart='/'+locale+'/astrology/jyotish';
+  await page.goto(guide);
+  const action=page.getByRole('link',{name:locale==='uk'?/Побудувати карту й знайти свій перший дім/:/Calculate my chart and find my first house/});
+  await expect(action).toHaveAttribute('href',chart);
+  await action.click();
+  await expect(page.getByTestId('r33-jyotish-guide').locator('a[href="'+guide+'"]')).toBeVisible();
+ });
+}
