@@ -76,25 +76,16 @@ export function robotsPolicy(body,path){
  }}
  return {allowed:best?.allow??true,delayMs};
 }
-function httpError(prefix,r){const error=Error(prefix+' HTTP '+r.status);const retry=r.headers?.['retry-after'];if(typeof retry==='string'&&retry.length<=128)error.retryAfter=retry;return error;}
 export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTimeout(r,ms)),format='rss'){
  const original=endpoint(raw),host=u=>u.hostname.replace(/^www\./i,'').toLowerCase(),robots=new Map();
  let u=original;const deadlineMs=Date.now()+25000;
  for(let hop=0;hop<=2;hop++){
   if(Date.now()>=deadlineMs)throw Error('source deadline exceeded');
   if(!robots.has(u.origin)){
-   let robotsUrl=endpoint(u.origin+'/robots.txt'),r;
-   for(let n=0;n<=2;n++){
-    r=await get(robotsUrl.href,{maxBytes:512000,accept:'text/plain',deadlineMs});
-    if(r.status<300||r.status>=400)break;
-    if(n===2||typeof r.headers.location!=='string')throw Error('robots redirect limit');
-    const next=endpoint(new URL(r.headers.location,robotsUrl).href);
-    if(host(next)!==host(original))throw Error('robots cross-site redirect refused');
-    robotsUrl=next;
-   }
+   const r=await get(u.origin+'/robots.txt',{maxBytes:512000,accept:'text/plain',deadlineMs});
    if(r.status===404||r.status===410)robots.set(u.origin,'');
    else if(r.status===200)robots.set(u.origin,r.body);
-   else throw httpError('robots',r);
+   else throw Error('robots HTTP '+r.status);
   }
   const rule=robotsPolicy(robots.get(u.origin),u.pathname+u.search);
   if(!rule.allowed)throw Error('robots disallowed or ambiguous');
@@ -107,7 +98,7 @@ export async function probeFeed(raw,get=pinnedGet,sleep=ms=>new Promise(r=>setTi
    if(host(next)!==host(original))throw Error('cross-site redirect refused');
    u=next;continue;
   }
-  if(r.status!==200)throw httpError('feed',r);
+  if(r.status!==200)throw Error('feed HTTP '+r.status);
   const shape=format==='news-sitemap'?/<urlset(?:\s|>)/i.test(r.body)&&/<\/urlset\s*>/i.test(r.body):
    /<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(r.body)&&/<\/(?:rss|feed|rdf:RDF)\s*>/i.test(r.body);
   if(!shape||/<!DOCTYPE|<!ENTITY/i.test(r.body))throw Error('invalid or unsafe feed XML');
