@@ -9,7 +9,7 @@ export type NewsItem={id:string;url:string;title:string;source:string;language:s
  summaryUk?:string|null;summaryEn?:string|null;titleUk?:string|null;titleEn?:string|null;
  imageUrl?:string|null;thumbUrl?:string|null;imageKind?:'licensed'|'publisher'|null;imageCredit?:string|null;
  imageLicense?:string|null;imageLicenseUrl?:string|null;imagePageUrl?:string|null;
- sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
+ editorialTier?:'primary'|'reserve';sourceKind?:'own'|'news'|'magazine'|'brand';event?:SkyEvent|null;rubric?:{kind:'week'|'month';key:string}|null};
 export type NewsFeed={items:NewsItem[];total:number;articleCount?:number;lastScan?:{createdAt:string}|null;freshness?:{publisherDatedToday:number;publisherDated24h:number;latestExternalPublishedAt:string|null;scope:string}};
 
 export const NEWS_TOPICS:readonly NewsTopic[]=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
@@ -32,11 +32,27 @@ async function getJson<T>(path:string,timeout=3500):Promise<T|null>{
   return res.ok?await res.json() as T:null;
  }catch{return null;}
 }
-export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'}):Promise<NewsFeed>{
+export async function fetchNewsFeed(o:{locale:NewsLocale;topic?:NewsTopic;scope?:'all'|'portal'|'own';limit?:number;sort?:'relevance'|'latest'|'balanced'|'editorial'}):Promise<NewsFeed>{
  const q=new URLSearchParams({lang:o.locale,limit:String(o.limit??24),sort:o.sort??'relevance',scope:o.scope??'portal'});
  if(o.topic)q.set('topic',o.topic);
  const data=await getJson<NewsFeed>('/api/v1/news/feed?'+q.toString());
  return data&&Array.isArray(data.items)?data:{items:[],total:0};
+}
+export type NewsReference={id:string;format:'video'|'research'|'social'|'forum';url:string;title:string;publisher:string;topic:NewsTopic;dateLabel:string;datePrecision:'instant'|'day'};
+export function validReference(row:NewsReference){
+ if(!row||typeof row.id!=='string'||typeof row.title!=='string'||typeof row.publisher!=='string'||!isNewsTopic(row.topic)||!Number.isFinite(Date.parse(row.dateLabel)))return false;
+ try{
+  const u=new URL(row.url);
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return false;
+  if(row.format==='video')return row.datePrecision==='instant'&&u.hostname==='www.youtube.com'&&u.pathname==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(u.searchParams.get('v')||'')&&[...u.searchParams.keys()].length===1;
+  if(row.format==='forum')return row.datePrecision==='instant'&&['buddhism.stackexchange.com','hinduism.stackexchange.com','fitness.stackexchange.com','astronomy.stackexchange.com'].includes(u.hostname)&&/^\/questions\/[1-9]\d{0,11}$/.test(u.pathname)&&!u.search&&row.id==='forum:'+u.hostname.split('.')[0]+':'+u.pathname.split('/')[2];
+  if(row.format==='research')return row.datePrecision==='day'&&u.hostname==='doi.org'&&/^\/10\.\d{4,9}\/.+/.test(u.pathname)&&!u.search;
+  return row.format==='social'&&row.datePrecision==='instant'&&u.hostname==='bsky.app'&&/^\/profile\/did:plc:[a-z2-7]{24}\/post\/[A-Za-z0-9._~-]+$/.test(u.pathname)&&!u.search;
+ }catch{return false;}
+}
+export async function fetchNewsReferences(topic?:NewsTopic):Promise<NewsReference[]>{
+ const data=await getJson<{items:NewsReference[]}>('/api/v1/news/references'+(topic?'?topic='+encodeURIComponent(topic):''));
+ return Array.isArray(data?.items)?data.items.filter(validReference):[];
 }
 export async function fetchNewsStory(key:string){
  if(!/^[0-9a-f]{8}$/.test(key))return null;
@@ -91,9 +107,27 @@ export function newsDateLabel(item:NewsItem,locale:NewsLocale,now=Date.now()){
  return age;
 }
 const HINDI=/[ऀ-ॿ]/u,CYR=/[Ѐ-ԯ]/u,LAT=/[A-Za-z]/;
+/** TTD's bilingual/duplicated RSS title convention may survive translation:
+ * an all-caps headline, underscore, and the same headline in normal case.
+ * Remove only the verified duplicate convention, not arbitrary subtitles.
+ * This is presentation-only: preserve source text, story IDs and URLs. */
+function publisherHeadline(title:string,source?:string){
+ const t=title.trim();
+ if(source?.trim().toLowerCase()!=='ttd news')return t;
+ const parts=t.split(/\s+_\s+/u);
+ if(parts.length!==2)return t;
+ const [first,second]=parts.map(s=>s.trim());
+ const words=(s:string):string[]=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+ const a=words(first),b=words(second);
+ if(a.length<3||b.length<3||!/[\p{Lu}]/u.test(first)||/\p{Ll}/u.test(first)||!/\p{Ll}/u.test(second))return t;
+ if(a[0]!==b[0]||a[1]!==b[1])return t;
+ const shared=new Set(a.filter(w=>b.includes(w)));
+ if(shared.size<3||shared.size<Math.ceil(new Set(a).size/2))return t;
+ return second;
+}
 export function newsTitle(item:NewsItem,locale:NewsLocale){
  const t=locale==='uk'?item.titleUk:item.titleEn||(LAT.test(item.title)&&!CYR.test(item.title)?item.title:null);
- return t&&!HINDI.test(t)?t.trim():null;
+ return t&&!HINDI.test(t)?publisherHeadline(t,item.source):null;
 }
 /** Only real, language-matched teasers; never title-restating boilerplate. */
 export function newsTeaser(item:NewsItem,locale:NewsLocale){
