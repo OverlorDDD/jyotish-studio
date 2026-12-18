@@ -17,11 +17,9 @@ import {publicTitleForLocale} from './news-localization.ts';
 import {rankPersonalNews} from './news-relevance.ts';
 import {newsQualitySnapshot} from './news-quality.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
-import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor,editorialSourceTier} from './news-sources.ts';
+import {selectedNewsSources,smartDiscoveryEnabled,sourceKindFor} from './news-sources.ts';
 import {discoverySnapshot} from './news-smart-discovery.ts';
-import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates,editorialPortalOrder} from './news-portal-policy.ts';
-import {continuousNewsEnabled,continuousSnapshot} from './news-continuous.ts';
-import {publicReferences,runtimeReferenceSources} from './news-reference.ts';
+import {PUBLIC_SELECT,portalDate,portalEligible,loadPublicNewsCandidates,compareLatestPortalRows,isArchiveImport,selectPublicNewsRows,balancePortalTopics,loadBalancedPublicNewsCandidates} from './news-portal-policy.ts';
 import {publicCoverageSnapshot} from './news-public-coverage.ts';
 type PublicRow={url:string;source:string;tags:string[];imageUrl:string|null;imageLicense:string|null;imageLicenseUrl:string|null;publishedAt?:Date;discoveredAt?:Date;title?:string;publishedAccuracy?:string|null};
 /** One public shape for feed and story pages.
@@ -53,7 +51,7 @@ export function publicNewsItem<T extends PublicRow>(row:T,repeated:ReadonlySet<s
   contentKind:isArchiveImport(row)?'evergreen':timeSensitiveTitle(row.title||'')?'time-sensitive':'unknown',
   tags:row.tags.filter(t=>(INTEREST_TAGS as readonly string[]).includes(t)),
   imageUrl:licensed,thumbUrl:licensed||preview,imageKind:licensed?'licensed':preview?'publisher':null,
-  sourceKind:kind,editorialTier:editorialSourceTier(row),event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
+  sourceKind:kind,event:kind==='own'?skyEventFromTags(row.tags):null,rubric:kind==='own'?rubricFromTags(row.tags):null};
 }
 class ModerateDto{@IsIn(['PUBLISHED','HIDDEN'])status!:'PUBLISHED'|'HIDDEN';}
 class SourcePolicyDto{@IsIn(['DISCOVERED','BLOCKED','TRUSTED'])status!:'DISCOVERED'|'BLOCKED'|'TRUSTED';}
@@ -77,11 +75,6 @@ export class NewsController {
  }
  @Get('topics') @Header('Cache-Control','public,max-age=300')
  topics(){return {...TOPIC_LABELS,...EXTRA_INTEREST_LABELS};}
- @Get('references') @Header('Cache-Control','public,no-store')
- async references(@Query('topic') topic='all'){
-  if(topic!=='all'&&!(TOPICS as readonly string[]).includes(topic))throw new BadRequestException('Unknown topic');
-  return {enabled:continuousNewsEnabled(),items:await publicReferences(this.prisma,topic==='all'?undefined:topic as typeof TOPICS[number])};
- }
  @Get('feed') @Header('Cache-Control','private,no-store')
  async feed(@Query('topic')topic='all',@Query('tag')tag='',@Query('limit')limit='24',
   @Query('page')page='1',@Query('sort')sort='relevance',@Query('tags')tags='',@Query('q')q='',@Req()req:IncomingMessage,@Query('lang')lang='all',@Query('scope')scope='all'){
@@ -89,7 +82,7 @@ export class NewsController {
    tag&&!INTEREST_TAGS.includes(tag as typeof INTEREST_TAGS[number]))throw new BadRequestException('Invalid category');
   if(!/^\d{1,2}$/.test(limit)||Number(limit)<1||Number(limit)>48||
    !/^\d{1,3}$/.test(page)||Number(page)<1||Number(page)>20)throw new BadRequestException('Invalid pagination');
-  if(!['relevance','latest','personal','balanced','editorial'].includes(sort))throw new BadRequestException('Invalid sort');
+  if(!['relevance','latest','personal','balanced'].includes(sort))throw new BadRequestException('Invalid sort');
   if(!['uk','en','all'].includes(lang))throw new BadRequestException('Invalid news locale');
   if(!['all','portal','own'].includes(scope))throw new BadRequestException('Invalid scope');
   const selectedTags=tags?tags.split(','):[];
@@ -109,7 +102,7 @@ export class NewsController {
   const uid=sort==='personal'?cookieUser(req):null;
   if(sort==='personal'&&!uid)throw new UnauthorizedException('Sign in for personal recommendations');
   const where={status:'PUBLISHED',...find,...(topic!=='all'?{topic}:{}),...(sort==='personal'?{}:tag?{tags:{has:tag}}:selectedTags.length?{tags:{hasSome:selectedTags}}:{})};
-  const articles=(sort==='balanced'||sort==='editorial')&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
+  const articles=sort==='balanced'&&topic==='all'?await loadBalancedPublicNewsCandidates(this.prisma,where):await loadPublicNewsCandidates(this.prisma,where);
   const visibilityNow=Date.now();
   // Front page: no reading-shop blogs; own: only first-party Galaxiora items.
   const scoped=scope==='all'?articles:articles.filter(a=>{
@@ -141,7 +134,6 @@ export class NewsController {
   // not hide an already localized version of the same event.
   ranked=selectPublicNewsRows(ranked,lang);
   if(sort==='balanced'&&topic==='all')ranked=balancePortalTopics(ranked);
-  if(sort==='editorial')ranked=editorialPortalOrder(ranked,topic==='all',visibilityNow);
   const kyivStart=kyivNewsDayStart(new Date(visibilityNow)).getTime();
   const freshExternal=ranked.filter(a=>sourceKindFor(a)!=='own'&&!isArchiveImport(a)&&a.publishedAccuracy==='published'&&a.publishedAt.getTime()<=visibilityNow);
   const freshness={publisherDatedToday:freshExternal.filter(a=>a.publishedAt.getTime()>=kyivStart).length,
@@ -403,8 +395,7 @@ export class NewsController {
   const smartDiscovery=smartDiscoveryEnabled()?await discoverySnapshot(this.prisma):null;
   const configured=selectedNewsSources();
   const scd21=process.env.NEWS_SCD21_PUBLIC_COVERAGE_ENABLED==='1'?await publicCoverageSnapshot(this.prisma,new Date(),smartDiscovery?.quota,true).catch(()=>null):null;
-  const continuous=continuousNewsEnabled()?await continuousSnapshot(this.prisma,new Date(),runtimeReferenceSources()).catch(error=>{console.warn('[news] continuous diagnostics',String(error).slice(0,160));return null;}):null;
-  return {smartDiscovery,scd21,continuous,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
+  return {smartDiscovery,scd21,enabled:newsIngestionEnabled(),last,generatedAt:new Date().toISOString(),
    freshness:newsOperationalHealth({enabled:newsIngestionEnabled(),lastScanAt:last?.createdAt??null,
     lastDiscoveredAt:lastNew?.discoveredAt??null,lastPublishedAt:lastPublished?.publishedAt??null,
     recentErrors:last?.errors??0,freshExternal24h:smartDiscovery?.fresh24h}),

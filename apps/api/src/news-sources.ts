@@ -11,10 +11,8 @@
  * Universe Today added. */
 import type {Topic} from './news-domain.ts';
 import {SCD21_QUALIFIED} from './news-scd21-qualified.ts';
-import {SCD34_TEXT_LEADS,scd34ExpansionEnabled} from './news-scd34-leads.ts';
-import {NEWS4_EXPANSION_LEADS} from './news/supply-expansion.ts';
 export type SourceKind='news'|'magazine'|'brand';
-export type RssSource={key:string;name:string;url:string;hint:Topic;allowSnippet:boolean;kind:SourceKind;format?:'rss'|'news-sitemap';reserve?:boolean};
+export type RssSource={key:string;name:string;url:string;hint:Topic;allowSnippet:boolean;kind:SourceKind;format?:'rss'|'news-sitemap'};
 const data:[string,string,string,Topic,boolean][]=[
  ['astrology-podcast','The Astrology Podcast','https://theastrologypodcast.com/feed/','astrology',true],
  ['astrosage','AstroSage Magazine','https://horoscope.astrosage.com/feed/','jyotish',false],
@@ -97,16 +95,7 @@ export const SCD23_CANDIDATE_FEEDS:readonly RssSource[]=[
  // NASA official basic feed; 2026-12-08 dated Carina Nebula item verified externally. Metadata/link only; APOD images may have third-party copyright.
  {key:'scd24-nasa-apod',name:'NASA APOD',url:'https://science.nasa.gov/feed/apod-basic/',hint:'astronomy',allowSnippet:false,kind:'news'}
 ];
-// Publisher-declared independent endpoint, verified 2026-12-11.
- // Existing Universe Today publisher; no new body/image copying. Its CC BY
- // policy is documented in docs/operations/scd30-continuous-content.md.
-export const SCD30_SITE_FEEDS:readonly RssSource[]=[
- {key:'scd30-universe-today-sitemap',name:'Universe Today',url:'https://www.universetoday.com/news-sitemap.xml',hint:'astronomy',allowSnippet:false,kind:'news',format:'news-sitemap'},
- {key:'scd30-pib',name:'Press Information Bureau India',url:'https://pib.gov.in/RssMain.aspx',hint:'yoga',allowSnippet:false,kind:'news'}
-];
-/** Productive link-only candidates observed in NEWS4 qualification, not a blanket approval. */
-export const NEWS4_TEXT_CANDIDATES=NEWS4_EXPANSION_LEADS.filter(s=>['news4-exp-brett-larkin','news4-exp-carrie-mallon','news4-exp-embrace-mindfulness','news4-exp-forever-conscious','news4-exp-jason-yoga','news4-exp-kino-yoga','news4-exp-oxford-mindfulness','news4-exp-ttd-press','news4-exp-yoga-de'].includes(s.key));
-const scd21Keys=new Set([...NEWS4_TEXT_CANDIDATES,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS,...SCD34_TEXT_LEADS].map(x=>x.key));
+const scd21Keys=new Set([...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS].map(x=>x.key));
 export const isScd21Feed=(key:string)=>scd21Keys.has(key);
 const scd2Keys=new Set(SCD2_CANDIDATE_FEEDS.map(x=>x.key));
 const smartKeys=new Set(SMART_FEEDS.map(x=>x[0]));
@@ -126,25 +115,17 @@ export function archiveFeedUrl(source:RssSource,page:number):string|null{
 export function isBalancedFeed(key:string){return expansionKeys.has(key);}
 export function headlineOnlyNewsSource(url:string,source=''){
  const host=hostOf(url);
- return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url))||[...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS,...SCD34_TEXT_LEADS,...NEWS4_TEXT_CANDIDATES].some(s=>s.name===source||host===hostOf(s.url));
+ return [...BALANCED_FEEDS,...SMART_FEEDS].some(s=>s[1]===source||host===hostOf(s[2]))||SCD2_CANDIDATE_FEEDS.some(s=>s.name===source||host===hostOf(s.url))||[...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS].some(s=>s.name===source||host===hostOf(s.url));
 }
 export const RSS_SOURCES:readonly RssSource[]=[...[...data,...BALANCED_FEEDS,...SMART_FEEDS].map(([key,name,url,hint,allowSnippet])=>({key,name,url,hint,allowSnippet,kind:KIND[key]||'brand' as SourceKind})),...SCD2_CANDIDATE_FEEDS];
 const hostOf=(raw:string)=>{try{return new URL(raw).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}};
-/** Explicit editorial preference, not a traffic/popularity or licensing claim. Unknown and independent hosts stay reserve. */
-const NEWS4_PRIMARY_KEYS=new Set(['astrology-podcast','astrosage','astrotwins','hinduism-today','hindu-press','tricycle','lions-roar','mindful','yoga-basics','earthsky','nasa-science','universe-today','integral-yoga','farnam-street','biddy-tarot','saptarishis','news4-exp-oxford-mindfulness','news4-exp-ttd-press','scd23-nasa-photojournal','scd24-nasa-apod','scd30-universe-today-sitemap','scd30-pib']);
-export function editorialSourceTier(article:{url:string;source:string}):'primary'|'reserve'{
- if(/^Galaxiora\b/.test(article.source))return 'primary';
- const host=hostOf(article.url);
- const known=[...RSS_SOURCES,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS,...NEWS4_TEXT_CANDIDATES];
- return known.some(s=>NEWS4_PRIMARY_KEYS.has(s.key)&&host&&host===hostOf(s.url))?'primary':'reserve';
-}
 /** Kind for a stored article. Own Galaxiora items are 'own'; GDELT-indexed
  * outlets (mainstream press) count as 'news'; curated RSS uses KIND. */
 export function sourceKindFor(article:{url:string;source:string}):SourceKind|'own'{
  if(/^Galaxiora\b/.test(article.source))return 'own';
  const host=hostOf(article.url);
  // Several feeds share a host (hinduismtoday.com hosts HPI and the magazine).
- const known=[...RSS_SOURCES,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS,...SCD30_SITE_FEEDS,...SCD34_TEXT_LEADS,...NEWS4_TEXT_CANDIDATES];
+ const known=[...RSS_SOURCES,...SCD21_QUALIFIED,...SCD23_CANDIDATE_FEEDS];
  const byName=known.find(s=>s.name===article.source);
  if(byName)return byName.kind;
  const byHost=known.find(s=>hostOf(s.url)===host);
@@ -175,23 +156,7 @@ export function selectedNewsSources(env=process.env){
  const scd23Approved=new Set((env.NEWS_SCD23_APPROVED_SOURCE_KEYS||'').split(',').map(x=>x.trim()).filter(Boolean));
  const newCandidates=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD23_CANDIDATE_FEEDS.filter(s=>scd23Approved.has(s.key)):[];
  const qualified=smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD21_QUALIFIED.filter(s=>scd21Approved.has(s.key)&&!isScd21RightsHeld(s.key)):[];
- const scd30Approved=new Set((env.NEWS_SCD30_SITE_KEYS||'').split(',').map(x=>x.trim()));
- const siteFeeds=env.NEWS_SCD30_ENABLED==='1'&&smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?SCD30_SITE_FEEDS.filter(s=>scd30Approved.has(s.key)):[];
- const news4Keys=new Set((env.NEWS4_APPROVED_TEXT_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean));
- const news4=env.NEWS_SCD30_ENABLED==='1'&&smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'?NEWS4_TEXT_CANDIDATES.filter(s=>news4Keys.has(s.key)&&!disabled.has(s.key)):[];
- const primary=[...RSS_SOURCES,...qualified,...newCandidates,...siteFeeds,...news4].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1'));
- // Warm reserve is never a registry-wide fallback. Every key must be explicitly
- // rights/identity/yield-approved; denied and unknown keys stay disabled.
- const reserveKeys=new Set((env.NEWS_SCD34_RESERVE_TEXT_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean));
- const reserve:RssSource[]=[];
- if(env.NEWS_SCD30_ENABLED==='1'&&scd34ExpansionEnabled(env)&&smartDiscoveryEnabled(env)&&env.NEWS_SCD21_ADAPTIVE_ENABLED==='1'&&reserveKeys.size<=24){
-  const hosts=new Set(primary.map(s=>hostOf(s.url)));
-  for(const s of [...SCD21_QUALIFIED,...SCD34_TEXT_LEADS]){
-   if(!reserveKeys.has(s.key)||disabled.has(s.key)||isScd21RightsHeld(s.key)||hosts.has(hostOf(s.url)))continue;
-   hosts.add(hostOf(s.url));reserve.push({...s,allowSnippet:false,reserve:true});
-  }
- }
- return {rss:[...primary,...reserve],
+ return {rss:[...RSS_SOURCES,...qualified,...newCandidates].filter(s=>!disabled.has(s.key)&&(scd2Keys.has(s.key)?smartDiscoveryEnabled(env)&&scd2Approved.has(s.key):smartKeys.has(s.key)?smartDiscoveryEnabled(env):!isBalancedFeed(s.key)||env.NEWS_BALANCED_SOURCES_ENABLED==='1')),
   gdelt:(smartDiscoveryEnabled(env)?[...GDELT_QUERIES,...SMART_GDELT_QUERIES]:GDELT_QUERIES).filter(([key])=>!disabled.has('gdelt-'+key)),
   disabled:[...disabled].sort()};
 }

@@ -11,17 +11,12 @@ import NewsFresh from './NewsFresh';
 import NewsMore from './NewsMore';
 import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
-import NewsCommunityPanel from './NewsCommunityPanel';
-import NewsVideoShelf from './NewsVideoShelf';
-import {discussionPicks} from '../../../lib/news-discussions';
-import {selectVideoPicks} from '../../../lib/news-video-picks';
 export {NewsTabs};
 import styles from './News.module.css';
-import {TOPIC_COPY,fetchNewsFeed,fetchNewsReferences,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
-import {LUNAR_ECLIPSE} from '../../../lib/news-video-context';
 import {activeNewsTopics,emergingNewsPhrases,topicReferenceTerms} from '../../../lib/news-topic-context';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
@@ -67,13 +62,13 @@ function WorldCard({item,locale,now}:{item:NewsItem;locale:NewsLocale;now:number
  const credit=item.imageKind==='publisher'?sourceLabel(item,locale):null;
  const text=<div className={styles.sideBody}>
    <span className={styles.topicDot} style={{color:topic.color}}>{locale==='uk'?topic.uk:topic.en}</span>
-   <h3 title={title}>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+newsDateLabel(item,locale,now)}</span>
+   <h3>{title}</h3><span className={styles.meta}>{sourceLabel(item,locale)+' · '+newsDateLabel(item,locale,now)}</span>
   </div>;
- // Fresh cards share one compact geometry regardless of image provenance.
- // Only openly licensed photos may be shown large on the story page; publisher previews stay small.
- const src=item.imageKind==='licensed'?item.imageUrl||item.thumbUrl:item.thumbUrl;
- return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={newsFeedDate(item)} data-testid="news-fresh-card">
-  {text}<NewsThumb src={src} topic={item.topic} seed={item.id} locale={locale} credit={credit||(item.imageKind==='licensed'?item.imageCredit:null)}/></Link>;
+ // Only openly licensed photos may be shown large; a publisher preview stays a thumbnail.
+ if(item.imageKind==='licensed')return <Link href={storyPath(item,locale)} className={styles.side} data-story-id={item.id} data-published={newsFeedDate(item)}>
+  <NewsThumb src={item.imageUrl} topic={item.topic} seed={item.id} className={styles.sideThumb} locale={locale}/>{text}</Link>;
+ return <Link href={storyPath(item,locale)} className={styles.side+' '+styles.sideCompact} data-story-id={item.id} data-published={newsFeedDate(item)}>
+  {text}<NewsThumb src={item.thumbUrl} topic={item.topic} seed={item.id} locale={locale} credit={credit}/></Link>;
 }
 
 /** «Тиждень у небі» and «Небо місяця»: newest of each kind (they publish themselves). */
@@ -149,17 +144,13 @@ function AboutPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now));
- const [top,latest,own,events,popular,references]=await Promise.all([
+ const [top,latest,own,events,popular]=await Promise.all([
   fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
-  fetchNewsFeed({locale,topic,limit:PAGE,sort:'editorial'}),
+  fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
-  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale),
-  fetchNewsReferences(topic).catch(()=>[])
+  topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)
  ]);
- const videoPool=references.filter(r=>r.format==='video');
- const videos=selectVideoPicks(videoPool,topic,kyivDate(new Date(now)));
- const discussions=discussionPicks(topic,references);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
  const world=top.items.filter(i=>!isOwn(i)&&!i.portalPublishedAt&&i.publishedAccuracy==='published'&&Date.parse(i.publishedAt)<=now&&Date.parse(i.publishedAt)>=now-86400000&&newsTitle(i,locale));
@@ -168,7 +159,6 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const sideWorld=world.slice(0,topic?3:8);
  const shown=new Set([leadItem?.id,...sideOwn.map(i=>i.id),...sideWorld.map(i=>i.id)].filter(Boolean) as string[]);
  const rows=latest.items.filter(i=>!shown.has(i.id)&&newsTitle(i,locale));
- const primary=rows.filter(i=>i.editorialTier==='primary'),reserve=rows.filter(i=>i.editorialTier!=='primary');
  const copy=topic?TOPIC_COPY[topic]:null;
  const scan=latest.lastScan?.createdAt||top.lastScan?.createdAt;
  const newestAt=latest.items.map(newsFeedDate).filter(x=>Number.isFinite(Date.parse(x))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
@@ -190,29 +180,24 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
     </div>
    </header>
    <NewsTabs locale={locale} active={topic||'all'}/>
+
    <section className={styles.freshSection} aria-labelledby="news-fresh-day">
     <div className={styles.sectionHead}><h2 id="news-fresh-day">{locale==='uk'?'Свіжі новини · 24 години':'Fresh news · 24 hours'}</h2></div>
     {sideWorld.length?<div className={styles.freshGrid}>{sideWorld.map(i=><WorldCard key={i.id} item={i} locale={locale} now={now}/>)}</div>:
      <p className={styles.empty}>{locale==='uk'?'У цій стрічці поки немає підтверджених свіжих публікацій за 24 години. Нижче — інші матеріали.':'No confirmed fresh publisher stories in this feed over the past 24 hours yet. Other stories are below.'}</p>}
    </section>
 
-   {/* Reference metadata remains collected independently; do not expose original-language research in the localized editorial feed. */}
    <div className={styles.cols+(topic?'':' '+styles.balancedCols)}>
     <section className={styles.colMain} aria-labelledby="news-latest">
      <div className={styles.sectionHead}><h2 id="news-latest">{topic?(locale==='uk'?'Останні матеріали':'Latest stories'):(locale==='uk'?'Новини та цікаві матеріали':'News & worthwhile reads')}</h2></div>
      {!topic&&<p className={styles.feedIntro}>{locale==='uk'?'Усі вісім тем в одній стрічці. Свіжі новини та актуальні матеріали з архівів.':'All eight topics in one feed, with recent news and relevant archive reads.'}</p>}
-     {primary.length?<ul data-testid="news-primary-stories" className={styles.list+(topic?'':' '+styles.balancedList)}>{primary.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
-      !reserve.length&&!videos.length&&!discussions.length&&<p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
-     <NewsVideoShelf locale={locale} videos={videos.slice(0,topic?3:6)}/>
-     {reserve.length>0&&<ul data-testid="news-reserve-stories" className={styles.list+(topic?'':' '+styles.balancedList)}>{reserve.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>}
+     {rows.length?<ul className={styles.list+(topic?'':' '+styles.balancedList)}>{rows.map(i=><NewsRow key={i.id} item={i} locale={locale} now={now}/>)}</ul>:
+      <p className={styles.empty}>{locale==='uk'?'Матеріалів у цій темі поки немає. Загляньте в інші теми або поверніться пізніше.':'No stories in this topic yet. Try another topic or come back later.'}</p>}
      <NewsMore locale={locale} topic={topic} startPage={1} pageSize={PAGE} total={latest.total} seen={[...shown,...rows.map(r=>r.id)]}/>
-     {discussions.length>0&&<section className={styles.mixedShelf} aria-labelledby="news-discussions"><h2 id="news-discussions">{locale==='uk'?'Обговорення спільнот':'Community discussions'}</h2><p>{locale==='uk'?'Редакційна добірка відкритих дискусій англійською. Думки учасників не є перевіреними рекомендаціями.':'Editorial picks of public discussions in English. Participants’ opinions are not verified advice.'}</p><ul className={styles.mixedGrid}>{discussions.map(d=><li key={d.url} className={styles.card}><span className={styles.meta}>{d.source}{d.dateLabel?' · '+formatKyiv(d.dateLabel,locale,{year:'numeric',month:'short',day:'numeric'}):''}</span><h3><a href={d.url} target="_blank" rel="noopener noreferrer">{d.label[locale]}</a></h3></li>)}</ul></section>}
     </section>
     <aside className={styles.colSide} aria-label={locale==='uk'?'Додатково':'More'}>
      <TodayPanel locale={locale}/>
-     <NewsCommunityPanel locale={locale}/>
      {topic&&<section className={styles.panel} aria-labelledby="news-reference"><h2 id="news-reference">{locale==='uk'?'Довідник за темою':'Topic reference'}</h2><ul className={styles.mini}>{topicReferenceTerms(topic).map(term=><li key={term.key}><Link href={'/'+locale+'/'+term.href}>{term.label[locale]}</Link><span>{term.note[locale]}</span></li>)}</ul></section>}
-     {topic==='astronomy'&&<section className={styles.panel} aria-labelledby="news-video"><h2 id="news-video">{locale==='uk'?'Як відбувається місячне затемнення':'How a lunar eclipse works'}</h2><p>{locale==='uk'?'Пояснення NASA англійською мовою.':'An explanation by NASA, in English.'}</p><a className={styles.panelLink} href={LUNAR_ECLIPSE.url} target="_blank" rel="noopener noreferrer">{LUNAR_ECLIPSE.title} · {LUNAR_ECLIPSE.publisher}</a></section>}
      {popular.length>=3&&<section className={styles.panel} aria-labelledby="news-popular">
       <h2 id="news-popular">{locale==='uk'?'Найчитаніше за тиждень':'Most read this week'}</h2>
       <ol className={styles.mini+' '+styles.popular}>{popular.map(i=><li key={i.id}><Link href={storyPath(i,locale)}>{(isOwn(i)&&i.event?composeSkyArticle(i.event)?.headline[locale]:null)||newsTitle(i,locale)}</Link>

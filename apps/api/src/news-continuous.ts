@@ -95,7 +95,7 @@ export async function continuousSnapshot(db:PrismaService,now=new Date(),referen
  }
  const daily=await db.newsDailyMetric.findMany({where:{day:{gte:kyivNewsDay(+now-14*DAY)}},orderBy:[{day:'desc'},{topic:'asc'}],take:120});
  const configured=selectedNewsSources();
- const schedule=[...configured.rss.map(s=>({key:s.key,topic:s.hint,format:'text' as const,interval:(s.reserve?6:12)*3600000,reserve:s.reserve})),...configured.gdelt.map(([key,_query,topic])=>({key:'gdelt-'+key,topic,format:'index' as const,interval:12*3600000})),...references];
+ const schedule=[...configured.rss.map(s=>({key:s.key,topic:s.hint,format:'text' as const,interval:12*3600000,reserve:false})),...configured.gdelt.map(([key,_query,topic])=>({key:'gdelt-'+key,topic,format:'index' as const,interval:12*3600000})),...references];
  const stability=newsStability(daily,rolling,schedule,states,now);
  return {generatedAt:now.toISOString(),window:'rolling24h',daily:daily.map(d=>({...d,videoCurrent:null})),stability,uniqueCandidates:unique.size,truncated:observed.length>2000||states.length>1000,counts,byTopic,misses,states:states.slice(0,1000).map(s=>/^scd\d+-video:/.test(s.key)?{...s,rawCount:null,freshCount:null,acceptedCount:null,lastPublisherDate:null}:s),scope:'Recorded source candidates since SCD30; duplicate URLs collapsed; visibility reconciled against category feeds'};
 }
