@@ -5,7 +5,6 @@ import type {Topic} from './news-domain.ts';
 import {archiveFeedUrl,type RssSource,selectedNewsSources} from './news-sources.ts';
 import {SCD21_QUALIFIED,SCD21_PROBED_AT} from './news-scd21-qualified.ts';
 import type {DiscoveryJob} from './news-smart-discovery.ts';
-import {archivesAllowed,firstObservationDue,type SupplyFirstOptions} from './news/supply-policy.ts';
 const HOUR=3600000,DAY=24*HOUR;
 export type AdaptiveCoverage={topic:Topic;deficit:number;archiveDeficit:number;total:number};
 type Scan={sourceKey:string;createdAt:Date;status:string;accepted:number;candidates:number;duplicates:number};
@@ -35,7 +34,7 @@ export function searchDemandBonus(impressions:number|undefined){return typeof im
 const host=(source:RssSource)=>new URL(source.url).hostname.toLowerCase().replace(/^www\./,'');
 export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNewsSources>,coverage:readonly AdaptiveCoverage[],
  history:readonly Scan[],archiveHistory:ReadonlyMap<string,number>,retry:ReadonlyMap<string,number>,gdeltRetry:number,now:Date,
- fresh7d:ReadonlyMap<string,number>,accepted7d:ReadonlyMap<string,number>,searchDemand:ReadonlyMap<string,number>=new Map(),supplyFirst?:SupplyFirstOptions){
+ fresh7d:ReadonlyMap<string,number>,accepted7d:ReadonlyMap<string,number>,searchDemand:ReadonlyMap<string,number>=new Map()){
  const ms=now.getTime(),latest=new Map<string,Scan>();
  for(const s of history){if(s.status==='cooldown')continue;const old=latest.get(s.sourceKey);if(!old||s.createdAt>old.createdAt)latest.set(s.sourceKey,s);}
  const info=new Map(coverage.map(c=>[c.topic,c]));
@@ -48,21 +47,14 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
   const c=info.get(priorityTopic),deficit=c?.deficit??0,archiveDeficit=c?.archiveDeficit??0;
   const yield7d=Math.max(fresh7d.get(source.key)||0,auditRecent?p?.potential7d??0:0);
   const accepted=Math.max(accepted7d.get(source.key)||0,auditRecent?p?.archive??0:0);
-  const normalInterval=sourceIntervalMs(yield7d,accepted,deficit,archiveDeficit,!latest.has(source.key));
-  const firstObservation=firstObservationDue(source.key,deficit,age(source.key),supplyFirst);
-  const standardInterval=source.reserve?Math.min(normalInterval,6*HOUR):normalInterval;
-  const interval=firstObservation?Math.min(standardInterval,HOUR):standardInterval;
+  const interval=sourceIntervalMs(yield7d,accepted,deficit,archiveDeficit,!latest.has(source.key));
   if(!due(source.key,interval))return [];
   // Overdue ratio dominates after two intervals; every due topic gets a
   // first-pass slot before additional popular-topic slots.
   const overdue=interval===0?100:age(source.key)/interval;
   const score=(overdue>=2?100+Math.min(100,overdue):0)+Math.min(5,deficit)*8+Math.min(14,yield7d)*2+Math.min(10,overdue)+searchDemandBonus(searchDemand.get(priorityTopic));
-  // A saturated high-yield queue must not starve the warm reserve. Use its
-  // own hard deadline, not the primary 12-hour maximum or a capped score.
-  const deadline=(latest.get(source.key)?.createdAt.getTime()??0)+(source.reserve?6:12)*HOUR;
-  const hardOverdue=ms>=deadline;
-  return [{source,priorityTopic,score,overdue,hardOverdue,deadline,firstObservation}];
- }).sort((a,b)=>Number(b.hardOverdue)-Number(a.hardOverdue)||(a.hardOverdue&&b.hardOverdue?a.deadline-b.deadline:0)||Number(b.firstObservation)-Number(a.firstObservation)||b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
+  return [{source,priorityTopic,score,overdue}];
+ }).sort((a,b)=>b.score-a.score||b.overdue-a.overdue||a.source.key.localeCompare(b.source.key));
  const out:DiscoveryJob[]=[],usedHosts=new Set<string>(),usedTopics=new Set<Topic>(),usedKeys=new Set<string>();
  const add=(s:typeof candidates[number])=>{
   const h=host(s.source);if(out.length>=12||usedKeys.has(s.source.key)||usedHosts.has(h))return false;
@@ -81,7 +73,6 @@ export function buildAdaptiveDiscoveryPlan(sources:ReturnType<typeof selectedNew
  }
  // Archive discovery is independent of translation balance. Still bounded,
  // and only scheduled for a deficit; no same-domain double request this cycle.
- if(!archivesAllowed(coverage,supplyFirst))return out;
  let archives=0;
  for(const source of [...sources.rss].sort((a,b)=>(info.get(b.hint)?.archiveDeficit??0)-(info.get(a.hint)?.archiveDeficit??0)||a.key.localeCompare(b.key))){
   if(archives>=2)break;
