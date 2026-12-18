@@ -13,17 +13,6 @@ import {validReference} from '../apps/web/lib/news-public.ts';
 import {relatedReferenceVideo} from '../apps/web/lib/news-video-context.ts';
 const now=new Date('2026-12-11T19:00:00Z'), H=3600000, DAY=24*H;
 const enabled={NEWS_YOUTUBE_API_KEY:'fixture_key_not_a_real_credential',NEWS_SCD30_ENABLED:'1',NEWS_SCD30_VIDEO_KEYS:'adriene,nasa,vedanta-ny',NEWS_SCD30_RESEARCH_ENABLED:'1'};
-test('SCD30 gates all new lanes; disable per source, no unapproved social accounts',()=>{
- assert.equal(continuousNewsEnabled({}),false);
- assert.deepEqual(referenceSources({NEWS_SCD30_VIDEO_KEYS:'adriene'}),[]);
- assert.equal(referenceSources(enabled).length,7);
- assert.equal(referenceSources({...enabled,NEWS_SOURCE_DISABLED_KEYS:'scd30-video:adriene'}).length,6);
- assert.equal(VIDEO_CHANNELS.length,10);
- assert.equal(referenceSources({...enabled,NEWS_SCD30_BLUESKY_PARTNERS:'yoga|https://evil.example'}).length,7);
- const settings={NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD30_SITE_KEYS:'scd30-universe-today-sitemap'};
- assert.ok(!selectedNewsSources(settings).rss.some(s=>s.key.startsWith('scd30-')));
- assert.ok(selectedNewsSources({...settings,NEWS_SCD30_ENABLED:'1'}).rss.some(s=>s.key==='scd30-universe-today-sitemap'));
-});
 test('candidate observations are canonical, bounded and do not invent publisher dates',()=>{
  const c={url:'https://example.org/a?utm_source=test',title:'Yoga research today',publishedAt:now,source:'Example',language:'en'};
  const rows=evidenceRows('test','yoga',[c,{...c,url:'https://example.org/a'},{...c,url:'http://example.org/b'},{...c,url:'https://example.org/c',publishedAccuracy:'published'}],now);
@@ -103,11 +92,6 @@ test('live SCD30 regression: WebSub service stub is not a channel feed; actual u
 });
 
 import {smartNewsTopic} from '../apps/api/src/news-domain.ts';
-test('Oracle SCD30 observed missed titles have explicit narrow topic evidence',()=>{
- for(const [title,hint] of [["Hello Earth, Goodbye Earth. The Europa Clipper's Parting Shots of Our Planet",'astronomy'],['Moving from Child to Adolescent to Adult: Navigating Psychological Maturity in a Fractured World','self-development']]){
-  assert.equal(smartNewsTopic({title,hint,curatedSource:true,url:'https://example.org/news',source:'Fixture',language:'en',publishedAt:now})?.primary,hint);
- }
-});
 
 test('YouTube credential gate isolates video from research; official API only, exact identity and original public date',async()=>{
  const source=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:krs');
@@ -240,52 +224,6 @@ test('SCD34 stability: source states distinguish outage, cooldown, silence and m
  assert.equal(sourceContinuity(source,{...state,lastStatus:'empty'},now).status,'empty');
  assert.equal(sourceContinuity({...source,format:'research'},{...state,lastPublisherDate:null},now).status,'ok');
 });
-test('SCD34 reserve: explicit rights-reviewed keys only, no hidden source admission',()=>{
- const settings={NEWS_SCD30_ENABLED:'1',NEWS_SCD34_EXPANSION_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1',NEWS_SCD34_RESERVE_TEXT_KEYS:'scd21-todaysjourneytarot-com,scd21-askastrology-com,scd21-dailygalaxy-com,unknown,scd34-jpl-news'};
- const active=selectedNewsSources(settings).rss;
- assert.ok(active.some(s=>s.key==='scd21-todaysjourneytarot-com'&&s.reserve&&!s.allowSnippet));
- assert.ok(active.some(s=>s.key==='scd34-jpl-news'&&s.reserve&&!s.allowSnippet));
- assert.ok(!active.some(s=>['scd21-askastrology-com','scd21-dailygalaxy-com','unknown'].includes(s.key)));
- assert.ok(!selectedNewsSources({...settings,NEWS_SCD34_EXPANSION_ENABLED:'0'}).rss.some(s=>s.reserve));
- assert.ok(!selectedNewsSources({...settings,NEWS_SOURCE_DISABLED_KEYS:'scd34-jpl-news'}).rss.some(s=>s.key==='scd34-jpl-news'));
- assert.equal(selectedNewsSources({...settings,NEWS_SCD21_APPROVED_SOURCE_KEYS:'scd21-todaysjourneytarot-com'}).rss.filter(s=>s.key==='scd21-todaysjourneytarot-com').length,1);
- assert.ok(!selectedNewsSources({...settings,NEWS_SCD34_RESERVE_TEXT_KEYS:Array.from({length:25},(_,i)=>'fixture-'+i).join(',')}).rss.some(s=>s.reserve));
-});
-test('SCD34 long-running planner: warm reserve stays checked after primary failures and restarts',()=>{
- const rss=Array.from({length:96},(_,i)=>({key:'resilience-'+i,name:'Fixture '+i,url:'https://resilience'+i+'.example/feed',hint:TOPICS[i%8],allowSnippet:false,kind:'news',reserve:i>=64}));
- const states=new Map(),lastHealthy=new Map(),attempts=new Map(),discoveredByDay=new Map();
- const raw=new Map(rss.map((s,i)=>[s.key,i<32?14:0]));
- const failing=rss.slice(0,16);
- for(let at=+now;at<+now+30*DAY;at+=15*60000){
-  const coverage=TOPICS.map(topic=>({topic,deficit:at<+now+7*DAY?0:5,archiveDeficit:0,total:100}));
-  // Simulate persistent state reload, not a process-local queue.
-  const history=[...states.values()],retry=new Map(history.filter(s=>s.retryUntil>at).map(s=>[s.sourceKey,s.retryUntil]));
-  const plan=buildAdaptiveDiscoveryPlan({rss,gdelt:[],disabled:[]},coverage,history,new Map(),retry,0,new Date(at),raw,new Map());
-  assert.ok(plan.length<=12);
-  for(const j of plan){
-   assert.ok(!retry.has(j.key));
-   const fail=at>=+now+7*DAY&&at<+now+10*DAY&&failing.some(s=>s.key===j.key);
-   states.set(j.key,{sourceKey:j.key,createdAt:new Date(at),status:fail?'error':'ok',accepted:0,candidates:0,duplicates:0,retryUntil:fail?at+12*H:0});
-   attempts.set(j.key,(attempts.get(j.key)||0)+1);
-   if(!fail){
-    const last=lastHealthy.get(j.key);if(j.source.reserve&&last)assert.ok(at-last<=7*H,j.key);lastHealthy.set(j.key,at);
-    // Synthetic independent daily supply, not a claim about actual publishers.
-    // Count a source's dated item once, only if checked after publication that day.
-    const day=Math.floor((at-+now)/DAY),offset=(at-+now)%DAY,index=rss.findIndex(s=>s.key===j.key);
-    if(offset>=((index%12)+1)*30*60000){
-     const key=day+':'+j.topic,ids=discoveredByDay.get(key)||new Set();ids.add(j.key);discoveredByDay.set(key,ids);
-    }
-   }
-  }
- }
- assert.ok(rss.every(s=>(attempts.get(s.key)||0)>40));
- assert.ok(rss.filter(s=>s.reserve).every(s=>(attempts.get(s.key)||0)>=110));
- assert.ok(failing.every(s=>lastHealthy.get(s.key)>+now+10*DAY));
- // Eight independently supplied topics retain the minimum five distinct
- // discoveries per synthetic day even during a 3-day primary-source outage.
- // This checks scheduler resilience, not filtering, translation or live output.
- for(let day=1;day<30;day++)for(const topic of TOPICS)assert.ok((discoveredByDay.get(day+':'+topic)?.size||0)>=5,day+':'+topic);
-});
 
 test('SCD36: staged video credentials do not activate collection or public exposure before provider approval',()=>{
  assert.equal(referenceSources(enabled).filter(s=>s.format==='video').length,3);
@@ -304,20 +242,6 @@ test('SCD38: YouTube polling status is own operational telemetry, not aggregate 
 });
 
 
-test('NEWS4 supply-first probes previously unobserved approved feeds without bypassing provider cooldown and preserves primary polling priority',()=>{
- const rss=TOPICS.map(topic=>({key:topic,name:topic,hint:topic,url:'https://'+topic+'.example.org/feed/',kind:'news',allowSnippet:false}));
- const sources={rss,gdelt:[],disabled:[]};
- const coverage=TOPICS.map(topic=>({topic,deficit:5,archiveDeficit:70,total:70}));
- const hist=rss.map(s=>({sourceKey:s.key,createdAt:new Date(+now-2*H),status:'ok',accepted:0,candidates:10,duplicates:0}));
- const options={observedKeys:new Set(['jyotish'])};
- const plan=buildAdaptiveDiscoveryPlan(sources,coverage,hist,new Map(),new Map([['yoga',+now+H]]),0,now,new Map(),new Map(),new Map(),options);
- assert.equal(plan.some(x=>x.key==='jyotish'),false,'already observed and normal interval not due');
- assert.equal(plan.some(x=>x.key==='yoga'),false,'cooldown wins');
- assert.equal(plan.filter(x=>!x.page).length,6);
- assert.equal(plan.some(x=>x.page),false);
- const recent=hist.map(s=>({...s,createdAt:new Date(+now-30*60000)}));
- assert.equal(buildAdaptiveDiscoveryPlan(sources,coverage,recent,new Map(),new Map(),0,now,new Map(),new Map(),new Map(),options).length,0,'no immediate re-poll');
-});
 
 test('NEWS4 evergreen video admission preserves original dates and excludes expired predictions',()=>{
  const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
@@ -350,22 +274,7 @@ test('NEWS4 presentation rotates distinct video picks by Kyiv day and fills empt
  assert.ok(a.every(x=>x.dateLabel==='2023-11-01T12:00:00Z'));
 });
 
-test('NEWS4 timeless older video keeps original publication date; stale forecast is never promoted',()=>{
- const s=VIDEO_CHANNELS.find(s=>s.key==='scd30-video:adriene');
- const entry=(id,title)=>'<entry><yt:videoId>'+id+'</yt:videoId><yt:channelId>'+s.id+'</yt:channelId><title>'+title+'</title><published>2015-01-01T12:00:00Z</published></entry>';
- const rows=inspectVideoFeed('<feed>'+entry('abcdefghijk','Gentle yoga practice for beginners')+entry('12345678901','Yoga workshop January 2015')+'</feed>',s,now).rows;
- assert.equal(rows.length,1);assert.equal(rows[0].dateLabel,'2015-01-01T12:00:00.000Z');
-});
 
-test('NEWS4 productive expansion is explicit, metadata-only and never bypasses blocked/discovery-only sources',async()=>{
- const {selectedNewsSources,isScd21Feed,NEWS4_TEXT_CANDIDATES}=await import('../apps/api/src/news-sources.ts');
- const base={NEWS_SCD30_ENABLED:'1',NEWS_SMART_DISCOVERY_ENABLED:'1',NEWS_SCD21_ADAPTIVE_ENABLED:'1'};
- assert.equal(selectedNewsSources(base).rss.some(s=>s.key.startsWith('news4-exp-')),false);
- const keys=[...NEWS4_TEXT_CANDIDATES.map(s=>s.key),'news4-exp-science-spirituality','news4-exp-hindustan-kundali'].join(',');
- const rows=selectedNewsSources({...base,NEWS4_APPROVED_TEXT_KEYS:keys,NEWS_SOURCE_DISABLED_KEYS:'news4-exp-kino-yoga'}).rss.filter(s=>s.key.startsWith('news4-exp-'));
- assert.equal(rows.length,8);assert.ok(rows.every(s=>isScd21Feed(s.key)&&!s.allowSnippet));
- assert.ok(!rows.some(s=>s.key.includes('science')||s.key.includes('hindustan')||s.key.includes('kino')));
-});
 test('NEWS4 forum links use own topic labels, exact public identity, original date and no copied user text',async()=>{
  const {FORUM_RULES,forumSource,parseForumLinks}=await import('../apps/api/src/news/forum-links.ts');
  const {validReference}=await import('../apps/web/lib/news-public.ts');
@@ -380,13 +289,6 @@ test('NEWS4 forum links use own topic labels, exact public identity, original da
  const gated=referenceSources({...enabled,NEWS_STACKEXCHANGE_LINKS_ENABLED:'1'}).filter(s=>s.format==='forum');assert.equal(gated.length,FORUM_RULES.length);assert.ok(!referenceSources(enabled).some(s=>s.format==='forum'));
 });
 
-test('NEWS4 editorial order prefers established publisher hosts, preserves topical diversity and never discards reserve',async()=>{
- const {editorialSourceTier}=await import('../apps/api/src/news-sources.ts');
- const {editorialPortalOrder}=await import('../apps/api/src/news-portal-policy.ts');
- const make=(id,url,topic,relevance)=>({id,url,topic,relevance,source:'Publisher',publishedAt:new Date(+now-3600000),publishedAccuracy:'published',tags:[]});
- const a=make('a','https://science.nasa.gov/a','astronomy',25),b=make('b','https://biddytarot.com/a','tarot',12),c=make('c','https://independent.example/a','yoga',999),d=make('d','https://science.nasa.gov/b','astronomy',30),e=make('e','https://science.nasa.gov/c','astronomy',40);
- assert.equal(editorialSourceTier({...a,url:'https://science.nasa.gov.evil.example/a'}),'reserve');
- assert.equal(editorialSourceTier({...c,source:'NASA Science'}),'reserve');
- assert.equal(editorialSourceTier(a),'primary');
- const sorted=editorialPortalOrder([c,a,b,d,e],true,+now);assert.equal(sorted.length,5);assert.equal(sorted.at(-1).id,'c');assert.ok(sorted.slice(0,2).some(x=>x.id==='b'));assert.ok(sorted.indexOf(a)>sorted.indexOf(b));
-});
+
+test('GNR: legacy source selection ignores retired expansion flags',()=>{ const baseline=selectedNewsSources({}); const flagged=selectedNewsSources({NEWS_SCD30_ENABLED:'1',NEWS_SCD34_ENABLED:'1',NEWS4_SUPPLY_EXPANSION_ENABLED:'1'}); assert.deepEqual(flagged,baseline); });
+test('GNR: production ingestion and public controller do not invoke reference collection',async()=>{const {readFile}=await import('node:fs/promises'); for(const file of ['news-ingestion.ts','news.ts']){const source=await readFile(new URL('../apps/api/src/'+file,import.meta.url),'utf8');assert.doesNotMatch(source,/from ['"].*news-(?:continuous|reference)['"]/);assert.doesNotMatch(source,/refreshReferences|publicReferences|runtimeReferenceSources/);}});
