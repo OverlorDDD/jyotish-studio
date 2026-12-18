@@ -99,7 +99,7 @@ function instantRow(source:Source,id:string,url:string,title:string,publisher:st
  const candidate={title,url,source:source.publisher,language:'unknown',publishedAt:at,publishedAccuracy:'published' as const,hint:source.topic,curatedSource:true};
  if(source.format==='video'&&timeSensitiveTitle(title)&&!scdEligibleDate(candidate,+now))return null;
  if(+at<+now-7*DAY){
-  if(source.format!=='video'||!smartEvergreen(candidate,+now,Infinity))return null;
+  if(source.format!=='video'||!smartEvergreen(candidate,+now))return null;
  }
  return {id,sourceKey:source.key,format:source.format,url,title,publisher,topic:source.topic,dateLabel:at.toISOString(),datePrecision:'instant',publishedAt:at,checkedAt:now,expiresAt:new Date(+now+6*HOUR)};
 }
