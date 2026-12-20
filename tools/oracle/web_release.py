@@ -75,6 +75,13 @@ def pinned_web_node(property_value, active_root):
                     and all(re.fullmatch(r"[A-Za-z0-9_./:=+@-]+", a) for a in argv),
                     "Unrecognized direct Academy web launcher")
             return "direct:" + " ".join(argv)
+        if executable == "/usr/bin/python3" and len(argv) >= 2 and argv[1].endswith("/.news4-service-launch.py"):
+            require(len(commands) == 1 and not flags
+                    and argv == [executable, active_root + "/.news4-service-launch.py",
+                                 "web", active_root, "/usr/bin/node"]
+                    and re.fullmatch(r"/opt/galaxiora/releases/[A-Za-z0-9_-]+", active_root),
+                    "Unrecognized NEWS4/GNR6 web launcher")
+            return "news4:/usr/bin/node"
         if len(argv) == 3 and argv[2] == "start" and argv[1].endswith("/tools/next-launch.mjs"):
             require(len(commands) == 1 and not flags and argv[0] == executable
                     and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", executable)
