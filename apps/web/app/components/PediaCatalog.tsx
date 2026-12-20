@@ -3,11 +3,12 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowUpRight,BookOpen,Search,X} from 'lucide-react';
+import {coverPath,type Cover} from '../../lib/editorial-public';
 import type {PediaCategory,PediaLocale,PediaText} from '../../lib/pedia-content';
 
 export type PediaCatalogItem={
  slug:string;category:PediaCategory|'editorial';title:PediaText;summary:PediaText;
- minutes:number;kind:'lesson'|'article'|'editorial'
+ minutes:number;cover?:Cover;kind:'lesson'|'article'|'editorial'
 };
 type Category={id:PediaCategory;title:PediaText;description:PediaText};
 type Filter=PediaCategory|'editorial'|'all';
@@ -32,7 +33,7 @@ export default function PediaCatalog({locale,items,categories}:Props){
  const filtered=useMemo(()=>{
   const normalized=query.trim().toLocaleLowerCase(uk?'uk':'en');
   return items.filter(item=>{
-   if(category!=='all'&&item.category!==category)return false;
+   if(category==='editorial'?item.kind!=='editorial':category!=='all'&&item.category!==category)return false;
    if(!normalized)return true;
    const topic=categories.find(c=>c.id===item.category);
    // A Ukrainian visitor may type a common English Jyotish term, and vice versa.
@@ -96,7 +97,7 @@ export default function PediaCatalog({locale,items,categories}:Props){
     onClick={()=>setCategory('all')}>{uk?'Усі теми':'All topics'}</button>
    {categories.map(topic=><button type="button" key={topic.id} className="as-pedia-filter"
     aria-pressed={category===topic.id} onClick={()=>setCategory(topic.id)}>{topic.title[locale]}</button>)}
-   {items.some(item=>item.category==='editorial')&&<button type="button" className="as-pedia-filter"
+   {items.some(item=>item.kind==='editorial')&&<button type="button" className="as-pedia-filter"
     aria-pressed={category==='editorial'} onClick={()=>setCategory('editorial')}>
     {uk?'Редакційні матеріали':'Editorial publications'}
    </button>}
@@ -122,6 +123,7 @@ export default function PediaCatalog({locale,items,categories}:Props){
      <span aria-hidden="true">·</span>
      {item.kind==='lesson'?(uk?'Урок':'Lesson'):item.kind==='editorial'?(uk?'Публікація':'Publication'):(uk?'Стаття':'Guide')}
     </span>
+    {item.cover?<img className="as-editorial-card-cover" src={coverPath(item.cover.id)} alt={item.cover.alt[locale]} loading="lazy"/>:null}
     <h3>{item.title[locale]}</h3>
     <p>{item.summary[locale]}</p>
     <span className="as-pedia-result-footer">

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "base": "fc5c892179047c862f8a30b031e61fc48827c85b",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/pedia/[slug]/page.tsx",
+      "before": "5e3957054badb533549893e15379ecbc18cc78a5",
+      "after": "6a8f2cc4d208ee9661790e139a8e0bdfdef37841"
+    },
+    {
+      "path": "apps/web/app/[locale]/pedia/topic/[category]/page.tsx",
+      "before": "7c11dbbf9b6b177eb4cac2aa7e6eb4e7eefaec6e",
+      "after": "dfeca2ec45b79f90ac83b50500d98feed699db41"
+    },
+    {
+      "path": "apps/web/app/[locale]/yoga/[slug]/page.tsx",
+      "before": "f46b5ec321f8a89974a308995a5d55ada60a8ce2",
+      "after": "edb0fbb75b166b5391a501118a2da13667c6e77b"
+    },
+    {
+      "path": "apps/web/app/components/AcademyHub.tsx",
+      "before": "538f006205c5ffe67ebc855fe5cf2e29dd5f3c63",
+      "after": "11b030d0172af2643ef6641a9474c3c5bd2eb94e"
+    },
+    {
+      "path": "apps/web/app/components/AdminDashboard.tsx",
+      "before": "d45a4a814fa08b7d45b71b1033001ebd545a9f2c",
+      "after": "c9ea95851c4e4d7023d9a4a9829ab2ffbc9d66df"
+    },
+    {
+      "path": "apps/web/app/components/EditorialArticle.tsx",
+      "before": "1369bbf8eb9b5acf517853a9ef54bc7977618b23",
+      "after": "e099be71bf71d9f9e8b461396e386fd04843ef47"
+    },
+    {
+      "path": "apps/web/app/components/EditorialBody.tsx",
+      "before": null,
+      "after": "27c129fccf63699e5111363bfa681904b033b98e"
+    },
+    {
+      "path": "apps/web/app/components/EditorialPublishedCards.tsx",
+      "before": "7c1cdb4ab4fbdbf489cddece7583f927c1aefb57",
+      "after": "11dcddfc9ad13fdd7616e67c1e9c207cfba0aa44"
+    },
+    {
+      "path": "apps/web/app/components/EditorialTextEditor.tsx",
+      "before": null,
+      "after": "9caf9a3b21080d6f7c6e6eeed40f7dacca25d77f"
+    },
+    {
+      "path": "apps/web/app/components/EditorialWorkspace.tsx",
+      "before": "b289b580d40465bbe2aa6b8f4f23fb0cec6ea136",
+      "after": "877dcea0faf5fb3eb91ea6267a90f9331a5851b2"
+    },
+    {
+      "path": "apps/web/app/components/PediaCatalog.tsx",
+      "before": "9a672775276bbe18659fe46aeebb58ced2756ace",
+      "after": "4ce2afc4a3e33a4aa016b0908bb56249bac49061"
+    },
+    {
+      "path": "apps/web/app/globals.css",
+      "before": "2a4c9efd5d802ce000cb195f3fd2ea79ab10d260",
+      "after": "1826485c37d203b997daf897df0434bd8aee8c9a"
+    },
+    {
+      "path": "apps/web/app/sitemap.ts",
+      "before": "34e5e12957713c367061d0965da57377f20ddb69",
+      "after": "c4e6bcde26d300671d0ac91143e66711540b8980"
+    },
+    {
+      "path": "apps/web/lib/editorial-cover-client.ts",
+      "before": null,
+      "after": "ce9fe82b733aff2d680878318faa0d63a71ef850"
+    },
+    {
+      "path": "apps/web/lib/editorial-format.ts",
+      "before": null,
+      "after": "da6d5d93022bb8bcb901e0f611cfb523a1d3dbd9"
+    },
+    {
+      "path": "apps/web/lib/editorial-public.ts",
+      "before": "35150b4f119db6ab167171365fda8144807cd406",
+      "after": "4ff7e8bf7762c2bfb7f763360cac35b779c433ab"
+    },
+    {
+      "path": "apps/web/lib/seo-structured.ts",
+      "before": "b1399313aa643a94fa304d8cadb808e57ee25cf1",
+      "after": "376fd314d2dcf0d87db3565d72139940a6641bcf"
+    },
+    {
+      "path": "apps/web/middleware.ts",
+      "before": "5965dae189213f8e1720ff1834c6977e59e4007c",
+      "after": "ae3695b893f2fc2e4af9854c8afa050f1fd587bd"
+    }
+  ],
+  "apiFiles": [
+    {
+      "path": "apps/api/package.json",
+      "before": "e42d758ce5a53bfa63716bd6a624cb7caae41838",
+      "after": "53c36f7f657e35f9cbc98625421bfa6926725543"
+    },
+    {
+      "path": "apps/api/src/editorial-application.ts",
+      "before": "395c74460403600e51fccbc47b74a1438ed1787e",
+      "after": "b9f8cbf997c7c6a586a91211a0e6db7463141f51"
+    },
+    {
+      "path": "apps/api/src/editorial-media.ts",
+      "before": null,
+      "after": "6f04d097e5bd68377edfc10ccbbfb550b7920425"
+    },
+    {
+      "path": "apps/api/src/editorial-policy.ts",
+      "before": "17453aca3c2e1ad912903b840c5d85140be87d69",
+      "after": "e72eed0ea35bb624421931196339540b45f5f0a4"
+    },
+    {
+      "path": "apps/api/src/editorial-prisma.ts",
+      "before": "c0ef563146f17222f3583d1b3937231604f31b32",
+      "after": "86fc68251c9fe1932afaa78a15f607938e32a2ff"
+    },
+    {
+      "path": "apps/api/src/editorial.ts",
+      "before": "3391f6d41d636d04eede7c5257b8d7b9a9044adb",
+      "after": "a451fedd4637cabebf17d824e9495382a704ca5e"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/uk/editorial",
+      "text": [
+        "\u041a\u0435\u0440\u0443\u0432\u0430\u043d\u043d\u044f \u043c\u0430\u0442\u0435\u0440\u0456\u0430\u043b\u0430\u043c\u0438"
+      ],
+      "html": [
+        "as-editorial-workspace"
+      ],
+      "bundle": [
+        "publish-direct"
+      ]
+    },
+    {
+      "path": "/en/editorial",
+      "text": [
+        "Content management"
+      ],
+      "html": [
+        "as-editorial-workspace"
+      ],
+      "bundle": [
+        "publish-direct"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/pedia",
+    "/en/pedia",
+    "/uk/pedia/sidereal-and-tropical",
+    "/en/pedia/sidereal-and-tropical",
+    "/uk/yoga",
+    "/en/yoga",
+    "/uk/astrology/jyotish",
+    "/en/astrology/jyotish"
+  ]
+}

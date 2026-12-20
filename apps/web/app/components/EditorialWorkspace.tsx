@@ -1,43 +1,54 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {CheckCircle2,BookOpen,Edit3,FileClock,Save,Send,Archive,RotateCcw,ShieldCheck,ExternalLink} from 'lucide-react';
+import {CheckCircle2,FileClock,Save,Send,Archive,RotateCcw,ShieldCheck,ExternalLink} from 'lucide-react';
 import Link from 'next/link';
 import {readApiJson} from '../../lib/api-response';
 import {parseQuizChoices,quizChoiceCountMessage} from '../../lib/editorial-quiz';
+import EditorialTextEditor from './EditorialTextEditor';
+import EditorialBody from './EditorialBody';
+import {prepareEditorialCover} from '../../lib/editorial-cover-client';
+import {coverPath,type Cover,type EditorialDocument} from '../../lib/editorial-public';
 import type {PortalLocale} from '../../lib/brand';
 
 type Both={uk:string;en:string};
-type ContentDoc={title:Both;summary:Both;body:Both;safety?:Both;
- quiz?:{question:Both;choices:[Both,Both,Both];correct:0|1|2;explanation:Both}};
+type ContentDoc=EditorialDocument;
 type Item={id:string;kind:'ACADEMY'|'YOGA';slug:string;topic:string;status:string;revision:number;document:ContentDoc;updatedAt:string;publishedAt:string|null};
 type Version={id:string;revision:number;action:string;actorId:string;createdAt:string};
 type Staff='ADMIN'|'SUPPORT'|'MEMBER';
 type Draft={
- kind:'ACADEMY'|'YOGA';slug:string;topic:string;
+ kind:'ACADEMY'|'YOGA';slug:string;topic:string;quizEnabled:boolean;cover?:Cover;
  titleUk:string;titleEn:string;summaryUk:string;summaryEn:string;
  bodyUk:string;bodyEn:string;safetyUk:string;safetyEn:string;
  questionUk:string;questionEn:string;choicesUk:string;choicesEn:string;
  explanationUk:string;explanationEn:string;correct:0|1|2;
 };
-const fresh=():Draft=>({kind:'ACADEMY',slug:'',topic:'jyotish',titleUk:'',titleEn:'',summaryUk:'',summaryEn:'',
+const fresh=():Draft=>({kind:'ACADEMY',slug:'',topic:'jyotish',quizEnabled:false,titleUk:'',titleEn:'',summaryUk:'',summaryEn:'',
  bodyUk:'',bodyEn:'',safetyUk:'',safetyEn:'',questionUk:'',questionEn:'',choicesUk:'',choicesEn:'',
  explanationUk:'',explanationEn:'',correct:0});
-const topics={ACADEMY:['jyotish','tarot','practice'],YOGA:['mobility','meditation']} as const;
+const topics={ACADEMY:['jyotish','western','panchanga','tarot','astronomy','practice'],YOGA:['breathing','mobility','meditation']} as const;
+const topicNames:Record<string,Both>={
+ jyotish:{uk:'Ведична астрологія та Джйотіш',en:'Vedic Astrology & Jyotish'},western:{uk:'Західна астрологія',en:'Western Astrology'},
+ panchanga:{uk:'Панчанга й ведичний календар',en:'Panchanga & Vedic Calendar'},tarot:{uk:'Таро та символізм',en:'Tarot & Symbolism'},
+ astronomy:{uk:'Астрономія та Місяць',en:'Astronomy & the Moon'},practice:{uk:'Усвідомленість і практики',en:'Mindfulness & Practice'},
+ breathing:{uk:'Дихальні практики',en:'Breathing'},mobility:{uk:'Рухливість і розминка',en:'Mobility'},meditation:{uk:'Медитація',en:'Meditation'}
+};
+const statusNames:Record<string,Both>={DRAFT:{uk:'Чернетки',en:'Drafts'},IN_REVIEW:{uk:'На перевірці',en:'In review'},APPROVED:{uk:'Схвалені',en:'Approved'},PUBLISHED:{uk:'Опубліковані',en:'Published'},ARCHIVED:{uk:'Архів',en:'Archived'}};
 const transitions:{[k:string]:{textUk:string;textEn:string;admin:boolean}}={
  submit:{textUk:'Надіслати на перевірку',textEn:'Submit for review',admin:false},
  approve:{textUk:'Схвалити',textEn:'Approve',admin:true},
  reject:{textUk:'Повернути в чернетки',textEn:'Return to draft',admin:true},
+ 'publish-direct':{textUk:'Опублікувати одразу',textEn:'Publish directly',admin:true},
  publish:{textUk:'Опублікувати',textEn:'Publish',admin:true},
  archive:{textUk:'Зняти з публікації',textEn:'Archive publication',admin:true},
  reopen:{textUk:'Повернути в роботу',textEn:'Reopen draft',admin:true}
 };
-const actionByStatus:Record<string,string[]>={DRAFT:['submit'],IN_REVIEW:['approve','reject'],APPROVED:['publish','reject'],PUBLISHED:['archive'],ARCHIVED:['reopen']};
+const actionByStatus:Record<string,string[]>={DRAFT:['publish-direct','submit'],IN_REVIEW:['approve','reject','publish-direct'],APPROVED:['publish','reject'],PUBLISHED:['archive'],ARCHIVED:['reopen']};
 const both=(uk:string,en:string)=>({uk,en});
 function docFrom(form:Draft):ContentDoc{
  const value:ContentDoc={title:both(form.titleUk,form.titleEn),summary:both(form.summaryUk,form.summaryEn),
-  body:both(form.bodyUk,form.bodyEn)};
+  body:both(form.bodyUk,form.bodyEn),...(form.cover?{cover:form.cover}:{})};
  if(form.kind==='YOGA'&&form.safetyUk.trim()&&form.safetyEn.trim())value.safety=both(form.safetyUk,form.safetyEn);
- if(form.kind==='ACADEMY'){
+ if(form.kind==='ACADEMY'&&form.quizEnabled){
   const uk=parseQuizChoices(form.choicesUk),en=parseQuizChoices(form.choicesEn);
   value.quiz={question:both(form.questionUk,form.questionEn),choices:[0,1,2].map(i=>both(uk[i]||'',en[i]||'')) as [Both,Both,Both],
    correct:form.correct,explanation:both(form.explanationUk,form.explanationEn)};
@@ -46,7 +57,7 @@ function docFrom(form:Draft):ContentDoc{
 }
 function formFrom(item:Item):Draft{
  const doc=item.document;
- return {kind:item.kind,slug:item.slug,topic:item.topic,
+ return {kind:item.kind,slug:item.slug,topic:item.topic,quizEnabled:!!doc.quiz,cover:doc.cover,
   titleUk:doc.title.uk,titleEn:doc.title.en,summaryUk:doc.summary.uk,summaryEn:doc.summary.en,
   bodyUk:doc.body.uk,bodyEn:doc.body.en,safetyUk:doc.safety?.uk||'',safetyEn:doc.safety?.en||'',
   questionUk:doc.quiz?.question.uk||'',questionEn:doc.quiz?.question.en||'',
@@ -60,16 +71,22 @@ export default function EditorialWorkspace({locale}:{locale:PortalLocale}){
   [form,setForm]=useState<Draft>(fresh),[selected,setSelected]=useState<Item|null>(null),
   [revisions,setRevisions]=useState<Version[]>([]),[busy,setBusy]=useState(false),
   [ready,setReady]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const isAdmin=role==='ADMIN';
- async function refresh(){
-  const data=await readApiJson<Item[]>(await fetch('/api/v1/editorial/entries',{credentials:'same-origin',cache:'no-store'}));
-  setItems(data);return data;
+ const [page,setPage]=useState(0),[status,setStatus]=useState(''),[preview,setPreview]=useState(false),[editLocale,setEditLocale]=useState<PortalLocale>(locale);
+ const isAdmin=role==='ADMIN',editable=!selected||selected.status==='DRAFT'||isAdmin&&selected.status==='PUBLISHED';
+ const dirty=JSON.stringify(form)!==JSON.stringify(selected?formFrom(selected):fresh());
+ const entryUrl=(item:Item,lang:PortalLocale)=>'/'+lang+'/'+(item.kind==='ACADEMY'?'pedia':'yoga')+'/'+item.slug;
+ const abandon=()=>!dirty||window.confirm(uk?'Незбережені зміни буде втрачено. Продовжити?':'Discard unsaved changes?');
+ useEffect(()=>{const handler=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler);},[dirty]);
+ const listUrl=(nextPage:number,nextStatus:string)=>'/api/v1/editorial/entries?page='+nextPage+(nextStatus?'&status='+nextStatus:'');
+ async function refresh(nextPage=page,nextStatus=status){
+  const data=await readApiJson<Item[]>(await fetch(listUrl(nextPage,nextStatus),{credentials:'same-origin',cache:'no-store'}));
+  setItems(data);setPage(nextPage);setStatus(nextStatus);return data;
  }
  useEffect(()=>{
   let alive=true;
   Promise.all([
    fetch('/api/v1/account/me',{credentials:'same-origin',cache:'no-store'}).then(r=>readApiJson<{user:{role:Staff}|null}>(r)),
-   fetch('/api/v1/editorial/entries',{credentials:'same-origin',cache:'no-store'}).then(r=>readApiJson<Item[]>(r))
+   fetch(listUrl(0,''),{credentials:'same-origin',cache:'no-store'}).then(r=>readApiJson<Item[]>(r))
   ]).then(([me,entries])=>{if(alive){setRole(me.user?.role||'MEMBER');setItems(entries);}})
    .catch(e=>{if(alive)setError(e instanceof Error?e.message:String(e))})
    .finally(()=>{if(alive)setReady(true)});
@@ -89,7 +106,9 @@ export default function EditorialWorkspace({locale}:{locale:PortalLocale}){
    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
  }
  async function save(){
-  if(form.kind==='ACADEMY'){
+  if(!editable)return;
+  if(selected?.status==='PUBLISHED'&&!window.confirm(uk?'Оновити опублікований матеріал?':'Update this live publication?'))return;
+  if(form.kind==='ACADEMY'&&form.quizEnabled){
    const ua=parseQuizChoices(form.choicesUk),en=parseQuizChoices(form.choicesEn);
    if(ua.length!==3||en.length!==3){
     setError(uk?'У тесті потрібно рівно 3 непорожні відповіді українською та 3 англійською. Порожні рядки можна залишати.':'The quiz needs exactly 3 non-empty Ukrainian and 3 English answers. Blank spacer lines are fine.');
@@ -102,11 +121,12 @@ export default function EditorialWorkspace({locale}:{locale:PortalLocale}){
     await request('PATCH','entries/'+selected.id,{...payload,expectedRevision:selected.revision}):
     await request('POST','entries',{...payload,kind:form.kind,slug:form.slug});
    setSelected(updated);setForm(formFrom(updated));setRevisions([]);
-   setNotice(uk?'Чернетку збережено.':'Draft saved.');
+   setNotice(updated.status==='PUBLISHED'?(uk?'Публікацію оновлено.':'Publication updated.'):(uk?'Чернетку збережено.':'Draft saved.'));
   });
  }
  async function advance(action:string){
-  if(!selected)return;
+  if(!selected||dirty)return;
+  if(['publish','publish-direct','archive'].includes(action)&&!window.confirm(uk?'Підтвердити зміну публікації?':'Confirm publication change?'))return;
   await operate(async()=>{
    const updated=await request('POST','entries/'+selected.id+'/transition',{action,expectedRevision:selected.revision});
    setSelected(updated);setForm(formFrom(updated));setRevisions([]);
@@ -123,78 +143,103 @@ export default function EditorialWorkspace({locale}:{locale:PortalLocale}){
  const field=(key:keyof Draft,label:string,multiline=false,placeholder='')=><label className="as-editorial-field" key={String(key)}>
   <span>{label}</span>
   {multiline?<textarea rows={key==='bodyUk'||key==='bodyEn'?7:3} value={String(form[key])} placeholder={placeholder}
-   disabled={!!selected&&selected.status!=='DRAFT'}
-   onChange={e=>editField(key,e.target.value as never)}/>:<input disabled={(key==='slug'&&!!selected)||!!selected&&selected.status!=='DRAFT'} value={String(form[key])} placeholder={placeholder}
+   disabled={!editable||busy}
+   onChange={e=>editField(key,e.target.value as never)}/>:<input disabled={(key==='slug'&&!!selected)||!editable||busy} value={String(form[key])} placeholder={placeholder}
    onChange={e=>editField(key,e.target.value as never)}/>}
   {(key==='choicesUk'||key==='choicesEn')?<span className="as-editorial-field-hint" aria-live="polite" data-testid={'quiz-count-'+key}>
-   {quizChoiceCountMessage(String(form[key]),uk)}
+   {quizChoiceCountMessage(String(form[key]),key==='choicesUk')}
   </span>:key==='bodyUk'||key==='bodyEn'?<span className="as-editorial-field-hint">
    {uk?'Символів: ':'Characters: '}{String(form[key]).length.toLocaleString(uk?'uk-UA':'en-US')}
    {uk?' · до 120 000':' · up to 120,000'}
   </span>:null}
  </label>;
  return <section className="as-editorial-workspace" id="editorial" aria-label={uk?'Редакційна панель':'Editorial workspace'}>
-  <header><span className="as-overline">{uk?'ЕТАП A6 · РЕДАКЦІЯ':'A6 · EDITORIAL WORKSPACE'}</span>
+  <header><Link href={'/'+locale+'/admin'} className="as-editorial-preview">{uk?'До адмінпанелі':'Back to admin'}</Link>
    <h2>{uk?'Керування матеріалами':'Content management'}</h2>
-   <p>{uk?'Створюй двомовні уроки та практики, погоджуй і публікуй з історією кожної редакції. Існуючі матеріали A5 залишаються окремими та незмінними.':'Create bilingual lessons and practices, review and publish with a complete revision history. Existing A5 content remains unchanged.'}</p></header>
+   <p>{uk?'Створюй і публікуй двомовні статті, уроки та практики без розгортання сайту.':'Create and publish bilingual articles, lessons and practices without a site deployment.'}</p></header>
   {!ready?<p>{uk?'Завантаження редакції…':'Loading editorial workspace…'}</p>:role!=='ADMIN'&&role!=='SUPPORT'?
    <p role="alert">{error||(uk?'Потрібен вхід з роллю ADMIN або SUPPORT.':'Sign in with ADMIN or SUPPORT role.')}</p>:<>
    <div className="as-editorial-actions">
-    <button className="as-button as-button-secondary" type="button" onClick={()=>{setSelected(null);setForm(fresh());setRevisions([]);setError('')}}>{uk?'Новий матеріал':'New material'}</button>
-    <button className="as-button as-button-secondary" type="button" disabled={busy} onClick={()=>operate(async()=>{await refresh()})}>{uk?'Оновити список':'Refresh list'}</button>
+    <button className="as-button as-button-secondary" type="button" disabled={busy} onClick={()=>{if(abandon()){setSelected(null);setForm(fresh());setRevisions([]);setError('');setPreview(false);}}}>{uk?'Новий матеріал':'New material'}</button>
+    <button className="as-button as-button-secondary" type="button" disabled={busy} onClick={()=>operate(async()=>{})}>{uk?'Оновити список':'Refresh list'}</button>
    </div>
    {error?<p role="alert" className="as-editorial-error">{error}</p>:null}
    {notice?<p role="status" className="as-editorial-success"><CheckCircle2 size={17}/>{notice}</p>:null}
    <div className="as-editorial-layout">
-    <aside className="as-editorial-sidebar"><h3>{uk?'Редакційна черга':'Editorial queue'} · {items.length}</h3>
+    <aside className="as-editorial-sidebar"><h3>{uk?'Усі матеріали':'All materials'}</h3>
+     <label className="as-editorial-field"><span>{uk?'Статус':'Status'}</span><select disabled={busy} value={status} onChange={e=>{const next=e.target.value;setBusy(true);void refresh(0,next).catch(err=>setError(String(err))).finally(()=>setBusy(false));}}><option value="">{uk?'Усі статуси':'All statuses'}</option>{Object.entries(statusNames).map(([id,label])=><option key={id} value={id}>{label[locale]}</option>)}</select></label>
      {items.length===0?<p>{uk?'Матеріалів поки немає. Створи першу чернетку.':'No content yet. Create the first draft.'}</p>:items.map(item=>
       <button type="button" key={item.id} className={'as-editorial-item '+(selected?.id===item.id?'active':'')}
-       onClick={()=>{setSelected(item);setForm(formFrom(item));setRevisions([]);setError('');setNotice('')}}>
+       disabled={busy} onClick={()=>{if(abandon()){setSelected(item);setForm(formFrom(item));setRevisions([]);setError('');setNotice('');setPreview(false);}}}>
        <span className="as-overline">{item.kind} · {item.status} · v{item.revision}</span>
-       <strong>{item.document.title[locale]}</strong><small>/{item.kind==='ACADEMY'?'learn':'yoga'}/{item.slug}</small>
+       <strong>{item.document.title[locale]}</strong><small>/{item.kind==='ACADEMY'?'pedia':'yoga'}/{item.slug}</small>
       </button>)}
+     <div className="as-editorial-actions"><button type="button" disabled={busy||page===0} onClick={()=>{setBusy(true);void refresh(page-1).catch(e=>setError(String(e))).finally(()=>setBusy(false));}}>{uk?'Назад':'Previous'}</button><span>{page+1}</span><button type="button" disabled={busy||items.length<25} onClick={()=>{setBusy(true);void refresh(page+1).catch(e=>setError(String(e))).finally(()=>setBusy(false));}}>{uk?'Далі':'Next'}</button></div>
     </aside>
     <div className="as-editorial-editor">
      <div className="as-editorial-editor-head"><h3>{selected?(uk?'Матеріал · редакція ':'Entry · revision ')+selected.revision:(uk?'Нова чернетка':'New draft')}</h3>
       {selected?<span className="as-editorial-pill">{selected.status}</span>:null}</div>
-     {selected?.status==='PUBLISHED'?<Link href={'/'+locale+'/'+(selected.kind==='ACADEMY'?'learn':'yoga')+'/'+selected.slug} target="_blank"
+     {selected?.status==='PUBLISHED'?<Link href={entryUrl(selected,locale)} target="_blank"
       className="as-editorial-preview">{uk?'Переглянути на сайті':'Open public page'} <ExternalLink size={15}/></Link>:null}
      <div className="as-editorial-field-grid">
       <label className="as-editorial-field"><span>{uk?'Тип матеріалу':'Content type'}</span>
        <select disabled={!!selected} value={form.kind} onChange={e=>setForm(x=>({...x,kind:e.target.value as Draft['kind'],topic:e.target.value==='YOGA'?'mobility':'jyotish'}))}>
-        <option value="ACADEMY">Academy</option><option value="YOGA">Yoga</option>
+        <option value="ACADEMY">GalaxiPedia</option><option value="YOGA">Yoga</option>
        </select></label>
       <label className="as-editorial-field"><span>{uk?'Категорія':'Topic'}</span>
-       <select disabled={!!selected&&selected.status!=='DRAFT'} value={form.topic} onChange={e=>editField('topic',e.target.value)}>
-        {topics[form.kind].map(x=><option value={x} key={x}>{x}</option>)}</select>
+       <select disabled={!editable||busy} value={form.topic} onChange={e=>editField('topic',e.target.value)}>
+        {topics[form.kind].map(x=><option value={x} key={x}>{topicNames[x][locale]}</option>)}</select>
       </label>
       {field('slug',uk?'URL-адреса (латиницею)':'URL slug',false,'my-new-lesson')}
      </div>
-     <p className="as-editorial-hint">{uk?'Slug потрібно задавати до створення; змінити URL після створення не можна. Тексти обох мов обов’язкові. Для тесту введи рівно три непорожні відповіді кожною мовою: порожні рядки можна залишати.':'Choose a slug before creating; it stays immutable. Both translations are required. For quizzes enter exactly three non-empty answers per language; blank spacer lines are fine.'}</p>
-     <div className="as-editorial-dual">
-      <div><h4>🇺🇦 Українська</h4>{field('titleUk','Назва')}{field('summaryUk','Короткий опис',true)}
-       {field('bodyUk',form.kind==='YOGA'?'Кроки (через порожній рядок)':'Текст статті (абзаци через порожній рядок)',true)}
-       {form.kind==='YOGA'?null:<>
-        {field('questionUk','Запитання тесту')}{field('choicesUk','Три варіанти (кожен із нового рядка)',true)}
-        {field('explanationUk','Пояснення відповіді',true)}
-       </>}</div>
-      <div><h4>🇬🇧 English</h4>{field('titleEn','Title')}{field('summaryEn','Short description',true)}
-       {field('bodyEn',form.kind==='YOGA'?'Steps (separate by a blank line)':'Article (paragraphs separated by blank lines)',true)}
-       {form.kind==='YOGA'?null:<>
-        {field('questionEn','Quiz question')}{field('choicesEn','Three choices (one per line)',true)}
-        {field('explanationEn','Answer explanation',true)}
-       </>}</div>
+     <p className="as-editorial-hint">{uk?'URL після створення незмінний. Обидві мовні версії обов’язкові.':'The URL stays fixed after creation. Both translations are required.'}</p>
+     <div className="as-editorial-cover-editor">
+      <h4>{uk?'Обкладинка (необов’язково)':'Cover (optional)'}</h4>
+      {form.cover?<><img className="as-editorial-card-cover" src={coverPath(form.cover.id,true)} alt={form.cover.alt[locale]}/><button type="button" disabled={!editable||busy} onClick={()=>editField('cover',undefined)}>{uk?'Видалити обкладинку':'Remove cover'}</button></>:null}
+      <label className="as-editorial-field"><span>{uk?'Завантажити JPEG, PNG або WebP':'Upload JPEG, PNG or WebP'}</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!editable||busy} onChange={async e=>{
+       const file=e.target.files?.[0];e.target.value='';if(!file)return;
+       setBusy(true);setError('');
+       try{
+        const data=await prepareEditorialCover(file);
+        const cover=await readApiJson<{id:string}>(await fetch('/api/v1/editorial/media',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})}));
+        editField('cover',{id:cover.id,alt:{uk:'',en:''}});
+       }catch(err){setError(err instanceof Error?err.message:String(err));}finally{setBusy(false);}
+      }}/></label>
+      {form.cover?<div className="as-editorial-field-grid">
+       {(['uk','en'] as const).map(lang=><label key={lang} className="as-editorial-field"><span>Alt ({lang.toUpperCase()})</span><input disabled={!editable||busy} value={form.cover?.alt[lang]||''} onChange={e=>setForm(old=>old.cover?{...old,cover:{...old.cover,alt:{...old.cover.alt,[lang]:e.target.value}}}:old)}/></label>)}
+       <label className="as-editorial-field"><span>{uk?'Авторство / джерело':'Credit / source'}</span><input disabled={!editable||busy} value={form.cover.credit||''} onChange={e=>setForm(old=>old.cover?{...old,cover:{...old.cover,credit:e.target.value||undefined}}:old)}/></label>
+      </div>:null}
      </div>
-     {form.kind==='ACADEMY'?<label className="as-editorial-field as-editorial-correct"><span>{uk?'Номер правильної відповіді':'Correct answer'}</span>
-      <select value={form.correct} onChange={e=>editField('correct',Number(e.target.value) as 0|1|2)}>
-       <option value={0}>1</option><option value={1}>2</option><option value={2}>3</option></select></label>:null}
+     <div className="as-editorial-actions" aria-label={uk?'Мова матеріалу':'Article language'}>
+      <button type="button" aria-pressed={editLocale==='uk'} onClick={()=>setEditLocale('uk')}>🇺🇦 Українська</button>
+      <button type="button" aria-pressed={editLocale==='en'} onClick={()=>setEditLocale('en')}>🇬🇧 English</button>
+      <button type="button" aria-pressed={preview} onClick={()=>setPreview(x=>!x)}>{preview?(uk?'Редагувати':'Edit'):(uk?'Попередній перегляд':'Preview')}</button>
+     </div>
+     {preview?<div className="as-editorial-preview-panel" aria-label={uk?'Попередній перегляд':'Preview'}>
+      <h2>{editLocale==='uk'?form.titleUk:form.titleEn}</h2><p>{editLocale==='uk'?form.summaryUk:form.summaryEn}</p>
+      {form.cover?<figure className="as-editorial-cover"><img src={coverPath(form.cover.id,true)} alt={form.cover.alt[editLocale]}/>{form.cover.credit?<figcaption>{form.cover.credit}</figcaption>:null}</figure>:null}
+      <EditorialBody body={editLocale==='uk'?form.bodyUk:form.bodyEn} locale={editLocale} steps={form.kind==='YOGA'&&form.topic!=='breathing'}/>
+      {form.kind==='ACADEMY'&&form.quizEnabled?<aside><h3>{editLocale==='uk'?form.questionUk:form.questionEn}</h3><ol>{parseQuizChoices(editLocale==='uk'?form.choicesUk:form.choicesEn).map((answer,i)=><li key={i}>{answer}{i===form.correct?' ✓':''}</li>)}</ol><p>{editLocale==='uk'?form.explanationUk:form.explanationEn}</p></aside>:null}
+     </div>:<>
+      {editLocale==='uk'?<div>{field('titleUk','Назва')}{field('summaryUk','Короткий опис',true)}
+       <EditorialTextEditor key="uk" locale="uk" disabled={!editable||busy} label={form.kind==='YOGA'?'Кроки (через порожній рядок)':'Текст статті (абзаци через порожній рядок)'} value={form.bodyUk} onChange={v=>editField('bodyUk',v)}/>
+      </div>:<div>{field('titleEn','Title')}{field('summaryEn','Short description',true)}
+       <EditorialTextEditor key="en" locale="en" disabled={!editable||busy} label={form.kind==='YOGA'?'Steps (separate by a blank line)':'Article (paragraphs separated by blank lines)'} value={form.bodyEn} onChange={v=>editField('bodyEn',v)}/>
+      </div>}
+      {form.kind==='ACADEMY'?<>
+       <label className="as-editorial-check"><input type="checkbox" checked={form.quizEnabled} disabled={!editable||busy} onChange={e=>editField('quizEnabled',e.target.checked)}/>{uk?'Додати тест для перевірки знань':'Add a knowledge check'}</label>
+       {form.quizEnabled?<>{editLocale==='uk'?<>{field('questionUk','Запитання тесту')}{field('choicesUk','Три варіанти (кожен із нового рядка)',true)}{field('explanationUk','Пояснення відповіді',true)}</>:<>{field('questionEn','Quiz question')}{field('choicesEn','Three choices (one per line)',true)}{field('explanationEn','Answer explanation',true)}</>}
+        <label className="as-editorial-field as-editorial-correct"><span>{uk?'Номер правильної відповіді':'Correct answer'}</span><select disabled={!editable||busy} value={form.correct} onChange={e=>editField('correct',Number(e.target.value) as 0|1|2)}><option value={0}>1</option><option value={1}>2</option><option value={2}>3</option></select></label></>:null}
+      </>:null}
+     </>}
+     {dirty&&selected?<p className="as-editorial-hint">{uk?'Є незбережені зміни. Спочатку збережіть матеріал.':'Unsaved changes. Save the material before changing its status.'}</p>:null}
      <div className="as-editorial-actions">
-      {(!selected||selected.status==='DRAFT')?<button type="button" disabled={busy} className="as-button as-button-primary" onClick={save}>
-       <Save size={17}/>{selected?(uk?'Зберегти нову редакцію':'Save revision'):(uk?'Створити чернетку':'Create draft')}</button>:null}
+      {editable?<button type="button" disabled={busy} className="as-button as-button-primary" onClick={save}>
+       <Save size={17}/>{selected?(selected.status==='PUBLISHED'?(uk?'Оновити публікацію':'Update publication'):(uk?'Зберегти нову редакцію':'Save revision')):(uk?'Створити чернетку':'Create draft')}</button>:null}
       {selected&&(actionByStatus[selected.status]||[]).filter(a=>!transitions[a].admin||isAdmin).map(action=>
-       <button key={action} type="button" disabled={busy} className={'as-button '+(action==='publish'?'as-button-primary':'as-button-secondary')}
+       <button key={action} type="button" disabled={busy||dirty} className={'as-button '+(action.startsWith('publish')?'as-button-primary':'as-button-secondary')}
         onClick={()=>advance(action)}>
-        {action==='publish'?<Send size={17}/>:action==='archive'?<Archive size={16}/>:action==='reopen'?<RotateCcw size={16}/>:<ShieldCheck size={16}/>}
+        {action.startsWith('publish')?<Send size={17}/>:action==='archive'?<Archive size={16}/>:action==='reopen'?<RotateCcw size={16}/>:<ShieldCheck size={16}/>}
         {uk?transitions[action].textUk:transitions[action].textEn}</button>)}
       {selected?<button type="button" disabled={busy} onClick={history} className="as-button as-button-secondary"><FileClock size={16}/>{uk?'Історія версій':'Revision history'}</button>:null}
      </div>

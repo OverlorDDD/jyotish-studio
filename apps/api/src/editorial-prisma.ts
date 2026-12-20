@@ -1,6 +1,7 @@
 import type {Prisma} from '@prisma/client';
 import {PrismaService} from './prisma.ts';
 import type {EditorialPort} from './editorial-application.ts';
+import {assertCoverExists} from './editorial-media.ts';
 import {EditorialError,mayEdit,transitionPolicy,validateEditorial,type EditorialAction,type EditorialRole,type EditorialShape} from './editorial-policy.ts';
 
 const json=(v:unknown)=>v as Prisma.InputJsonValue;
@@ -12,6 +13,7 @@ function plain(entry:{id:string;kind:string;slug:string;topic:string;status:stri
 export class PrismaEditorialStore implements EditorialPort{
  constructor(private readonly prisma:PrismaService){}
  async create(actor:string,shape:EditorialShape){
+  await assertCoverExists(shape.document.cover);
   try{return await this.prisma.$transaction(async tx=>{
    const entry=await tx.editorialEntry.create({data:{
     kind:shape.kind,slug:shape.slug,topic:shape.topic,document:json(shape.document),creatorId:actor
@@ -24,8 +26,9 @@ export class PrismaEditorialStore implements EditorialPort{
    throw err;
   }
  }
- async list(){
-  const records=await this.prisma.editorialEntry.findMany({take:100,orderBy:{updatedAt:'desc'}});
+ async list(page?:number,status?:string){
+  const size=page===undefined?100:25;
+  const records=await this.prisma.editorialEntry.findMany({take:size,skip:(page??0)*size,orderBy:[{updatedAt:'desc'},{id:'asc'}],...(status?{where:{status:status as import('./editorial-policy.ts').EditorialStatus}}:{})});
   return records.map(plain);
  }
  async history(id:string){
@@ -41,11 +44,12 @@ export class PrismaEditorialStore implements EditorialPort{
    mayEdit(role,current.status);
    if(current.revision!==revision)throw new EditorialError('conflict','Revision conflict: refresh the editor');
    const shape=validateEditorial(current.kind,current.slug,topic,document);
-   const result=await tx.editorialEntry.updateMany({where:{id,revision,status:'DRAFT'},
+   await assertCoverExists(shape.document.cover);
+   const result=await tx.editorialEntry.updateMany({where:{id,revision,status:current.status},
     data:{topic:shape.topic,document:json(shape.document),revision:{increment:1}}});
    if(result.count!==1)throw new EditorialError('conflict','Entry was changed concurrently');
    const updated=await tx.editorialEntry.findUniqueOrThrow({where:{id}});
-   await tx.editorialVersion.create({data:{entryId:id,revision:updated.revision,action:'edit',actorId:actor,snapshot:json(plain(updated))}});
+   await tx.editorialVersion.create({data:{entryId:id,revision:updated.revision,action:current.status==='PUBLISHED'?'edit-published':'edit',actorId:actor,snapshot:json(plain(updated))}});
    return plain(updated);
   });
  }
@@ -55,6 +59,10 @@ export class PrismaEditorialStore implements EditorialPort{
    if(!current)throw new EditorialError('missing','Entry does not exist');
    if(current.revision!==revision)throw new EditorialError('conflict','Revision conflict: refresh the editor');
    const next=transitionPolicy(action,current.status,role);
+   if(next==='PUBLISHED'){
+    const valid=validateEditorial(current.kind,current.slug,current.topic,current.document);
+    await assertCoverExists(valid.document.cover);
+   }
    const now=new Date();
    const res=await tx.editorialEntry.updateMany({
     where:{id,revision,status:current.status},

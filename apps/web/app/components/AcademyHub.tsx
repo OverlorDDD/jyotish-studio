@@ -5,7 +5,7 @@ import PediaCatalog,{type PediaCatalogItem} from './PediaCatalog';
 import {ACADEMY_LESSONS} from '../../lib/academy-content';
 import {PEDIA_ARTICLES,PEDIA_CATEGORIES} from '../../lib/pedia-content';
 import type {ContentLocale} from '../../lib/yoga-content';
-import {publishedList} from '../../lib/editorial-public';
+import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../../lib/editorial-public';
 
 // Original guides are listed before course lessons: most visitors arrive to answer a question.
 // All published CMS links are server-rendered, with no client-side fetch needed for discovery.
@@ -23,14 +23,15 @@ const CATALOG:PediaCatalogItem[]=[
 export default async function AcademyHub({locale}:{locale:ContentLocale}){
  const uk=locale==='uk';
  const published=await publishedList('ACADEMY');
+ const visibleCatalog=partnerCmsExists(published)?CATALOG.filter(item=>item.slug!==PARTNER_PREVIOUS):CATALOG;
  const extra:PediaCatalogItem[]=published
   .filter(item=>!CATALOG.some(x=>x.slug===item.slug)&&
    typeof item.document.summary?.en==='string'&&typeof item.document.summary?.uk==='string')
   .map(item=>({
-   slug:item.slug,category:'editorial' as const,minutes:5,
-   title:item.document.title,summary:item.document.summary,kind:'editorial' as const
+   slug:item.slug,category:PEDIA_CATEGORIES.find(c=>c.id===item.topic)?.id??('editorial' as const),minutes:5,
+   title:item.document.title,summary:item.document.summary,cover:item.document.cover,kind:'editorial' as const
   }));
- const items=[...CATALOG,...extra];
+ const items=[...visibleCatalog,...extra];
  return <PortalShell locale={locale} active="learn" languagePath="pedia">
   <div className="as-wellness as-pedia">
    <header className="as-pedia-intro">
@@ -40,7 +41,7 @@ export default async function AcademyHub({locale}:{locale:ContentLocale}){
      'Від питання — до розуміння. Шукай відповіді про Джйотіш, Панчангу, Таро й астрономію. Читай довідники, навчайся та застосовуй знання в інструментах Galaxiora.':
      'Explore the cosmos, one question at a time. Find practical answers about Jyotish, Panchanga, Tarot and astronomy. Explore original guides, learn the concepts and try the related Galaxiora tools.'}</p>
     <div className="as-pedia-intro-meta">
-     <span>{PEDIA_ARTICLES.length} {uk?'довідників':'guides'}</span>
+     <span>{visibleCatalog.filter(item=>item.kind==='article').length+extra.length} {uk?'довідників':'guides'}</span>
      <span>{ACADEMY_LESSONS.length} {uk?'уроків':'lessons'}</span>
      <span>{PEDIA_CATEGORIES.length} {uk?'напрямів':'topics'}</span>
      <Link href={'/'+locale+'/pedia/glossary'}><BookOpen size={16} aria-hidden="true"/>{uk?'Словник термінів':'Glossary of terms'} <ArrowUpRight size={15} aria-hidden="true"/></Link>

@@ -10,7 +10,7 @@ backups="$HOME/.galaxiora-release-backups"
 public=https://galaxiora.com
 local_web=http://127.0.0.1:3000
 preview_url=http://127.0.0.1:3114
-record='' preview_pid='' switching=0 stage=preflight
+record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
@@ -70,8 +70,10 @@ restore(){
 }
 finish(){
  local status=$?;trap - EXIT INT TERM;stop_preview
+ if [[ -n "$record" ]];then rm -f "$record/web-preview.env";fi
  if ((status!=0));then
   echo "FAIL stage=$stage release=$release target=$target record=${record:-none}" >&2
+  if ((pair_switching));then pair_restore || echo "FAIL API rollback requires inspection: $record" >&2;fi
   if ((switching));then restore || echo "FAIL rollback requires inspection: $record" >&2;fi
  fi
  exit "$status"
@@ -113,7 +115,10 @@ stage_workspace(){
  local old=$1 new=$2 direct=${3:-}
  sudo -n tar -C "$old" --exclude='./.git' --exclude='./.env' --exclude='./.ga62-config' --exclude='./.ga53-config' --exclude='./node_modules' --exclude='.next' --exclude='./apps/api/dist' --exclude='./test-results' --exclude='./qa-artifacts' -cf - . | tar -C "$new" --no-same-owner -xf -
  cp -a --reflink=auto "$(realpath -e -- "$old/node_modules")" "$new/node_modules"
- if [[ "$direct" != direct:* ]];then sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env";fi
+ if [[ "$direct" != direct:* ]];then
+  if sudo -n test -f "$old/.env";then sudo -n cat -- "$old/.env" > "$new/.env";chmod 600 "$new/.env";
+  elif [[ "$direct" != news4:* ]];then fail 'Active dotenv missing';fi
+ fi
 }
 release_main(){
  local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size planned_drop planned_node
@@ -121,6 +126,10 @@ release_main(){
  declare -g target="$target" release="$release"
  [[ "$target" =~ ^[a-f0-9]{40}$ && "$release" =~ ^[a-z0-9][a-z0-9-]{0,60}$ ]] || fail 'Invalid pinned revision or profile'
  runtime=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P);pointer="$backups/web-$release-$target.last"
+ if [[ "$release" == ed2-editorial ]];then
+  [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed Editorial 2.0 pair worker'
+  source "$runtime/editorial-pair.sh";pair_enabled=1
+ fi
  trap finish EXIT;trap 'exit 130' INT TERM
  mkdir -p -m0700 "$backups";exec 9>"/tmp/galaxiora-growth-oracle-$(id -u).lock";flock -n 9 || fail 'Another Oracle release is running'
  current=$(unit_dir_now "$web");old=$(web_root "$current") || fail "Unrecognized web workspace: $current"
@@ -128,12 +137,16 @@ release_main(){
  if [[ -f "$pointer" ]];then record=$(<"$pointer");[[ "$record" == "$backups/"* && "$(realpath -e -- "$record")" == "$record" ]] || fail 'Invalid release receipt';fi
  if [[ "$mode" == rollback ]];then
   [[ -n "$record" && "$current" == "$(<"$record/next")" ]] || fail 'A different release is active; leaving it in place'
+  if ((pair_enabled));then
+   local wd;wd=$(<"$record/drop");sudo -n cmp -s "$wd" "$record/override.conf" || fail 'Web override no longer owned by this receipt'
+   pair_rollback_guard || fail 'API release is no longer owned by this receipt';pair_restore || fail 'API rollback failed'
+  fi
   restore || fail 'Rollback ownership or postcheck failed';return
  fi
  [[ "$mode" == deploy || "$mode" == verify ]] || fail 'Unknown operation'
  health http://127.0.0.1:4000 && health "$public" || fail 'API or database health check failed'
  if [[ "$mode" == verify || ( -n "$record" && -f "$record/next" && "$current" == "$(<"$record/next")" ) ]];then
-  run_check smoke "$local_web" "$old";run_check smoke "$public" "$old";echo "PASS ORACLE_WEB_FEATURE_VERIFIED $release $target Active=$current";return
+  run_check smoke "$local_web" "$old";run_check smoke "$public" "$old";if ((pair_enabled));then pair_verify "$local_web";pair_verify "$public";fi;echo "PASS ORACLE_WEB_FEATURE_VERIFIED $release $target Active=$current";return
  fi
  for unit in "$web" "$api" caddy.service postgresql.service;do systemctl is-active --quiet "$unit" || fail "Inactive $unit";done
  planned_drop=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
@@ -144,14 +157,16 @@ release_main(){
   envfile=${BASH_REMATCH[1]}
   [[ -r "$envfile" && ! -L "$envfile" && "$(stat -c %a "$envfile")" == 600 ]] || fail 'Direct web configuration unreadable or unsafe'
   envhash=$(sha256sum "$envfile")
- else
+ elif [[ "$planned_node" != news4:* ]];then
   sudo -n test -r "$old/.env" || fail "Active configuration unreadable: $old/.env"
  fi
  [[ -d "$old/node_modules" && -s "$old/apps/web/.next/BUILD_ID" ]] || fail 'Active build or dependencies missing'
  record=$(mktemp -d "$backups/web-${release}-XXXXXXXX");mkdir "$record/runtime"
  cp "$runtime/release-web.sh" "$runtime/web_release.py" "$runtime/manifest.json" "$record/runtime/"
+ if ((pair_enabled));then cp "$runtime/editorial-pair.sh" "$runtime/editorial_pair.py" "$record/runtime/";fi
  printf '%s\n' "$current" > "$record/previous";printf '%s\n' "$real" > "$record/previous.real"
  run_check baseline "$public" > "$record/baseline.json";match_baseline "$local_web" || fail 'Active web and public baseline differ'
+ if ((pair_enabled));then stage=api-candidate;pair_prepare "$api_dir";fi
  needed=$(sudo -n du -sk --exclude=.git --exclude=node_modules --exclude=.next "$old" | awk '{print $1}')
  modules_size=$(du -sk "$(realpath -e -- "$old/node_modules")" | awk '{print $1}')
  build_size=$(du -sk "$(realpath -e -- "$old/apps/web/.next")" | awk '{print $1}')
@@ -169,32 +184,45 @@ release_main(){
   esac
   if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
   if [[ "$planned_node" == news4:/usr/bin/node ]];then
-   python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next"
+   if ((pair_enabled));then
+    pair_live_env "$web" | GX_RELEASE_LIVE_ENV=1 python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next"
+   else python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next";fi
   elif [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
  ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
  stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
  if [[ "$planned_node" == news4:/usr/bin/node ]];then
-  python3 -I "$runtime/web_release.py" news4-preview "$runtime/manifest.json" "$next" > "$record/preview.log" 2>&1 & preview_pid=$!
+  if ((pair_enabled));then
+   # Store the exact effective environment in a private receipt only long enough to launch the preview.
+   pair_live_env "$web" > "$record/web-preview.env"
+   exec 8<"$record/web-preview.env";rm -f "$record/web-preview.env"
+   GX_RELEASE_LIVE_ENV=1 python3 -I "$runtime/web_release.py" news4-preview "$runtime/manifest.json" "$next" <&8 > "$record/preview.log" 2>&1 & preview_pid=$!
+   exec 8<&-
+  else python3 -I "$runtime/web_release.py" news4-preview "$runtime/manifest.json" "$next" > "$record/preview.log" 2>&1 & preview_pid=$!;fi
  elif [[ "$planned_node" == direct:* ]];then
   python3 -I "$runtime/web_release.py" academy-preview "$runtime/manifest.json" "$next" <<< "$planned_node" > "$record/preview.log" 2>&1 & preview_pid=$!
  else
   (cd "$next/apps/web" && exec node --env-file="$next/.env" "$next/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 3114) > "$record/preview.log" 2>&1 & preview_pid=$!
  fi
  ready "$preview_url" && kill -0 "$preview_pid" || fail 'Candidate did not start'
- run_check smoke "$preview_url" "$next";match_baseline "$preview_url" || fail 'An existing route changed during candidate build';stop_preview
+ run_check smoke "$preview_url" "$next";match_baseline "$preview_url" || fail 'An existing route changed during candidate build'
+ if ((pair_enabled));then pair_check_web "$preview_url";fi;stop_preview
  if [[ "$planned_node" == direct:* ]];then
   [[ "$(sha256sum "$envfile")" == "$envhash" ]] || fail 'Direct web configuration changed during build'
+ elif [[ "$planned_node" == news4:* ]] && ! sudo -n test -e "$old/.env";then
+  [[ ! -e "$next/.env" && ! -L "$next/.env" ]] || fail 'Candidate unexpected dotenv'
  else
  sudo -n cmp -s "$old/.env" "$next/.env" || fail 'Active environment changed during build'
  if [[ -L "$old/.env" ]];then ln -s -- "$(sudo -n realpath -e -- "$old/.env")" "$next/.env.link";mv -Tf -- "$next/.env.link" "$next/.env";
  else sudo -n chown --reference="$old/.env" "$next/.env";sudo -n chmod --reference="$old/.env" "$next/.env";fi
  fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
+ if ((pair_enabled));then stage=api-switch;pair_activate;api_dir=$(unit_dir_now "$api");fi
  stage=switch;activate "$current" "$next$suffix" "$planned_drop" "$old" "$next" "$planned_node"
  stage=postcheck;ready "$local_web" || fail 'Active website did not start';run_check smoke "$local_web" "$next"
  curl -fsS --resolve galaxiora.com:443:127.0.0.1 --max-time 20 -o /dev/null "$public/en/yoga"
  run_check smoke "$public" "$next";match_baseline "$public" || fail 'Existing public route changed';health "$public" || fail 'Public health failed'
  [[ "$(unit_dir_now "$web")" == "$next$suffix" && "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'Active services changed during postcheck'
+ if ((pair_enabled));then pair_verify "$local_web";pair_verify "$public";pair_switching=0;fi
  switching=0;printf 'Previous web: %s\nReceipt: %s\nPASS ORACLE_WEB_RELEASE_VERIFIED %s %s\n' "$current" "$record" "$release" "$target"
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]];then release_main "$@";fi

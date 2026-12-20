@@ -237,6 +237,8 @@ jobs:
       # Enforce positive current-product coverage instead, on BOTH viewports.
       # This includes real auth/DB, privacy, SEO, GalaxiPedia, G3, Panchanga,
       # horoscope, Jyotish, Tarot, news, accessibility and mobile width.
+      - name: Editorial 2.0 — real bilingual publication and covers
+        run: npx playwright test e2e/a6-editorial.spec.mjs --config=playwright.config.mjs --project=desktop-chromium
       - name: Current production browser regression (desktop)
         run: |
           npx playwright test \

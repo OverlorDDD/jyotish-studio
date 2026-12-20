@@ -24,7 +24,8 @@ test('SEO discovery: all 6 real topic links and published articles render server
  const hub=source('apps/web/app/components/AcademyHub.tsx');
  const catalog=source('apps/web/app/components/PediaCatalog.tsx');
  assert.match(hub,/publishedList\('ACADEMY'\)/);
- assert.match(hub,/const items=\[\.\.\.CATALOG,\.\.\.extra\]/);
+ assert.match(hub,/const items=\[\.\.\.visibleCatalog,\.\.\.extra\]/);
+ assert.match(hub,/category:PEDIA_CATEGORIES\.find/);
  assert.match(hub,/PEDIA_CATEGORIES\.map\(topic=><Link/);
  assert.match(hub,/href=\{'\/'\+locale\+'\/pedia\/topic\/'\+topic.id\}/);
  assert.match(catalog,/href=\{'\/'\+locale\+'\/pedia\/'\+item.slug\}/);
@@ -35,7 +36,7 @@ test('SEO discovery: all 6 real topic links and published articles render server
  assert.match(routes,/alternates:\{canonical:/);
  const sitemap=source('apps/web/app/sitemap.ts');
  assert.match(sitemap,/PEDIA_CATEGORIES\.map/);
- assert.match(sitemap,/PEDIA_ARTICLES\.map/);
+ assert.match(sitemap,/PEDIA_ARTICLES\.filter.*partnerCmsExists/);
 });
 
 test('SEO topical breadcrumb links on original guides and preserved Academy lessons',()=>{

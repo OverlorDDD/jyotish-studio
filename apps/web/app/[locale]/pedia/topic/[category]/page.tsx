@@ -5,6 +5,7 @@ import PortalShell from '../../../../components/PortalShell';
 import {ACADEMY_LESSONS} from '../../../../../lib/academy-content';
 import {PEDIA_ARTICLES,PEDIA_CATEGORIES,type PediaCategory,type PediaLocale} from '../../../../../lib/pedia-content';
 import {isPortalLocale} from '../../../../../lib/brand';
+import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../../../../../lib/editorial-public';
 import {indexRobots} from '../../../../../lib/site-indexing';
 
 type Props={params:Promise<{locale:string;category:string}>};
@@ -48,8 +49,12 @@ export default async function TopicPage({params}:Props){
  const {locale,category}=await params;
  if(!isPortalLocale(locale)||!CATEGORIES.includes(category as PediaCategory))notFound();
  const id=category as PediaCategory,uk=locale==='uk',topic=PEDIA_CATEGORIES.find(x=>x.id===id)!;
- const articles=PEDIA_ARTICLES.filter(x=>x.category===id).map(x=>({slug:x.slug,title:x.title[locale],summary:x.summary[locale],kind:uk?'Стаття':'Guide'}));
+ const published=await publishedList('ACADEMY');
+ const hasPartner=partnerCmsExists(published);
+ const articles=PEDIA_ARTICLES.filter(x=>x.category===id&&!(hasPartner&&x.slug===PARTNER_PREVIOUS)).map(x=>({slug:x.slug,title:x.title[locale],summary:x.summary[locale],kind:uk?'Стаття':'Guide'}));
  const lessons=ACADEMY_LESSONS.filter(x=>x.topic===id).map(x=>({slug:x.slug,title:x.title[locale],summary:x.description[locale],kind:uk?'Урок':'Lesson'}));
+ const staticSlugs=new Set([...PEDIA_ARTICLES,...ACADEMY_LESSONS].map(item=>item.slug));
+ const cms=published.filter(x=>x.topic===id&&!staticSlugs.has(x.slug)).map(x=>({slug:x.slug,title:x.document.title[locale],summary:x.document.summary[locale],kind:uk?'Публікація':'Publication'}));
  return <PortalShell locale={locale} active="learn" languagePath={'pedia/topic/'+id}>
   <div className="as-wellness as-academy-detail">
    <nav aria-label={uk?'Навігація':'Breadcrumbs'}><Link href={'/'+locale+'/pedia'}>GalaxiPedia</Link> / {topic.title[locale]}</nav>
@@ -61,7 +66,7 @@ export default async function TopicPage({params}:Props){
    <section className="as-wellness-section" aria-label={uk?'Матеріали теми':'Topic articles'}>
     <h2>{uk?'Довідники та уроки':'Guides and lessons'}</h2>
     <div className="as-wellness-grid">
-    {[...articles,...lessons].map(item=><Link key={item.slug} href={'/'+locale+'/pedia/'+item.slug} className="as-wellness-card as-lesson-card">
+    {[...articles,...lessons,...cms].map(item=><Link key={item.slug} href={'/'+locale+'/pedia/'+item.slug} className="as-wellness-card as-lesson-card">
      <span className="as-overline">{item.kind}</span><h3>{item.title}</h3><p>{item.summary}</p>
      <span className="as-wellness-card-link">{uk?'Читати матеріал':'Read guide'}</span>
     </Link>)}

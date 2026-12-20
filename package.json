@@ -103,7 +103,7 @@
     "test:pedia": "node --experimental-strip-types --test tools/galaxipedia.test.mjs tools/galaxipedia-seo.test.mjs tools/galaxipedia-layout.test.mjs",
     "test:content:a5": "node --experimental-strip-types --test tools/a5-content.test.mjs",
     "test:breathing": "node --experimental-strip-types --test tools/breathing-engine.test.mjs",
-    "test:editorial:a6": "node --experimental-strip-types --test tools/a6-editorial.test.mjs",
+    "test:editorial:a6": "node --experimental-strip-types --test tools/a6-editorial.test.mjs tools/editorial-media.test.mjs",
     "test:glossary": "node --experimental-strip-types --test tools/glossary.test.mjs",
     "test:a7:llm": "node --experimental-strip-types --test tools/a7-llm-failover.test.mjs",
     "test:a7:consultation": "node --experimental-strip-types --test tools/a7-3-consultation.test.mjs",

@@ -43,7 +43,7 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  const path=request.nextUrl.pathname;
  const noCache=path==='/api'||path.startsWith('/api/')||
   (['uk','en'] as const).some(locale=>
-   (['account','admin','personal','news','community'] as const).some(section=>
+   (['account','admin','editorial','personal','news','community'] as const).some(section=>
     path==='/'+locale+'/'+section||path.startsWith('/'+locale+'/'+section+'/')));
  if(noCache)response.headers.set('Cache-Control','no-store, max-age=0, must-revalidate');
  if(/^\/(?:uk|en)\/news(?:\/|$)/.test(request.nextUrl.pathname)){

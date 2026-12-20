@@ -16,6 +16,8 @@ jobs:
       - run: |
           bash -n tools/oracle/release-web.sh
           python3 tools/oracle/test_web_release.py
+          bash -n tools/oracle/editorial-pair.sh
+          python3 tools/oracle/test_editorial_pair.py
           bash tools/oracle/test-switch.sh
           # Exercise busctl's real property serialization on the Ubuntu runner.
           manifest=deploy/oracle/releases/breathing-widget-inline.json
