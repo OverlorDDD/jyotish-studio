@@ -1,5 +1,5 @@
 """Editorial 2.0 paired-release checks; no DB writes or credentials in output."""
-import json, os, re, sys
+import ast, contextlib, io, json, os, re, runpy, sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import urlopen, Request
@@ -11,39 +11,89 @@ def require(ok, msg):
     if not ok:
         raise PairError(msg)
 
-def launcher(prop, root):
-    expected = ["/usr/bin/python3", root + "/.news4-service-launch.py", "api", root, "/usr/bin/node"]
-    rows = prop.get("data")
-    require(prop.get("type") == "a(sasasttttuii)" and isinstance(rows, list) and len(rows) == 1
-            and rows[0][0] == expected[0] and rows[0][1] == expected and not rows[0][2]
-            and re.fullmatch(r"/opt/galaxiora/releases/[A-Za-z0-9_-]+", root), "Unsupported API launcher; active services untouched")
-    return "news4:/usr/bin/node"
+API_LAUNCHERS = {".news4-service-launch.py", ".news5r-semantic-active-launch.py"}
+NODE = "/usr/bin/node"
 
-def runtime_probe(root, raw):
-    launcher_path = Path(root, ".news4-service-launch.py")
-    source = launcher_path.read_text()
-    tail = "os.execve(node,args,env)"
-    require(source.count(tail) == 1, "Unknown API launch reconstruction")
+def launcher(prop, root):
+    rows = prop.get("data")
+    require(re.fullmatch(r"/opt/galaxiora/releases/[A-Za-z0-9_-]+", root)
+            and prop.get("type") == "a(sasasttttuii)" and isinstance(rows, list)
+            and len(rows) == 1 and isinstance(rows[0], list) and len(rows[0]) >= 3,
+            "Unsupported API launcher structure; active services untouched")
+    executable, argv, flags = rows[0][:3]
+    for name in API_LAUNCHERS:
+        if executable == "/usr/bin/python3" and argv == [executable, root + "/" + name, "api", root, NODE] and not flags:
+            return name
+    raise PairError("Unsupported API launcher command; expected NEWS4 or GNR6 semantic API; active services untouched")
+
+def api_argv(root):
+    return [NODE, str(root / "node_modules/tsx/dist/cli.mjs"), "--tsconfig",
+            str(root / "apps/api/tsconfig.json"), str(root / "apps/api/src/main.ts")]
+
+class Captured(BaseException):
+    pass
+
+def capture_launcher(root, name, live):
+    path = root / name
+    require(name in API_LAUNCHERS and path.is_file() and not path.is_symlink(),
+            "Recognized API launcher file missing or unsafe")
+    source = path.read_text()
+    tree = ast.parse(source)
+    require(bool(tree.body) and isinstance(tree.body[-1], ast.Expr)
+            and ast.unparse(tree.body[-1].value) == "os.execve(node, args, env)",
+            "Unknown API launch reconstruction")
+    result = []
+    def capture(executable, argv, env):
+        result[:] = [os.fsdecode(executable), [os.fsdecode(arg) for arg in argv],
+                     {os.fsdecode(k): os.fsdecode(v) for k,v in env.items()}]
+        raise Captured()
+    previous_env, previous_argv, previous_dir = dict(os.environ), sys.argv[:], os.getcwd()
+    try:
+        os.environ.clear(); os.environ.update(live); os.chdir(root)
+        sys.argv = [str(path), "api", str(root), NODE]
+        # The accepted GNR6 contract dry-runs the real wrapper, including its
+        # post-merge semantic flags and Node dotenv parsing, without launching API.
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            original_execve = os.execve
+            os.execve = capture
+            try:
+                runpy.run_path(str(path), run_name="__main__")
+            except Captured:
+                pass
+            finally:
+                os.execve = original_execve
+        require(bool(result) and result[0] == NODE and result[1] == api_argv(root),
+                "API wrapper did not reach the exact candidate TSX command")
+        return result[2]
+    finally:
+        os.environ.clear(); os.environ.update(previous_env); sys.argv = previous_argv; os.chdir(previous_dir)
+
+def runtime_probe(old, candidate, name, raw):
+    old, candidate = Path(old).resolve(strict=True), Path(candidate).resolve(strict=True)
+    require(name in API_LAUNCHERS, "Unsupported API launcher filename")
+    a,b = old/name, candidate/name
+    require(a.is_file() and b.is_file() and not a.is_symlink() and not b.is_symlink()
+            and a.read_bytes() == b.read_bytes(), "Candidate API launcher differs from active launcher")
     parsed = {os.fsdecode(k):os.fsdecode(v) for row in raw.split(b"\0") if b"=" in row for k,v in [row.split(b"=",1)]}
     require(parsed.get("DATABASE_URL","").startswith(("postgresql://","postgres://")) and parsed.get("AUTH_SECRET"), "Effective API configuration missing")
-    previous=dict(os.environ); previous_argv=sys.argv[:]
-    previous_directory=os.getcwd()
-    os.environ.clear(); os.environ.update(parsed)
-    try:
-        # Exercises actual reconstructed launcher logic without starting a second scheduler against production.
-        namespace={"__name__":"__main__"}
-        sys.argv=[str(launcher_path),"api",str(root),"/usr/bin/node"]
-        exec(compile(source.replace(tail,"pass"),str(launcher_path),"exec"),namespace)
-        env=namespace["env"]
-        require(env.get("DATABASE_URL")==parsed["DATABASE_URL"] and env.get("AUTH_SECRET")==parsed["AUTH_SECRET"], "Candidate API runtime configuration changed")
-        path=Path(env.get("EDITORIAL_MEDIA_DIR") or str(Path(env.get("HOME") or str(Path.home()),".galaxiora-editorial-media")))
-        require(path.is_absolute() and not path.is_relative_to(Path("/opt/galaxiora/releases")), "Cover storage must persist outside release directories")
-        parent=path
-        while not parent.exists(): parent=parent.parent
-        require(os.access(parent,os.W_OK), "Cover storage parent is not writable by deployment user")
-    finally:
-        os.environ.clear();os.environ.update(previous);sys.argv=previous_argv;os.chdir(previous_directory)
-    print("PASS API launcher configuration and durable cover storage preflight")
+    original = capture_launcher(old, name, parsed)
+    proposed = capture_launcher(candidate, name, parsed)
+    require(original == proposed, "Candidate API wrapper changes effective environment")
+    require(proposed.get("DATABASE_URL")==parsed["DATABASE_URL"] and proposed.get("AUTH_SECRET")==parsed["AUTH_SECRET"],
+            "Candidate API runtime configuration changed")
+    # The GNR6 semantic wrapper applies its own flags after the NEWS4 config
+    # merge. Preserve the running API's NEWS and provider switches exactly.
+    for key,value in parsed.items():
+        if key.startswith("NEWS_") or key in {"FREE_AI_ORDER", "GALAXIORA_NATAL_OPENROUTER_DISABLED"}:
+            require(proposed.get(key) == value, "Candidate API changes a running NEWS/provider setting")
+    raw_path = Path(proposed.get("EDITORIAL_MEDIA_DIR") or str(Path(proposed.get("HOME") or str(Path.home()),".galaxiora-editorial-media")))
+    require(raw_path.is_absolute(), "Cover storage must be absolute")
+    path = raw_path.resolve()
+    require(not path.is_relative_to(Path("/opt/galaxiora/releases")), "Cover storage must persist outside release directories")
+    parent=path
+    while not parent.exists(): parent=parent.parent
+    require(parent.is_dir() and os.access(parent,os.W_OK), "Cover storage parent is not writable by deployment user")
+    print("PASS API launcher configuration and durable cover storage preflight ("+name+")")
 
 class Tags(HTMLParser):
     def __init__(self, content):
@@ -97,7 +147,7 @@ if __name__=="__main__":
     try:
         mode=sys.argv[1]
         if mode=="launcher": print(launcher(json.load(sys.stdin),sys.argv[2]))
-        elif mode=="runtime":runtime_probe(sys.argv[2],sys.stdin.buffer.read())
+        elif mode=="runtime":runtime_probe(sys.argv[2],sys.argv[3],sys.argv[4],sys.stdin.buffer.read())
         elif mode=="web":web_check(sys.argv[2])
         elif mode=="api":api_check(sys.argv[2])
         else:raise ValueError("Unknown editorial pair operation")

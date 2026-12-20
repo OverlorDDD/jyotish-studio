@@ -1,4 +1,4 @@
-import json, os, tempfile, unittest
+import json, os, shutil, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 import editorial_pair as p
@@ -6,28 +6,81 @@ import web_release as w
 
 class ED2ReleaseTests(unittest.TestCase):
     def test_gnr6_api_contract_is_exact_and_rejects_unknown_commands(self):
-        root="/opt/galaxiora/releases/gnr6-api-example"
-        argv=["/usr/bin/python3",root+"/.news4-service-launch.py","api",root,"/usr/bin/node"]
-        prop={"type":"a(sasasttttuii)","data":[[argv[0],argv,[],0,0,0,0,0,0,0]]}
-        self.assertEqual(p.launcher(prop,root),"news4:/usr/bin/node")
-        for i in (1,2,3,4):
-            altered=argv[:];altered[i]+="-unknown"
-            with self.assertRaises(p.PairError):p.launcher({"type":prop["type"],"data":[[altered[0],altered,[]]]},root)
-        with self.assertRaises(p.PairError):p.launcher({"type":prop["type"],"data":[[argv[0],argv,["ignore-failure"]]]},root)
+        root="/opt/galaxiora/releases/gnr6-bb1bfa29-lw9yvClI"
+        for name in (".news5r-semantic-active-launch.py", ".news4-service-launch.py"):
+            argv=["/usr/bin/python3",root+"/"+name,"api",root,"/usr/bin/node"]
+            prop={"type":"a(sasasttttuii)","data":[[argv[0],argv,[],0,0,0,0,0,0,0]]}
+            self.assertEqual(p.launcher(prop,root),name)
+            for i in (0,1,2,3,4):
+                altered=argv[:];altered[i]+="-unknown"
+                with self.assertRaises(p.PairError):p.launcher({"type":prop["type"],"data":[[altered[0],altered,[]]]},root)
+            for flags in (["ignore-failure"],["no-env-expand"]):
+                with self.assertRaises(p.PairError):p.launcher({"type":prop["type"],"data":[[argv[0],argv,flags]]},root)
+            with self.assertRaises(p.PairError):p.launcher({"type":prop["type"],"data":prop["data"]*2},root)
     def test_api_drop_in_order_after_gnr6(self):
         prior="~~~~~~~~~gnr6-bb1bfa298591.conf"
         prop={"type":"as","data":["/etc/systemd/system/galaxiora-api.service.d/"+prior]}
         name=w.next_drop_name(prop,"a"*40,255,role="api")
         self.assertGreater(name.encode(),prior.encode());self.assertTrue(name.endswith("-api-aaaaaaaaaaaa.conf"))
+    def fixture(self,temp,name):
+        old,candidate=Path(temp,"old"),Path(temp,"candidate")
+        old.mkdir()
+        # Reproduce the role-specific R5 snapshot merge and the NEWS5R flags
+        # inserted immediately before the accepted GNR6 final execve.
+        code = """import json,os,sys,pathlib
+role,root,node=sys.argv[1:]
+root=pathlib.Path(root)
+env=os.environ.copy()
+config=json.loads((root/'.news4-runtime.json').read_text())
+env.update({k:v for k,v in config.items() if k not in env})
+args=[node,str(root/'node_modules/tsx/dist/cli.mjs'),'--tsconfig',str(root/'apps/api/tsconfig.json'),str(root/'apps/api/src/main.ts')]
+"""
+        if name==".news5r-semantic-active-launch.py":
+            code+='if role=="api": env.update({"NEWS_SEMANTIC_ACTIVE":"1"})\n'
+        code+='os.execve(node, args, env)\n'
+        (old/name).write_text(code)
+        (old/'.news4-runtime.json').write_text(json.dumps({"NEWS_INGESTION_ENABLED":"1", "EXAMPLE_PRIVATE":"do-not-print"}))
+        shutil.copytree(old,candidate)
+        raw=b"DATABASE_URL=postgresql://example/db\0AUTH_SECRET=test-only\0HOME="+os.fsencode(temp)+b"\0NEWS_INGESTION_ENABLED=1\0NEWS_SEMANTIC_ACTIVE=1\0"
+        return old,candidate,raw
     def test_runtime_reconstructs_without_launch_or_root_dotenv(self):
+        for name in p.API_LAUNCHERS:
+            with tempfile.TemporaryDirectory() as temp:
+                old,candidate,raw=self.fixture(temp,name)
+                p.runtime_probe(old,candidate,name,raw)
+                with self.assertRaises(p.PairError):p.runtime_probe(old,candidate,name,b"HOME=/tmp\0")
+                (candidate/name).write_text((candidate/name).read_text()+"# changed\n")
+                with self.assertRaisesRegex(p.PairError,"launcher differs"):p.runtime_probe(old,candidate,name,raw)
+    def test_semantic_sidecar_and_live_flags_must_match(self):
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp)
-            (root/".news4-service-launch.py").write_text("import os,sys\nrole,root,node=sys.argv[1:]\nenv=os.environ.copy()\nargs=[]\nos.execve(node,args,env)\n")
-            raw=b"DATABASE_URL=postgresql://example/db\0AUTH_SECRET=test-only\0HOME="+os.fsencode(temp)+b"\0"
-            p.runtime_probe(root,raw)
-            with self.assertRaises(p.PairError):p.runtime_probe(root,b"HOME=/tmp\0")
-            (root/".news4-service-launch.py").write_text("import os,sys\nrole,root,node=sys.argv[1:]\nenv=os.environ.copy()\nenv['DATABASE_URL']='changed'\nargs=[]\nos.execve(node,args,env)\n")
-            with self.assertRaises(p.PairError):p.runtime_probe(root,raw)
+            name=".news5r-semantic-active-launch.py"
+            old,candidate,raw=self.fixture(temp,name)
+            p.runtime_probe(old,candidate,name,raw)
+            (candidate/'.news4-runtime.json').write_text(json.dumps({"NEWS_INGESTION_ENABLED":"1","EXAMPLE_PRIVATE":"different"}))
+            with self.assertRaisesRegex(p.PairError,"changes effective environment"):p.runtime_probe(old,candidate,name,raw)
+            shutil.copyfile(old/'.news4-runtime.json',candidate/'.news4-runtime.json')
+            with self.assertRaisesRegex(p.PairError,"running NEWS/provider"):p.runtime_probe(old,candidate,name,raw.replace(b"NEWS_SEMANTIC_ACTIVE=1",b"NEWS_SEMANTIC_ACTIVE=0"))
+            for folder in (old,candidate):
+                source=(folder/name).read_text().replace("root/'apps/api/src/main.ts'","root/'apps/api/src/not-api.ts'")
+                (folder/name).write_text(source)
+            with self.assertRaisesRegex(p.PairError,"exact candidate TSX"):p.runtime_probe(old,candidate,name,raw)
+    def test_gnr6_real_node_dotenv_replay(self):
+        # Use installed Node, including actual util.parseEnv, not a fake shell.
+        node=shutil.which("node")
+        if not node:self.skipTest("Node not installed")
+        with tempfile.TemporaryDirectory() as temp,patch.object(p,"NODE",node):
+            name=".news5r-semantic-active-launch.py"
+            old,candidate,raw=self.fixture(temp,name)
+            for folder in (old,candidate):
+                (folder/'.env').write_text('EXAMPLE_DOTENV="synthetic value"\n')
+                source=(folder/name).read_text().replace('os.execve(node, args, env)',"""import subprocess
+parser='import {parseEnv} from "node:util";import {readFileSync} from "node:fs";process.stdout.write(JSON.stringify(parseEnv(readFileSync(0,"utf8"))))'
+env.update(json.loads(subprocess.check_output([node,'--input-type=module','-e',parser],input=(root/'.env').read_bytes())))
+os.execve(node, args, env)""")
+                (folder/name).write_text(source)
+            p.runtime_probe(old,candidate,name,raw)
+            (candidate/'.env').write_text('EXAMPLE_DOTENV="changed"\n')
+            with self.assertRaisesRegex(p.PairError,"changes effective environment"):p.runtime_probe(old,candidate,name,raw)
     def test_actual_anchor_not_payload_string(self):
         href="https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic"
         self.assertNotIn(href,p.Tags(('<script>'+href+'</script>').encode()).links)

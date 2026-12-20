@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,60}$')][string]$Release,
     [ValidateSet('Deploy','Verify','Rollback')][string]$Mode = 'Deploy',
     [string]$OracleHost = $env:GALAXIORA_ORACLE_SSH_HOST,
-    [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\galaxiora-oracle.key')
+    [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\galaxiora-oracle.key'),
+    [ValidatePattern('^[a-f0-9]{40}$')][string]$WorkerCommit
 )
 $ErrorActionPreference = 'Stop'
 # GitHub read-only checks can transiently fail while CI is running.
@@ -20,16 +21,18 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
         }
     }
 }
-function Confirm-MainCI([string]$Sha) {
+function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
+    if (-not $RequiredWorkflows) {
+        $RequiredWorkflows = @(382255305,406765012)
+        if ($Release -eq 'ed2-editorial') { $RequiredWorkflows += 438418287 }
+    }
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
     $deadline = [DateTime]::UtcNow.AddMinutes(30)
     do {
         $runs = (Invoke-GitHubRuns $url $headers).workflow_runs
         $pending = @()
-        $requiredWorkflows = @(382255305,406765012)
-        if ($Release -eq 'ed2-editorial') { $requiredWorkflows += 438418287 }
-        foreach ($workflowId in $requiredWorkflows) {
+        foreach ($workflowId in $RequiredWorkflows) {
             $run = $runs | Where-Object { $_.head_sha -eq $Sha -and $_.head_branch -eq 'main' -and $_.workflow_id -eq $workflowId } | Sort-Object id -Descending | Select-Object -First 1
             if (-not $run -or $run.status -ne 'completed') { $pending += "$workflowId" }
             elseif ($run.conclusion -ne 'success') { throw "FAIL workflow $workflowId ($($run.conclusion)) $($run.html_url)" }
@@ -39,6 +42,33 @@ function Confirm-MainCI([string]$Sha) {
         Write-Host ("Waiting for " + ($pending -join ', ')); Start-Sleep -Seconds 20
     } while ($true)
 }
+# Recovery only: retain the exact already-green application commit and manifest.
+# A separate immutable operational worker must be a descendant containing only
+# these narrowly reviewed deployment/docs changes, plus its own green main contract.
+function Confirm-WorkerPatch([string]$Feature, [string]$Worker, [string]$Profile) {
+    if ($Worker -eq $Feature) { return }
+    if ($Profile -ne 'ed2-editorial') { throw 'FAIL separate worker revision is allowed only for Editorial 2.0 recovery' }
+    $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
+    $comparison = Invoke-GitHubRuns "https://api.github.com/repos/OverlorDDD/jyotish-studio/compare/$Feature...$Worker" $headers
+    if ($comparison.status -ne 'ahead' -or $comparison.base_commit.sha -ne $Feature -or $comparison.merge_base_commit.sha -ne $Feature -or
+        $comparison.ahead_by -lt 1 -or $comparison.ahead_by -gt 10 -or $comparison.behind_by -ne 0 -or
+        @($comparison.commits).Count -ne $comparison.ahead_by -or $comparison.commits[-1].sha -ne $Worker) {
+        throw 'FAIL worker revision is not a proven descendant of the approved feature commit'
+    }
+    $allowed = @(
+        'tools/oracle/Release-Web.ps1','tools/oracle/test-launcher.ps1',
+        'tools/oracle/editorial-pair.sh','tools/oracle/editorial_pair.py','tools/oracle/test_editorial_pair.py',
+        'deploy/oracle/README.md','docs/operations/incident-journal.md'
+    )
+    $changed = @($comparison.files)
+    if ($changed.Count -lt 1 -or $changed.Count -gt $allowed.Count) { throw 'FAIL incomplete or excessive operational patch' }
+    foreach ($entry in $changed) {
+        if ($entry.status -ne 'modified' -or $allowed -cnotcontains $entry.filename) { throw 'FAIL worker revision includes changes outside the reviewed operational recovery' }
+    }
+    Confirm-MainCI $Worker @(438418287)
+    Write-Host "PASS operational-only worker $Worker; application remains $Feature"
+}
+if (-not $WorkerCommit) { $WorkerCommit = $Commit }
 # Only this launcher's input and SSH functions differ between Windows and the Oracle worker.
 if (-not (Test-Path -LiteralPath $KeyFile -PathType Leaf)) { throw "FAIL Oracle SSH key not found: $KeyFile" }
 if (-not $OracleHost) {
@@ -56,11 +86,13 @@ if ($Mode -eq 'Rollback') {
     if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle rollback ($LASTEXITCODE). See the release receipt." }; return
 }
 if ($Mode -eq 'Deploy') { Confirm-MainCI $Commit }
+Confirm-WorkerPatch $Commit $WorkerCommit $Release
 $scp = (Get-Command scp.exe -ErrorAction Stop).Source
 $tag = [Guid]::NewGuid().ToString('N')
 $local = Join-Path ([IO.Path]::GetTempPath()) "galaxiora-web-$tag"
 $remote = "/tmp/galaxiora-web-$tag"
 $raw = "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$Commit"
+$workerRaw = "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$WorkerCommit"
 $created = $false
 try {
     $null = New-Item -Path $local -ItemType Directory
@@ -68,7 +100,8 @@ try {
     if ($Release -eq 'ed2-editorial') { $payload += @('editorial-pair.sh','editorial_pair.py') }
     foreach ($file in $payload) {
         $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }
-        Invoke-WebRequest -UseBasicParsing -Uri "$raw/$source" -OutFile (Join-Path $local $file) -TimeoutSec 60
+        $origin = if ($file -eq 'manifest.json') { $raw } else { $workerRaw }
+        Invoke-WebRequest -UseBasicParsing -Uri "$origin/$source" -OutFile (Join-Path $local $file) -TimeoutSec 60
     }
     & $ssh @sshArgs $OracleHost "umask 077 && mkdir '$remote'"
     if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle SSH or temporary directory' }; $created = $true

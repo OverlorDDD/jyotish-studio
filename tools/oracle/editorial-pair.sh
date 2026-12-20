@@ -20,12 +20,14 @@ pair_live_env(){
  sudo -n cat "/proc/$pid/environ"
 }
 pair_prepare(){
- local current=$1 old next planned needed modules free suffix
+ local current=$1 old next planned needed modules free suffix launcher
  old=$(realpath -e -- "$current") || fail 'Invalid API working directory'
  old=${old%/apps/api}
- [[ "$old" == "$root/"* && -f "$old/apps/api/package.json" && -f "$old/.news4-service-launch.py" ]] || fail 'Unrecognized API workspace'
+ [[ "$old" == "$root/"* && -f "$old/apps/api/package.json" ]] || fail 'Unrecognized API workspace'
  [[ "$(systemctl show "$api" -p User --value)" == "$(id -un)" ]] || fail 'API service user differs from release user; refusing unverified file permissions'
- pair_property Service ExecStartEx | python3 -I "$runtime/editorial_pair.py" launcher "$old" >/dev/null || fail 'API launcher preflight'
+ launcher=$(pair_property Service ExecStartEx | python3 -I "$runtime/editorial_pair.py" launcher "$old") || fail 'API launcher preflight'
+ [[ -f "$old/$launcher" && ! -L "$old/$launcher" ]] || fail 'API launcher file missing or unsafe'
+ printf 'PASS active API launcher: %s\n' "$launcher"
  planned=$(pair_select_drop) || fail 'Cannot select API override'
  needed=$(sudo -n du -sk --exclude=.git --exclude=node_modules --exclude=.next "$old" | awk '{print $1}')
  modules=$(du -sk "$(realpath -e -- "$old/node_modules")"|awk '{print $1}')
@@ -39,21 +41,25 @@ pair_prepare(){
   sudo -n cmp -s "$old/.env" "$next/.env" || fail 'API dotenv changed while staging'
   if sudo -n test -L "$old/.env";then ln -s "$(sudo -n realpath -e "$old/.env")" "$next/.env.link";mv -Tf "$next/.env.link" "$next/.env";fi
  fi
- pair_live_env "$api" | python3 -I "$runtime/editorial_pair.py" runtime "$next" || fail 'API candidate launcher configuration failed' 
+ pair_live_env "$api" | python3 -I "$runtime/editorial_pair.py" runtime "$old" "$next" "$launcher" || fail 'API candidate launcher configuration failed'
  suffix=$(realpath -e -- "$current");suffix=${suffix#"$old"}
  printf '%s\n' "$current" > "$record/api-previous";printf '%s\n' "$next$suffix" > "$record/api-next";printf '%s\n' "$planned" > "$record/api-name"
- printf '[Service]\nWorkingDirectory=%s\nExecStart=\nExecStart=/usr/bin/python3 %s/.news4-service-launch.py api %s /usr/bin/node\n' "$next$suffix" "$next" "$next" > "$record/api-override.conf"
+ printf '%s\n' "$launcher" > "$record/api-launcher"
+ printf '[Service]\nWorkingDirectory=%s\nExecStart=\nExecStart=/usr/bin/python3 %s/%s api %s /usr/bin/node\n' "$next$suffix" "$next" "$launcher" "$next" > "$record/api-override.conf"
  printf 'PASS staged independent API candidate; no DB migration\n'
 }
 pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_check_web "$1"; }
 pair_activate(){
- local name drop tmp current
+ local name drop tmp current launcher next
  current=$(unit_dir_now "$api")
  [[ "$current" == "$(<"$record/api-previous")" ]] || fail 'API moved during preparation'
  local old
  old=$(realpath -e "$current");old=${old%/apps/api}
- pair_property Service ExecStartEx | python3 -I "$runtime/editorial_pair.py" launcher "$old" >/dev/null || fail 'API launcher changed before switch'
+ launcher=$(pair_property Service ExecStartEx | python3 -I "$runtime/editorial_pair.py" launcher "$old") || fail 'API launcher changed before switch'
+ [[ "$launcher" == "$(<"$record/api-launcher")" ]] || fail 'API launcher changed during build'
+ next=$(<"$record/api-next"); next=${next%/apps/api}
+ pair_live_env "$api" | python3 -I "$runtime/editorial_pair.py" runtime "$old" "$next" "$launcher" || fail 'API runtime changed during web build'
  name=$(pair_select_drop) || fail 'Cannot recheck API override'
  [[ "$name" == "$(<"$record/api-name")" ]] || fail 'API drop-in order changed'
  sudo -n mkdir -p "$api_unit_dir"
@@ -64,6 +70,7 @@ pair_activate(){
  pair_switching=1;sudo -n rm -f "$tmp"
  sudo -n systemctl daemon-reload
  [[ "$(unit_dir_now "$api")" == "$(<"$record/api-next")" ]] || fail 'Candidate API override did not take effect'
+ [[ "$(pair_property Service ExecStartEx | python3 -I "$runtime/editorial_pair.py" launcher "$next")" == "$launcher" ]] || fail 'Candidate API launcher did not take effect'
  sudo -n systemctl restart "$api"
  for i in $(seq 1 45);do if health http://127.0.0.1:4000 2>/dev/null;then break;fi;sleep 1;done
  health http://127.0.0.1:4000 || fail 'API candidate unhealthy'
