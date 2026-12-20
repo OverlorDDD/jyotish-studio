@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
 import RoleManagement from './RoleManagement';
-import EditorialWorkspace from './EditorialWorkspace';
+import Link from 'next/link';
 import AdminExpertRequests from './AdminExpertRequests';
 import AdminAnalyticsPanel,{type Traffic,type VisitorTraffic} from './AdminAnalyticsPanel';
 
@@ -62,6 +62,7 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
   <p className="as-muted">{uk?
    'Доступ лише ADMIN. Загальна статистика — за весь час, витрати AI — за 30 днів. Особисті тексти звернень і натальні дані не відображаються.':
    'ADMIN only. Totals are all time, AI usage covers 30 days. Private requests and natal data are never shown.'}</p>
+  {data?<nav className="as-editorial-actions" aria-label={uk?'Адміністрування':'Administration'}><Link className="as-button as-button-primary" href={'/'+locale+'/editorial'}>{uk?'Керування матеріалами':'Content management'}</Link></nav>:null}
   <p className="as-muted" aria-live="polite">
    {uk?'Актуальність даних: ':'Data as of: '}<strong>{shownAt(data?.generatedAt)}</strong>{' '}
    <button type="button" onClick={()=>{void refresh();void refreshTraffic();void refreshVisitors()}} disabled={refreshing}>
@@ -99,7 +100,6 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
      <p>{uk?'Редакційні записи ще не створені.':'No editorial entries yet.'}</p>}
    </div>
    <AdminExpertRequests locale={locale}/>
-   <EditorialWorkspace locale={locale}/>
    <RoleManagement locale={locale}/>
    </details>
   </>}

@@ -106,12 +106,13 @@ modules:
     level_iv: "docs/academy/ga7-level-iv.md · timing-iv · private administrator preview, case exam, course diploma"
     course_preview_contract: "docs/academy/ga2-development-preview.md"
   editorial:
-    status: "A6 versioned CMS, additive migration, SUPPORT drafts and ADMIN approvals"
+    status: "ED2 versioned CMS, optional quizzes, safe formatted content, durable covers, SUPPORT drafts and ADMIN publication"
     policy: "apps/api/src/editorial-policy.ts"
     application: "apps/api/src/editorial-application.ts"
     repository: "apps/api/src/editorial-prisma.ts"
     controller: "apps/api/src/editorial.ts"
     tables: [EditorialEntry, EditorialVersion]
+    media: "apps/api/src/editorial-media.ts; durable content-addressed WebP, EDITORIAL_MEDIA_DIR or service home"
     user_interface: "apps/web/app/components/EditorialWorkspace.tsx"
     public: "apps/web/lib/editorial-public.ts; EditorialPublishedCards.tsx; EditorialArticle.tsx"
     invariant: "only PUBLISHED visible to public; immutable versions; CAS expectedRevision; A5 slugs reserved"

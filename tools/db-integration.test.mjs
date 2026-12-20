@@ -4,7 +4,9 @@ import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {resolve,dirname} from 'node:path';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {resolve,dirname,join} from 'node:path';
 import {PrismaClient} from '@prisma/client';
 import {passwordHash} from '../apps/api/src/auth.ts';
 
@@ -18,7 +20,7 @@ if(!['postgresql:','postgres:'].includes(parsed.protocol)||parsed.pathname!=='/g
  throw Error('Refusing a non-local or non-galaxiora_a1_test database');
 const port=Number(process.env.A1_API_PORT||45721),base='http://127.0.0.1:'+port;
 const prisma=new PrismaClient(),nonce=randomUUID().slice(0,8);
-let child,log='';
+let child,log='',mediaDir;
 const request=async(path,{method='GET',cookie,origin,fetchSite,body}={})=>{
  const headers={};
  if(body!==undefined)headers['Content-Type']='application/json';
@@ -41,8 +43,9 @@ async function register(label){
  return {id:user.id,email:user.email,cookie:result.cookie};
 }
 async function start(){
+ mediaDir=await mkdtemp(join(tmpdir(),'ed2-integration-'));
  child=spawn(process.execPath,['node_modules/tsx/dist/cli.mjs','--tsconfig','apps/api/tsconfig.json','apps/api/src/main.ts'],{cwd:root,
-  env:{...process.env,PORT:String(port),WEB_PORT:'3000',AI_MODE:'local',TAROT_AI_ENABLED:'false',
+  env:{...process.env,EDITORIAL_MEDIA_DIR:mediaDir,PORT:String(port),WEB_PORT:'3000',AI_MODE:'local',TAROT_AI_ENABLED:'false',
    AUTH_SECRET:'a1-test-only-session-signing-secret-0123456789'},stdio:['ignore','pipe','pipe']});
  const onData=data=>{log=(log+String(data)).slice(-5000);};
  child.stdout.on('data',onData);child.stderr.on('data',onData);child.on('error',onData);
@@ -244,6 +247,37 @@ test('A1 live Postgres: account access, quotas, concurrency and CSRF',{timeout:9
    const reopened=await action(admin.cookie,'reopen',archived.data.revision);
    assert.equal(reopened.status,201);assert.equal(reopened.data.status,'DRAFT');
   });
+  await t.test('ED2 direct publication, staff authorization, atomic live update, private cover',async()=>{
+   const slug='ed2-'+nonce,write='/api/v1/editorial/entries';
+   // A known valid single-pixel PNG; the server decodes and re-encodes it.
+   const image={data:'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWOosJqAFTEMLQkAbplQgacqEv4AAAAASUVORK5CYII='};
+   assert.equal((await post('/api/v1/editorial/media',image,a.cookie)).status,403);
+   assert.equal((await post('/api/v1/editorial/media',{data:'AAAA'},admin.cookie)).status,400);
+   const upload=await post('/api/v1/editorial/media',image,admin.cookie);
+   assert.equal(upload.status,201,JSON.stringify(upload.data));
+   const cover={id:upload.data.id,alt:{uk:'Обкладинка',en:'Cover'}};
+   const publicImage='/api/v1/content/media/'+cover.id,live='/api/v1/content/ACADEMY/'+slug;
+   assert.equal((await request(publicImage)).status,404);
+   const document={title:{uk:'Дві системи',en:'Two systems'},summary:{uk:'Опис',en:'Summary'},
+    body:{uk:'[Посилання](https://oraclastra.com/)',en:'[Link](https://oraclastra.com/)'},cover};
+   const made=await post(write,{kind:'ACADEMY',slug,topic:'astronomy',document},b.cookie);
+   assert.equal(made.status,201,JSON.stringify(made.data));
+   const url=write+'/'+made.data.id;
+   assert.equal((await post(url+'/transition',{action:'publish-direct',expectedRevision:1},b.cookie)).status,403);
+   const liveEntry=await post(url+'/transition',{action:'publish-direct',expectedRevision:1},admin.cookie);
+   assert.equal(liveEntry.status,201,JSON.stringify(liveEntry.data));assert.equal(liveEntry.data.status,'PUBLISHED');
+   assert.equal((await request(live)).status,200);
+   const img=await fetch(base+publicImage);
+   assert.equal(img.status,200);assert.match(img.headers.get('content-type'),/image\/webp/);
+   const changed={...document,body:{uk:'Оновлено',en:'Updated'}};
+   const updated=await request(url,{method:'PATCH',cookie:admin.cookie,origin:base,body:{topic:'western',document:changed,expectedRevision:2}});
+   assert.equal(updated.status,200,JSON.stringify(updated.data));assert.equal(updated.data.publishedAt,liveEntry.data.publishedAt);
+   assert.equal((await request(live)).data.document.body.en,'Updated');
+   assert.equal((await request('/api/v1/content?kind=ACADEMY&summary=1&page=0')).data.find(e=>e.slug===slug).document.body,undefined);
+   assert.equal((await request(url,{method:'PATCH',cookie:admin.cookie,origin:base,body:{topic:'western',document:changed,expectedRevision:2}})).status,409);
+   await post(url+'/transition',{action:'archive',expectedRevision:updated.data.revision},admin.cookie);
+   assert.equal((await request(publicImage)).status,404);
+  });
   await t.test('A6.1 live API supports >100kb bilingual article, short answers and Yoga without safety',async()=>{
    const longBody='Уважна велика стаття. '.repeat(5100);
    const longEn='A long educational article. '.repeat(3500);
@@ -282,5 +316,6 @@ test('A1 live Postgres: account access, quotas, concurrency and CSRF',{timeout:9
    if(child.exitCode===null)child.kill('SIGKILL');
   }
   await prisma.$disconnect();
+  if(mediaDir)await rm(mediaDir,{recursive:true,force:true});
  }
 });

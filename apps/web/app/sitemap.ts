@@ -10,7 +10,7 @@ import {HORO_YEAR} from '../lib/horoscope-signs';
 import {TAROT_LIBRARY} from '../lib/tarot-meanings';
 import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
-import {publishedList} from '../lib/editorial-public';
+import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../lib/editorial-public';
 import {NEWS_TOPICS,fetchNewsFeed,storySlug,newsTitle} from '../lib/news-public';
 import {composeSkyArticle} from '../lib/news-sky';
 const paths=(locale:'en'|'uk',suffix:string)=>'/'+locale+(suffix?'/'+suffix:'');
@@ -23,7 +23,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const allPages=[...new Set([...SEO_PATHS,...(academyProductionEnabled()?['academy']:[]),...(process.env.GAURA_PREVIEW_ENABLED==='1'&&process.env.GAURA_PUBLIC_INDEXING==='1'?['aura']:[]),'horoscope/vedic','horoscope/my-sign',
   ...MOON_SIGN_GUIDES.flatMap(s=>['','/tomorrow','/week','/month','/'+HORO_YEAR].flatMap(p=>['horoscope/'+s.slug+p,'horoscope/vedic/'+s.slug+p])),
   'horoscope/compatibility',...ALL_PAIRS.map(p=>'horoscope/compatibility/'+p.slug),
-  ...YOGA_PRACTICES.map(p=>'yoga/'+p.slug),...ACADEMY_LESSONS.map(l=>'pedia/'+l.slug),...PEDIA_ARTICLES.map(a=>'pedia/'+a.slug),
+  ...YOGA_PRACTICES.map(p=>'yoga/'+p.slug),...ACADEMY_LESSONS.map(l=>'pedia/'+l.slug),...PEDIA_ARTICLES.filter(a=>!(partnerCmsExists(academy)&&a.slug===PARTNER_PREVIOUS)).map(a=>'pedia/'+a.slug),
   ...PEDIA_CATEGORIES.map(c=>'pedia/topic/'+c.id),
   ...TAROT_LIBRARY.map(card=>'tarot/cards/'+card.slug),
   ...PANCHANGA_CITIES.map(city=>'panchanga/'+city.slug),

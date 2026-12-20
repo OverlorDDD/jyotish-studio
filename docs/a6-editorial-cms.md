@@ -62,3 +62,10 @@ CMS editing of existing A5 seeded lessons, import/export, rich text, image uploa
 - The JSON request parser limit is now 2 MB (not unlimited), enough for large bilingual articles including Cyrillic text.
 - **Yoga Safety notice removed from the editor and optional in the domain.** Authors can put cautions in the article body when relevant. Old safety fields are preserved.
 - No schema migration or data reset. Verify creating quiz with empty spacer lines, two-choice error, one-character response, long-form articles, and Yoga guide without a safety field.
+
+## Editorial 2.0 (ED2)
+The legacy A6 notes above describe the original release. ED2 reuses the same tables and revision transactions, without a migration. ADMIN has an always-accessible link on the admin page to the existing separate editorial page; SUPPORT still uses the staff editorial route. Bilingual fields, category labels, optional quiz, safe text formatting, explicit preview, image upload and paginated statuses support ordinary articles. ADMIN may explicitly publish directly or atomically update a PUBLISHED revision; no implicit publishing. No new interactive Yoga timer.
+
+The public catalogue and topic hubs use the real topic, and public listing uses compact, paginated summaries; detail and draft authorization remain separate. The historical GP-OR1 code-owned URL redirects to the published CMS slug only if that CMS entry exists. Static reference content remains available otherwise.
+
+Cover storage is `EDITORIAL_MEDIA_DIR` (absolute persistent path) or `~/.galaxiora-editorial-media` of the API service user. Include this folder in normal backups independently of release trees. JPEG, PNG and WebP are decoded, capped and re-encoded to single-frame WebP server-side, with SHA-256 identifiers and translated alt text. Public cover reads require a current published reference. Unreferenced uploads are retained for audit/rollback; do not delete blobs without checking versions and live references. No remote fetching or arbitrary HTML. ED2 uses the versioned paired Oracle profile `ed2-editorial`; tests use disposable databases only.

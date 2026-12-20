@@ -1325,3 +1325,23 @@
 .account-history .account-history-item>div{flex:1 1 0;min-width:0;overflow:hidden}
 .account-history .account-history-item strong,.account-history .account-history-item small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-history .account-history-item button{flex:none}
+
+/* Editorial 2.0: scoped editor and public article typography. */
+.as-editorial-workspace{margin-top:0}
+.as-editorial-toolbar,.as-editorial-link-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.as-editorial-toolbar button,.as-editorial-link-form button,.as-editorial-actions>button:not(.as-button),.as-editorial-cover-editor>button{background:#26374b;color:#ecedf1;border:1px solid #63718a;border-radius:7px;padding:8px 12px;cursor:pointer}
+.as-editorial-toolbar button:disabled,.as-editorial-actions button:disabled{opacity:.5;cursor:not-allowed}
+.as-editorial-actions button[aria-pressed=true]{border-color:#e7c789;color:#ffe7b8}
+.as-editorial-check{display:flex;align-items:center;gap:9px;padding:12px 0}
+.as-editorial-cover-editor,.as-editorial-preview-panel{border:1px solid #4d5b70;border-radius:12px;padding:16px;margin:18px 0}
+.as-editorial-cover{margin:18px 0 28px}
+.as-editorial-cover img,.as-editorial-card-cover{display:block;max-width:100%;width:100%;max-height:600px;object-fit:contain;border-radius:12px}
+.as-editorial-cover figcaption{color:#aebdce;font-size:13px;margin-top:8px}
+.as-editorial-cover-editor .as-editorial-card-cover{max-height:240px;margin-bottom:10px}
+.as-editorial-body{overflow-wrap:anywhere;line-height:1.8}
+.as-editorial-body p{white-space:pre-line;margin:0 0 1.2em}
+.as-editorial-body h2,.as-editorial-body h3{margin:1.5em 0 .6em;line-height:1.35}
+.as-editorial-body a{color:#efcc93;text-decoration:underline;text-underline-offset:3px}
+.as-editorial-body blockquote{border-left:3px solid #d5b27c;padding:4px 16px;margin:18px 0;color:#cbd4e2}
+.as-editorial-body ul,.as-editorial-body ol{padding-inline-start:1.65em;margin:0 0 1.1em}
+.as-editorial-body li{margin-bottom:.3em}

@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,permanentRedirect} from 'next/navigation';
 import {ArrowLeft,ArrowRight,ArrowUpRight} from 'lucide-react';
 import PortalShell from '../../../components/PortalShell';
 import AcademyQuiz from '../../../components/AcademyQuiz';
@@ -11,7 +11,7 @@ import PediaExamples from '../../../components/PediaExamples';
 import PediaGuide from '../../../components/PediaGuide';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots} from '../../../../lib/site-indexing';
-import {publishedDetail} from '../../../../lib/editorial-public';
+import {publishedDetail,PARTNER_PREVIOUS,PARTNER_CMS,coverPath} from '../../../../lib/editorial-public';
 import EditorialArticle from '../../../components/EditorialArticle';
 import GalaxiComBridge from '../../../components/GalaxiComBridge';
 import {articleStructuredData} from '../../../../lib/seo-structured';
@@ -21,6 +21,7 @@ export function generateStaticParams(){return (['uk','en'] as const).flatMap(loc
 export async function generateMetadata({params}:Params):Promise<Metadata>{
  const {locale,slug}=await params,lesson=academyBySlug(slug);
  if(!isPortalLocale(locale))return {};
+ if(slug===PARTNER_PREVIOUS&&await publishedDetail('ACADEMY',PARTNER_CMS))return {alternates:{canonical:'/'+locale+'/pedia/'+PARTNER_CMS}};
  const guide=pediaArticleBySlug(slug);
  if(guide)return {title:guide.title[locale]+' | GalaxiPedia',description:guide.summary[locale],
   robots:indexRobots(),alternates:{canonical:'/'+locale+'/pedia/'+slug,
@@ -28,7 +29,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
  if(!lesson){
   const cms=await publishedDetail('ACADEMY',slug);
   if(!cms)return {robots:{index:false,follow:false}};
-  return {title:cms.document.title[locale]+' | GalaxiPedia',description:cms.document.summary[locale],robots:indexRobots(),alternates:{canonical:'/'+locale+'/pedia/'+slug,languages:{uk:'/uk/pedia/'+slug,en:'/en/pedia/'+slug,'x-default':'/en/pedia/'+slug}}};
+  return {title:cms.document.title[locale]+' | GalaxiPedia',description:cms.document.summary[locale],robots:indexRobots(),...(cms.document.cover?{openGraph:{title:cms.document.title[locale],description:cms.document.summary[locale],images:[{url:coverPath(cms.document.cover.id),alt:cms.document.cover.alt[locale]}]}}:{}),alternates:{canonical:'/'+locale+'/pedia/'+slug,languages:{uk:'/uk/pedia/'+slug,en:'/en/pedia/'+slug,'x-default':'/en/pedia/'+slug}}};
  }
  return {title:lesson.title[locale]+' | GalaxiPedia',description:lesson.description[locale],
   robots:indexRobots(),alternates:{canonical:'/'+locale+'/pedia/'+slug,
@@ -37,6 +38,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
 export default async function AcademyLessonPage({params}:Params){
  const {locale,slug}=await params,lesson=academyBySlug(slug);
  if(!isPortalLocale(locale))notFound();
+ if(slug===PARTNER_PREVIOUS&&await publishedDetail('ACADEMY',PARTNER_CMS))permanentRedirect('/'+locale+'/pedia/'+PARTNER_CMS);
  const guide=pediaArticleBySlug(slug);
  if(guide)return <PediaGuide article={guide} locale={locale}/>;
  if(!lesson){

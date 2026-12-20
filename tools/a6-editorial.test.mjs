@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateEditorial,mayEdit,transitionPolicy,canWrite,EditorialError} from '../apps/api/src/editorial-policy.ts';
+import {validateEditorial,mayEdit,transitionPolicy,canWrite,EditorialError,EDITORIAL_TOPICS,EDITORIAL_RESERVED_SLUGS} from '../apps/api/src/editorial-policy.ts';
 import {readFileSync} from 'node:fs';
 import {parseQuizChoices,quizChoiceCountMessage} from '../apps/web/lib/editorial-quiz.ts';
 const src=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -13,12 +13,12 @@ const article={
   choices:[both('Навчання','Learning'),both('Діагноз','Diagnosis'),both('Пророцтво','Prophecy')],correct:0,
   explanation:both('Тут вивчають історичний і культурний контекст.','This educational reading focuses on historical and cultural context.')}
 };
-test('A6 document contract: bilingual required, normalized slug, topic allowlist and mandatory quiz',()=>{
+test('A6 document contract: bilingual required, normalized slug, topic allowlist and optional quiz',()=>{
  const valid=validateEditorial('ACADEMY','new-jyotish-topic','jyotish',article);
  assert.equal(valid.document.quiz.correct,0);
  assert.throws(()=>validateEditorial('ACADEMY','UPPER','jyotish',article),EditorialError);
  assert.throws(()=>validateEditorial('ACADEMY','x','medicine',article),EditorialError);
- assert.throws(()=>validateEditorial('ACADEMY','new-topic','jyotish',{...article,quiz:undefined}),EditorialError);
+ assert.equal(validateEditorial('ACADEMY','new-topic','jyotish',{...article,quiz:undefined}).document.quiz,undefined);
  assert.throws(()=>validateEditorial('ACADEMY','new-topic','jyotish',{...article,unexpected:'ignored'}),EditorialError);
  assert.throws(()=>validateEditorial('ACADEMY','nakshatras','jyotish',article),EditorialError);
 });
@@ -27,7 +27,7 @@ test('A6 yoga safety optional and custom breathing timing excluded',()=>{
   body:both('Обери зручну позу. '.repeat(7),'Choose a comfortable starting posture. '.repeat(4)),
   safety:both('При болю або дискомфорті припини вправу, звернися до фахівця за потреби.','Stop if movement is painful or uncomfortable and ask a professional if appropriate.')};
  assert.equal(validateEditorial('YOGA','gentle-moving','mobility',yoga).topic,'mobility');
- assert.throws(()=>validateEditorial('YOGA','breath-test','breathing',yoga),EditorialError);
+ assert.equal(validateEditorial('YOGA','breath-test','breathing',yoga).topic,'breathing');
  const without=validateEditorial('YOGA','new-moving','mobility',{title:yoga.title,summary:yoga.summary,body:yoga.body});
  assert.equal(without.document.safety,undefined);
  assert.equal(validateEditorial('YOGA','other-moving','mobility',yoga).document.safety.uk,yoga.safety.uk);
@@ -43,6 +43,9 @@ test('A6 roles and transitions enforce editorial approval',()=>{
  assert.equal(transitionPolicy('reopen','ARCHIVED','ADMIN'),'DRAFT');
  assert.throws(()=>transitionPolicy('publish','DRAFT','ADMIN'),EditorialError);
  assert.throws(()=>mayEdit('SUPPORT','PUBLISHED'),EditorialError);
+ assert.doesNotThrow(()=>mayEdit('ADMIN','PUBLISHED'));
+ assert.equal(transitionPolicy('publish-direct','DRAFT','ADMIN'),'PUBLISHED');
+ assert.throws(()=>transitionPolicy('publish-direct','DRAFT','SUPPORT'),EditorialError);
  assert.doesNotThrow(()=>mayEdit('SUPPORT','DRAFT'));
 });
 test('A6 routes, ownership and public read boundary',()=>{
@@ -77,4 +80,43 @@ test('A6 textarea quiz parser: blank spacers, Windows newlines, trim and extra a
  assert.deepEqual(parseQuizChoices('one\n \n two\nthree\nFOUR'),['one','two','three','FOUR']);
  assert.match(quizChoiceCountMessage('one\n\ntwo\nthree',false),/3 of 3/);
  assert.match(quizChoiceCountMessage('один\n\nдва',true),/2 з 3/);
+});
+
+import {editorialInline,editorialBlocks,safeEditorialHref} from '../apps/web/lib/editorial-format.ts';
+import {PEDIA_CATEGORIES,PEDIA_ARTICLES} from '../apps/web/lib/pedia-content.ts';
+import {ACADEMY_LESSONS} from '../apps/web/lib/academy-content.ts';
+import {YOGA_PRACTICES} from '../apps/web/lib/yoga-content.ts';
+import {publishedList} from '../apps/web/lib/editorial-public.ts';
+test('ED2 all live topics and static slugs are protected',()=>{
+ assert.deepEqual([...EDITORIAL_TOPICS.ACADEMY].sort(),PEDIA_CATEGORIES.map(x=>x.id).sort());
+ assert.deepEqual([...EDITORIAL_TOPICS.YOGA].sort(),[...new Set(YOGA_PRACTICES.map(x=>x.category))].sort());
+ for(const entry of [...PEDIA_ARTICLES,...ACADEMY_LESSONS])assert.ok(EDITORIAL_RESERVED_SLUGS.ACADEMY.includes(entry.slug),entry.slug);
+ for(const topic of EDITORIAL_TOPICS.ACADEMY)assert.equal(validateEditorial('ACADEMY','new-entry',topic,article).topic,topic);
+});
+test('ED2 cover is optional and strictly typed, including two accessible alt labels',()=>{
+ const cover={id:'a'.repeat(64),alt:both('Обкладинка','Cover'),credit:'Author'};
+ assert.deepEqual(validateEditorial('ACADEMY','cover-test','astronomy',{...article,cover}).document.cover,cover);
+ for(const bad of [{...cover,id:'../image'},{...cover,alt:{uk:'',en:'Cover'}},{...cover,url:'https://example.org'},{...cover,id:'a'.repeat(65)}])
+  assert.throws(()=>validateEditorial('ACADEMY','cover-test','astronomy',{...article,cover:bad}),EditorialError);
+});
+test('ED2 safe inline formatting, actual clickable URL and punctuation',()=>{
+ const url='https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic';
+ assert.deepEqual(editorialInline('[ORACLASTRA]('+url+')'),[{kind:'link',text:'ORACLASTRA',href:url}]);
+ assert.deepEqual(editorialInline(url+'.'),[{kind:'link',text:url,href:url},{kind:'text',text:'.'}]);
+ assert.equal(editorialInline('[Tool](/uk/panchanga)')[0].href,'/uk/panchanga');
+ assert.equal(editorialInline('**bold** *italic*')[0].kind,'bold');
+ for(const x of ['javascript:alert(1)','data:text/html,a','//evil.test','/\\evil.test','https://user:pass@evil.test','https://evil.test\n'])assert.equal(safeEditorialHref(x),null);
+ assert.ok(!editorialInline('[bad](javascript:alert)').some(p=>p.kind==='link'));
+ assert.equal(editorialInline('<script>alert(1)</script>')[0].kind,'text');
+ assert.deepEqual(editorialBlocks('## Title\n\n- One\n- Two\n\n> Quote\n\nText').map(b=>b.kind),['h2','ul','quote','paragraph']);
+});
+test('ED2 catalogue reads more than 100 records and terminates on legacy API repetition',async()=>{
+ const original=globalThis.fetch;
+ const rows=Array.from({length:105},(_,i)=>({kind:'ACADEMY',slug:'item-'+i,topic:'astronomy',publishedAt:'2026-12-01',document:{title:both('Назва','Title'),summary:both('Опис','Description')}}));
+ try{
+  globalThis.fetch=async url=>new Response(JSON.stringify(rows.slice(Number(new URL(url).searchParams.get('page'))*100,Number(new URL(url).searchParams.get('page'))*100+100)));
+  assert.equal((await publishedList('ACADEMY')).length,105);
+  globalThis.fetch=async()=>new Response(JSON.stringify(rows.slice(0,100)));
+  assert.equal((await publishedList('ACADEMY')).length,100);
+ }finally{globalThis.fetch=original;}
 });

@@ -27,10 +27,12 @@ function Confirm-MainCI([string]$Sha) {
     do {
         $runs = (Invoke-GitHubRuns $url $headers).workflow_runs
         $pending = @()
-        foreach ($name in @('Jyotish Core CI','Canonical main integration — SEO, Privacy, Panchanga, Build')) {
-            $run = $runs | Where-Object { $_.head_sha -eq $Sha -and $_.head_branch -eq 'main' -and $_.name -eq $name } | Sort-Object id -Descending | Select-Object -First 1
-            if (-not $run -or $run.status -ne 'completed') { $pending += $name }
-            elseif ($run.conclusion -ne 'success') { throw "FAIL $name ($($run.conclusion)) $($run.html_url)" }
+        $requiredWorkflows = @(382255305,406765012)
+        if ($Release -eq 'ed2-editorial') { $requiredWorkflows += 438418287 }
+        foreach ($workflowId in $requiredWorkflows) {
+            $run = $runs | Where-Object { $_.head_sha -eq $Sha -and $_.head_branch -eq 'main' -and $_.workflow_id -eq $workflowId } | Sort-Object id -Descending | Select-Object -First 1
+            if (-not $run -or $run.status -ne 'completed') { $pending += "$workflowId" }
+            elseif ($run.conclusion -ne 'success') { throw "FAIL workflow $workflowId ($($run.conclusion)) $($run.html_url)" }
         }
         if ($pending.Count -eq 0) { Write-Host "PASS main CI $Sha"; return }
         if ([DateTime]::UtcNow -ge $deadline) { throw "STOP main CI pending for $Sha. Oracle was not changed." }
@@ -49,7 +51,7 @@ $ssh = (Get-Command ssh.exe -ErrorAction Stop).Source
 $sshArgs = @('-o','IdentitiesOnly=yes','-o','BatchMode=yes','-i',$KeyFile)
 if ($Mode -eq 'Rollback') {
     # The exact reviewed worker was saved on the server; rollback also works during a GitHub outage.
-    $cmd = 'set -eu; b="$HOME/.galaxiora-release-backups"; r=$(cat "$b/web-RELEASE-TARGET.last"); case "$r" in "$b"/web-*) ;; *) exit 2;; esac; exec bash "$r/runtime/release-web.sh" rollback TARGET RELEASE'
+    $cmd = 'set -eu; b="$HOME/.galaxiora-release-backups"; r=$(cat "$b/web-RELEASE-TARGET.last"); case "$r" in "$b"/web-*) ;; *) exit 2;; esac; exec bash "$r/runtime/release-web.sh" rollback TARGET RELEASE 2>&1'
     & $ssh @sshArgs $OracleHost ($cmd.Replace('TARGET',$Commit).Replace('RELEASE',$Release))
     if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle rollback ($LASTEXITCODE). See the release receipt." }; return
 }
@@ -62,19 +64,21 @@ $raw = "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$Commit"
 $created = $false
 try {
     $null = New-Item -Path $local -ItemType Directory
-    foreach ($file in @('release-web.sh','web_release.py','manifest.json')) {
+    $payload = @('release-web.sh','web_release.py','manifest.json')
+    if ($Release -eq 'ed2-editorial') { $payload += @('editorial-pair.sh','editorial_pair.py') }
+    foreach ($file in $payload) {
         $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }
         Invoke-WebRequest -UseBasicParsing -Uri "$raw/$source" -OutFile (Join-Path $local $file) -TimeoutSec 60
     }
     & $ssh @sshArgs $OracleHost "umask 077 && mkdir '$remote'"
     if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle SSH or temporary directory' }; $created = $true
-    $files = @('release-web.sh','web_release.py','manifest.json') | ForEach-Object { Join-Path $local $_ }
+    $files = $payload | ForEach-Object { Join-Path $local $_ }
     & $scp @sshArgs -q @files ("${OracleHost}:" + $remote + '/')
     if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle transfer' }
     $operation = $Mode.ToLowerInvariant()
-    & $ssh @sshArgs -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release'"
+    & $ssh @sshArgs -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release' 2>&1"
     if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle $Mode ($LASTEXITCODE). See the first FAIL, stage and rollback result above." }
 } finally {
-    if ($created) { & $ssh @sshArgs $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json'; rmdir '$remote'" }
+    if ($created) { & $ssh @sshArgs $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json' '$remote/editorial-pair.sh' '$remote/editorial_pair.py'; rmdir '$remote'" }
     if (Test-Path -LiteralPath $local) { Remove-Item -LiteralPath $local -Force -Recurse }
 }

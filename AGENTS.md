@@ -62,8 +62,8 @@ Local PostgreSQL defaults to port 5433; Next 3000, Nest 4000. Check actual `.env
 - Pure editorial-policy.ts validates structured bilingual text and state transitions. EditorialUseCases delegates to PrismaEditorialStore where every edit/transition is atomic CAS by revision and status. Keep HTTP controllers thin.
 - ADMIN/SUPPORT create, edit and submit drafts. Only ADMIN approves/publishes/archives/reopens. Every write requires fresh DB role, valid signed session and same-origin request.
 - Public /api/v1/content endpoints only expose status=PUBLISHED; editor list and version history remain staff-only. Never expose draft text in sitemap, SSR metadata or client components.
-- Protect A5 original slugs. The new CMS adds Yoga mobility/meditation (no breath timers) and Academy lessons with mandatory quiz; old A5 modules remain code-owned.
-- React renders user text normally without dangerous HTML injection, and the CMS does not allow arbitrary embedded scripts, images or external HTML.
+- Protect A5 original slugs. The CMS includes all six GalaxiPedia categories, Yoga textual breathing/mobility/meditation (no breath timer changes) and optional quizzes; old A5 modules remain code-owned.
+- React renders user text normally without dangerous HTML injection, and the CMS does not allow arbitrary embedded scripts, raw HTML or remote embeds. Covers use validated, size-bounded, re-encoded WebP files outside release directories with staff-only draft access. ADMIN may explicitly publish a draft directly and atomically edit a live publication; SUPPORT retains review workflow.
 - Required tests: npm run test:editorial:a6; isolated npm run test:integration; production build, Swagger and Chromium E2E. Never run destructive tests on user DB.
 
 ## A6.1 editor corrections

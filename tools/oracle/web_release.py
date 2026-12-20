@@ -31,7 +31,7 @@ def blob(data):
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
-def next_drop_name(property_value, target, name_limit, installed_names=()):
+def next_drop_name(property_value, target, name_limit, installed_names=(), role="web"):
     """Choose a new basename after every effective drop-in in systemd's byte order."""
     require(SHA.fullmatch(target), "Invalid override revision")
     paths = property_value["data"]
@@ -40,13 +40,14 @@ def next_drop_name(property_value, target, name_limit, installed_names=()):
             "Unexpected systemd DropInPaths property")
     names = [os.path.basename(p) for p in paths] + list(installed_names)
     last = max(map(os.fsencode, names), default=b"")
-    owned = re.fullmatch(rb"(.+)-([0-9]{8})-web-[a-f0-9]{12}\.conf", last)
+    require(role in ("web", "api"), "Invalid override role")
+    owned = re.fullmatch(rb"(.+)-([0-9]{8})-" + role.encode() + rb"-[a-f0-9]{12}\.conf", last)
     if owned and int(owned[2]) < 99_999_999:
         prefix, serial = owned[1], int(owned[2]) + 1
     else:
         prefix = bytes(takewhile(lambda byte: byte >= ord("z"), last)) + b"z"
         serial = 1
-    suffix = f"-{serial:08d}-web-{target[:12]}.conf".encode("ascii")
+    suffix = f"-{serial:08d}-{role}-{target[:12]}.conf".encode("ascii")
     if len(prefix + suffix) > name_limit:
         prefix = bytes(takewhile(lambda byte: byte >= ord("~"), last)) + b"~"
     name = prefix + suffix
@@ -98,6 +99,13 @@ def news4_run(workspace, mode):
     root = Path(workspace)
     launcher = root / ".news4-service-launch.py"
     source = launcher.read_text()
+    if os.environ.get("GX_RELEASE_LIVE_ENV") == "1":
+        raw = sys.stdin.buffer.read()
+        live = {os.fsdecode(k): os.fsdecode(v) for row in raw.split(b"\0") if b"=" in row
+                for k, v in [row.split(b"=", 1)]}
+        require(live.get("NEXT_PUBLIC_SITE_URL") == "https://galaxiora.com" and live.get("SITE_NOINDEX") == "0",
+                "Effective production SEO environment is not indexable")
+        os.environ.update(live)
     tail = "os.execve(node,args,env)"
     require(source.count(tail) == 1, "Unexpected NEWS4 launcher execution contract")
     require(mode in ("build", "preview"), "Invalid NEWS4 operation")
@@ -209,6 +217,14 @@ def read_plan(path):
             other = f["removeAlso"]
             require(f["after"] is None and f["before"] and SHA.fullmatch(other["revision"])
                     and SHA.fullmatch(other["blob"]), "Invalid alternate removal " + f["path"])
+    api_files = plan.get("apiFiles", [])
+    allowed_api = {"apps/api/package.json", "apps/api/src/editorial-policy.ts", "apps/api/src/editorial-application.ts",
+                   "apps/api/src/editorial-prisma.ts", "apps/api/src/editorial.ts", "apps/api/src/editorial-media.ts"}
+    require(isinstance(api_files, list) and len({f["path"] for f in api_files}) == len(api_files), "Invalid API overlay")
+    for f in api_files:
+        require(f["path"] in allowed_api and f["before"] != f["after"]
+                and f["after"] is not None and all(x is None or SHA.fullmatch(x) for x in (f["before"], f["after"])),
+                "Invalid editorial API source entry " + f["path"])
     require(plan["checks"], "At least one release-specific public check is required")
     for c in plan["checks"]:
         require(
@@ -241,7 +257,7 @@ def check_repo(plan, repo, target):
         ["git", "-C", repo, "merge-base", "--is-ancestor", plan["base"], target],
         check=True,
     )
-    for item in plan["files"]:
+    for item in plan["files"] + plan.get("apiFiles", []):
         revisions = [(plan["base"], item["before"]), (target, item["after"])]
         if "removeAlso" in item:
             other = item["removeAlso"]
@@ -467,7 +483,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview", "news4-build", "news4-preview"],
+        choices=["check-repo", "overlay", "api-overlay", "api-drop-name", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview", "news4-build", "news4-preview"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -475,16 +491,16 @@ if __name__ == "__main__":
     args = ap.parse_args()
     try:
         plan = read_plan(args.manifest)
-        if args.action in ("overlay", "check-repo"):
+        if args.action in ("overlay", "api-overlay", "check-repo"):
             require(SHA.fullmatch(args.arg), "Expected an immutable Git revision")
         if args.action == "check-repo":
             check_repo(plan, args.arg2, args.arg)
-        elif args.action == "drop-name":
+        elif args.action in ("drop-name","api-drop-name"):
             # A configuration already on disk will also participate at daemon-reload.
             # Each source is NUL-delimited to preserve literal whitespace in paths.
             properties, *names = sys.stdin.buffer.read().split(b"\0")
             print(next_drop_name(json.loads(properties), args.arg, int(args.arg2),
-                                 (os.fsdecode(name) for name in names if name)))
+                                 (os.fsdecode(name) for name in names if name), "api" if args.action == "api-drop-name" else "web"))
         elif args.action == "pinned-node":
             print(pinned_web_node(json.load(sys.stdin), args.arg))
         elif args.action in ("news4-build", "news4-preview"):
@@ -493,6 +509,9 @@ if __name__ == "__main__":
             academy_run(sys.stdin.read().strip(), args.arg, args.action.removeprefix("academy-"))
         elif args.action == "overlay":
             overlay(plan, args.arg, args.arg2)
+        elif args.action == "api-overlay":
+            require(plan.get("apiFiles"), "Missing editorial API overlay")
+            overlay({"files":plan["apiFiles"],"base":plan["base"]}, args.arg, args.arg2)
         elif args.action == "smoke":
             smoke(plan, args.arg, args.arg2)
         elif args.action == "baseline":

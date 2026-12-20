@@ -47,7 +47,8 @@ test('crawlable topic hubs, sitemap and bilingual metadata are present in source
  assert.match(category,/\/pedia\/topic\//);
  assert.match(category,/PEDIA_ARTICLES\.filter/);
  assert.match(sitemap,/PEDIA_CATEGORIES\.map/);
- assert.match(sitemap,/PEDIA_ARTICLES\.map/);
+ assert.match(sitemap,/PEDIA_ARTICLES\.filter.*partnerCmsExists/);
+ assert.match(category,/publishedList\('ACADEMY'\)/);
 });
 
 test('No destructive changes to news, personal data, GA4, Panchanga calculation or 308 redirects',()=>{
