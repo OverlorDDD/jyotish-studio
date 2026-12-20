@@ -101,6 +101,8 @@ test('ED2 admin article without quiz, image, link, topic, live edit and archive'
  const slug='ed2-browser-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
  const email=slug+'@example.invalid';
  const href='https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic';
+ const site=(process.env.NEXT_PUBLIC_SITE_URL||'https://galaxiora.com').replace(/\/$/,'');
+ const escapedSite=site.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  try{
   expect((await fixtureAccount(page,{data:{email,password:'ED2-browser-only-password-2026'}})).status()).toBe(201);
   await prisma.user.update({where:{email},data:{role:'ADMIN'}});
@@ -137,7 +139,12 @@ test('ED2 admin article without quiz, image, link, topic, live edit and archive'
    await expect(page.locator('.as-editorial-cover img')).toBeVisible();
    await expect(page.locator('article')).not.toContainText('Knowledge check');
    const raw=await (await page.request.get('/'+locale+'/pedia/'+slug)).text();
-   expect(raw).toContain('hreflang');expect(raw).toContain(href);expect(raw).toContain('application/ld+json');
+   for(const alternate of ['uk','en','x-default']){
+    const lang=alternate==='uk'?'uk':'en';
+    expect(raw).toMatch(new RegExp('<link\\b[^>]*rel="alternate"[^>]*hreflang="'+alternate+'"[^>]*href="'+escapedSite+'/'+lang+'/pedia/'+slug+'"','i'));
+   }
+   expect(raw).toMatch(new RegExp('<link\\b[^>]*rel="canonical"[^>]*href="'+escapedSite+'/'+locale+'/pedia/'+slug+'"','i'));
+   expect(raw).toContain(href);expect(raw).toContain('application/ld+json');
   }
   await page.goto('/uk/editorial');
   await page.locator('.as-editorial-item',{hasText:slug}).click();

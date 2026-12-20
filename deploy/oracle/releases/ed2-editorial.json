@@ -50,7 +50,7 @@
     {
       "path": "apps/web/app/components/EditorialWorkspace.tsx",
       "before": "b289b580d40465bbe2aa6b8f4f23fb0cec6ea136",
-      "after": "4c0f7585871290ea09954cf9d5963a17cf59a390"
+      "after": "877dcea0faf5fb3eb91ea6267a90f9331a5851b2"
     },
     {
       "path": "apps/web/app/components/PediaCatalog.tsx",
@@ -129,7 +129,7 @@
     {
       "path": "/uk/editorial",
       "text": [
-        "Керування матеріалами"
+        "\u041a\u0435\u0440\u0443\u0432\u0430\u043d\u043d\u044f \u043c\u0430\u0442\u0435\u0440\u0456\u0430\u043b\u0430\u043c\u0438"
       ],
       "html": [
         "as-editorial-workspace"

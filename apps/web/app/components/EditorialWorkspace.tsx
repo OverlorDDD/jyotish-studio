@@ -147,7 +147,7 @@ export default function EditorialWorkspace({locale}:{locale:PortalLocale}){
    onChange={e=>editField(key,e.target.value as never)}/>:<input disabled={(key==='slug'&&!!selected)||!editable||busy} value={String(form[key])} placeholder={placeholder}
    onChange={e=>editField(key,e.target.value as never)}/>}
   {(key==='choicesUk'||key==='choicesEn')?<span className="as-editorial-field-hint" aria-live="polite" data-testid={'quiz-count-'+key}>
-   {quizChoiceCountMessage(String(form[key]),uk)}
+   {quizChoiceCountMessage(String(form[key]),key==='choicesUk')}
   </span>:key==='bodyUk'||key==='bodyEn'?<span className="as-editorial-field-hint">
    {uk?'Символів: ':'Characters: '}{String(form[key]).length.toLocaleString(uk?'uk-UA':'en-US')}
    {uk?' · до 120 000':' · up to 120,000'}
