@@ -93,6 +93,9 @@ activate(){
   direct=${direct//"$previous_root/apps/web"/"$next_root/apps/web"}
   [[ -f "$next_root/node_modules/next/dist/bin/next" ]] || fail 'Candidate Next launcher missing'
   printf 'ExecStart=\nExecStart=%s\n' "$direct" >> "$record/override.conf"
+ elif [[ "$node" == news4:/usr/bin/node ]];then
+  [[ -f "$next_root/.news4-service-launch.py" ]] || fail 'Candidate NEWS4 launcher missing'
+  printf 'ExecStart=\nExecStart=/usr/bin/python3 %s/.news4-service-launch.py web %s /usr/bin/node\n' "$next_root" "$next_root" >> "$record/override.conf"
  elif [[ -n "$node" ]];then
   [[ -f "$next_root/tools/next-launch.mjs" ]] || fail 'Candidate web launcher missing'
   printf 'ExecStart=\nExecStart=%s %s/tools/next-launch.mjs start\n' "$node" "$next_root" >> "$record/override.conf"
@@ -165,10 +168,14 @@ release_main(){
    *) exit 1;;
   esac
   if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
-  if [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
+  if [[ "$planned_node" == news4:/usr/bin/node ]];then
+   python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next"
+  elif [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
  ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
  stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
- if [[ "$planned_node" == direct:* ]];then
+ if [[ "$planned_node" == news4:/usr/bin/node ]];then
+  python3 -I "$runtime/web_release.py" news4-preview "$runtime/manifest.json" "$next" > "$record/preview.log" 2>&1 & preview_pid=$!
+ elif [[ "$planned_node" == direct:* ]];then
   python3 -I "$runtime/web_release.py" academy-preview "$runtime/manifest.json" "$next" <<< "$planned_node" > "$record/preview.log" 2>&1 & preview_pid=$!
  else
   (cd "$next/apps/web" && exec node --env-file="$next/.env" "$next/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 3114) > "$record/preview.log" 2>&1 & preview_pid=$!
