@@ -47,6 +47,20 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "previous release"):
             resolve(["/usr/bin/node", root + "/custom.mjs"])
 
+    def test_gnr6_launcher_contract(self):
+        root = "/opt/galaxiora/releases/gnr6-web-bb1bfa29-vElbAIUG"
+        argv = ["/usr/bin/python3", root + "/.news4-service-launch.py", "web", root, "/usr/bin/node"]
+        def resolve(args, flags=()):
+            return w.pinned_web_node({"type": "a(sasasttttuii)", "data": [[args[0], args, list(flags), 0, 0, 0, 0, 0, 0, 0]]}, root)
+        self.assertEqual(resolve(argv), "news4:/usr/bin/node")
+        for index, value in [(2, "api"), (3, "/tmp/other"), (4, "/tmp/node")]:
+            changed = argv.copy()
+            changed[index] = value
+            with self.assertRaisesRegex(ValueError, "Unrecognized NEWS4"):
+                resolve(changed)
+        with self.assertRaisesRegex(ValueError, "Unrecognized NEWS4"):
+            resolve(argv, ["ignore-failure"])
+
     def test_ga62_direct_launcher_contract(self):
         root = "/opt/galaxiora/releases/academy-level-iii-AbCd1234"
         envfile = root + "/.ga62-config/web.env"
