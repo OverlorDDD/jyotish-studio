@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "base": "ad2e2bce511b209a791c2949e289a09a83a5395c",
+  "files": [
+    {
+      "path": "apps/web/lib/pedia-content.ts",
+      "before": "8c2b38f1d6fadc5d4a053fc8fe2b659d8105e0bb",
+      "after": "033de06ce6607b7422c3a8843b738f102d73081a"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/en/pedia/zodiac-signs-vs-constellations",
+      "text": [
+        "Zodiac Signs vs. Constellations: Understanding the Difference",
+        "Fabrice Malaizé"
+      ],
+      "html": [
+        "https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic",
+        "application/ld+json",
+        "hreflang"
+      ]
+    },
+    {
+      "path": "/uk/pedia/zodiac-signs-vs-constellations",
+      "text": [
+        "Знаки зодіаку та сузір'я: чому це не одне й те саме",
+        "Fabrice Malaizé"
+      ],
+      "html": [
+        "https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic",
+        "application/ld+json",
+        "hreflang"
+      ]
+    },
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "/en/pedia/zodiac-signs-vs-constellations",
+        "/uk/pedia/zodiac-signs-vs-constellations"
+      ]
+    }
+  ],
+  "preserve": [
+    "/en/pedia/sidereal-and-tropical",
+    "/uk/pedia/sidereal-and-tropical",
+    "/en/pedia",
+    "/uk/pedia"
+  ]
+}
