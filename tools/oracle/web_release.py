@@ -75,6 +75,13 @@ def pinned_web_node(property_value, active_root):
                     and all(re.fullmatch(r"[A-Za-z0-9_./:=+@-]+", a) for a in argv),
                     "Unrecognized direct Academy web launcher")
             return "direct:" + " ".join(argv)
+        if executable == "/usr/bin/python3" and len(argv) >= 2 and argv[1].endswith("/.news4-service-launch.py"):
+            require(len(commands) == 1 and not flags
+                    and argv == [executable, active_root + "/.news4-service-launch.py",
+                                 "web", active_root, "/usr/bin/node"]
+                    and re.fullmatch(r"/opt/galaxiora/releases/[A-Za-z0-9_-]+", active_root),
+                    "Unrecognized NEWS4/GNR6 web launcher")
+            return "news4:/usr/bin/node"
         if len(argv) == 3 and argv[2] == "start" and argv[1].endswith("/tools/next-launch.mjs"):
             require(len(commands) == 1 and not flags and argv[0] == executable
                     and re.fullmatch(r"/[a-zA-Z0-9_./+-]+/(?:node|nodejs)", executable)
@@ -84,6 +91,23 @@ def pinned_web_node(property_value, active_root):
         require(not any(active_root + "/" in arg for arg in argv),
                 "Unrecognized web command references the previous release")
     return ""
+
+
+def news4_run(workspace, mode):
+    """Reuse the reviewed runtime reconstruction without changing the live launcher."""
+    root = Path(workspace)
+    launcher = root / ".news4-service-launch.py"
+    source = launcher.read_text()
+    tail = "os.execve(node,args,env)"
+    require(source.count(tail) == 1, "Unexpected NEWS4 launcher execution contract")
+    require(mode in ("build", "preview"), "Invalid NEWS4 operation")
+    # Execute the same environment reconstruction; only replace the final exec.
+    if mode == "build":
+        replacement = "os.chdir(root); os.execvpe('npm', ['npm','run','build','-w','@jyotish/web'],env)"
+    else:
+        replacement = "args[-1]='3114'; os.execve(node,args,env)"
+    sys.argv = [str(launcher), "web", str(root), "/usr/bin/node"]
+    exec(compile(source.replace(tail, replacement), str(launcher), "exec"), {"__name__": "__main__"})
 
 
 def academy_build_env(config, origin):
@@ -443,7 +467,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview"],
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview", "news4-build", "news4-preview"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -463,6 +487,8 @@ if __name__ == "__main__":
                                  (os.fsdecode(name) for name in names if name)))
         elif args.action == "pinned-node":
             print(pinned_web_node(json.load(sys.stdin), args.arg))
+        elif args.action in ("news4-build", "news4-preview"):
+            news4_run(args.arg, args.action.removeprefix("news4-"))
         elif args.action in ("academy-build", "academy-preview"):
             academy_run(sys.stdin.read().strip(), args.arg, args.action.removeprefix("academy-"))
         elif args.action == "overlay":
