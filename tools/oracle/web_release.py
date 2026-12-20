@@ -93,6 +93,23 @@ def pinned_web_node(property_value, active_root):
     return ""
 
 
+def news4_run(workspace, mode):
+    """Reuse the reviewed runtime reconstruction without changing the live launcher."""
+    root = Path(workspace)
+    launcher = root / ".news4-service-launch.py"
+    source = launcher.read_text()
+    tail = "os.execve(node,args,env)"
+    require(source.count(tail) == 1, "Unexpected NEWS4 launcher execution contract")
+    require(mode in ("build", "preview"), "Invalid NEWS4 operation")
+    # Execute the same environment reconstruction; only replace the final exec.
+    if mode == "build":
+        replacement = "os.chdir(root); os.execvpe('npm', ['npm','run','build','-w','@jyotish/web'],env)"
+    else:
+        replacement = "args[-1]='3114'; os.execve(node,args,env)"
+    sys.argv = [str(launcher), "web", str(root), "/usr/bin/node"]
+    exec(compile(source.replace(tail, replacement), str(launcher), "exec"), {"__name__": "__main__"})
+
+
 def academy_build_env(config, origin):
     # Same isolated build contract as the accepted GA62 production release.
     require(origin in ("http://127.0.0.1:4000", "http://localhost:4000"), "Unexpected API origin")
@@ -450,7 +467,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "action",
-        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview"],
+        choices=["check-repo", "overlay", "smoke", "baseline", "dependencies", "core", "drop-name", "pinned-node", "academy-build", "academy-preview", "news4-build", "news4-preview"],
     )
     ap.add_argument("manifest")
     ap.add_argument("arg", nargs="?")
@@ -470,6 +487,8 @@ if __name__ == "__main__":
                                  (os.fsdecode(name) for name in names if name)))
         elif args.action == "pinned-node":
             print(pinned_web_node(json.load(sys.stdin), args.arg))
+        elif args.action in ("news4-build", "news4-preview"):
+            news4_run(args.arg, args.action.removeprefix("news4-"))
         elif args.action in ("academy-build", "academy-preview"):
             academy_run(sys.stdin.read().strip(), args.arg, args.action.removeprefix("academy-"))
         elif args.action == "overlay":
