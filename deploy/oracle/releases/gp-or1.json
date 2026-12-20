@@ -32,13 +32,6 @@
         "application/ld+json",
         "hreflang"
       ]
-    },
-    {
-      "path": "/sitemap.xml",
-      "html": [
-        "/en/pedia/zodiac-signs-vs-constellations",
-        "/uk/pedia/zodiac-signs-vs-constellations"
-      ]
     }
   ],
   "preserve": [
