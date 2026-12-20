@@ -12,7 +12,7 @@ const release=[...PEDIA_SEO_PANCHANGA,...PEDIA_SEO_JYOTISH,...PEDIA_SEO_COSMOS];
 test('first SEO wave contains exactly 14 substantial bilingual independent search intents',()=>{
  assert.deepEqual([PEDIA_SEO_PANCHANGA.length,PEDIA_SEO_JYOTISH.length,PEDIA_SEO_COSMOS.length],[5,4,5]);
  assert.equal(release.length,14);
- assert.equal(PEDIA_ARTICLES.length,17);
+ assert.equal(PEDIA_ARTICLES.length,18);
  const ids=[...ACADEMY_LESSONS.map(x=>x.slug),...PEDIA_ARTICLES.map(x=>x.slug)];
  assert.equal(new Set(ids).size,ids.length,'Duplicate canonical route slug');
  for(const item of release){
