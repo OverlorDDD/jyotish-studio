@@ -23,6 +23,96 @@ export const PEDIA_ARTICLES:PediaArticle[]=[
  ...PEDIA_SEO_PANCHANGA,
  ...PEDIA_SEO_JYOTISH,
  ...PEDIA_SEO_COSMOS,
+ {
+  "slug": "zodiac-signs-vs-constellations",
+  "category": "astronomy",
+  "minutes": 7,
+  "title": {
+    "en": "Zodiac Signs vs. Constellations: Understanding the Difference",
+    "uk": "Знаки зодіаку та сузір'я: чому це не одне й те саме"
+  },
+  "summary": {
+    "en": "Discover why the Sun crosses thirteen astronomical constellations but tropical and sidereal astrology each use twelve signs, and how precession explains their differences.",
+    "uk": "Дізнайся, чому Сонце проходить через тринадцять астрономічних сузір’їв, а тропічний і сидеричний зодіаки мають по дванадцять знаків, та яку роль відіграє прецесія."
+  },
+  "sections": [
+    {
+      "title": {
+        "en": "A sky map is not a zodiac ruler",
+        "uk": "Карта неба — не шкала зодіаку"
+      },
+      "paragraphs": [
+        {
+          "en": "Imagine marking the Sun’s direction on a celestial globe every day for a year. The resulting path is the ecliptic. A modern constellation is a bounded region on that globe, not merely a drawing connecting bright stars. The International Astronomical Union recognizes 88 such regions. Their intersections with the ecliptic have unequal lengths: the Sun’s apparent centre crosses thirteen of them, including Ophiuchus.",
+          "uk": "Уяви, що щодня протягом року позначаєш напрямок на Сонце на небесному глобусі. Отримана лінія — екліптика. Сучасне сузір’я є ділянкою небесної сфери з визначеними межами, а не лише малюнком із яскравих зір. Міжнародний астрономічний союз визнає 88 таких ділянок. Їхні перетини з екліптикою мають різну довжину: видимий центр Сонця проходить через тринадцять із них, зокрема Змієносця."
+        },
+        {
+          "en": "A zodiac sign instead acts like a graduation on a circular ruler. Twelve equal divisions of 30° cover the full 360°. Surviving Babylonian astronomical texts attest this mathematical framework in the fifth century BCE; the precise date of its invention remains uncertain. Familiar constellation names became labels for sectors, but a sector is not a modern constellation boundary. This distinction also explains why the Sun spends different lengths of time in different astronomical constellations.",
+          "uk": "Знак зодіаку натомість нагадує поділку кругової шкали. Дванадцять рівних секторів по 30° охоплюють усі 360°. Вавилонські астрономічні тексти засвідчують таку математичну систему у V столітті до н. е.; точний час її виникнення невідомий. Знайомі назви сузір’їв стали назвами секторів, але сектор не є сучасною межею сузір’я. Саме тому Сонце перебуває в різних астрономічних сузір’ях неоднаковий час."
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Two rulers, one direction: precession and ayanamsa",
+        "uk": "Дві шкали, один напрямок: прецесія та аянамша"
+      },
+      "paragraphs": [
+        {
+          "en": "The tropical ruler begins at the March equinox, where the Sun crosses the celestial equator northward. The sidereal ruler also has twelve equal signs but uses a conventional stellar reference. Earth’s rotational axis gradually changes orientation under gravitational torques, principally from the Moon and Sun. Over a roughly 26,000-year precession cycle, the equinox shifts relative to the stars; the present general rate is about 50 arcseconds per year. Ayanamsa expresses the angular difference between tropical and a chosen sidereal origin.",
+          "uk": "Тропічна шкала починається в точці березневого рівнодення, де Сонце перетинає небесний екватор у північному напрямку. Сидерична шкала також має дванадцять рівних знаків, але спирається на умовний зоряний орієнтир. Вісь обертання Землі поступово змінює напрямок під дією гравітаційних моментів, переважно від Місяця й Сонця. За приблизно 26 тисяч років циклу прецесії точка рівнодення зміщується відносно зір; сучасна загальна швидкість становить близько 50 кутових секунд на рік. Аянамша виражає кутову різницю між тропічним і обраним сидеричним початком відліку."
+        },
+        {
+          "en": "Try an illustrative calculation: take a tropical longitude of 40° and assume an ayanamsa of 24°. The sidereal longitude is then 16° (40 − 24), giving tropical Taurus and sidereal Aries. The assumed offset is rounded for teaching, not an ephemeris result for a particular date. Neither label alone identifies the official constellation: that requires the actual celestial direction and the IAU boundaries. Different sidereal conventions can also yield different labels near a sector boundary.",
+          "uk": "Розглянь умовний розрахунок: тропічна довгота дорівнює 40°, а аянамша — 24°. Сидерична довгота становить 16° (40 − 24), тобто тропічний знак — Телець, а сидеричний — Овен. Зміщення округлено для навчального прикладу, це не ефемеридний розрахунок на конкретну дату. Жодна назва сама по собі не визначає офіційного сузір’я: потрібні фактичний небесний напрямок і межі IAU. Різні сидеричні конвенції також можуть давати різні назви поблизу межі сектора."
+        }
+      ],
+      "toolAction": {
+        "en": "Explore sidereal placements in your birth chart",
+        "uk": "Переглянути сидеричні положення в натальній карті"
+      }
+    },
+    {
+      "title": {
+        "en": "Ophiuchus and what a chart can actually tell you",
+        "uk": "Змієносець і що насправді показує карта"
+      },
+      "paragraphs": [
+        {
+          "en": "Ophiuchus is a genuine astronomical constellation, not a newly discovered thirteenth sign. Its intersection with the ecliptic does not change the definition of either twelve-sector zodiac. To compare a chart with the sky, record the date, time, coordinate convention and ayanamsa, then consult a star atlas for the constellation. Do not use a list of constellation crossing dates as a substitute for a tropical or sidereal calculation. Accurate celestial coordinates do not establish that astrological personality or prediction claims are scientifically valid.",
+          "uk": "Змієносець — справжнє астрономічне сузір’я, а не щойно відкритий тринадцятий знак. Його перетин з екліптикою не змінює визначення жодного з дванадцятисекторних зодіаків. Щоб зіставити карту з небом, запиши дату, час, систему координат і аянамшу, а потім звернися до зоряного атласу для визначення сузір’я. Не підміняй тропічний чи сидеричний розрахунок списком дат проходження сузір’їв. Точність небесних координат не доводить наукової достовірності астрологічних тверджень про особистість або прогнози."
+        },
+        {
+          "en": "Educational partnership — Galaxiora × ORACLASTRA. This independent guide complements Fabrice Malaizé’s educational article at ORACLASTRA. His visual comparison of constellation crossing durations and zodiac sectors offers another way to explore the distinction; follow the attributed partner resource below to see the original infographic. Astronomy and symbolic traditions are best discussed with their different definitions and evidence standards made explicit.",
+          "uk": "Освітня співпраця — Galaxiora × ORACLASTRA. Цей самостійний матеріал доповнює освітню статтю Fabrice Malaizé на ORACLASTRA. Його візуальне зіставлення тривалості проходження сузір’їв і секторів зодіаку пропонує інший спосіб зрозуміти відмінність; оригінальну інфографіку можна переглянути за авторським посиланням нижче. Обговорюючи астрономію та символічні традиції, важливо чітко розрізняти їхні визначення й стандарти доказовості."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "sidereal-and-tropical",
+    "moon-phases-and-lunar-calendar"
+  ],
+  "tool": "astrology/jyotish",
+  "references": [
+    {
+      "label": "International Astronomical Union · The Constellations",
+      "url": "https://www.iau.org/public/themes/constellations/"
+    },
+    {
+      "label": "Astronomical Society of the Pacific / NASA Night Sky Network · Constellations of the Zodiac",
+      "url": "https://nightsky.jpl.nasa.gov/media/documents/resources/SolSysStarMaps2.pdf#page=4"
+    },
+    {
+      "label": "A study of Babylonian planetary theory I · The 360° zodiac",
+      "url": "https://doi.org/10.1007/s00407-018-0216-0"
+    },
+    {
+      "label": "Fabrice Malaizé · ORACLASTRA · Zodiac Signs vs. Constellations (partner infographic)",
+      "url": "https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic"
+    }
+  ]
+},
  {slug:'panchanga-five-limbs-explained',category:'panchanga',minutes:9,
   title:{en:'The Five Parts of Panchanga: Tithi, Vara, Nakshatra, Nitya Yoga and Karana',uk:'П’ять складників Панчанги: тітхі, вара, накшатра, нітья-йога й карана'},
   summary:{en:'Learn what each Panchanga element measures, why transitions differ from midnight, and how to use a calendar for your own city.',uk:'Що вимірює кожен складник Панчанги, чому переходи не збігаються з північчю та як читати календар для свого міста.'},

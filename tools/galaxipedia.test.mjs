@@ -28,11 +28,11 @@ test('GalaxiPedia retains all eight bilingual Academy lessons and their quizzes'
  assert.match(file('apps/web/app/components/EditorialArticle.tsx'),/PublishedAcademyQuiz/);
 });
 
-test('Seventeen bilingual reference guides, sources, crosslinks and distinct search intent',()=>{
- assert.equal(PEDIA_ARTICLES.length,17);
+test('Eighteen bilingual reference guides, sources, crosslinks and distinct search intent',()=>{
+ assert.equal(PEDIA_ARTICLES.length,18);
  assert.equal(PEDIA_CATEGORIES.length,6);
  const distinct=new Set([...ACADEMY_LESSONS.map(x=>x.slug),...PEDIA_ARTICLES.map(x=>x.slug)]);
- assert.equal(distinct.size,25);
+ assert.equal(distinct.size,26);
  for(const a of PEDIA_ARTICLES){
   assert.equal(pediaArticleBySlug(a.slug),a);
   assert.equal(a.sections.length,3);
@@ -128,4 +128,14 @@ test('TR6 examples are bilingual, distinct and resolve to public catalog entries
   }
  }
  assert.ok(!Object.values(PEDIA_EXAMPLES).flat().some(e=>e.path==='tarot/cards/world'));
+});
+
+test('GP-OR1 independent bilingual partner guide',()=>{
+ const a=pediaArticleBySlug('zodiac-signs-vs-constellations');
+ assert.equal(a.category,'astronomy');
+ assert.equal(a.tool,'astrology/jyotish');
+ assert.ok(a.related.includes('sidereal-and-tropical'));
+ assert.equal(a.references.filter(r=>r.url.includes('oraclastra.com')).length,1);
+ assert.ok(a.references.some(r=>r.label.includes('Fabrice Malaizé')));
+ for(const l of ['en','uk'])assert.ok(a.sections.flatMap(s=>s.paragraphs).map(p=>p[l]).join(' ').includes('16°'));
 });
