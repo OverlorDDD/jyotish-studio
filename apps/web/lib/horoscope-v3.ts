@@ -7,6 +7,14 @@ export type DayReading={system:HoroSystem;sign:number;date:string;sampledAtUtc:s
  moon:{sign:number;house:number;phase:'new'|'waxing'|'full'|'waning';nakshatra?:{name:string;pada:number}};
  sun:{sign:number;house:number};chandrashtama:boolean;theme:L;headline:L;intro:L;phaseNote:L;ratings:Ratings;
  sections:{love:L;work:L;money:L;health:L};good:L[];avoid:L[];color:{planet:L;color:L;hex:string};events:L[];why:L[];method:L};
+// Keep the public hub in sync with its linked reading without an extra request.
+export function westernCardReading(r:DayReading|undefined,sign:number,date:string,locale:'uk'|'en'){
+ if(!r || r.system!=='western' || r.sign!==sign || r.date!==date)return null;
+ const area=r.ratings.love>r.ratings.work?'love':'work';
+ const text=r.sections?.[area]?.[locale]?.trim();
+ return text && text!==r.headline[locale]?.trim()?text:null;
+}
+
 export type PeriodDay={date:string;headline:L;theme:L;ratings:Ratings;moonHouse:number;phase:string;chandrashtama:boolean;events:L[]};
 export type PeriodReading={system:HoroSystem;sign:number;start:string;days:number;overview:L;sunHouse:number;
  bestFor:{love:string[];work:string[];money:string[]};careful:string[];list:PeriodDay[]};
@@ -16,7 +24,7 @@ async function getJson<T>(path:string,timeout=9000):Promise<T|null>{
  catch{return null;}
 }
 export const fetchDay=(system:HoroSystem,sign:number,date:string)=>getJson<DayReading>('/api/v1/horoscope/v3/day?system='+system+'&sign='+sign+'&date='+date);
-export const fetchAll=(system:HoroSystem,date:string)=>getJson<{system:HoroSystem;date:string;signs:DayReading[]}>('/api/v1/horoscope/v3/all?system='+system+'&date='+date);
+export const fetchAll=(system:HoroSystem,date:string,timeout=9000)=>getJson<{system:HoroSystem;date:string;signs:DayReading[]}>('/api/v1/horoscope/v3/all?system='+system+'&date='+date,timeout);
 export const fetchPeriod=(system:HoroSystem,sign:number,start:string,days:number)=>getJson<PeriodReading>('/api/v1/horoscope/v3/period?system='+system+'&sign='+sign+'&start='+start+'&days='+days,15000);
 type Period={from:string;to:string};
 type Stay={sign:number;house:number;from:string;to:string;periods:Period[];title:L;text:L};

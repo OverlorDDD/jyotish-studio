@@ -157,6 +157,20 @@ export function storySlug(item:Pick<NewsItem,'id'|'title'|'titleUk'|'titleEn'>,l
 export const storyKey=(slug:string)=>/(?:^|-)([0-9a-f]{8})$/.exec(slug)?.[1]||null;
 export const storyPath=(item:NewsItem,locale:NewsLocale)=>'/'+locale+'/news/'+storySlug(item,locale);
 export const topicPath=(topic:NewsTopic,locale:NewsLocale)=>'/'+locale+'/news/'+topic;
+// Use the existing, newest-first public feed. Never fetch article bodies here.
+export function ownStoryLinks(items:readonly NewsItem[],locale:NewsLocale,now:number){
+ const links=new Map<string,string>();
+ for(const item of items){
+  const published=Date.parse(item.publishedAt);
+  if(!isOwn(item)||!Number.isFinite(published)||published>now||!/^([a-f0-9]{8})/i.test(item.id))continue;
+  const title=newsTitle(item,locale)?.trim();
+  if(!title)continue;
+  const href=storyPath(item,locale);
+  if(!links.has(href))links.set(href,title);
+ }
+ return Array.from(links,([href,title])=>({href,title}));
+}
+
 /** Only first-party stories are indexable: aggregated translations are not
  * original reporting, so they stay `noindex, follow` (Google's scaled-content policy). */
 export const storyIndexable=(item:NewsItem)=>isOwn(item);

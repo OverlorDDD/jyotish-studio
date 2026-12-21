@@ -1,4 +1,6 @@
 'use client';
+import {dayLabel} from '../../lib/panchanga-label';
+export {dayLabel};
 import {useState} from 'react';
 import {BookOpen,Check,ChevronLeft,ChevronRight,Circle,Coffee,Coins,Flame,Handshake,Heart,Hourglass,House,
  Leaf,Moon,Palette,Plane,Scissors,Sparkles,Star,Sun,Sunrise,Sunset,X,type LucideIcon} from 'lucide-react';
@@ -13,11 +15,6 @@ export const clock=(t:number,zone:string)=>new Intl.DateTimeFormat('uk-UA',{time
  minute:'2-digit',hourCycle:'h23'}).format(new Date(t));
 const range=(a:number,b:number,zone:string)=>clock(a,zone)+'–'+clock(b,zone);
 const civil=(date:string)=>new Date(date+'T12:00:00Z');
-export function dayLabel(date:string,l:L,style:'long'|'short'|'weekday'='long'){
- const opts:Intl.DateTimeFormatOptions=style==='long'?{weekday:'long',day:'numeric',month:'long'}
-  :style==='short'?{weekday:'short',day:'numeric'}:{weekday:'long'};
- return new Intl.DateTimeFormat(l==='uk'?'uk-UA':'en-GB',{...opts,timeZone:'UTC'}).format(civil(date));
-}
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 export const addDays=(date:string,n:number)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 const daysBetween=(a:string,b:string)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);

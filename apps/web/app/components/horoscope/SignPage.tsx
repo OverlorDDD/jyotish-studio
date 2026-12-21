@@ -11,6 +11,7 @@ import {publicIndexingEnabled,publicSiteOrigin} from '../../../lib/site-indexing
 import {MOON_SIGN_GUIDES} from '../../../lib/moon-sign-guides';
 import {compatPath,pairSlug,westernScores} from '../../../lib/compatibility';
 import type {DayReading,PeriodReading,Ratings,YearReading} from '../../../lib/horoscope-v3';
+import {calendarHeadline,dayCopy,rashiName,upcomingChoices} from '../../../lib/forecast-display';
 import ShareTools from '../ShareTools';
 
 type L={uk:string;en:string};
@@ -26,15 +27,18 @@ export function pageTitle(locale:HoroLocale,system:HoroSystem,s:SignInfo,period:
  return uk?name+' — '+(ved?'ведичний гороскоп ':'гороскоп ')+when[period]:name+' '+(ved?'Vedic horoscope ':'horoscope ')+when[period];
 }
 
-function DayView({d,locale,system}:{d:DayReading;locale:HoroLocale;system:HoroSystem}){
+function DayView({d,locale,system,tomorrow}:{tomorrow:boolean;d:DayReading;locale:HoroLocale;system:HoroSystem}){
  const uk=locale==='uk';
+ const copy=(text:string)=>dayCopy(text,tomorrow,locale);
  return <>
   <section className={styles.lead} aria-labelledby="horo-headline">
-   <span className={styles.kicker}>{d.theme[locale]}</span>
-   <h2 id="horo-headline">{d.headline[locale]}</h2>
-   <p>{d.intro[locale]}</p>
-   <p className={styles.note}>{d.phaseNote[locale]}</p>
-   {d.chandrashtama&&system==='vedic'&&<p className={styles.chandra}>{uk?'Сьогодні Чандраштама — Місяць у восьмому домі від вашого знака. Традиція радить відкласти важливі починання й берегти сили.':'Today is Chandrashtama — the Moon is in the eighth house from your sign. Tradition advises postponing important beginnings and saving energy.'}</p>}
+   <span className={styles.kicker}>{copy(d.theme[locale])}</span>
+   <p className={styles.note}><time dateTime={d.date}>{dayLabel(d.date,locale)}</time>
+    {uk?' · Положення планет на 12:00 за Києвом':' · Planetary positions at noon in Kyiv'}</p>
+   <h2 id="horo-headline">{copy(d.headline[locale])}</h2>
+   <p>{copy(d.intro[locale])}</p>
+   <p className={styles.note}>{copy(d.phaseNote[locale])}</p>
+   {d.chandrashtama&&system==='vedic'&&<p className={styles.chandra}>{copy(uk?'Сьогодні Чандраштама — Місяць у восьмому домі від вашого знака. Традиція радить відкласти важливі починання й берегти сили.':'Today is Chandrashtama — the Moon is in the eighth house from your sign. Tradition advises postponing important beginnings and saving energy.')}</p>}
   </section>
   <section className={styles.meters} aria-labelledby="horo-meters">
    <h2 id="horo-meters">{uk?'Енергія дня':'The day’s energy'}</h2>
@@ -44,16 +48,16 @@ function DayView({d,locale,system}:{d:DayReading;locale:HoroLocale;system:HoroSy
   <div className={styles.spheres}>
    {(['love','work','money','health'] as const).map(k=><section key={k} className={styles.sphere}>
     <h3>{CAT.find(c=>c.key===k)![locale]}<Dots n={d.ratings[k]} label={CAT.find(c=>c.key===k)![locale]}/></h3>
-    <p>{d.sections[k][locale]}</p></section>)}
+    <p>{copy(d.sections[k][locale])}</p></section>)}
   </div>
   <div className={styles.todo}>
-   <section><h3>{uk?'Сприятливо':'Good for'}</h3><ul>{d.good.map((g,i)=><li key={i}>{g[locale]}</li>)}</ul></section>
-   <section><h3>{uk?'Краще відкласти':'Better to avoid'}</h3><ul>{d.avoid.map((g,i)=><li key={i}>{g[locale]}</li>)}</ul></section>
+   <section><h3>{uk?'Сприятливо':'Good for'}</h3><ul>{d.good.map((g,i)=><li key={i}>{copy(g[locale])}</li>)}</ul></section>
+   <section><h3>{uk?'Краще відкласти':'Better to avoid'}</h3><ul>{d.avoid.map((g,i)=><li key={i}>{copy(g[locale])}</li>)}</ul></section>
   </div>
   <details className={styles.why}>
    <summary>{uk?'Чому так? Розрахунок прогнозу':'Why? How this forecast is calculated'}</summary>
    <ul>{d.why.map((w,i)=><li key={i}>{w[locale]}</li>)}</ul>
-   <p>{d.method[locale]+(uk?' Оцінки — за класичною таблицею сприятливих транзитів (Пхаладіпіка, гл. 26).':' Ratings follow the classical table of favourable transits (Phaladeepika, ch. 26).')}</p>
+   <p>{d.method[locale]+(uk?' За основу взято таблицю транзитів із «Пхаладіпіки» (розділ 26). Ваги планет і шкала від 1 до 5 — методика Galaxiora.':' The transit table comes from Phaladeepika, chapter 26. Galaxiora assigns the planetary weights and the 1–5 scale.')}</p>
   </details>
  </>;
 }
@@ -135,14 +139,31 @@ function YearView({y,locale,system,sign}:{y:YearReading;locale:HoroLocale;system
  </>;
 }
 
+function PeriodOverview({p,today,locale}:{p:PeriodReading;today:string;locale:HoroLocale}){
+ const uk=locale==='uk',choices=upcomingChoices(p,today);
+ return <section className={styles.overview}>
+  <p>{p.overview[locale]}</p>
+  {choices.length>0&&<>
+   <h2 className={styles.sectionTitle}>{uk?'Які дні ще можна обрати':'Dates still ahead'}</h2>
+   <ul>{choices.map(c=><li key={c.area}>
+    <b>{CAT.find(item=>item.key===c.area)![locale]}</b> · <time dateTime={c.date}>{shortDay(c.date,locale)}</time>
+    {' · '+c.score+'/5 · '+c.theme[locale]}
+   </li>)}</ul>
+   <p className={styles.note}>{uk?
+    'Для кожної сфери беремо найвищу оцінку серед виділених дат від сьогодні за Києвом. За однакових оцінок показуємо ближчу дату. Дні, що потребують обережності, пропускаємо.':
+    'For each area we show the highest score among the highlighted dates from today onward, using Kyiv time. Ties go to the earlier date. We skip days marked for caution.'}</p>
+  </>}
+ </section>;
+}
+
 function WeekView({p,locale,system,today}:{p:PeriodReading;locale:HoroLocale;system:HoroSystem;today:string}){
  const uk=locale==='uk';
  const list=(dates:string[])=>dates.length?dates.map(d=>weekdayLabel(d,locale)+', '+shortDay(d,locale)).join('; '):(uk?'немає':'none');
  return <>
-  <section className={styles.overview}><p>{p.overview[locale]}</p></section>
+  <PeriodOverview p={p} today={today} locale={locale}/>
   <div className={styles.days}>{p.list.map(d=><article key={d.date} className={styles.day}>
    <time dateTime={d.date}><b>{d.date===today?(uk?'Сьогодні':'Today'):weekdayLabel(d.date,locale,'long')}</b>{shortDay(d.date,locale)}</time>
-   <h3>{d.headline[locale]}<small>{d.theme[locale]}{d.events.length?' · '+d.events.map(e=>e[locale]).join(' · '):''}</small></h3>
+   <h3>{calendarHeadline(d.headline[locale],locale)}<small>{d.theme[locale]}{d.events.length?' · '+d.events.map(e=>e[locale]).join(' · '):''}</small></h3>
    <span>{d.chandrashtama&&system==='vedic'?<span className={styles.careful}>{uk?'Чандраштама':'Chandrashtama'}</span>:<Dots n={d.ratings.mood} label={uk?'Настрій':'Mood'}/>}</span>
   </article>)}</div>
   <div className={styles.best}>
@@ -161,7 +182,7 @@ function MonthView({p,locale,system,today}:{p:PeriodReading;locale:HoroLocale;sy
  const mark=(date:string)=>[p.bestFor.love.includes(date)?'♥':'',p.bestFor.money.includes(date)?'₴':'',p.bestFor.work.includes(date)?'★':''].join('');
  const list=(dates:string[])=>dates.length?dayList(dates,locale):(uk?'немає':'none');
  return <>
-  <section className={styles.overview}><p>{p.overview[locale]}</p></section>
+  <PeriodOverview p={p} today={today} locale={locale}/>
   <div className={styles.cal} role="grid" aria-label={uk?'Календар енергії дня':'Daily energy calendar'}>
    {heads.map(h=><div key={h} className={styles.calHead} role="columnheader">{h}</div>)}
    {Array.from({length:lead},(_,i)=><div key={'e'+i} className={styles.cell+' '+styles.cellEmpty}/>)}
@@ -206,7 +227,7 @@ export default function SignPage({locale,system,sign,period,today,day,range,year
       <span className={styles.chip}>{system==='western'?sign.western[locale]:(uk?'Джанма-раші: Місяць у знаку '+sign.gen:'Janma Rashi: Moon in '+sign.en)}</span>
       <span className={styles.chip}>{uk?'Стихія: ':'Element: '}{sign.element[locale]}</span>
       <span className={styles.chip}>{uk?'Управитель: ':'Ruler: '}{sign.ruler[locale]}</span>
-      {system==='vedic'&&<span className={styles.chip}>{sign.sanskrit}</span>}
+      {system==='vedic'&&<span className={styles.chip}>{rashiName(sign,locale)}</span>}
      </div>
     </div>
     <SystemSwitch locale={locale} system={system} hrefs={{western:signPath(locale,'western',sign.slug,period),vedic:signPath(locale,'vedic',sign.slug,period)}}/>
@@ -216,7 +237,7 @@ export default function SignPage({locale,system,sign,period,today,day,range,year
    </nav>
    <div className={styles.cols}>
     <div className={styles.main}>
-     {(period==='today'||period==='tomorrow')&&(day?<DayView d={day} locale={locale} system={system}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний. Спробуйте оновити сторінку.':'The calculation is temporarily unavailable. Please refresh.'}</p>)}
+     {(period==='today'||period==='tomorrow')&&(day?<DayView tomorrow={period==='tomorrow'} d={day} locale={locale} system={system}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний. Спробуйте оновити сторінку.':'The calculation is temporarily unavailable. Please refresh.'}</p>)}
      {period==='year'&&(year?<YearView y={year} locale={locale} system={system} sign={sign}/>:<p className={styles.error}>{uk?'Річний прогноз зараз розраховується. Оновіть сторінку за хвилину.':'The yearly forecast is being calculated. Refresh in a minute.'}</p>)}
      {period==='week'&&(range?<WeekView p={range} locale={locale} system={system} today={today}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний.':'Temporarily unavailable.'}</p>)}
      {period==='month'&&(range?<MonthView p={range} locale={locale} system={system} today={today}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний.':'Temporarily unavailable.'}</p>)}

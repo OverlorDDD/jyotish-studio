@@ -13,7 +13,7 @@ import NewsTabs from './NewsTabs';
 import NewsLive from './NewsLive';
 export {NewsTabs};
 import styles from './News.module.css';
-import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,
+import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchPopular,fetchSkyEvents,formatKyiv,isOwn,kyivDate,ownStoryLinks,
  kyivTime,newsTeaser,newsTitle,relativeAge,newsFeedDate,newsDateLabel,sourceLabel,storyPath,
  type NewsItem,type NewsLocale,type NewsTopic,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
@@ -147,10 +147,12 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
  const [top,latest,own,events,popular]=await Promise.all([
   fetchNewsFeed({locale,topic,limit:24,sort:'latest'}),
   fetchNewsFeed({locale,topic,limit:PAGE,sort:topic?'latest':'balanced'}),
-  !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:24,sort:'latest'}):Promise.resolve({items:[],total:0}),
+  !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchNewsFeed({locale,scope:'own',limit:topic?24:48,sort:'latest'}):Promise.resolve({items:[],total:0}),
   !topic||topic==='astronomy'||topic==='astrology'||topic==='jyotish'?fetchSkyEvents(today,14):Promise.resolve([] as SkyEvent[]),
   topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)
  ]);
+ const archive=topic?[]:ownStoryLinks(own.items,locale,now);
+ const featured=own.items.slice(0,24);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  const leads=topic?pickLead(own.items.filter(i=>i.topic===topic),now):[];
  const world=top.items.filter(i=>!isOwn(i)&&!i.portalPublishedAt&&i.publishedAccuracy==='published'&&Date.parse(i.publishedAt)<=now&&Date.parse(i.publishedAt)>=now-86400000&&newsTitle(i,locale));
@@ -219,9 +221,15 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
 
    <div className={styles.skyAfter}>
     {(leadItem||sideOwn.length>0)&&<section className={styles.lead} aria-label={locale==='uk'?'Події неба':'Sky events'}>{leadItem&&<OwnCard item={leadItem} locale={locale} big/>}{sideOwn.length>0&&<div className={styles.leadSide}>{sideOwn.map(i=><OwnCard key={i.id} item={i} locale={locale}/>)}</div>}</section>}
-    <SkyStrip events={visibleEvents} own={own.items} locale={locale} now={now}/>
-    {(!topic||topic==='astrology'||topic==='jyotish'||topic==='astronomy')&&<Rubrics own={own.items} locale={locale}/>}
+    <SkyStrip events={visibleEvents} own={featured} locale={locale} now={now}/>
+    {(!topic||topic==='astrology'||topic==='jyotish'||topic==='astronomy')&&<Rubrics own={featured} locale={locale}/>}
    </div>
+   {archive.length>0&&<details className={styles.panel+' '+styles.contextDetails}>
+    <summary>{locale==='uk'?'Календар подій та огляди Galaxiora':'Galaxiora sky events and reports'}</summary>
+    <ul className={styles.mini}>
+     {archive.map(({href,title})=><li key={href}><Link href={href} prefetch={false}>{title}</Link></li>)}
+    </ul>
+   </details>}
   </div>
  </PortalShell>;
 }

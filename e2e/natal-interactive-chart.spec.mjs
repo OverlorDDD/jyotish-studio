@@ -173,17 +173,22 @@ test('skip link works before React hydration and does not rewrite natal history'
  await page.locator('#natal-birth-date').focus();
  await expect(page.locator('#natal-birth-date')).toBeFocused();
 });
-test('JavaScript-disabled natal loading boundary offers a useful fallback',async({browser,baseURL})=>{
+for(const lang of ['uk','en'])test('Natal content works without JavaScript in '+lang,async({browser,baseURL})=>{
  const context=await browser.newContext({javaScriptEnabled:false,baseURL});
- try{const page=await context.newPage();await page.goto('/en/astrology/jyotish');
+ try{const page=await context.newPage();await page.goto('/'+lang+'/astrology/jyotish');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1#natal-page-title')).toBeVisible();
+  await expect(page.locator('h1#natal-page-title + p')).toBeVisible();
+  await expect(page.locator('a[href="/'+lang+'/horoscope/vedic"]').first()).toBeVisible();
+  await expect(page.locator('#natal-birth-date')).toBeHidden();
   const fallback=page.getByTestId('natal-no-js');
   await expect(fallback).toBeVisible();
-  await expect(fallback).toContainText('The birth-chart calculator requires JavaScript.');
+  await expect(fallback).toContainText(lang==='uk'?'Для розрахунку карти потрібен JavaScript.':'The birth-chart calculator requires JavaScript.');
   await expect(page.locator('.as-jyotish-loading-title')).toBeHidden();
-  const guide=fallback.getByRole('link',{name:'Calculation methodology'});
-  await expect(guide).toHaveAttribute('href','/en/methodology');
+  const guide=fallback.getByRole('link',{name:lang==='uk'?'Методологія розрахунків':'Calculation methodology'});
+  await expect(guide).toHaveAttribute('href','/'+lang+'/methodology');
   await guide.focus();await expect(guide).toBeFocused();
-  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/en\/methodology$/);
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(new RegExp('/'+lang+'/methodology$'));
   const skip=page.locator('a.as-skip-link'),main=page.locator('main#main-content');
   await expect(main).toBeVisible();await expect(skip).toBeVisible();
   await skip.focus();await page.keyboard.press('Enter');await expect(main).toBeFocused();

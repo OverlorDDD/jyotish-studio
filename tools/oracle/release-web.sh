@@ -10,7 +10,7 @@ backups="$HOME/.galaxiora-release-backups"
 public=https://galaxiora.com
 local_web=http://127.0.0.1:3000
 preview_url=http://127.0.0.1:3114
-record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0
+record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0 live_web=0
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
@@ -120,6 +120,24 @@ stage_workspace(){
   elif [[ "$direct" != news4:* ]];then fail 'Active dotenv missing';fi
  fi
 }
+# Check a systemd invocation, not just a directory that survives a crash loop.
+invocation(){
+ local id
+ id=$(systemctl show "$1" -p InvocationID --value) || return 1
+ [[ "$id" =~ ^[0-9a-f]{32}$ && "$id" != 00000000000000000000000000000000 ]] || return 1
+ systemctl is-active --quiet "$1" || return 1
+ printf '%s' "$id"
+}
+stable_window(){
+ local expected_web=$1 expected_api=$2 i
+ for i in 1 2 3;do
+  [[ "$(invocation "$api")" == "$expected_api" && "$(invocation "$web")" == "$expected_web" ]] || return 1
+  curl -fsS --max-time 8 -o /dev/null "$local_web/uk/astrology/jyotish" || return 1
+  curl -fsS --max-time 8 --resolve galaxiora.com:443:127.0.0.1 -o /dev/null "$public/en/panchanga" || return 1
+  if [[ "$i" != 3 ]];then sleep 2;fi
+ done
+ health "$public" && [[ "$(invocation "$api")" == "$expected_api" && "$(invocation "$web")" == "$expected_web" ]]
+}
 release_main(){
  local mode=${1:?operation} target=${2:?commit} release=${3:?name} current real old next suffix api_dir pointer free needed modules_size build_size planned_drop planned_node
  # The trap and rollback read these two values even after the main function exits.
@@ -128,7 +146,10 @@ release_main(){
  runtime=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P);pointer="$backups/web-$release-$target.last"
  if [[ "$release" == ed2-editorial ]];then
   [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed Editorial 2.0 pair worker'
-  source "$runtime/editorial-pair.sh";pair_enabled=1
+  source "$runtime/editorial-pair.sh";pair_enabled=1;live_web=1
+ elif [[ "$release" == gsr1-recovery ]];then
+  # Reuse the web listener's environment. Never enable API preparation or activation.
+  source "$runtime/editorial-pair.sh";live_web=1
  fi
  trap finish EXIT;trap 'exit 130' INT TERM
  mkdir -p -m0700 "$backups";exec 9>"/tmp/galaxiora-growth-oracle-$(id -u).lock";flock -n 9 || fail 'Another Oracle release is running'
@@ -151,7 +172,13 @@ release_main(){
  for unit in "$web" "$api" caddy.service postgresql.service;do systemctl is-active --quiet "$unit" || fail "Inactive $unit";done
  planned_drop=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
  planned_node=$(pinned_node "$old") || fail 'Could not verify the current web launcher'
- local envfile envhash
+ local envfile envhash prior_web prior_api started_web
+ if [[ "$release" == gsr1-recovery ]];then
+  [[ "$planned_node" == news4:/usr/bin/node ]] || fail 'GSR1 requires the reviewed ED2 web launcher'
+  prior_web=$(invocation "$web") || fail 'Web invocation unavailable'
+  prior_api=$(invocation "$api") || fail 'API invocation unavailable'
+  stable_window "$prior_web" "$prior_api" || fail 'Unstable baseline, services untouched'
+ fi
  if [[ "$planned_node" == direct:* ]];then
   [[ "$planned_node" =~ --env-file=([^[:space:]]+) ]] || fail 'Missing direct web configuration'
   envfile=${BASH_REMATCH[1]}
@@ -163,7 +190,8 @@ release_main(){
  [[ -d "$old/node_modules" && -s "$old/apps/web/.next/BUILD_ID" ]] || fail 'Active build or dependencies missing'
  record=$(mktemp -d "$backups/web-${release}-XXXXXXXX");mkdir "$record/runtime"
  cp "$runtime/release-web.sh" "$runtime/web_release.py" "$runtime/manifest.json" "$record/runtime/"
- if ((pair_enabled));then cp "$runtime/editorial-pair.sh" "$runtime/editorial_pair.py" "$record/runtime/";fi
+ if ((live_web));then cp "$runtime/editorial-pair.sh" "$record/runtime/";fi
+ if ((pair_enabled));then cp "$runtime/editorial_pair.py" "$record/runtime/";fi
  printf '%s\n' "$current" > "$record/previous";printf '%s\n' "$real" > "$record/previous.real"
  run_check baseline "$public" > "$record/baseline.json";match_baseline "$local_web" || fail 'Active web and public baseline differ'
  if ((pair_enabled));then stage=api-candidate;pair_prepare "$api_dir";fi
@@ -184,14 +212,14 @@ release_main(){
   esac
   if [[ "$(run_check core)" == yes ]];then npm run build -w @jyotish/core || exit 1;fi
   if [[ "$planned_node" == news4:/usr/bin/node ]];then
-   if ((pair_enabled));then
+   if ((live_web));then
     pair_live_env "$web" | GX_RELEASE_LIVE_ENV=1 python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next"
    else python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next";fi
   elif [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
  ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
  stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
  if [[ "$planned_node" == news4:/usr/bin/node ]];then
-  if ((pair_enabled));then
+  if ((live_web));then
    # Store the exact effective environment in a private receipt only long enough to launch the preview.
    pair_live_env "$web" > "$record/web-preview.env"
    exec 8<"$record/web-preview.env";rm -f "$record/web-preview.env"
@@ -217,12 +245,23 @@ release_main(){
  fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
  if ((pair_enabled));then stage=api-switch;pair_activate;api_dir=$(unit_dir_now "$api");fi
+ if [[ "$release" == gsr1-recovery ]];then
+  stable_window "$prior_web" "$prior_api" || fail 'Service changed during preview, switch cancelled'
+ fi
  stage=switch;activate "$current" "$next$suffix" "$planned_drop" "$old" "$next" "$planned_node"
+ if [[ "$release" == gsr1-recovery ]];then
+  started_web=$(invocation "$web") || fail 'No web invocation after switch'
+  [[ "$started_web" != "$prior_web" && "$(pinned_node "$next")" == "$planned_node" ]] || fail 'New web launcher not active'
+ fi
  stage=postcheck;ready "$local_web" || fail 'Active website did not start';run_check smoke "$local_web" "$next"
  curl -fsS --resolve galaxiora.com:443:127.0.0.1 --max-time 20 -o /dev/null "$public/en/yoga"
  run_check smoke "$public" "$next";match_baseline "$public" || fail 'Existing public route changed';health "$public" || fail 'Public health failed'
  [[ "$(unit_dir_now "$web")" == "$next$suffix" && "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'Active services changed during postcheck'
  if ((pair_enabled));then pair_verify "$local_web";pair_verify "$public";pair_switching=0;fi
+ if [[ "$release" == gsr1-recovery ]];then
+  stable_window "$started_web" "$prior_api" || fail 'Web or API unstable after switch'
+  echo 'PASS GSR1 web invocation stable, API invocation unchanged'
+ fi
  switching=0;printf 'Previous web: %s\nReceipt: %s\nPASS ORACLE_WEB_RELEASE_VERIFIED %s %s\n' "$current" "$record" "$release" "$target"
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]];then release_main "$@";fi

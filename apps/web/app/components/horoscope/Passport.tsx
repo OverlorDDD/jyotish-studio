@@ -6,6 +6,7 @@
  * - Otherwise birth data is sent once over POST and never stored; only the
  *   resulting signs are kept in this browser so the result reopens next time. */
 import {useEffect,useState} from 'react';
+import {rashiName} from '../../../lib/forecast-display';
 import {loadMySigns} from '../../../lib/my-signs';
 import Link from 'next/link';
 import styles from './Horoscope.module.css';
@@ -83,7 +84,7 @@ export default function Passport({locale}:{locale:HoroLocale}){
      <span className={styles.medal+' '+styles.medalBig} aria-hidden="true">{glyph(W)}</span><strong>{name(W)}</strong><p>{W.western[locale]}</p>
      <Link className={styles.link} href={signPath(locale,'western',W.slug)}>{uk?'Мій західний гороскоп →':'My Western horoscope →'}</Link></article>
     <article className={styles.resultCard+' '+elClass(VS)}><h3>{uk?'Ведичний знак Сонця':'Vedic Sun sign'}</h3>
-     <span className={styles.medal+' '+styles.medalBig} aria-hidden="true">{glyph(VS)}</span><strong>{name(VS)}</strong><p>{VS.sanskrit}</p></article>
+     <span className={styles.medal+' '+styles.medalBig} aria-hidden="true">{glyph(VS)}</span><strong>{name(VS)}</strong><p>{rashiName(VS,locale)}</p></article>
     <article className={styles.resultCard+' '+elClass(VM[0])}><h3>{uk?'Ведичний знак Місяця — ваш раші':'Vedic Moon sign — your rashi'}</h3>
      <span className={styles.medal+' '+styles.medalBig} aria-hidden="true">{glyph(VM[0])}</span>
      <strong>{VM.map(name).join(uk?' або ':' or ')}</strong>

@@ -25,6 +25,11 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  gsr1_web_recovery:
+    status: "Web release candidate, no ranking or deployment claim"
+    discovery: "apps/web/app/sitemap.ts; apps/web/lib/sitemap-evidence.ts; apps/web/lib/forecast-display.ts"
+    rendering: "apps/web/lib/panchanga-label.ts; apps/web/app/[locale]/astrology/jyotish/page.tsx"
+    verification: "tools/gsr1-*.test.mjs; e2e/natal-interactive-chart.spec.mjs; deploy/oracle/releases/gsr1-recovery.json"
   jyotish:
     status: "JQA-3 600/600 signs certified on 20 JHora 8 captures; precision 19/20 Lagna, Moon 18/20, exact dasha dates pending"
     domain: "packages/jyotish-core/src/index.ts; packages/jyotish-core/src/vargas.ts; packages/jyotish-core/src/rules.ts"

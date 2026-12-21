@@ -63,10 +63,10 @@ const overviewUrl=(f:Form,start:string,days:number)=>'/api/v1/vedic-calendar/ove
  zone:f.timeZone,latitude:f.latitude,longitude:f.longitude,monthSystem:'amanta'});
 function safe<T>(fn:()=>T,fallback:T){try{return fn()}catch{return fallback}}
 
-export default function PanchangaHub({locale}:{locale:PortalLocale}){
+export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;initialTime:number}){
  const uk=locale==='uk';
  const defaultCity=CITY[locale];
- const [form,setForm]=useState<Form>({date:localeDate(defaultCity.timeZone),...defaultCity});
+ const [form,setForm]=useState<Form>(()=>({date:chooseInitialDay(null,defaultCity.timeZone,new Date(initialTime)),...defaultCity}));
  const [requested,setRequested]=useState<Form|null>(null);
  const [day,setDay]=useState<Day|null>(null),[nextDay,setNextDay]=useState<Day|null>(null);
  const [loading,setLoading]=useState(false),[error,setError]=useState(false);
