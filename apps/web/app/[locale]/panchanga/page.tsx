@@ -21,12 +21,14 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
    url:canonical,siteName:'Galaxiora',images:['/opengraph-image']},
   twitter:{card:'summary_large_image',title:current.title,description:current.description,images:['/opengraph-image']}};
 }
+// Send one instant to both renders, including across local midnight.
+export const dynamic='force-dynamic';
 export function generateStaticParams(){return BRAND.locales.map(locale=>({locale}));}
 export default async function PanchangaPage({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();
  return <PortalShell locale={locale as PortalLocale} active="panchanga" languagePath="panchanga">
   <PanchangaQuickLinks locale={locale as PortalLocale}/>
-  <PanchangaHub locale={locale as PortalLocale}/>
+  <PanchangaHub locale={locale as PortalLocale} initialTime={Date.now()}/>
   <OrganicIntentBridge kind="panchanga" locale={locale as PortalLocale}/>
   <PanchangaFaq locale={locale as PortalLocale}/>
   <details style={{width:'min(100% - 32px,1024px)',boxSizing:'border-box',margin:'0 auto 28px',padding:'16px clamp(16px,3vw,26px)',

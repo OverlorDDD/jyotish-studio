@@ -34,3 +34,9 @@ Both services' overrides are independently owned and rollback removes only those
 ### ED2 operational recovery
 
 Only ED2 may pass `-WorkerCommit <full SHA>` with its original already-green `-Commit`. The Windows entry point proves the worker is an exact descendant of the application commit with only the explicitly allowed operational worker, test and documentation modifications (no feature or manifest changes), and requires the exact worker main Oracle contract workflow. The original three application main workflows remain required; the feature manifest and source blobs still come from the original SHA. This avoids rerunning application CI as a deployment prerequisite for a worker-only fix. Any other changed path, non-descendant, failed CI or unrecognized launcher stops before the switch.
+
+## GSR1 web recovery
+
+Use the single `gsr1-recovery` manifest on the approved main revision after the application, integration and Oracle workflow checks succeed. This profile expects the ED2 web service using the NEWS4 web wrapper. An unexpected launcher or inactive service stops the release. No API switch, migration or proxy configuration change is part of GSR1.
+
+The preview, active web and public probes require complete daily edition dates for all 100 forecast URLs, real links on the forecast hubs, the news archive and the natal guide without the old loading shell. Transient forecast outages can therefore stop this release even though the public sitemap can safely omit unverified dates. Compare the previous and current service invocations before and after the single web restart. An error after activation invokes receipt-guarded web rollback. Preserve the printed receipt and previous release. Use the same pinned revision and profile with Verify or Rollback.

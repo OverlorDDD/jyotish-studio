@@ -47,5 +47,12 @@ export default async function JyotishPage({params}:{params:Promise<{locale:strin
  }:null;
  return <PortalShell locale={locale as 'en'|'uk'} active="astrology" languagePath="astrology/jyotish">
   {schema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>}
+  <noscript>
+   <style>{'#birth-details{display:none!important}'}</style>
+   <section data-testid="natal-no-js" className="as-wellness" style={{margin:'14px auto',padding:'16px 22px',maxWidth:1050}}>
+    <p>{locale==='uk'?'Для розрахунку карти потрібен JavaScript. Увімкніть його в налаштуваннях браузера та оновіть сторінку.':'The birth-chart calculator requires JavaScript. Enable it in your browser and reload the page.'}</p>
+    <a href={'/'+locale+'/methodology'}>{locale==='uk'?'Методологія розрахунків':'Calculation methodology'}</a>
+   </section>
+  </noscript>
   <JyotishCalculator initialLang={locale as 'en'|'uk'}/><div data-natal-related><SiteSectionsHub locale={locale as 'en'|'uk'}/><JyotishSearchGuide locale={locale as 'en'|'uk'}/><div className="as-wellness" style={{margin:'14px auto',padding:'16px 22px',maxWidth:1050}}><Link href={'/'+locale+'/astrology/divisional-charts'}>{locale==='uk'?'Докладний довідник усіх 16 карт Шодашаварги (D1–D60)':'Explore all 16 Shodashavarga charts (D1–D60) and their methods'}</Link></div><OrganicIntentBridge kind="jyotish" locale={locale as 'en'|'uk'}/><GalaxiComModuleLink locale={locale as 'en'|'uk'} kind="jyotish"/></div></PortalShell>;
 }

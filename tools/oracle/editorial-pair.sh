@@ -1,4 +1,4 @@
-# Sourced only by release-web.sh for the ed2-editorial profile under its shared lock.
+# Sourced by release-web.sh for ED2 and the read-only web environment helper in GSR1 under its shared lock.
 api_unit_dir=/etc/systemd/system/galaxiora-api.service.d
 pair_property(){
  busctl --system --json=short get-property org.freedesktop.systemd1 \

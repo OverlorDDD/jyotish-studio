@@ -1,3 +1,5 @@
+import {cache} from 'react';
+import {composeRubric,type RubricData} from '../../../../lib/news-rubric';
 import type {Metadata} from 'next';
 import {notFound,permanentRedirect} from 'next/navigation';
 import NewsPortal from '../../../components/news/NewsPortal';
@@ -12,6 +14,14 @@ import {rubricArt} from '../../../../lib/news-rubric-art';
 
 export const dynamic='force-dynamic';
 type Props={params:Promise<{locale:string;slug:string}>};
+
+// Request-local cache shared by generateMetadata and the story render.
+// Never fetch a rubric for syndicated articles or use the generic weekly
+// teaser if the actual dated highlights are already available.
+const readRubric=cache(fetchRubricData);
+function rubricDescription(data:RubricData|null,locale:NewsLocale){
+ return data?composeRubric(data,()=>undefined).lead[locale]:undefined;
+}
 
 function headline(item:NewsItem,locale:NewsLocale){
  const a=isOwn(item)&&item.event?composeSkyArticle(item.event):null;
@@ -39,10 +49,12 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(otherTitle)languages[other]='/'+other+'/news/'+storySlug(item,other);
  if(languages.en)languages['x-default']=languages.en;
  const own=storyIndexable(item);
- return {title:(h.title||'GalaxiNews')+' | GalaxiNews',description:h.lead?.slice(0,300)||undefined,
+ const rubric=own&&item.rubric?await readRubric(item.rubric.kind,item.rubric.key):null;
+ const summary=rubricDescription(rubric,locale)||h.lead;
+ return {title:(h.title||'GalaxiNews')+' | GalaxiNews',description:summary?.slice(0,300)||undefined,
   robots:own?{...indexRobots(),'max-image-preview':'large'}:{index:false,follow:true},
   alternates:{canonical:path,languages},
-  openGraph:{type:'article',siteName:'Galaxiora',title:h.title||'GalaxiNews',description:h.lead||undefined,url:path,
+  openGraph:{type:'article',siteName:'Galaxiora',title:h.title||'GalaxiNews',description:summary||undefined,url:path,
    locale:uk?'uk_UA':'en_US',publishedTime:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),section:uk?TOPIC_COPY[item.topic]?.uk:TOPIC_COPY[item.topic]?.en}};
 }
 export default async function NewsSlugPage({params}:Props){
@@ -59,10 +71,10 @@ export default async function NewsSlugPage({params}:Props){
  const own=isOwn(item);
  const [events,ownFeed,rubricData]=own?await Promise.all([fetchSkyEvents(kyivDate(new Date(Date.now()-86400000)),21),
   fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),
-  item.rubric?fetchRubricData(item.rubric.kind,item.rubric.key):Promise.resolve(null)]):[[],{items:[]},null];
+  item.rubric?readRubric(item.rubric.kind,item.rubric.key):Promise.resolve(null)]):[[],{items:[]},null];
  const base=publicSiteOrigin(),url=(base||'https://galaxiora.com')+'/'+locale+'/news/'+canonical;
  const jsonLd=own&&base&&publicIndexingEnabled()?JSON.stringify({
-  '@context':'https://schema.org','@type':'NewsArticle',headline:h.title,description:h.lead||undefined,
+  '@context':'https://schema.org','@type':'NewsArticle',headline:h.title,description:rubricDescription(rubricData,locale)||h.lead||undefined,
   datePublished:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),dateModified:item.portalPublishedAt||(item.publishedAccuracy==='observed'?undefined:item.publishedAt),inLanguage:locale==='uk'?'uk-UA':'en',
   mainEntityOfPage:url,image:[(item.rubric&&rubricArt(item.rubric.kind,item.rubric.key)?base+rubricArt(item.rubric.kind,item.rubric.key)!.jpg:url+'/opengraph-image')],
   author:{'@type':'Organization',name:'Galaxiora',url:base},

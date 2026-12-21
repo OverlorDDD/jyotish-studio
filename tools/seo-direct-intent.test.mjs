@@ -39,14 +39,13 @@ test('No behavioral search-engine-referrer keyword redirect or private data enri
  assert.doesNotMatch(natal,/document\.referrer|google\.com\/search|utm_term|search_query/);
 });
 
-test('SSR streaming Jyotish loading fallback has no duplicate H1 for Bing raw-HTML analyzer',()=>{
- const fallback=source('apps/web/app/[locale]/astrology/jyotish/loading.tsx');
- const styles=source('apps/web/app/globals.css');
+test('Jyotish renders its single heading and no-script guidance without a route loading boundary',()=>{
  const natal=source('apps/web/app/[locale]/astrology/jyotish/page.tsx');
- assert.doesNotMatch(fallback,/<h1(?:\s|>)/i,'loading fallback cannot introduce an extra H1 into streamed HTML');
- assert.match(fallback,/className="as-jyotish-loading-title"/);
- assert.match(styles,/\.as-jyotish-loading\s+\.as-jyotish-loading-title\{/);
- assert.match(natal,/JyotishCalculator/,'main natal heading remains in the actual calculator');
+ const calculator=source('apps/web/app/astrology/jyotish/page.tsx');
+ assert.match(natal,/<noscript>[\s\S]*data-testid="natal-no-js"/);
+ assert.match(natal,/<JyotishCalculator/);
+ assert.doesNotMatch(natal,/<h1(?:\s|>)/i);
+ assert.equal((calculator.match(/<h1 id="natal-page-title"/g)||[]).length,1);
 });
 
 test('unlocalized natal route redirects permanently to the English canonical',async()=>{

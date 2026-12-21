@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "base": "6362f2168c92a87b0f54206b0a793952d0719b8f",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/astrology/jyotish/loading.tsx",
+      "before": "17bdc2e97dff4210b3224c2918fe901288300bcc",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/[locale]/astrology/jyotish/page.tsx",
+      "before": "7327f2b9d65197c3346d0cee2a8f0d462aa28068",
+      "after": "a3409cf2a74c9279a65dcb0499e68d69aaa2e7be"
+    },
+    {
+      "path": "apps/web/app/[locale]/news/[slug]/page.tsx",
+      "before": "3cad0d0e170f372e9f506f56f870e841e94605f1",
+      "after": "ec8222e60e4b8cc909746d5fc1e5b58e069369b9"
+    },
+    {
+      "path": "apps/web/app/[locale]/panchanga/page.tsx",
+      "before": "349ae5ec39deba79ff6a8d1e60226149189eee12",
+      "after": "61eb092da99d56c16c0b333b62e26552899d5b24"
+    },
+    {
+      "path": "apps/web/app/[locale]/yoga/[slug]/page.tsx",
+      "before": "edb0fbb75b166b5391a501118a2da13667c6e77b",
+      "after": "6ed2214f74841c608be0fcc6c553ba0131dacb70"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaHub.tsx",
+      "before": "9ed53f7731f4be8119d45c6637d68694e370902d",
+      "after": "5f62745cd78396e668e87028be84d7ce04820689"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaTodayParts.tsx",
+      "before": "6fdc36814ff687948d1f63b45d6408d68e5c46d8",
+      "after": "1f39684cd7c28bedd45f05c736368543bdf5e022"
+    },
+    {
+      "path": "apps/web/app/components/SearchGuides.tsx",
+      "before": "98f9b5b831ba4bc545316ab6098c21a71b0f0e1c",
+      "after": "7e497f0fd8cbd5e184a1cb8254b6942fc9a6f4cc"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Horoscope.module.css",
+      "before": "811d92ed397a682e4a72103225ff0832b9e53ee1",
+      "after": "b17c5bfe0b047f82799c3db1879177b420294bf7"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/HoroscopeHome.tsx",
+      "before": "450485811a8f9c6857040907a4444bf8fcd11a7e",
+      "after": "1e845ddf7ced1aca4f3825378e32e889741aace4"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Passport.tsx",
+      "before": "6d6a8194e8881cc54bb3fe1ffa76a5636117bcf6",
+      "after": "f7d08dcab79ab2c76c306a046f6a5f6aaaf8164f"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/SignPage.tsx",
+      "before": "6154b65817db7ef307c8f8b2b81d41f1c1861d79",
+      "after": "efd5ebfa990bcf7f6b589556d22ffe6065c49957"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsPortal.tsx",
+      "before": "73cf731424c432b99b2a7e5643494d31d6a85844",
+      "after": "781ec76a3f1e15ca6b9a1e7f162147fcb611d63b"
+    },
+    {
+      "path": "apps/web/app/sitemap.ts",
+      "before": "c4e6bcde26d300671d0ac91143e66711540b8980",
+      "after": "2cfbf635282110144b6e50a249e981e2efb7d58c"
+    },
+    {
+      "path": "apps/web/lib/forecast-display.ts",
+      "before": null,
+      "after": "6120191722bd03e923fa8174f7046addc940b511"
+    },
+    {
+      "path": "apps/web/lib/horoscope-page.tsx",
+      "before": "688d72d66d8bf229f0d50dbec24cfa0dee738941",
+      "after": "0609df287de7cabf1faf0332ae24752e0b42ae60"
+    },
+    {
+      "path": "apps/web/lib/horoscope-v3.ts",
+      "before": "dd34c57df4a5fd1f58c24eb4672882e6b39df5a2",
+      "after": "76f070636af43e44a2d55061ced5abb58733c2f2"
+    },
+    {
+      "path": "apps/web/lib/news-public.ts",
+      "before": "76ec8aeae02da3cc5509d4b2b7390254519416c9",
+      "after": "82c2ef0ea75a06dfb520f4e304c5d9950df2e719"
+    },
+    {
+      "path": "apps/web/lib/panchanga-label.ts",
+      "before": null,
+      "after": "0a71e086b7562621869cf783ef0553089941fc5b"
+    },
+    {
+      "path": "apps/web/lib/sitemap-evidence.ts",
+      "before": null,
+      "after": "73629fdb98f44497e7ca9112661f9cf651466372"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "id=\"natal-page-title\"",
+        "data-testid=\"natal-no-js\"",
+        "href=\"/uk/horoscope/vedic\""
+      ],
+      "absent": [
+        "class=\"as-jyotish-loading\""
+      ],
+      "text": [
+        "Ведичний гороскоп за знаком Місяця"
+      ]
+    },
+    {
+      "path": "/uk/panchanga",
+      "text": [
+        "Панчанга на сьогодні"
+      ],
+      "html": [
+        "type=\"date\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "text": [
+        "Календар подій та огляди Galaxiora"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "html": [
+        "href=\"/uk/horoscope/aries/tomorrow\"",
+        "href=\"/uk/horoscope/pisces/tomorrow\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic",
+      "html": [
+        "href=\"/uk/horoscope/vedic/aries/tomorrow\"",
+        "href=\"/uk/horoscope/vedic/pisces/tomorrow\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "id=\"natal-page-title\"",
+        "data-testid=\"natal-no-js\"",
+        "href=\"/en/horoscope/vedic\""
+      ],
+      "absent": [
+        "class=\"as-jyotish-loading\""
+      ],
+      "text": [
+        "Vedic horoscope by Moon sign"
+      ]
+    },
+    {
+      "path": "/en/panchanga",
+      "text": [
+        "Panchang today"
+      ],
+      "html": [
+        "type=\"date\""
+      ]
+    },
+    {
+      "path": "/en/news",
+      "text": [
+        "Galaxiora sky events and reports"
+      ]
+    },
+    {
+      "path": "/en/horoscope",
+      "html": [
+        "href=\"/en/horoscope/aries/tomorrow\"",
+        "href=\"/en/horoscope/pisces/tomorrow\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic",
+      "html": [
+        "href=\"/en/horoscope/vedic/aries/tomorrow\"",
+        "href=\"/en/horoscope/vedic/pisces/tomorrow\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/en/yoga",
+    "/uk/pedia",
+    "/en/pedia",
+    "/uk/tarot",
+    "/en/tarot",
+    "/uk/editorial",
+    "/en/editorial"
+  ]
+}

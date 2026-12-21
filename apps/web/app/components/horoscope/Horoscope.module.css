@@ -302,3 +302,7 @@
  .signLinks{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+.nextDay{font-size:1.1rem;font-weight:600;cursor:pointer}
+.nextDay+ul{margin-top:14px}
+@media(max-width:530px){.yearStrip ul{grid-template-columns:repeat(2,minmax(0,1fr))}.yearStrip a{padding:8px 5px;gap:4px;overflow-wrap:anywhere}}

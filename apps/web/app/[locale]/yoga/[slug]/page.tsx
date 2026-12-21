@@ -27,7 +27,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
  }
  return {title:say(practice.title,locale)+' | Galaxiora Yoga',
   description:say(practice.purpose,locale),robots:indexRobots(),
-  alternates:{canonical:'/'+locale+'/yoga/'+slug,languages:{uk:'/uk/yoga/'+slug,en:'/en/yoga/'+slug}}};
+  alternates:{canonical:'/'+locale+'/yoga/'+slug,languages:{uk:'/uk/yoga/'+slug,en:'/en/yoga/'+slug,'x-default':'/en/yoga/'+slug}}};
 }
 export default async function YogaPracticePage({params}:Params){
  const {locale,slug}=await params,practice=yogaBySlug(slug);

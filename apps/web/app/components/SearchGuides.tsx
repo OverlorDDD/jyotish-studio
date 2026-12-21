@@ -92,7 +92,11 @@ function Guide({locale,copy,subject}:{locale:PortalLocale;copy:Record<PortalLoca
    {subject==='jyotish'&&<p><Link href={prefix+'pedia/twelve-vedic-astrology-houses'}>{locale==='uk'?'Як знайти перший дім у карті D1 і відлічити решту від Лагни':'How to find your first house in D1 and count from the Lagna'}</Link></p>}
    {subject==='jyotish'&&<p><Link href={prefix+'astrology/divisional-charts'}>{locale==='uk'?'Усі 16 дробових карт Джйотіш — від D1 до D60':'All 16 Vedic divisional charts — D1 to D60'}</Link></p>}
    <p><Link href={prefix+'methodology'}>{c.method}</Link></p>
-   <p><Link href={prefix+'horoscope'}>{c.related}</Link></p>
+   {subject==='jyotish'?<p>
+    <Link href={prefix+'horoscope/vedic'} prefetch={false}>{locale==='uk'?'Ведичний гороскоп за знаком Місяця':'Vedic horoscope by Moon sign'}</Link>
+    {' · '}
+    <Link href={prefix+'horoscope'} prefetch={false}>{locale==='uk'?'Західний гороскоп за знаком Сонця':'Western horoscope by Sun sign'}</Link>
+   </p>:<p><Link href={prefix+'horoscope'}>{c.related}</Link></p>}
   </nav>
  </section>;
 }

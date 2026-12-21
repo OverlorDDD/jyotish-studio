@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from xml.etree import ElementTree as ET
 from html.parser import HTMLParser
 from itertools import takewhile
 from pathlib import Path, PurePosixPath
@@ -190,7 +191,7 @@ def source_path(path):
 def route(path):
     return (
         isinstance(path, str)
-        and re.fullmatch(r"/[a-zA-Z0-9/_-]*", path)
+        and (path == "/sitemap.xml" or re.fullmatch(r"/[a-zA-Z0-9/_-]*", path))
         and not path.startswith("//")
     )
 
@@ -416,6 +417,22 @@ def get(origin, path):
         return response.status, response.headers, response.read()
 
 
+def daily_sitemap(data):
+    root = ET.fromstring(data)
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    rows = root.findall(ns + "url")
+    urls = {r.findtext(ns + "loc"): r.findtext(ns + "lastmod") for r in rows}
+    require(rows and len(rows) == len(urls), "Empty or duplicate sitemap URLs")
+    for lang in ("uk", "en"):
+        for path in ("horoscope", "horoscope/vedic"):
+            prefix = "https://galaxiora.com/" + lang + "/" + path
+            require(urls.get(prefix), "Missing daily hub date " + prefix)
+            for sign in "aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split():
+                for suffix in ("", "/tomorrow"):
+                    url = prefix + "/" + sign + suffix
+                    require(urls.get(url) == urls[prefix], "Missing or inconsistent daily edition " + url)
+
+
 def smoke(plan, origin, workspace):
     root = Path(workspace, "apps/web/.next").resolve()
     verified = {}
@@ -423,11 +440,15 @@ def smoke(plan, origin, workspace):
         path = check["path"]
         status, headers, body = get(origin, path)
         require(status == check.get("status", 200), f"{origin}{path} HTTP {status}")
+        if path == "/sitemap.xml":
+            daily_sitemap(body)
         doc = Document(body)
         text = " ".join(" ".join(doc.text).split())
         html = body.decode()
         for marker in check.get("text", []):
             require(marker in text, "Missing visible text on " + path + ": " + marker)
+        for marker in check.get("absent", []):
+            require(marker not in html, "Unexpected HTML marker on " + path + ": " + marker)
         for marker in check.get("html", []):
             require(marker in html, "Missing feature marker on " + path + ": " + marker)
         for key, value in check.get("headers", {}).items():

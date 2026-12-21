@@ -54,3 +54,23 @@ drop=$(<"$record/drop")
 grep -Fxq "ExecStart=/usr/bin/env NODE_ENV=production WEB_PORT=3000 INTERNAL_API_ORIGIN=http://127.0.0.1:4000 NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED=1 /usr/bin/node --env-file=$direct_env $direct_next/node_modules/next/dist/bin/next start $direct_next/apps/web -H 127.0.0.1 -p 3000" "$drop"
 restore;[[ "$(unit_dir_now "$web")" == "$old" && ! -e "$drop" && $(wc -l < "$box/restarts") == 4 ]]
 echo 'PASS direct GA62 web-only switch and rollback; original env path retained'
+
+# GSR1 checks that a service is never silently restarted behind an unchanged directory.
+printf '%032d' 1 > "$box/web-id";printf '%032d' 2 > "$box/api-id"
+systemctl(){
+ case "$1" in
+  show) if [[ "$2" == "$web" ]];then cat "$box/web-id";else cat "$box/api-id";fi;;
+  is-active) return 0;;
+  *) return 1;;
+ esac
+}
+curl(){ [[ ! -f "$box/proxy-failure" ]]; }
+sleep(){ :; }
+wid=$(invocation "$web");aid=$(invocation "$api")
+stable_window "$wid" "$aid"
+touch "$box/proxy-failure";if stable_window "$wid" "$aid";then exit 8;fi
+rm "$box/proxy-failure"
+printf '%032d' 3 > "$box/api-id";if stable_window "$wid" "$aid";then exit 9;fi
+printf '%s' "$aid" > "$box/api-id"
+printf '%032d' 4 > "$box/web-id";if stable_window "$wid" "$aid";then exit 10;fi
+echo 'PASS GSR1 rejects proxy failure, API restart and web restart loop'
