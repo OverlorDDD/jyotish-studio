@@ -18,7 +18,7 @@ import {HORO_YEAR,SIGNS,addDays,dayLabel,dayList,glyph,hubPath,monthSpan,shortDa
 import {nakshatraByNumber} from '../../../lib/nakshatra-guides';
 import {publicIndexingEnabled,publicSiteOrigin} from '../../../lib/site-indexing';
 import {daySky,kyivParts} from '../../../lib/sky/day-sky';
-import {goodDays,nextChandrashtama,vedicAll,vedicDay,vedicReading,type VedicDay,type VedicReading} from '../../../lib/sky/vedic-sky';
+import {goodDays,nextChandrashtama,vedicAll,vedicDay,vedicNow,vedicReading,type VedicDay,type VedicReading} from '../../../lib/sky/vedic-sky';
 import {GRAHA_NAME,GRAHA_SANSKRIT,TARA,type Graha} from '../../../lib/sky/vedic-texts';
 
 const nav:readonly [HoroPeriod,string,string][]=[['today','Сьогодні','Today'],['tomorrow','Завтра','Tomorrow'],['week','Тиждень','Week'],['month','Місяць','Month'],['year',String(HORO_YEAR),String(HORO_YEAR)]];
@@ -57,7 +57,7 @@ const FAQ=(l:HoroLocale)=>l==='uk'?[
 ];
 
 export function VedicHub({locale,date}:{locale:HoroLocale;date:string}){
- const uk=locale==='uk',day=vedicDay(date),signs=vedicAll(date),faq=FAQ(locale);
+ const uk=locale==='uk',now=Date.now(),day=vedicNow(date,now),signs=vedicAll(date,now),faq=FAQ(locale);
  return <PortalShell locale={locale} active="horoscope" languagePath="horoscope/vedic">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:json({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))})}}/>
   <div className={base.wrap}>
@@ -115,11 +115,12 @@ function Good({sign,start,count,locale}:{sign:number;start:string;count:number;l
 
 export function VedicSign({locale,sign,period,today}:{locale:HoroLocale;sign:SignInfo;period:'today'|'tomorrow'|'week'|'month';today:string}){
  const uk=locale==='uk',name=uk?sign.uk:sign.en,date=period==='tomorrow'?addDays(today,1):today;
- const r=vedicReading(sign.n,date),day=vedicDay(date),single=period==='today'||period==='tomorrow';
- const chandra=nextChandrashtama(sign.n,date),active=r.chandrashtama;
+ const now=Date.now(),live=period==='tomorrow'?undefined:now;
+ const r=vedicReading(sign.n,date,live),day=live===undefined?vedicDay(date):vedicNow(date,live),single=period==='today'||period==='tomorrow';
+ const chandra=nextChandrashtama(sign.n,date,live),active=r.chandrashtama;
  const title=pageTitle(locale,'vedic',sign,period,today),path=signPath(locale,'vedic',sign.slug,period),origin=publicSiteOrigin();
  const guide=MOON_SIGN_GUIDES.find(g=>g.slug===sign.slug);
- const week=Array.from({length:7},(_,i)=>vedicReading(sign.n,addDays(today,i)));
+ const week=Array.from({length:7},(_,i)=>vedicReading(sign.n,addDays(today,i),i?undefined:now));
  const span=monthSpan(today),month=period==='month'?Array.from({length:span.days},(_,i)=>vedicReading(sign.n,addDays(span.start,i))):[];
  const crumbs=publicIndexingEnabled()&&origin?json({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Galaxiora',item:origin+'/'+locale},{'@type':'ListItem',position:2,name:uk?'Ведичні гороскопи':'Vedic horoscopes',item:origin+hubPath(locale,'vedic')},{'@type':'ListItem',position:3,name,item:origin+signPath(locale,'vedic',sign.slug)}]}):null;
  const copy=(s:string)=>dayCopy(s,period==='tomorrow',locale);
@@ -148,7 +149,7 @@ export function VedicSign({locale,sign,period,today}:{locale:HoroLocale;sign:Sig
      <ol className={styles.hours}>{[...(day.rashiChange?[{...day.rashiChange,rashi:true}]:[]),...day.starChanges.map(c=>({...c,rashi:false}))].sort((a,b)=>a.at.localeCompare(b.at)).map(c=>{
       const next=((c.to-sign.n+12)%12)+1;return <li key={c.at+c.rashi} data-q="shift"><time dateTime={c.at}>{hm(c.at)}</time><span className={styles.dot} aria-hidden="true">{'☽︎'}</span><div>
        <h3>{c.rashi?(uk?'Місяць переходить у '+next+'-й дім від вашого раші':'The Moon moves to house '+next+' from your Rashi'):(uk?'Починається накшатра ':'Nakshatra begins: ')+star(c.to,locale)}</h3>
-       <p>{c.rashi?copy(vedicReading(sign.n,addDays(date,1)).head[locale]).replace(/[.:]?$/,'.'):nakshatraByNumber(c.to)!.deity[locale].replace(/^./,x=>x.toUpperCase())+'. '+(uk?'Символ: ':'Symbol: ')+nakshatraByNumber(c.to)!.symbol[locale]+'.'}</p></div></li>;})}</ol>
+       <p>{c.rashi?copy(vedicReading(sign.n,date,Date.parse(c.at)+3600000).head[locale]).replace(/[.:]?$/,'.'):nakshatraByNumber(c.to)!.deity[locale].replace(/^./,x=>x.toUpperCase())+'. '+(uk?'Символ: ':'Symbol: ')+nakshatraByNumber(c.to)!.symbol[locale]+'.'}</p></div></li>;})}</ol>
      <p className={styles.tz}>{uk?'Час київський.':'Kyiv time.'}</p></section>}
     {period==='week'&&<section aria-labelledby="week-list" data-testid="sign-next-week"><h2 id="week-list" className={styles.h2}>{uk?'Сім днів':'Seven days'}</h2><Days list={week} locale={locale} today={today} full/></section>}
     {period==='month'&&<section aria-labelledby="month-cal" data-testid="vedic-month"><h2 id="month-cal" className={styles.h2}>{uk?'Календар місяця':'Calendar of the month'}</h2>

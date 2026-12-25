@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "base": "133b796202fc82723322a1191c3366046d067e23",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/[section]/page.tsx",
+      "before": "138c11a343cc95a3d075883fdc953580491afea8",
+      "after": "5eecf88f39f7cd5bab0221705c5a433fde05af0e"
+    },
+    {
+      "path": "apps/web/app/[locale]/news/[slug]/page.tsx",
+      "before": "4d0dfc3b0cf42f534d9739a85762eb12efb91751",
+      "after": "2a1791cab737c7aea2d1290b30e180e7d71e840f"
+    },
+    {
+      "path": "apps/web/app/[locale]/news/page.tsx",
+      "before": "e81c7384322d5bc286857d82acd4da7dcac61988",
+      "after": "a64936c7a2416d777f219d7ed7ed63584aaff042"
+    },
+    {
+      "path": "apps/web/app/[locale]/news/rss.xml/route.ts",
+      "before": "c4fd17fcfa8c7bded50091fe1c9a23fe126d46f1",
+      "after": "a5b3f1722f4560c2a89fff888695db04fe9dbf14"
+    },
+    {
+      "path": "apps/web/app/components/CourseStrip.tsx",
+      "before": null,
+      "after": "cbc30169a2917f4e9df0eb86f1d3c907bb4f488c"
+    },
+    {
+      "path": "apps/web/app/components/NewsWorld.tsx",
+      "before": "ffd23b0a474f13bdad8cc0000fe7b628b3ceb379",
+      "after": "d2cc651d5821efe89e874d871c4ccd4a4f3025e9"
+    },
+    {
+      "path": "apps/web/app/components/PortalShell.tsx",
+      "before": "465c887aa1cf4bdc1fcde5fd33b0e5fa365fc1f2",
+      "after": "f9eeb0c5a6787e14747dcaa1b164586b9dce65bd"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/VedicPages.tsx",
+      "before": "7a126fcc7eaf2c89f8366f5d5a10bbc68422909f",
+      "after": "747bb12557a7c3d90a482df38e9bd1cf7757bfb5"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/WesternPages.tsx",
+      "before": "94088bc69a6cc88e61e95318e7bd8f64b593fa9d",
+      "after": "1b654eb294d8f5a52cfaab019651e231f42af6f6"
+    },
+    {
+      "path": "apps/web/app/components/news/DayCard.tsx",
+      "before": null,
+      "after": "45ad458bb9a45d7147ff10e5bd46fc062e04f342"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsFresh.tsx",
+      "before": "e09e33bd8c51915031776f02679dc9ec26b1ce84",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/NewsHub.module.css",
+      "before": null,
+      "after": "c41201773a8dbed9f375e212f4998ed308c113d6"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsLive.tsx",
+      "before": "0a8fc437524dffbcad5b78a7e9ef4986a8a3a2d5",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/NewsMore.tsx",
+      "before": "2c2d2bacc9309eaf103a28625ba86e828f7ffa7d",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/NewsPortal.tsx",
+      "before": "781ec76a3f1e15ca6b9a1e7f162147fcb611d63b",
+      "after": "56b4e0eb9079b3a6b51e7cdb46ce308a9a7e28bd"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsRow.tsx",
+      "before": "6c2cfe65ff10a3fc47ee740a3cc27fc4fa55abbb",
+      "after": "c2b2956de3c72b6fe4a1fa19c436b440c3df0daa"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsStory.tsx",
+      "before": "229f6e1f9b69f0d5fa0ad46c60d8814a5c121e10",
+      "after": "3c545af4bd0bb21487e4865f16bf34967978c0d8"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsTabs.tsx",
+      "before": "1cf859ff49a7f782eb6f7d3fe59aedf717bf527d",
+      "after": "ca62b272b620cdb26d184ed3f23a7c7edf8d8b04"
+    },
+    {
+      "path": "apps/web/app/components/news/SignLens.tsx",
+      "before": null,
+      "after": "f55bb5972b4728cfe9a804b608ae1cdc3978f3be"
+    },
+    {
+      "path": "apps/web/app/components/personal/PersonalDashboard.tsx",
+      "before": "b409ff162a520c2ddad4adba831922bf04322d0f",
+      "after": "fff96ce034557aa71c3000f7f3e849563137ea9c"
+    },
+    {
+      "path": "apps/web/app/components/personal/PersonalNewsPreview.tsx",
+      "before": "ad880f78a760d4511ebf7db3a738ad1f7c073257",
+      "after": "6fdf4f8cfa16b79e2bf74623b15a187e0c3033e3"
+    },
+    {
+      "path": "apps/web/app/globals.css",
+      "before": "1826485c37d203b997daf897df0434bd8aee8c9a",
+      "after": "fcbba3120bec45852a6713d54a691fc2b28ae0d1"
+    },
+    {
+      "path": "apps/web/lib/event-signs.ts",
+      "before": null,
+      "after": "48ce4fc9cdecf3619d5c5cd6e1efae482d01a7a1"
+    },
+    {
+      "path": "apps/web/lib/index-policy.ts",
+      "before": "bfef983af147625bf3aae55741e55ea7caf8ceb9",
+      "after": "d45a08c3b863c89c9cd490adff2e644a310ff78c"
+    },
+    {
+      "path": "apps/web/lib/sky/day-sky.ts",
+      "before": "9e96bc37aa75387104b5bcb5d7e20f491754866a",
+      "after": "13640010bcc4bceecc42c7598621c96d4ab15e24"
+    },
+    {
+      "path": "apps/web/lib/sky/reading.ts",
+      "before": "be0210d407727ffa26d6db5aaf8c288763a53509",
+      "after": "ec3113da4259a783ea246bbaba26e9914226041f"
+    },
+    {
+      "path": "apps/web/lib/sky/vedic-sky.ts",
+      "before": "3dab3ea3654958064a342f65aa08dd66bedaa8b6",
+      "after": "d92dd70658ae2db40fd64347feba07a36b6cdca2"
+    },
+    {
+      "path": "apps/web/lib/today-notes.ts",
+      "before": null,
+      "after": "ec919d810db740221f42ab5fdd8b7f72ba906d13"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Що зараз на небі"
+      ]
+    },
+    {
+      "path": "/uk/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "What is in the sky now"
+      ]
+    },
+    {
+      "path": "/en/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

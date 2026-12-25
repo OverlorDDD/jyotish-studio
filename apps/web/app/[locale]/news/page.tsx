@@ -9,9 +9,9 @@ type Props={params:Promise<{locale:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {locale}=await params;if(!isPortalLocale(locale))return {};
  const uk=locale==='uk';
- const title=uk?'GalaxiNews — новини астрології, Джйотиш, Таро й ведичної традиції':'GalaxiNews — Astrology, Jyotish, Tarot and Vedic News';
- const description=uk?'Щоденні новини неба: ретроградні планети, фази Місяця, затемнення й переходи в сидеричному зодіаку, а також новини Джйотиш, Таро, йоги й ведичної традиції зі світових видань.':
-  'Daily sky news — retrogrades, Moon phases, eclipses and sidereal ingresses — plus Jyotish, Tarot, yoga and Vedic tradition news from publications worldwide.';
+ const title=uk?'Що зараз на небі: новини планет, Місяця й накшатр | Galaxiora':'What Is in the Sky Now: Planets, Moon and Nakshatras | Galaxiora';
+ const description=uk?'Події неба з точним часом і поясненням для вашого знака Місяця: переходи планет, молодик і повня, затемнення, накшатра дня, карта дня й практика.':
+  'Sky events with exact times and a line for your Moon sign: planetary ingresses, New and Full Moon, eclipses, the nakshatra, card and practice of the day.';
  return {title,description,robots:{...indexRobots(),'max-image-preview':'large'},
   alternates:{canonical:'/'+locale+'/news',languages:{uk:'/uk/news',en:'/en/news','x-default':'/en/news'},
    types:{'application/rss+xml':'/'+locale+'/news/rss.xml'}},

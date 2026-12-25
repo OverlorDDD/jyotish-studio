@@ -65,3 +65,7 @@ Profile `account-birth` is web-only, after `start-passport`. Signed-in visitors 
 ## Horoscopes: one release
 
 `horoscopes-full` applies everything since `horoscope-v4` (start passport, account birth, Vedic v4). `horoscopes-next` applies the same target on top of a live `start-passport`. Use exactly one, matching the live site. Both are web-only.
+
+## Own news
+
+Profile `own-news` is web-only, after `horoscopes-full` or `horoscopes-next`. The news pages show only Galaxiora's own events, notes and reports, stories of other publishers redirect to topics, the forum leaves the index, every page gets a course invitation, and today's horoscope follows the clock. The API scanner is untouched.

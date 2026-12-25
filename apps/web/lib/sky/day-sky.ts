@@ -74,12 +74,22 @@ function stay(body:Planet,noon:number):Stay{
  return {sign,until:new Date(t).toISOString(),retrograde:body!=='Sun'&&gap(longitude(body,noon+12*HOUR),longitude(body,noon-12*HOUR))<0};
 }
 
+/** Which third of its stay in the current sign the Moon is in at an instant.
+ * Texts change at real moments (every 18 hours or so), never at midnight or noon. */
+export function moonThird(lon:(ms:number)=>number,ms:number):{sign:number;third:0|1|2}{
+ const sign=signOf(lon(ms)),edge=(step:number)=>{
+  let a=ms,b=ms+step;
+  while(signOf(lon(b))===sign){a=b;b+=step;}
+  for(let i=0;i<16;i++){const mid=(a+b)/2;if(signOf(lon(mid))===sign)a=mid;else b=mid;}
+  return (a+b)/2;
+ };
+ const from=edge(-6*HOUR),to=edge(6*HOUR);
+ return {sign,third:Math.max(0,Math.min(2,Math.floor(3*(ms-from)/(to-from)))) as 0|1|2};
+}
 function compute(date:string):DaySky{
  const from=kyivInstant(date),to=kyivInstant(shiftDate(date,1)),noon=kyivInstant(date,12);
  const lon=Object.fromEntries((['Moon',...PLANETS] as SkyBody[]).map(b=>[b,longitude(b,noon)])) as DaySky['lon'];
- const moonAt=(d:string)=>signOf(longitude('Moon',kyivInstant(d,12)));
- const moonSign=signOf(lon.Moon);
- const moonDay=moonAt(shiftDate(date,-1))!==moonSign?0:moonAt(shiftDate(date,-2))!==moonSign?1:2;
+ const {sign:moonSign,third:moonDay}=moonThird(ms=>longitude('Moon',ms),noon);
  const a=signOf(longitude('Moon',from)),b=signOf(longitude('Moon',to));
  const ingress=a===b?null:{from:a,to:b,at:new Date(crossings(ms=>gap(longitude('Moon',ms),(b-1)*30),from,to,3*HOUR)[0]).toISOString()};
  const aspects=PLANETS.flatMap(body=>ANGLES.flatMap(([angle,targets,quality])=>targets.flatMap(target=>

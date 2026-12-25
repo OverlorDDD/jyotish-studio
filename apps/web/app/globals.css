@@ -1345,3 +1345,8 @@
 .as-editorial-body blockquote{border-left:3px solid #d5b27c;padding:4px 16px;margin:18px 0;color:#cbd4e2}
 .as-editorial-body ul,.as-editorial-body ol{padding-inline-start:1.65em;margin:0 0 1.1em}
 .as-editorial-body li{margin-bottom:.3em}
+
+.gx-course{max-width:1192px;margin:0 auto 34px;padding:18px 24px;border-radius:16px;background:#111D3A;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;color:#CED6E6;font:400 16px/1.5 var(--gx-font);box-sizing:border-box;width:calc(100% - 32px)}
+.gx-course p{margin:0;max-width:70ch}.gx-course b{color:var(--gx-ivory)}
+.gx-course a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--gx-gold);color:var(--gx-gold-2);font-weight:600;text-decoration:none}
+.gx-course a:hover{background:var(--gx-gold-2);color:#0A1226}

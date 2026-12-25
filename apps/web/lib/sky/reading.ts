@@ -1,6 +1,6 @@
 /** Turns one day's sky into a reading for one sign. Deterministic: the same sign
  * and date always give the same text, and every line points to a real event. */
-import {daySky,houseOf,kyivParts,longitude,shiftDate,signOf,type DaySky,type MoonAspect,type Planet} from './day-sky.ts';
+import {daySky,houseOf,kyivParts,longitude,moonThird,shiftDate,signOf,type DaySky,type MoonAspect,type Planet} from './day-sky.ts';
 import {EFFECT,LUNATION,RETRO,SCENES,SEASON,SHIFT,STAY,STYLE,TENSE,WHERE,type L} from './texts.ts';
 
 export type Moment={at:string;time:string;kind:'shift'|'aspect';body?:Planet;quality?:MoonAspect['quality'];title:L;text:L};
@@ -24,9 +24,11 @@ export function mainAspects(sky:DaySky,limit=3){
 }
 const join=(a:L,b:L):L=>({uk:a.uk+' '+b.uk,en:a.en+' '+b.en});
 
-export function signReading(sign:number,date:string):SignReading{
+/** `now` is given only for today's page: the headline then follows the Moon at that moment. */
+export function signReading(sign:number,date:string,now?:number):SignReading{
  if(!Number.isInteger(sign)||sign<1||sign>12)throw Error('Invalid sign');
- const sky=daySky(date),moonHouse=houseOf(sign,sky.moonSign),scene=SCENES[moonHouse-1][sky.moonDay];
+ const sky=daySky(date),moon=now===undefined?{sign:sky.moonSign,third:sky.moonDay}:moonThird(ms=>longitude('Moon',ms),now);
+ const moonHouse=houseOf(sign,moon.sign),scene=SCENES[moonHouse-1][moon.third];
  const moments:Moment[]=mainAspects(sky).map(a=>{
   // The two wordings alternate with the angle and the day, not at random.
   const lunation=a.body==='Sun'?a.angle===180?LUNATION.full:a.angle===0?LUNATION.new:null:null;
@@ -52,5 +54,5 @@ export function signReading(sign:number,date:string):SignReading{
  const aspects=moments.filter(m=>m.kind==='aspect'),tense=aspects.length>1&&aspects.every(m=>m.quality==='tension')?TENSE:null;
  return {date,sign,moonHouse,tense,head:scene.head,text:scene.text,step:scene.step,moments,background};
 }
-export const readingsFor=(date:string)=>Array.from({length:12},(_,i)=>signReading(i+1,date));
-export const weekFor=(sign:number,start:string)=>Array.from({length:7},(_,i)=>signReading(sign,shiftDate(start,i)));
+export const readingsFor=(date:string,now?:number)=>Array.from({length:12},(_,i)=>signReading(i+1,date,now));
+export const weekFor=(sign:number,start:string,now?:number)=>Array.from({length:7},(_,i)=>signReading(sign,shiftDate(start,i),i?undefined:now));

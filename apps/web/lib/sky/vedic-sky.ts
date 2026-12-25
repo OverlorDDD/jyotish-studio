@@ -2,7 +2,7 @@
  * the Moon's rashi, nakshatra and tithi with the clock times when they change,
  * and the Gochara of the slower grahas with Vedha. No API call.
  * Checked against the project's Swiss Ephemeris in tools/vedic-v4.test.mjs. */
-import {crossings,daySky,gap,houseOf,kyivInstant,kyivParts,longitude,shiftDate,signOf,type DaySky,type SkyBody} from './day-sky.ts';
+import {crossings,daySky,gap,houseOf,kyivInstant,kyivParts,longitude,moonThird,shiftDate,signOf,type DaySky,type SkyBody} from './day-sky.ts';
 import {NAKSHATRA_CLASS_MEMBERS} from '../nakshatra-guides.ts';
 import {GOCHARA,STAR_WORK,TARA,VEDIC_SCENES,type Graha,type Tone} from './vedic-texts.ts';
 import type {L} from './texts.ts';
@@ -50,9 +50,9 @@ export function vedicDay(date:string):VedicDay{
  if(!hit){
   daySky(date); // validates the date
   const from=kyivInstant(date),to=kyivInstant(shiftDate(date,1)),noon=kyivInstant(date,12);
-  const moon=(ms:number)=>sidereal('Moon',ms),signAt=(d:string)=>signOf(moon(kyivInstant(d,12))),moonSign=signAt(date);
+  const moon=(ms:number)=>sidereal('Moon',ms),{sign:moonSign,third:moonDay}=moonThird(moon,noon);
   const lon=Object.fromEntries((['Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn'] as SkyBody[]).map(b=>[b,sidereal(b,noon)])) as DaySky['lon'];
-  hit={date,lon,moonSign,moonDay:signAt(shiftDate(date,-1))!==moonSign?0:signAt(shiftDate(date,-2))!==moonSign?1:2,
+  hit={date,lon,moonSign,moonDay,
    star:starOf(lon.Moon),tithi:Math.floor(norm(lon.Moon-lon.Sun)/12)+1,
    rashiChange:change(moon,30,from,to)[0]??null,starChanges:change(moon,STAR,from,to),
    stays:Object.fromEntries(GRAHAS.map(g=>[g,stay(g,noon)])) as VedicDay['stays']};
@@ -82,10 +82,15 @@ export const starClass=(star:number)=>Object.keys(NAKSHATRA_CLASS_MEMBERS).find(
 export type VedicReading={date:string;sign:number;house:number;tone:Tone;chandrashtama:boolean;vedha:Graha|'Moon'|null;
  head:L;text:L;step:L;starWork:L;taras:{birth:number;tara:number;next:{at:string;tara:number}|null}[];
  gochara:{graha:Graha;house:number;sign:number;until:string;retrograde:boolean;good:boolean;vedha:Graha|'Moon'|null;text:L}[]};
-export function vedicReading(sign:number,date:string):VedicReading{
+/** The day as it stands at an instant: the Moon's rashi, star and tithi at that moment. */
+export function vedicNow(date:string,now:number):VedicDay{
+ const day=vedicDay(date),moon=(ms:number)=>sidereal('Moon',ms),m=moonThird(moon,now);
+ return {...day,moonSign:m.sign,moonDay:m.third,star:starOf(moon(now)),tithi:Math.floor(norm(moon(now)-sidereal('Sun',now))/12)+1};
+}
+export function vedicReading(sign:number,date:string,now?:number):VedicReading{
  if(!Number.isInteger(sign)||sign<1||sign>12)throw Error('Invalid sign');
- const day=vedicDay(date),house=houseOf(sign,day.moonSign),scene=VEDIC_SCENES[house-1][day.moonDay],vedha=vedhaBy('Moon',sign,day);
- const noon=kyivInstant(date,12),turn=day.starChanges.find(c=>Date.parse(c.at)>noon)??null;
+ const day=now===undefined?vedicDay(date):vedicNow(date,now),house=houseOf(sign,day.moonSign),scene=VEDIC_SCENES[house-1][day.moonDay],vedha=vedhaBy('Moon',sign,day);
+ const at=now??kyivInstant(date,12),turn=day.starChanges.find(c=>Date.parse(c.at)>at)??null;
  return {date,sign,house,chandrashtama:house===8,vedha,tone:house===8?'careful':VEDHA.Moon[house]&&!vedha?'good':'even',
   head:scene.head,text:scene.text,step:scene.step,starWork:STAR_WORK[starClass(day.star)],
   taras:starsOfSign(sign).map(birth=>({birth,tara:taraOf(birth,day.star),next:turn?{at:turn.at,tara:taraOf(birth,turn.to)}:null})),
@@ -94,7 +99,7 @@ export function vedicReading(sign:number,date:string):VedicReading{
    return {graha,house:h,...st,good:Boolean(VEDHA[graha][h]),vedha:v,text:GOCHARA[graha][h-1]};
   })};
 }
-export const vedicAll=(date:string)=>Array.from({length:12},(_,i)=>vedicReading(i+1,date));
+export const vedicAll=(date:string,now?:number)=>Array.from({length:12},(_,i)=>vedicReading(i+1,date,now));
 /** Days suited to three kinds of work: a kind Moon, the right class of star and no Rikta tithi or New Moon. */
 export function goodDays(sign:number,start:string,count:number){
  const out={love:[] as string[],lasting:[] as string[],trade:[] as string[]};
@@ -106,13 +111,13 @@ export function goodDays(sign:number,start:string,count:number){
  return out;
 }
 /** The next (or current) Chandrashtama for a sign: exact start and end. */
-export function nextChandrashtama(sign:number,start:string):{from:string;to:string}{
+export function nextChandrashtama(sign:number,start:string,now=kyivInstant(start)):{from:string;to:string}{
  const target=(sign+6)%12+1;let from='';
  for(let i=-3;i<32;i++){
   const c=vedicDay(shiftDate(start,i)).rashiChange;
   if(!c)continue;
   if(c.to===target)from=c.at;
-  if(c.from===target&&from&&Date.parse(c.at)>kyivInstant(start))return {from,to:c.at};
+  if(c.from===target&&from&&Date.parse(c.at)>now)return {from,to:c.at};
  }
  throw Error('Chandrashtama not found');
 }

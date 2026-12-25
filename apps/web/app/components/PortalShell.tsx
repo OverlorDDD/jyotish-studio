@@ -8,6 +8,7 @@ import PartnerMenu from './aura/PartnerMenu';
 // The shell is also used by Client Components. Never import fs/crypto here.
 const academyNavigationEnabled=()=>process.env.NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED==='1';
 import SkipToContent from './SkipToContent';
+import CourseStrip from './CourseStrip';
 
 type Props={locale:PortalLocale;children:React.ReactNode;active?:string;languagePath?:string};
 const LABELS={
@@ -42,6 +43,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
    </div>
   </header>
   <main className="as-main" id="main-content" tabIndex={-1}>{children}</main>
+  {academyNavigationEnabled()&&languagePath!=='academy'&&<CourseStrip locale={locale}/>}
   <footer className="as-footer">
     <div><Link className="as-footer-brand" href={portalPath(locale,'astrology/jyotish')}>{BRAND.name}</Link><p>{t.caption}</p></div>
     <p className="as-footer-note">{t.disclaimer}</p>

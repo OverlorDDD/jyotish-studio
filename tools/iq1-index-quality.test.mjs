@@ -26,7 +26,7 @@ test('IQ1: templated sets are closed, the substantial pages stay open',()=>{
  assert.equal(kept(NEWS_TOPICS.map(t=>'news/'+t)),0);
 });
 test('IQ1: hubs, tools, articles and own stories are untouched',()=>{
- for(const p of [...SEO_PATHS,'horoscope/vedic','horoscope/my-sign','horoscope/compatibility','nakshatra',...NAKSHATRA_GUIDES.map(n=>'nakshatra/'+n.slug),
+ for(const p of [...SEO_PATHS.filter(x=>x!=='community'),'horoscope/vedic','horoscope/my-sign','horoscope/compatibility','nakshatra',...NAKSHATRA_GUIDES.map(n=>'nakshatra/'+n.slug),
   'pedia/what-is-tithi-lunar-day','pedia/topic/tarot','yoga/box-breathing','news/new-moon-on-7-january-2027-74d6c381'])assert.ok(isIndexable(p),p);
 });
 test('IQ1: every closed route and the sitemap use the same rule; robots.txt does not hide the noindex',()=>{

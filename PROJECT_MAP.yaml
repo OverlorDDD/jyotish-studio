@@ -25,6 +25,12 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  own_news:
+    status: "GalaxiNews shows only our own sky events, daily notes and reports; other publishers' stories redirect to topics"
+    docs: "docs/own-news.md"
+    web: "apps/web/app/components/news/NewsPortal.tsx; SignLens.tsx; DayCard.tsx; NewsHub.module.css; apps/web/lib/today-notes.ts; apps/web/lib/event-signs.ts; apps/web/app/components/CourseStrip.tsx"
+    legacy: "apps/web/app/components/NewsWorld.tsx is no longer routed; remove it with its tests and the API scanner once the new generator is live"
+    verification: "tools/own-news.test.mjs; e2e/own-news.spec.mjs; deploy/oracle/releases/own-news.json"
   vedic_v4:
     status: "Vedic hub and Moon-sign day/tomorrow/week/month from the sidereal sky; the year page stays on the API"
     docs: "docs/vedic-v4.md"
