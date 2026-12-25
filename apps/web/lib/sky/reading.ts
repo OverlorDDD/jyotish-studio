@@ -1,11 +1,11 @@
 /** Turns one day's sky into a reading for one sign. Deterministic: the same sign
  * and date always give the same text, and every line points to a real event. */
-import {daySky,houseOf,kyivParts,shiftDate,type DaySky,type MoonAspect,type Planet} from './day-sky.ts';
-import {EFFECT,SCENES,SHIFT,STAY,WHERE,type L} from './texts.ts';
+import {daySky,houseOf,kyivParts,longitude,shiftDate,signOf,type DaySky,type MoonAspect,type Planet} from './day-sky.ts';
+import {EFFECT,LUNATION,RETRO,SCENES,SEASON,SHIFT,STAY,STYLE,TENSE,WHERE,type L} from './texts.ts';
 
 export type Moment={at:string;time:string;kind:'shift'|'aspect';body?:Planet;quality?:MoonAspect['quality'];title:L;text:L};
-export type Background={body:'Mercury'|'Venus'|'Mars';sign:number;until:string;retrograde:boolean;text:L};
-export type SignReading={date:string;sign:number;moonHouse:number;head:L;text:L;step:L;moments:Moment[];background:Background[]};
+export type Background={body:Planet;sign:number;until:string;retrograde:boolean;text:L};
+export type SignReading={date:string;sign:number;moonHouse:number;head:L;text:L;step:L;tense:L|null;moments:Moment[];background:Background[]};
 
 export const PLANET_NAME:Record<Planet|'Moon',L>={Moon:{uk:'Місяць',en:'Moon'},Sun:{uk:'Сонце',en:'Sun'},Mercury:{uk:'Меркурій',en:'Mercury'},Venus:{uk:'Венера',en:'Venus'},Mars:{uk:'Марс',en:'Mars'},Jupiter:{uk:'Юпітер',en:'Jupiter'},Saturn:{uk:'Сатурн',en:'Saturn'}};
 const WITH_UK:Record<Planet,string>={Sun:'Сонцем',Mercury:'Меркурієм',Venus:'Венерою',Mars:'Марсом',Jupiter:'Юпітером',Saturn:'Сатурном'};
@@ -29,6 +29,10 @@ export function signReading(sign:number,date:string):SignReading{
  const sky=daySky(date),moonHouse=houseOf(sign,sky.moonSign),scene=SCENES[moonHouse-1][sky.moonDay];
  const moments:Moment[]=mainAspects(sky).map(a=>{
   // The two wordings alternate with the angle and the day, not at random.
+  const lunation=a.body==='Sun'?a.angle===180?LUNATION.full:a.angle===0?LUNATION.new:null:null;
+  // At the Full Moon the culmination belongs to the Moon's own house.
+  if(lunation)return {at:a.at,time:kyivParts(Date.parse(a.at)).time,kind:'aspect',body:a.body,quality:a.quality,title:lunation.title,
+   text:join(lunation.text,WHERE[houseOf(sign,signOf(longitude('Moon',Date.parse(a.at))))-1])};
   const pick=((a.angle/30)+Number(date.slice(8))+sign)%2;
   return {at:a.at,time:kyivParts(Date.parse(a.at)).time,kind:'aspect',body:a.body,quality:a.quality,title:aspectTitle(a),
    text:join(EFFECT[a.body][a.quality][pick as 0|1],WHERE[houseOf(sign,sky.stays[a.body].sign)-1])};
@@ -39,11 +43,14 @@ export function signReading(sign:number,date:string):SignReading{
    title:{uk:'Місяць переходить у ваш '+house+'-й дім',en:'The Moon moves into your house '+house},text:SHIFT[house-1]});
  }
  moments.sort((a,b)=>a.at.localeCompare(b.at));
- const background=(['Venus','Mercury','Mars'] as const).map(body=>{
-  const st=sky.stays[body];
-  return {body,sign:st.sign,until:kyivParts(Date.parse(st.until)).date,retrograde:st.retrograde,text:STAY[body][houseOf(sign,st.sign)-1]};
+ const background=(['Sun','Venus','Mercury','Mars','Jupiter','Saturn'] as const).map(body=>{
+  const st=sky.stays[body],house=houseOf(sign,st.sign)-1;
+  const text=body==='Sun'||body==='Jupiter'||body==='Saturn'?SEASON[body][house]:
+   st.retrograde?join(STAY[body][house],RETRO[body]):join(STAY[body][house],STYLE[body][st.sign-1]);
+  return {body,sign:st.sign,until:kyivParts(Date.parse(st.until)).date,retrograde:st.retrograde,text};
  });
- return {date,sign,moonHouse,head:scene.head,text:scene.text,step:scene.step,moments,background};
+ const aspects=moments.filter(m=>m.kind==='aspect'),tense=aspects.length>1&&aspects.every(m=>m.quality==='tension')?TENSE:null;
+ return {date,sign,moonHouse,tense,head:scene.head,text:scene.text,step:scene.step,moments,background};
 }
 export const readingsFor=(date:string)=>Array.from({length:12},(_,i)=>signReading(i+1,date));
 export const weekFor=(sign:number,start:string)=>Array.from({length:7},(_,i)=>signReading(sign,shiftDate(start,i)));

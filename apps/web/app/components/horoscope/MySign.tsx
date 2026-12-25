@@ -1,8 +1,8 @@
 'use client';
 /** Remembers the visitor's sign in this browser (localStorage), separately for
  * the Western and Vedic systems. For a signed-in owner with a saved natal chart
- * the signs are seeded from the profile (Western Sun / Vedic Moon) when the
- * browser has none yet; an explicit choice in this browser always wins. */
+ * the profile (Western Sun / Vedic Moon) always wins: a friend's date checked in
+ * this browser must not replace the owner's own sign. */
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import styles from './Horoscope.module.css';
@@ -30,16 +30,15 @@ export function MySignPanel({system,locale,compact=false}:{system:HoroSystem;loc
   const legacy=/^(vedic|western)-([a-z]+)$/.exec(window.location.hash.slice(1).toLowerCase());
   if(legacy&&SIGNS.some(x=>x.slug===legacy[2])){window.location.replace(signPath(locale,legacy[1] as HoroSystem,legacy[2]));return;}
   const cur=read()[system];
-  if(cur){setSlug(cur);return;}
+  if(cur)setSlug(cur);
   let live=true;
   void loadMySigns().then(mine=>{
    if(!live)return;
    if(mine?.status==='available'&&mine.signs){
     const seeded={western:SIGNS[mine.signs.westernSun-1]?.slug,vedic:SIGNS[mine.signs.moon-1]?.slug};
-    const now=read();
-    write({...(seeded.western&&!now.western?{western:seeded.western}:{}),...(seeded.vedic&&!now.vedic?{vedic:seeded.vedic}:{}),...now});
+    write({...read(),...(seeded.western?{western:seeded.western}:{}),...(seeded.vedic?{vedic:seeded.vedic}:{})});
     setSlug(read()[system]||null);setFromProfile(true);
-   }else setSlug(null);
+   }else if(!cur)setSlug(null);
   });
   return ()=>{live=false;};
  },[system,locale]);

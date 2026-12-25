@@ -1,14 +1,29 @@
 'use client';
 /** One field, birth date → the reader's Western sign. Uses the public passport
- * calculation; the date is sent once and not kept, only the resulting signs are. */
-import {useState} from 'react';
+ * calculation; the date is sent once and not kept, only the resulting signs are.
+ * Someone already known is not asked again: the account's saved chart comes first,
+ * then the signs remembered in this browser. */
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {rememberSigns} from './MySign';
+import {loadMySigns} from '../../../lib/my-signs';
+import {passportSigns} from '../../../lib/passport-code';
 import {SIGNS,glyph,signPath,type HoroLocale} from '../../../lib/horoscope-signs';
 import styles from './Sky.module.css';
 type Result={western:{sunSign:number};vedic:{sunSign:number;moonSigns:number[]};ayanamshaDegrees:number|null;timeKnown:boolean};
 export default function BirthSign({locale}:{locale:HoroLocale}){
  const uk=locale==='uk',[date,setDate]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(false),[res,setRes]=useState<Result|null>(null);
+ const [account,setAccount]=useState(false);
+ useEffect(()=>{
+  let live=true;
+  try{const old=JSON.parse(localStorage.getItem('gx-passport-result')||'null') as Result|null;if(passportSigns(old))setRes(old);}catch{/* storage blocked */}
+  void loadMySigns().then(mine=>{
+   const s=mine?.status==='available'?mine.signs:null;
+   if(!live||!s)return;
+   setAccount(true);setRes({western:{sunSign:s.westernSun},vedic:{sunSign:s.vedicSun,moonSigns:[s.moon]},ayanamshaDegrees:null,timeKnown:true});
+  });
+  return ()=>{live=false;};
+ },[]);
  const submit=async(e:React.FormEvent)=>{
   e.preventDefault();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
   setBusy(true);setError(false);
@@ -17,7 +32,7 @@ export default function BirthSign({locale}:{locale:HoroLocale}){
    if(!r.ok)throw Error();
    const v=await r.json() as Result,west=SIGNS[v.western.sunSign-1];
    if(!west)throw Error();
-   setRes(v);rememberSigns({western:west.slug,...(v.vedic.moonSigns.length===1?{vedic:SIGNS[v.vedic.moonSigns[0]-1].slug}:{})});
+   setAccount(false);setRes(v);rememberSigns({western:west.slug,...(v.vedic.moonSigns.length===1?{vedic:SIGNS[v.vedic.moonSigns[0]-1].slug}:{})});
    try{localStorage.setItem('gx-passport-result',JSON.stringify(v));}catch{/* private mode */}
   }catch{setError(true);}finally{setBusy(false);}
  };
@@ -32,6 +47,7 @@ export default function BirthSign({locale}:{locale:HoroLocale}){
    <p className={styles.birthRes}><span aria-hidden="true">{glyph(w)}</span> {uk?'Ви '+w.uk:'You are '+w.en}{v.n!==w.n&&<small>{uk?'А у ведичній астрології Сонце — '+v.uk:'In Vedic astrology your Sun is '+v.en}</small>}</p>
    <div><Link className={styles.primary} href={signPath(locale,'western',w.slug)}>{uk?'Мій гороскоп на сьогодні':'My horoscope today'}</Link>
     <Link className={styles.quiet} href={'/'+locale+'/horoscope/my-sign'}>{uk?'Чому знаки різні':'Why the signs differ'}</Link></div>
+   <p>{account?(uk?'За картою з вашого акаунта. ':'From the chart in your account. '):''}<button type="button" className={styles.again} onClick={()=>{setRes(null);setDate('');}}>{uk?'Інша дата':'Another date'}</button></p>
   </div>}
  </div>;
 }

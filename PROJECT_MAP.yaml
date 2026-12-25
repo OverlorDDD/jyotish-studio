@@ -25,6 +25,11 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  account_birth:
+    status: "signed-in visitors keep their birth chart in the account; horoscopes read their signs from it"
+    docs: "docs/horoscope-audit-20261225.md"
+    web: "apps/web/lib/my-signs.ts; apps/web/app/astrology/jyotish/page.tsx; apps/web/app/components/horoscope/BirthSign.tsx"
+    verification: "e2e/account-birth.spec.mjs; tools/horoscope-v4.test.mjs; deploy/oracle/releases/account-birth.json"
   start_passport:
     status: "birth date first on the natal page, then the full chart; shareable sign card without birth data"
     docs: "docs/start-passport.md"

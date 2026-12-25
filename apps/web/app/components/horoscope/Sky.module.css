@@ -96,3 +96,4 @@
  .hours li{grid-template-columns:50px 34px minmax(0,1fr);gap:0 10px}.hours li:not(:last-child)::before{left:77px}.hours time{font-size:16px}.dot{width:34px;height:34px}
  .birth .primary{flex:1 1 100%}
 }
+.birth .again{min-height:44px;padding:0;border:0;background:none;color:var(--gx-gold);font:600 14px var(--gx-font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}

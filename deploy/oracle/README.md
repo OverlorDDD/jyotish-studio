@@ -57,3 +57,7 @@ Use the `horoscope-v4` manifest on the approved main revision, after IQ1. It is 
 ## Start passport
 
 Profile `start-passport` is web-only: one birth date first on the natal page, shareable sign cards and the Ukrainian redirect of `/`. It is cut from the merged `horoscope-v4` web tree, so release `horoscope-v4` first.
+
+## Account birth
+
+Profile `account-birth` is web-only, after `start-passport`. Signed-in visitors can keep their chart in the account through the existing owner-only API, and the Western horoscope texts are corrected. No API or database change.

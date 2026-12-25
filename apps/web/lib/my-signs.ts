@@ -25,3 +25,22 @@ export function loadMySigns():Promise<MySigns|null>{
 }
 /** Call after a successful sign-in so the tools pick up the account at once. */
 export function forgetAnonymous(){try{sessionStorage.removeItem(ANON_KEY);}catch{/* ignore */}pending=null;}
+export type SavedBirth={date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};
+/** Saves a birth to the signed-in account through the existing owner-only API.
+ * The first chart becomes the main one, so horoscopes use it from then on. */
+export async function saveBirth(birth:SavedBirth,extra:Record<string,unknown>={}):Promise<string>{
+ const before=await loadMySigns();
+ const send=(url:string,method:string,body:unknown)=>fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});
+ const r=await send('/api/v1/account/charts','POST',{...birth,...extra});
+ const data=await r.json().catch(()=>null) as {id?:string;message?:string}|null;
+ if(!r.ok)throw Error(data?.message||'save');
+ if(data?.id&&before&&!before.chart)await send('/api/v1/personal/primary-chart','PUT',{chartId:data.id}).then(x=>x.text()).catch(()=>'');
+ pending=null;
+ return data?.id||'';
+}
+export async function removeBirth(id:string){
+ const r=await fetch('/api/v1/account/charts/'+encodeURIComponent(id),{method:'DELETE',headers:{'Content-Type':'application/json'},credentials:'same-origin'});
+ await r.text().catch(()=>'');
+ if(!r.ok)throw Error('remove');
+ pending=null;
+}
