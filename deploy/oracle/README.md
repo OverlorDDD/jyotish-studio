@@ -69,3 +69,7 @@ Profile `account-birth` is web-only, after `start-passport`. Signed-in visitors 
 ## Own news
 
 Profile `own-news` is web-only, after `horoscopes-full` or `horoscopes-next`. The news pages show only Galaxiora's own events, notes and reports, stories of other publishers redirect to topics, the forum leaves the index, every page gets a course invitation, and today's horoscope follows the clock. The API scanner is untouched.
+
+## Automatic news
+
+Profile `auto-news` is web-only, after `own-news`. The site reads our articles from the `news-data` branch. Without that branch or without live articles the news page looks as before.
