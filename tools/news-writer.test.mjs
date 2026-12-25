@@ -18,7 +18,7 @@ const UK='Це спокійна думка про небо, яку легко п
 let serial=0;
 const good=()=>{const n='abcdefghijklmnopqrstuvwxyz',tag=[...String(++serial)].map(c=>n[+c]+n[+c+10]).join('');
  const make=(s,title,lead,h)=>({title,lead,sections:[1,2,3].map(i=>({heading:h+' '+'абв'[i-1],paragraphs:[s.repeat(5).trim()]}))});
- const uk=make(UK,'Вечірнє небо спокійне '+'абвгдежзик'[serial%10].repeat(1+serial%5),'Короткий вступ до статті, який пояснює, що видно над головою. Якщо щось болить, зупиніться.','Розділ');
+ const uk=make(UK,'Тихий захід над містом '+'абвгдежзик'[serial%10].repeat(1+serial%5),'Короткий вступ до статті, який пояснює, що видно над головою. Якщо щось болить, зупиніться.','Розділ');
  const en=make(EN,'Quiet evening '+tag+' sky','A short lead that explains what can be seen overhead and why.','Part');en.sections.forEach((s,i)=>s.heading='Part '+n[i]);
  return {uk,en};};
 const lead=(title,host,h=1)=>({url:`https://${host}/a/${title.length}`,title,publishedAt:new Date(now-h*36e5).toISOString()});
