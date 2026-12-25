@@ -4,7 +4,7 @@
 
 In every new or resumed chat, including analysis and documentation tasks, read the current [project rules](docs/operations/project-rules.md) and [root-cause journal](docs/operations/incident-journal.md) from refreshed `main` before planning or writing code. Read the relevant entries again before handing over a runnable command. When an owner-run command fails, reproduce and investigate, update the journal on GitHub, add a regression for the underlying class of failure, and report what was verified.
 
-Use [PROJECT_MAP.yaml](PROJECT_MAP.yaml) to find the owning module. The November 4 handoff and its EC2 release procedures are historical. Production is Oracle. Use the [versioned Oracle web release](deploy/oracle/README.md). The Windows owner's Downloads directory is `E:\Downloads`. Galaxiora computes **16 Shodashavarga charts including D60**. See the project rules for the complete set and the distinct interpretation contract.
+Use [PROJECT_MAP.yaml](PROJECT_MAP.yaml) to find the owning module. The November 4 handoff and its EC2 release procedures are historical. Production is Oracle. Use the [versioned Oracle web release](deploy/oracle/README.md). The Windows owner's Downloads directory is `D:\Downloads` (changed from `E:` on 25 December 2026). Galaxiora computes **16 Shodashavarga charts including D60**. See the project rules for the complete set and the distinct interpretation contract.
 
 ## Mission and boundaries
 - One bilingual (UK/EN) web platform: Jyotish, Tarot, shared accounts/admin; Experts is pre-checkout only; Yoga and Academy are implemented bilingual public content modules; News and Community have public routes.

@@ -1,14 +1,19 @@
 # Oracle web releases
 
-The Windows entry point is [Release-Web.ps1](../../tools/oracle/Release-Web.ps1). Its Bash worker and manifest helper are fetched from the same immutable commit as the feature. Use the owner’s `E:\Downloads` directory from any working directory. For each release the engineer supplies the final full merge SHA and the profile name, runs the release tests, checks the exact main CI and provides the exact command. Add a profile in `releases/` for each independently deployable feature.
+The Windows entry point is [Release-Web.ps1](../../tools/oracle/Release-Web.ps1). Its Bash worker and manifest helper are fetched from the same immutable commit as the feature. Use the owner’s `D:\Downloads` directory from any working directory. For each release the engineer supplies the final full merge SHA and the profile name, runs the release tests, checks the exact main CI and provides the exact command. Add a profile in `releases/` for each independently deployable feature.
 
 ```powershell
-$commit = '<full verified main merge SHA>'
-$release = '<reviewed profile name>'
-$file = 'E:\Downloads\Galaxiora_Release_Web.ps1'
-Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$commit/tools/oracle/Release-Web.ps1" -OutFile $file
-Unblock-File -LiteralPath $file
-& $file -Commit $commit -Release $release
+& {
+  $ErrorActionPreference = 'Stop'
+  $commit = '<full verified main merge SHA>'
+  $release = '<reviewed profile name>'
+  $dir = 'D:\Downloads'
+  $file = Join-Path $dir 'Galaxiora_Release_Web.ps1'
+  if (-not (Test-Path -LiteralPath $dir)) { $null = New-Item -ItemType Directory -Path $dir }
+  Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$commit/tools/oracle/Release-Web.ps1" -OutFile $file
+  Unblock-File -LiteralPath $file
+  & $file -Commit $commit -Release $release
+}
 ```
 
 `-Mode Verify` checks the active local website and public HTTPS by behavior, including when another release later carries the same feature. `-Mode Rollback` restores the recorded previous web service only when this particular deployment still owns the switch. Rollback uses the saved server-side worker. `-KeyFile` and `-OracleHost` override the existing owner SSH settings. Production runs Next.js, NestJS, Caddy and PostgreSQL on Oracle. This procedure switches only `galaxiora-web.service`.
