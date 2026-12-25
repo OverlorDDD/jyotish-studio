@@ -17,11 +17,14 @@ import {publicIndexingEnabled,publicSiteOrigin} from '../../../lib/site-indexing
 import {compatPath,pairSlug,westernScores} from '../../../lib/compatibility';
 import {daySky,kyivParts,type DaySky} from '../../../lib/sky/day-sky';
 import {PLANET_NAME,aspectTitle,mainAspects,readingsFor,signReading,weekFor,type SignReading} from '../../../lib/sky/reading';
+import {LUNATION} from '../../../lib/sky/texts';
 
 const LOC_UK=['Овні','Тельці','Близнюках','Раку','Леві','Діві','Терезах','Скорпіоні','Стрільці','Козерозі','Водолії','Рибах'];
 const PHASE={new:{uk:'Зараз молодик.',en:'It is the New Moon.'},waxing:{uk:'Він росте.',en:'It is waxing.'},full:{uk:'Зараз повня.',en:'It is the Full Moon.'},waning:{uk:'Він спадає.',en:'It is waning.'}};
 const inSign=(n:number,l:HoroLocale)=>l==='uk'?LOC_UK[n-1]:SIGNS[n-1].en;
 const nav:readonly [HoroPeriod,string,string][]=[['today','Сьогодні','Today'],['tomorrow','Завтра','Tomorrow'],['week','Тиждень','Week'],['month','Місяць','Month'],['year',String(HORO_YEAR),String(HORO_YEAR)]];
+/** A Jupiter or Saturn stay may end in another year; say which. */
+const until=(d:string,today:string,l:HoroLocale)=>d.slice(0,4)===today.slice(0,4)||Date.parse(d)-Date.parse(today)<200*864e5?shortDay(d,l):dayLabel(d,l);
 const hm=(iso:string)=>kyivParts(Date.parse(iso)).time;
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 /** Texts say «сьогодні»; elsewhere than on today's page the word must follow the date. */
@@ -85,7 +88,7 @@ export function WesternHub({locale,date}:{locale:HoroLocale;date:string}){
    <div className={styles.two}>
     <section aria-labelledby="hours-v4"><h2 id="hours-v4" className={styles.h2}>{uk?'Небо за годинами':'The sky by the hour'}</h2>
      {aspects.length||sky.ingress?<ol className={styles.hours}>
-      {[...aspects.map(a=>({at:a.at,q:a.quality as string,g:PLANET_GLYPH[a.body],t:aspectTitle(a)[locale]})),...(sky.ingress?[{at:sky.ingress.at,q:'shift',g:PLANET_GLYPH.Moon,t:(uk?'Місяць входить у знак ':'The Moon enters ')+(uk?SIGNS[sky.ingress.to-1].gen:SIGNS[sky.ingress.to-1].en)}]:[])].sort((a,b)=>a.at.localeCompare(b.at)).map(m=>
+      {[...aspects.map(a=>({at:a.at,q:a.quality as string,g:PLANET_GLYPH[a.body],t:(a.body==='Sun'&&a.angle===180?LUNATION.full.title:a.body==='Sun'&&a.angle===0?LUNATION.new.title:aspectTitle(a))[locale]})),...(sky.ingress?[{at:sky.ingress.at,q:'shift',g:PLANET_GLYPH.Moon,t:(uk?'Місяць входить у знак ':'The Moon enters ')+(uk?SIGNS[sky.ingress.to-1].gen:SIGNS[sky.ingress.to-1].en)}]:[])].sort((a,b)=>a.at.localeCompare(b.at)).map(m=>
        <li key={m.at+m.t} data-q={m.q}><time dateTime={m.at}>{hm(m.at)}</time><span className={styles.dot} aria-hidden="true">{m.g+'︎'}</span><p><b>{m.t}</b></p></li>)}</ol>
       :<p className={styles.quietDay}>{uk?'Удень точних аспектів Місяця немає. Рівне тло, без різких поворотів.':'No exact lunar aspects during the day. An even background without sharp turns.'}</p>}
     </section>
@@ -140,7 +143,7 @@ export function WesternSign({locale,sign,period,today}:{locale:HoroLocale;sign:S
    <nav className={base.tabs} aria-label={uk?'Період прогнозу':'Forecast period'}>{nav.map(([p,u,e])=><Link key={p} className={base.tab} href={signPath(locale,'western',sign.slug,p)} aria-current={p===period?'page':undefined}>{uk?u:e}</Link>)}</nav>
    <header className={styles.signHero}>
     <div><h1>{title}</h1>
-     {period!=='week'?<><p className={styles.bigHead} data-testid="day-head">{copy(r.head[locale])}</p><p className={styles.bigText}>{copy(r.text[locale])}</p>
+     {period!=='week'?<><p className={styles.bigHead} data-testid="day-head">{copy(r.head[locale])}</p><p className={styles.bigText}>{copy(r.text[locale])}{r.tense&&' '+copy(r.tense[locale])}</p>
       <p className={styles.step}><b>{period==='tomorrow'?(uk?'Зробіть завтра':'Do this tomorrow'):(uk?'Зробіть сьогодні':'Do this today')}</b>{copy(r.step[locale])}</p></>
       :<p className={styles.bigText}>{uk?'Сім днів за рухом Місяця: чого чекати й коли саме.':'Seven days following the Moon: what to expect, and when.'}</p>}
      <div className={styles.signMeta}><MySignButton system="western" slug={sign.slug} locale={locale}/><span>{sign.western[locale]} · {uk?'стихія: ':'element: '}{sign.element[locale]} · {uk?'управитель: ':'ruler: '}{sign.ruler[locale]}</span></div>
@@ -152,7 +155,7 @@ export function WesternSign({locale,sign,period,today}:{locale:HoroLocale;sign:S
     {period==='week'&&Week}
     <section aria-labelledby="longer" data-testid="sign-background"><h2 id="longer" className={styles.h2}>{uk?'Що триває довше':'What lasts longer'}</h2>
      <ul className={styles.longer}>{r.background.map(b=><li key={b.body}><span className={styles.dot} aria-hidden="true">{PLANET_GLYPH[b.body]+'︎'}</span><div>
-      <h3>{PLANET_NAME[b.body][locale]} {uk?'у '+inSign(b.sign,locale):'in '+inSign(b.sign,locale)}<small>{uk?'до '+shortDay(b.until,'uk'):'until '+shortDay(b.until,'en')}{b.retrograde?(uk?' · ретроградний рух':' · retrograde'):''}</small></h3><p>{b.text[locale]}</p></div></li>)}</ul></section>
+      <h3>{PLANET_NAME[b.body][locale]} {uk?'у '+inSign(b.sign,locale):'in '+inSign(b.sign,locale)}<small>{(uk?'до ':'until ')+until(b.until,date,locale)}{b.retrograde?(uk?' · ретроградний рух':' · retrograde'):''}</small></h3><p>{b.text[locale]}</p></div></li>)}</ul></section>
     <ShareRow locale={locale} text={name+': '+copy(r.head[locale])} path={path}/>
     {period!=='week'&&Week}
    </div>

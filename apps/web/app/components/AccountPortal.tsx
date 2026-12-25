@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {BookMarked,UserRound,LogIn,LogOut,Save,Trash2,Eye,LockKeyhole} from 'lucide-react';
 import {readApiJson} from '../../lib/api-response';
 import type {ReadingReport} from './DetailedReport';
-import {forgetAnonymous} from '../../lib/my-signs';
+import {forgetAnonymous,saveBirth} from '../../lib/my-signs';
 type User={id:string;email:string};
 type Birth={date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};
 type SavedSummary={id:string;createdAt:string;place:string;date:string;ascendant:string;hasReport:boolean};
@@ -46,7 +46,9 @@ export default function AccountPortal({birth,report,lang,onOpenSaved}:{
    const r=await fetch('/api/v1/account/'+mode,{...json,method:'POST',body:JSON.stringify({email,password})});
    const result=await readApiJson<{user:User}>(r);
    setUser(result.user);setPassword('');forgetAnonymous();
-   setMessage(uk?'Вітаємо! Тепер ви можете зберігати карти.':'Welcome! You can now save charts.');
+   // The form was opened from «Save a chart»: finish that instead of asking for a second click.
+   if(result.user&&birth)await store(birth);
+   else setMessage(uk?'Вітаємо! Тепер ви можете зберігати карти.':'Welcome! You can now save charts.');
   }catch(error){setMessage(safeError(error));}
   finally{setWorking(false);}
  }
@@ -62,19 +64,19 @@ export default function AccountPortal({birth,report,lang,onOpenSaved}:{
   if(!user){setMode('register');setOpen(true);setMessage(uk?'Створіть акаунт, щоб зберегти поточну карту.':'Create an account to save this chart.');return;}
   if(!birth){setMessage(uk?'Спочатку розрахуйте карту.':'Calculate a chart first.');return;}
   setWorking(true);setMessage('');
-  try{
+  try{await store(birth);}
+  catch(error){setMessage(safeError(error));}
+  finally{setWorking(false);}
+ }
+ async function store(birth:Birth){
    const ai=report?.ai;
-   const r=await fetch('/api/v1/account/charts',{...json,method:'POST',body:JSON.stringify({
-    ...birth,language:lang,asOf:report?.asOf||new Date().toISOString().slice(0,10),
+   await saveBirth(birth,{language:lang,asOf:report?.asOf||new Date().toISOString().slice(0,10),
     aiProvider:ai?.source==='llm'&&['openrouter','gemini','groq'].includes(ai.provider)?ai.provider:'local',
     aiModel:ai?.model||'',
     aiText:ai?.text?.slice(0,32000)||''
-   })});
-   await readApiJson(r);
+   });
    await loadHistory();
    setMessage(uk?'Карту збережено у вашому кабінеті.':'Chart saved to your account.');
-  }catch(error){setMessage(safeError(error));}
-  finally{setWorking(false);}
  }
  async function openChart(id:string){
   setWorking(true);setMessage('');
@@ -92,7 +94,7 @@ export default function AccountPortal({birth,report,lang,onOpenSaved}:{
   setWorking(true);setMessage('');
   try{
    const r=await fetch('/api/v1/account/charts/'+encodeURIComponent(id),{...json,method:'DELETE'});
-   await readApiJson(r);await loadHistory();
+   await readApiJson(r);forgetAnonymous();await loadHistory();
    setMessage(uk?'Карту видалено.':'Chart deleted.');
   }catch(error){setMessage(safeError(error));}
   finally{setWorking(false);}

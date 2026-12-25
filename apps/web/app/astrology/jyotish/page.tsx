@@ -18,7 +18,7 @@ import {hasD60Provisional,type N4D60UI} from '../../../lib/n4-d60-view';
 import CitySearch from '../../components/CitySearch';
 import {Sparkles,ArrowUpRight} from 'lucide-react';
 import {nakshatraSlugByName} from '../../../lib/nakshatra-slugs';
-import {loadMySigns} from '../../../lib/my-signs';
+import {loadMySigns,removeBirth,saveBirth} from '../../../lib/my-signs';
 import {fetchPassport,passportCode,passportSigns,type PassportResult} from '../../../lib/passport-code';
 import PassportCard,{passportTitle} from '../../components/horoscope/PassportCard';
 import ShareRow from '../../components/horoscope/ShareRow';
@@ -85,6 +85,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  // One date first, the full chart next. Both live in this form, so the date is typed once.
  const [step,setStep]=useState<'date'|'full'>('date');
  const [passport,setPassport]=useState<PassportResult|null>(null);
+ // Signed-in visitors: null = guest, otherwise the births already kept in the account.
+ const [kept,setKept]=useState<{date:string;place:string}[]|null>(null);
+ const [keep,setKeep]=useState(false);
+ const [saved,setSaved]=useState<{id:string;state:'saved'|'removed'|'error'}|null>(null);
  const passportRequest=useRef(0);
  const announcePassport=useRef(false);
  useEffect(()=>{if(passport&&announcePassport.current){announcePassport.current=false;document.getElementById('passport-title')?.focus();}},[passport]);
@@ -200,6 +204,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   if(new URLSearchParams(window.location.search).has('new'))return;
   let live=true;
   void loadMySigns().then(async mine=>{
+   if(live&&mine){setKept(mine.charts);setKeep(mine.charts.length===0);}
    const own=mine?.chart;
    if(!live||!own||startedEditing.current||readingRequestId.current!==0)return;
    try{
@@ -215,7 +220,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  const startNewChart=()=>{
-  readingRequestId.current++;setProfileChart(null);setPassport(null);setChart(null);setReport(null);setInterpretation('');setStatus('');setError(false);
+  readingRequestId.current++;setProfileChart(null);setPassport(null);setSaved(null);setChart(null);setReport(null);setInterpretation('');setStatus('');setError(false);
   setBirthRevision(n=>n+1);setForm(EMPTY_FORM);setManualMode(false);setCityReset(c=>c+1);
   setMinutesUncertain(false);setAiBusy(false);startedEditing.current=true;
   history.replaceState({...history.state,natalChartResult:false,natalChartEntry:false},'',location.pathname+location.search);openForm();
@@ -249,6 +254,15 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
    if(announce&&id===passportRequest.current){setError(true);setStatus(lang==='uk'?'Не вдалося порахувати знаки. Перевірте дату й спробуйте ще раз.':'Your signs could not be calculated. Check the date and try again.');}
   }
  }
+ /** Only with the box ticked in the form; the same birth is not stored twice. */
+ async function keepBirth(birth:Chart['input']){
+  setSaved(null);
+  if(!kept||!keep||kept.some(c=>c.date===birth.date&&c.place===(birth.place||'')))return;
+  try{
+   const id=await saveBirth(birth,{language:lang});
+   setKept([...kept,{date:birth.date,place:birth.place||''}]);setKeep(false);setSaved({id,state:'saved'});
+  }catch{setSaved({id:'',state:'error'});}
+ }
  async function calculate(e:React.FormEvent){e.preventDefault();
   if(calculating.current)return;
   if(step==='date'){
@@ -272,6 +286,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     history.pushState({...history.state,natalChartResult:true,natalChartEntry:false},'',location.pathname+location.search+'#chart-result');
    }
    void showPassport({date:form.date,time:form.time,zone:form.timeZone},false);
+   void keepBirth(data.input);
    void interpret('local',data);}catch(e){reportPublicToolEvent('public_tool_failed','jyotish');setError(true);setStatus(e instanceof Error?e.message:String(e));}finally{calculating.current=false;setBusy(false)}}
  async function interpret(mode:'auto'|'local'='auto',freshChart:Chart|null=chart,uncertain=minutesUncertain){
   if(!freshChart)return;
@@ -343,6 +358,9 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
      <span>{lang==='uk'?'Відкрито вашу натальну карту з профілю':'Your natal chart from your profile is open'}{profileChart.date?' · '+profileChart.date.split('-').reverse().join('.'):''}{profileChart.place?' · '+profileChart.place:''}</span>
      <button type="button" className="secondary-btn" style={{margin:0,width:'auto',padding:'9px 14px'}} onClick={startNewChart}>{lang==='uk'?'Розрахувати нову карту':'Calculate a new chart'}</button>
     </div>}
+    {showResult&&saved&&<div className={landing.saved} role="status" data-testid="birth-saved"><span>{saved.state==='saved'?(lang==='uk'?'Карту збережено у вашому акаунті. Гороскопи тепер знають ваші знаки.':'The chart is saved to your account. Horoscopes now know your signs.'):
+      saved.state==='removed'?(lang==='uk'?'Карту прибрано з акаунта.':'The chart has been removed from your account.'):(lang==='uk'?'Карту пораховано, але зберегти її не вдалося. Спробуйте кнопку «Зберегти карту».':'The chart is ready, but it could not be saved. Try “Save a chart”.')}</span>
+     {saved.state==='saved'&&saved.id&&<button type="button" onClick={()=>{void removeBirth(saved.id).then(()=>{setKept(list=>list?.slice(0,-1)??null);setSaved({id:'',state:'removed'});}).catch(()=>setSaved({id:'',state:'error'}));}}>{lang==='uk'?'Не зберігати':'Undo'}</button>}</div>}
     {showResult&&chart&&<NatalFirstResult lang={lang} chart={chart} onEdit={editResult} focusHeading={!profileChart}>
      <div className={landing.moonFacts}>
       {chart.ascendant.nakshatra&&<span>{lang==='uk'?'Накшатра Лагни':'Lagna nakshatra'} · {nakshatraGuideLink(chart.ascendant.nakshatra,lang,nakshatraName(chart.ascendant.nakshatra,lang))}</span>}
@@ -392,8 +410,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
          'Note: pre-1970 local time-zone history is not always independently attested for each birthplace. Exact houses and dates need additional verification.'}
        </p>}
       {step==='date'&&<><button className={'primary-btn '+landing.firstButton} disabled={busy||!listening} data-testid="passport-start">{busy?i.working:(lang==='uk'?'Показати мої знаки':'Show my signs')}</button>
-       <button type="button" className={landing.skip} data-testid="natal-full-toggle" onClick={()=>{setStep('full');setError(false);setStatus('');requestAnimationFrame(()=>timeField.current?.focus());}}>{lang==='uk'?'Одразу повна карта: дата, час і місто':'Go straight to the full chart: date, time and city'}</button>
+       <button type="button" className={landing.skip} data-testid="natal-full-toggle" onClick={()=>{setStep('full');setError(false);setStatus('');requestAnimationFrame(()=>(form.date?timeField:dateField).current?.focus());}}>{lang==='uk'?'Одразу повна карта: дата, час і місто':'Go straight to the full chart: date, time and city'}</button>
        <p className={landing.privacy}>{lang==='uk'?'Без реєстрації. Дату не зберігаємо.':'No sign-up. We do not keep the date.'}</p></>}
+      {kept&&<label className={landing.keep} hidden={step==='date'}><input type="checkbox" data-testid="keep-birth" checked={keep} onChange={e=>setKeep(e.target.checked)}/>
+       <span>{kept.length?(lang==='uk'?'Зберегти й цю карту в моєму акаунті':'Save this chart to my account too'):(lang==='uk'?'Це моя карта: зберегти в акаунті, щоб не вводити дані знову':'This is my chart: save it to my account so I need not enter it again')}</span></label>}
       <button className="primary-btn jy-calc-btn" hidden={step==='date'} disabled={busy||!form.date||!form.time||
         (!form.place&&!manualMode)||!form.latitude||!form.longitude||!form.timeZone}>{busy?i.working:i.calculate}<ArrowUpRight size={16}/></button>
      </form>

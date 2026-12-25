@@ -47,3 +47,7 @@
 .skip{min-height:44px;padding:0;border:0;background:none;color:var(--gx-gold);font:500 15px var(--gx-font);text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .birthForm .privacy{margin:0;font-size:14px;color:var(--gx-mist)}
 .passport{margin:22px 0 30px}
+.birthForm .keep{grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;gap:12px;font:500 15px/1.45 var(--gx-font);letter-spacing:0;text-transform:none;color:var(--gx-ivory);cursor:pointer}
+.birthForm .keep input{flex:0 0 auto;width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--gx-gold-2)}
+.saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 16px;padding:12px 18px;border-radius:14px;background:#1A2850;color:var(--gx-ivory);font-size:15px;line-height:1.45}
+.saved button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--gx-gold);font:600 15px var(--gx-font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}

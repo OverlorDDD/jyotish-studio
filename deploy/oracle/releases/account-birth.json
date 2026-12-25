@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "base": "a45728c0f6de62fe3b51976b58b8582bafc81244",
+  "files": [
+    {
+      "path": "apps/web/app/astrology/jyotish/NatalLanding.module.css",
+      "before": "6b49ca8f74d5c040f0fb79abff5fc025db127602",
+      "after": "036eedb27350e80a67b170d7e0d150bef73fa4aa"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "e2ee21a7fb96cd9eb1456cf5b72ad75de3446528",
+      "after": "d8e70ac9d3007945f823c94cfd19509a4f3beea3"
+    },
+    {
+      "path": "apps/web/app/components/AccountPortal.tsx",
+      "before": "b87b5274418d43c72f5f1a7c73cbeec5ecca93ad",
+      "after": "a4beb9eb755c4a5c38171346e07e80489d41e2bb"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/BirthSign.tsx",
+      "before": "23187fe1f1eaafee308629aa09f5850c667c62d6",
+      "after": "e31284c2a58c806a48639b5d53871e1c880bf3d7"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/MySign.tsx",
+      "before": "f0eea9ba99248f3cfc41938cc70f4ed4d6a7ed68",
+      "after": "07200b0f16749a26c67042ae33fac6c06d7f358f"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Sky.module.css",
+      "before": "bf49e996c750ec32a80f2bdbae1ed6957f7c675e",
+      "after": "3d0a72c958b41da7f66fc49bfdfb3503aa937aba"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/WesternPages.tsx",
+      "before": "fc2e5daddb7ef39a7a423873bfc26a51c2a63a32",
+      "after": "883c20b1d91fc067bd47139410825e9934964376"
+    },
+    {
+      "path": "apps/web/lib/my-signs.ts",
+      "before": "c946533c73009aa41307d21dcf7aa339921c345a",
+      "after": "de44f44c4f8186fb4949965da437307e6b8078be"
+    },
+    {
+      "path": "apps/web/lib/sky/reading.ts",
+      "before": "6a0f7d2fe70eaede741aeade5f3cc7b5984fcc84",
+      "after": "be0210d407727ffa26d6db5aaf8c288763a53509"
+    },
+    {
+      "path": "apps/web/lib/sky/texts.ts",
+      "before": "f2cd5186887e76eef93421ad65422b337bed5e27",
+      "after": "38a78a0d3f70168ea32f0af023031fd8249f10a6"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-background\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Юпітер у",
+        "Сатурн у"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "html": [
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"signs-v4\""
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"passport-start\""
+      ],
+      "bundle": [
+        "birth-saved"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-background\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Jupiter",
+        "Saturn"
+      ]
+    },
+    {
+      "path": "/en/horoscope",
+      "html": [
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"signs-v4\""
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"passport-start\""
+      ],
+      "bundle": [
+        "birth-saved"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/compatibility",
+    "/uk/news",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/compatibility",
+    "/en/news",
+    "/en/editorial",
+    "/uk/horoscope/my-sign",
+    "/en/horoscope/my-sign"
+  ]
+}

@@ -256,6 +256,7 @@ jobs:
             e2e/natal-ai-click-fallback.spec.mjs \
             e2e/natal-interactive-chart.spec.mjs \
             e2e/start-passport.spec.mjs \
+            e2e/account-birth.spec.mjs \
             e2e/mobile-header-account.spec.mjs \
             e2e/news-world.spec.mjs \
             e2e/news-privacy.spec.mjs \
@@ -285,6 +286,7 @@ jobs:
             e2e/horoscope-switching.spec.mjs \
             e2e/natal-interactive-chart.spec.mjs \
             e2e/start-passport.spec.mjs \
+            e2e/account-birth.spec.mjs \
             e2e/mobile-header-account.spec.mjs \
             e2e/panchanga-daily-opportunities.spec.mjs \
             e2e/panchanga-p386.spec.mjs \
