@@ -18,9 +18,10 @@ export function shape(d){
 export const numbers=t=>[...t.replace(/(\d)[\s\u00a0\u202f](?=\d{3}\b)/g,'$1').matchAll(/\d+(?:[.,:]\d+)*/g)].map(m=>m[0].replace(/[.,:]/g,'')).filter(x=>x.length>1).map(x=>x.replace(/^0+/,''));
 const COMMON=new Set(('monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december sun moon mercury venus mars jupiter saturn uranus neptune pluto earth rahu ketu '+
  'aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces galaxiora kyiv ukraine europe america american indian india vedic hindu buddhist sanskrit english western tarot jyotish yoga western milky way north south east west nakshatra tithi panchanga full new god gods christmas i').split(' '));
+/** Headings are often in Title Case, so only the lead and the paragraphs are read for names. */
 export function strangers(en,facts){
  const known=new Set(words(facts)),out=new Set();
- for(const line of all(en).filter((_,i)=>i>0))for(const sentence of line.split(/(?<=[.!?:“"])\s+/))
+ for(const line of [en.lead,...en.sections.flatMap(s=>s.paragraphs)])for(const sentence of line.split(/(?<=[.!?:“"])\s+/))
   for(const m of [...sentence.matchAll(/(?<=[\p{L},;)] )\p{Lu}[\p{L}’'-]+/gu)]){const w=m[0].toLowerCase().replace(/[’']s?$/,'');if(!known.has(w)&&!known.has(w+'s')&&!COMMON.has(w)&&!COMMON.has(w.replace(/s$/,'')))out.add(m[0]);}
  return [...out];
 }
@@ -50,6 +51,7 @@ export function check(draft,brief,recent=[]){
  const odd=[...new Set([...numbers(uk),...numbers(en)])].filter(n=>!have.has(n));if(odd.length)out.push('numbers absent from the facts: '+odd.slice(0,6).join(', '));
  const names=strangers(draft.en,facts);if(names.length>2)out.push('names absent from the facts: '+names.slice(0,6).join(', '));
  for(const s of brief.sourceTexts){const run=longestRun(en,s);if(run>=9)out.push('en: '+run+' words in a row repeat a source');}
+ if(['yoga','meditation'].includes(brief.topic)&&brief.kind==='rubric'&&!/зупин|припин|не форсу|не тисн|болить|біль|болю|вагітн|лікар|фахів|спеціаліст/iu.test(uk))out.push('uk: the safety note is missing');
  const title=tokens(draft.en.title);if(recent.some(r=>overlap(tokens(r.title),title)>=.8&&title.size>2))out.push('the title repeats a recent article');
  return out;
 }

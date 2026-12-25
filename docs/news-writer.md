@@ -4,11 +4,13 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Where it runs.** GitHub Actions, `News: write`, 03:23 and 12:23 UTC. It never touches main, Oracle, the API or the database. Articles are JSON files in the `news-data` branch; the site reads them (`apps/web/lib/auto-news.ts`), checks every field and keeps the last good copy for ten minutes and longer if GitHub is down.
 
-**Steps.** World news index (GDELT, no key) and our existing source list → grouping by event → at least two publishers with their own text → opening paragraphs, only where robots.txt allows → one Gemini request for both languages → gate in plain code. If a topic has no such story, a column from our own library and calculations takes its place. Source text is never stored.
+**Steps.** World news index (GDELT, no key) and our existing source list → grouping by event → at least two publishers with their own text, or one press office (NASA, ESA, ESO) on its own news → opening paragraphs, only where robots.txt allows → one Gemini request for both languages → gate in plain code. If a topic has no such story, a column from our own library and calculations takes its place. Source text is never stored.
 
-**Gate.** Structure and length, numbers and names present in the facts, no nine-word run from a source, Ukrainian without Russian letters, address «ви», no promises, medical claims or links, no repeated title. One retry; then the draft is dropped.
+**Gate.** Structure and length, numbers and names present in the facts, no nine-word run from a source, Ukrainian without Russian letters, address «ви», no promises, medical claims or links, no repeated title. Up to two rewrites; a draft with a factual or safety problem is dropped.
 
-**Limits.** 40 requests a day. About 4,500 tokens per article, 72,000 a day (estimate; the real number is in each run's summary). After three rejected news drafts a topic uses only columns until the next day. A closed key or a spent quota stops the run.
+**Style.** `style.mjs` sends back empty words, «today» in place of a date, the column name in a title and Ukrainian misspellings (Hunspell on the runner). The draft with the fewest remarks wins; four or more unknown words reject it. `library.mjs` holds our notes on poses, meditations and observing, because the site itself has only four practices.
+
+**Limits.** 60 requests a day. The first run took 28 requests and 38,683 tokens for seven articles. Rewrites and the model's thinking raise that; the real number is in each run's summary. After three rejected news drafts a topic uses only columns until the next day. A closed key or a spent quota stops the run.
 
 **Settings on GitHub.** Secret `GEMINI_API_KEY`: only the owner enters it. Variable `NEWS_WRITER_MODE`: absent or `preview` means articles are visible only in the `news-data` branch; `live` puts new ones on the site. Variable `NEWS_WRITER_MODEL` is optional.
 
@@ -16,4 +18,4 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Switching off.** Set `NEWS_WRITER_MODE` to `preview`, or disable the `News: write` workflow. GitHub itself disables schedules in public repositories after 60 days without activity.
 
-**Not verified before the first real run.** Gemini's answers, the share of rejected drafts and GDELT access: the development environment has no key and no route there.
+**First real run, 25 December 2026.** Seven articles for eight topics: the prose was generic, one word was misspelled, dates were written as «today». Astronomy was rejected four times: its facts were too thin. GDELT answered HTTP 429 or not at all from GitHub, so all seven were columns. The direct feeds, the library and the style remarks answer these findings.

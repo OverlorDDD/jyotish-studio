@@ -12,6 +12,11 @@ on:
         type: choice
         options: ['1', '2']
         default: '1'
+      model:
+        description: Model for this run (free limits differ)
+        type: choice
+        options: ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
+        default: 'gemini-3.5-flash-lite'
 permissions:
   contents: write
 concurrency:
@@ -29,12 +34,15 @@ jobs:
           node-version: '24'
       - name: Open the article branch
         run: bash tools/news-writer/data-branch.sh open
+      - name: Ukrainian dictionary
+        continue-on-error: true
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-uk
       - name: Write
         id: write
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEWS_WRITER_MODE: ${{ vars.NEWS_WRITER_MODE || 'preview' }}
-          NEWS_WRITER_MODEL: ${{ vars.NEWS_WRITER_MODEL }}
+          NEWS_WRITER_MODEL: ${{ inputs.model || vars.NEWS_WRITER_MODEL }}
           NEWS_TARGET: ${{ inputs.target }}
         run: node --experimental-strip-types tools/news-writer/run.mjs "$RUNNER_TEMP/news-data"
       - name: Save

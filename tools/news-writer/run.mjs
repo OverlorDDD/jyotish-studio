@@ -4,18 +4,20 @@
 import {createHash} from 'node:crypto';
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {TOPICS,gdeltUrl,gdeltRows,siteRows,normalize,cluster,pick} from './leads.mjs';
+import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,OFFICIAL,siteRows,normalize,cluster,pick} from './leads.mjs';
 import {getText,readSource} from './facts.mjs';
 import {rubricBrief} from './rubrics.mjs';
 import {check} from './gate.mjs';
+import {remarks,misspelled} from './style.mjs';
 import {write,QuotaError} from './gemini.mjs';
 import {openStore} from './store.mjs';
-export const MAX_CALLS=40,PER_DAY=2;
+export const MAX_CALLS=60,PER_DAY=2;
 const kyiv=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
 export async function findLeads(topic,now,{wait=6000}={}){
  const rows=[];
  try{rows.push(...gdeltRows(JSON.parse(await getText(gdeltUrl(topic),{accept:'application/json',timeout:25000}))));}catch(e){console.log(topic+': world index unavailable ('+e.message.slice(0,60)+')');}
  try{rows.push(...siteRows(JSON.parse(await getText('https://galaxiora.com/api/v1/news/feed?'+new URLSearchParams({scope:'all',sort:'latest',lang:'en',limit:'48',topic}),{accept:'application/json'}))));}catch(e){console.log(topic+': own source list unavailable ('+e.message.slice(0,60)+')');}
+ for(const feed of FEEDS[topic]||[]){try{rows.push(...feedRows(await getText(feed,{accept:'application/rss+xml, application/atom+xml, application/xml'})));}catch(e){console.log(topic+': '+new URL(feed).hostname+' unavailable ('+e.message.slice(0,60)+')');}}
  if(wait)await new Promise(r=>setTimeout(r,wait));
  return cluster(normalize(rows,topic,now));
 }
@@ -25,16 +27,16 @@ export async function newsBrief(topic,group,read=readSource){
   try{const text=await read(i.url);sources.push({title:i.title,url:i.url,publisher:i.publisher,at:i.at,text});}catch{/* closed or unreadable page: try the next publisher */}
   if(sources.length===3)break;
  }
- if(sources.length<2)return null;
+ if(sources.length<2&&!OFFICIAL.has(sources[0]?.publisher))return null;
  return {kind:'news',topic,rubric:null,angle:'',links:[],sources:sources.map(({title,url,publisher})=>({title,url,publisher})),sourceTexts:sources.map(s=>s.title+'\n'+s.text),
   facts:sources.map((s,i)=>`REPORT ${i+1} by ${s.publisher}, ${new Date(s.at).toISOString().slice(0,10)}`).join('\n'),key:sources.map(s=>s.url).sort().join(' ')};
 }
 /** Reports are sent once: `facts` holds the list, `sourceTexts` the texts used by the gate and the prompt. */
 const forModel=b=>({...b,facts:b.kind==='news'?b.sourceTexts.map((t,i)=>b.facts.split('\n')[i]+'\n'+t).join('\n\n'):b.facts});
-export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLeads,read=readSource,writer=write,log=console.log}){
+export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLeads,read=readSource,writer=write,spell=misspelled,pause=65000,log=console.log}){
  const store=openStore(dir),{state,index}=store,date=kyiv(now);
  if(state.date!==date)Object.assign(state,{date,calls:0,tokens:0,failures:{}});
- const report=[];let stop=false;
+ const report=[];let stop=false,paused=false;
  for(const topic of TOPICS){
   const today=()=>index.items.filter(i=>i.topic===topic&&kyiv(Date.parse(i.publishedAt))===date);
   let groups=null,turn=0;
@@ -50,19 +52,30 @@ export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLe
     if(turn>=4)break;
     brief=rubricBrief(topic,date,turn++);
    }
-   let problems=[],draft=null;
-   for(let attempt=0;attempt<2;attempt++){
+   // Facts and safety must be clean. Style remarks are sent back too; the best clean draft wins.
+   let problems=[],best=null;
+   for(let attempt=0;attempt<3;attempt++){
     if(state.calls>=MAX_CALLS){stop=true;break;}
     state.calls++;
-    try{const answer=await writer(forModel(brief),{key,model,problems});state.tokens+=answer.tokens;draft=answer.draft;problems=check(draft,brief,recent);}
-    catch(e){problems=[e.message.slice(0,120)];draft=null;if(e instanceof QuotaError||/HTTP (400|401|403|404)/.test(e.message)){stop=true;break;}}
+    try{
+     const answer=await writer(forModel(brief),{key,model,problems});state.tokens+=answer.tokens;
+     const hard=check(answer.draft,brief,recent),shaped=!hard.some(p=>/wrong structure/.test(p)),soft=shaped?remarks(answer.draft,brief):[];
+     const typos=shaped?spell(answer.draft,brief.facts)||[]:[];if(typos.length)soft.push('uk: check the spelling or replace: '+typos.slice(0,8).join(', '));
+     if(!hard.length&&typos.length<4&&(!best||soft.length<best.soft.length))best={draft:answer.draft,soft};
+     problems=[...hard,...soft];
+    }catch(e){
+     problems=[e.message.slice(0,120)];
+     if(e instanceof QuotaError&&pause&&!paused){paused=true;await new Promise(r=>setTimeout(r,pause));continue;}
+     if(e instanceof QuotaError||/HTTP (400|401|403|404)/.test(e.message)){stop=true;break;}
+    }
     if(!problems.length)break;
    }
-   if(draft&&!problems.length){
+   const draft=best?.draft;
+   if(draft){
     const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8);
     store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:new Date(now+report.length*1000).toISOString(),status:mode==='live'?'live':'preview',indexable:false,uk:draft.uk,en:draft.en,sources:brief.sources,links:brief.links,key:brief.key,model});
     if(brief.kind==='news')state.failures[topic]=0;
-    report.push(`${topic}: ${brief.kind} ${id}`);log(report.at(-1));
+    report.push(`${topic}: ${brief.kind} ${id}${best.soft.length?' (remarks left: '+best.soft.join('; ').slice(0,400)+')':''}`);log(report.at(-1));
    }else{
     if(brief.kind==='news')state.failures[topic]=(state.failures[topic]||0)+1;
     report.push(`${topic}: rejected ${brief.kind}: ${problems.join('; ')}`);log(report.at(-1));
