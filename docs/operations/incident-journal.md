@@ -281,3 +281,10 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Cause: the launcher asked GitHub every 20 seconds, up to 180 requests per hour. Anonymous access allows 60 per hour and IP address. HTTP 403 was not handled.
 - Prevention: the launcher asks once a minute. When the limit is spent it reads the free `rate_limit` endpoint and waits for the reset. Any other 403 still stops. `tools/oracle/test-launcher.ps1` covers both cases.
 - Recovery: run the same release again after main CI is green and the limit has reset.
+
+## Web release looked frozen after `PASS main CI` (2026-12-25)
+
+- Symptom: the owner saw no output after `PASS main CI a45728c0…` for `start-passport` and took it for a hang. Public pages still showed the previous release. Whether the worker was building or the SSH channel had dropped is not confirmed.
+- Cause of the silence: the build on Oracle writes only to a private log. The SSH options had no keepalive, so a dropped idle channel would also look the same.
+- Prevention: the worker prints one line a minute during the build, and SSH uses `ConnectTimeout` and `ServerAliveInterval`. The release lock and the pinned manifest still stop a second run from overlapping the first.
+- Recovery: profiles `horoscopes-full` (on top of `horoscope-v4`) and `horoscopes-next` (on top of `start-passport`) lead to the same web tree. The owner command picks one by checking a public passport page.

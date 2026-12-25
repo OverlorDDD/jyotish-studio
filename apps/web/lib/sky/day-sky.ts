@@ -41,13 +41,13 @@ export function kyivInstant(date:string,hour=0){
 export const shiftDate=(date:string,n:number)=>new Date(Date.parse(date+'T00:00:00Z')+n*DAY).toISOString().slice(0,10);
 
 /** Signed distance to a target angle, −180…180, so a root is a sign change near zero. */
-const gap=(value:number,target:number)=>{const x=norm(value-target);return x>180?x-360:x;};
+export const gap=(value:number,target:number)=>{const x=norm(value-target);return x>180?x-360:x;};
 function root(f:(ms:number)=>number,a:number,b:number){
  let lo=a,hi=b;const start=f(a);
  for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(f(mid)*start>0)lo=mid;else hi=mid;}
  return Math.round((lo+hi)/2/60000)*60000;
 }
-function crossings(f:(ms:number)=>number,from:number,to:number,step:number){
+export function crossings(f:(ms:number)=>number,from:number,to:number,step:number){
  const out:number[]=[];let prev=f(from);
  for(let t=from+step;t-step<to;t+=step){
   const end=Math.min(t,to),v=f(end);

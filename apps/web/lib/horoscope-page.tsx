@@ -4,12 +4,12 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import SignPage,{pageTitle} from '../app/components/horoscope/SignPage';
 import {WesternHub,WesternSign} from '../app/components/horoscope/WesternPages';
-import HoroscopeHome from '../app/components/horoscope/HoroscopeHome';
+import {VedicHub,VedicSign} from '../app/components/horoscope/VedicPages';
 import {isPortalLocale} from './brand';
 import {indexRobots} from './site-indexing';
 import {isIndexable} from './index-policy';
 import {HORO_YEAR,addDays,hubPath,periodFromSegment,kyivToday,monthSpan,signBySlug,signPath,type HoroLocale,type HoroPeriod,type HoroSystem} from './horoscope-signs';
-import {fetchAll,fetchDay,fetchPeriod,fetchYear,type DayReading,type PeriodReading,type YearReading} from './horoscope-v3';
+import {fetchDay,fetchPeriod,fetchYear,type DayReading,type PeriodReading,type YearReading} from './horoscope-v3';
 
 // One date for metadata and content, including requests that span midnight.
 const editionDay=cache(()=>kyivToday());
@@ -22,7 +22,7 @@ export async function hubMetadata(rawLocale:string,system:HoroSystem):Promise<Me
  const locale=rawLocale as HoroLocale,uk=locale==='uk';
  const title=system==='western'?(uk?'Гороскоп на сьогодні для всіх знаків зодіаку':'Today’s horoscope for every zodiac sign'):(uk?'Ведичний гороскоп на сьогодні за знаком Місяця':'Today’s Vedic horoscope by Moon sign');
  const description=system==='western'?(uk?'Гороскоп для 12 знаків із точним часом: коли Місяць змінює знак, які години легші, а коли варто пригальмувати. Визначте свій знак за датою народження.':'A horoscope for 12 signs with exact times: when the Moon changes sign, which hours flow and when to slow down. Find your sign from your birth date.'):
-  (uk?'Джйотиш-гороскоп за сидеричним зодіаком для 12 знаків Місяця з позначенням днів Чандраштами.':'Jyotish horoscope in the sidereal zodiac for the 12 Moon signs, with Chandrashtama days marked.');
+  (uk?'Ведичний гороскоп за знаком Місяця: накшатра дня, Тара Бала для вашої зорі, Чандраштама з точним часом і транзити Сатурна, Юпітера й Раху.':'Vedic horoscope by Moon sign: the nakshatra of the day, Tara Bala for your birth star, exact Chandrashtama times and transits of Saturn, Jupiter and Rahu.');
  return {title:title+' | Galaxiora',description,robots:{...indexRobots(),'max-image-preview':'large'},
   alternates:alternates(l=>hubPath(l,system),locale),
   openGraph:{type:'website',siteName:'Galaxiora',title,description,url:hubPath(locale,system),locale:uk?'uk_UA':'en_US'}};
@@ -31,8 +31,7 @@ export async function renderHub(rawLocale:string,system:HoroSystem){
  if(!isPortalLocale(rawLocale))notFound();
  const locale=rawLocale as HoroLocale,today=editionDay();
  if(system==='western')return <WesternHub locale={locale} date={today}/>;
- const data=await fetchAll(system,today);
- return <HoroscopeHome locale={locale} system={system} date={today} signs={data?.signs||null}/>;
+ return <VedicHub locale={locale} date={today}/>;
 }
 function parse(rawLocale:string,slug:string,rawPeriod?:string){
  if(!isPortalLocale(rawLocale))return null;
@@ -50,15 +49,19 @@ export async function signMetadata(rawLocale:string,system:HoroSystem,slug:strin
   what[period]+' для знака '+sign.gen+' за годинами: головна думка дня, точний час подій Місяця й те, що триває довше. Час київський.':
   what[period]+' for '+name+' by the hour: the main thought of the day, exact lunar events and what lasts longer. Kyiv time.'):uk?what[period]+' для знака '+sign.gen+(system==='vedic'?' (ведична астрологія, знак Місяця)':'')+(period==='year'?': головна тема року, уроки Сатурна, найкращі місяці для кохання, кар’єри й грошей, затемнення й ретроградні періоди.':period==='week'||period==='month'?'. Порівняйте дати для кохання, роботи й фінансів. Дізнайтеся, коли варто діяти обережніше.':': кохання, робота, гроші, здоров’я й оцінки дня за реальним положенням планет.'):
   what[period]+' for '+name+(system==='vedic'?' (Vedic, Moon sign)':'')+(period==='year'?': the theme of the year, Saturn’s lesson, the best months for love, career and money, eclipses and retrogrades.':period==='week'||period==='month'?'. Compare dates for love, work and money, and see which days call for extra care.':': love, work, money, health and daily ratings from the real planetary positions.');
+ const vedicDescription=uk?what[period]+' для знака Місяця '+sign.gen+': день за накшатрою, Тара Бала для трьох зір знака, Чандраштама з точним часом і Гочара. Час київський.':
+  what[period]+' for the '+name+' Moon sign: the nakshatra of the day, Tara Bala for the sign’s three stars, exact Chandrashtama times and Gochara. Kyiv time.';
  const indexable=isIndexable(signPath(locale,system,sign.slug,period).slice(locale.length+2));
- return {title:title+' | Galaxiora',description,robots:{...indexRobots(indexable),'max-image-preview':'large'},
+ const shown=system==='vedic'&&period!=='year'?vedicDescription:description;
+ return {title:title+' | Galaxiora',description:shown,robots:{...indexRobots(indexable),'max-image-preview':'large'},
   alternates:alternates(l=>signPath(l,system,sign.slug,period),locale),
-  openGraph:{type:'article',siteName:'Galaxiora',title,description,url:signPath(locale,system,sign.slug,period),locale:uk?'uk_UA':'en_US'}};
+  openGraph:{type:'article',siteName:'Galaxiora',title,description:shown,url:signPath(locale,system,sign.slug,period),locale:uk?'uk_UA':'en_US'}};
 }
 export async function renderSign(rawLocale:string,system:HoroSystem,slug:string,rawPeriod?:string){
  const p=parse(rawLocale,slug,rawPeriod);if(!p)notFound();
  const {locale,sign,period}=p,today=editionDay();
  if(system==='western'&&(period==='today'||period==='tomorrow'||period==='week'))return <WesternSign locale={locale} sign={sign} period={period} today={today}/>;
+ if(system==='vedic'&&period!=='year')return <VedicSign locale={locale} sign={sign} period={period} today={today}/>;
  let day:DayReading|null=null,range:PeriodReading|null=null,year:YearReading|null=null;
  if(period==='year')year=await fetchYear(system,sign.n,HORO_YEAR);
  else if(period==='today')[day,range]=await Promise.all([fetchDay(system,sign.n,today),fetchPeriod(system,sign.n,today,7,4000)]);

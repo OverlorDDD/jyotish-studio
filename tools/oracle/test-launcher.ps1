@@ -63,4 +63,5 @@ $script:calls = 0; $script:remaining = 10; $refused = $false
 try { $null = Invoke-GitHubRuns 'https://api.github.com/runs' @{} } catch { $refused = $true }
 if (-not $refused -or $script:calls -ne 1) { throw 'A 403 that is not a spent limit must stop at once' }
 if ($script.Extent.Text -notmatch 'Waiting for " \+[^\n]+Start-Sleep -Seconds 60') { throw 'CI polling must stay under 60 requests per hour' }
+if ($script.Extent.Text -notmatch "ServerAliveInterval=15") { throw 'A silent SSH channel must be kept alive' }
 Write-Host 'PASS GitHub hourly limit is waited out and other refusals stop'

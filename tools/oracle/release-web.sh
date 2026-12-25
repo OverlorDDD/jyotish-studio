@@ -13,7 +13,7 @@ preview_url=http://127.0.0.1:3114
 record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0 live_web=0
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 # Web-only profiles that reuse the listener's environment and require stable service invocations.
-web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth ]]; }
+web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1
@@ -122,6 +122,12 @@ stage_workspace(){
   elif [[ "$direct" != news4:* ]];then fail 'Active dotenv missing';fi
  fi
 }
+# One line a minute, so a long build does not look frozen and the SSH channel stays active.
+# It must not hold the release lock or keep the channel open after the worker ends.
+progress(){
+ exec 9>&-;local n=0
+ while sleep 60 >/dev/null 2>&1 && kill -0 "$$" 2>/dev/null;do n=$((n+1));echo "Oracle: build is running, $n min";done
+}
 # Check a systemd invocation, not just a directory that survives a crash loop.
 invocation(){
  local id
@@ -204,7 +210,8 @@ release_main(){
  ((free>needed+modules_size+build_size+262144)) || fail 'Insufficient space for an isolated copy and build'
  stage=candidate;next=$(sudo -n mktemp -d "$root/web-${release}-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
  stage_workspace "$old" "$next" "$planned_node";run_check overlay "$target" "$next"
- stage=build
+ stage=build;echo 'Oracle: building the candidate, usually several minutes. The website keeps working.'
+ progress & beat=$!
  (cd "$next"
   case "$(run_check dependencies)" in
    ci) npm ci --no-audit --no-fund || exit 1;;
@@ -218,7 +225,8 @@ release_main(){
     pair_live_env "$web" | GX_RELEASE_LIVE_ENV=1 python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next"
    else python3 -I "$runtime/web_release.py" news4-build "$runtime/manifest.json" "$next";fi
   elif [[ "$planned_node" == direct:* ]];then printf '%s\n' "$planned_node" | run_check academy-build "$next";else npm run build -w @jyotish/web;fi
- ) > "$record/build.log" 2>&1 || { tail -25 "$record/build.log";fail 'Candidate build failed'; }
+ ) > "$record/build.log" 2>&1 || { kill "$beat" 2>/dev/null || true;tail -25 "$record/build.log";fail 'Candidate build failed'; }
+ kill "$beat" 2>/dev/null || true;echo 'Oracle: build ready, checking the candidate'
  stage=preview;python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",3114)); s.close()' || fail 'Preview port 3114 is occupied'
  if [[ "$planned_node" == news4:/usr/bin/node ]];then
   if ((live_web));then

@@ -61,3 +61,7 @@ Profile `start-passport` is web-only: one birth date first on the natal page, sh
 ## Account birth
 
 Profile `account-birth` is web-only, after `start-passport`. Signed-in visitors can keep their chart in the account through the existing owner-only API, and the Western horoscope texts are corrected. No API or database change.
+
+## Horoscopes: one release
+
+`horoscopes-full` applies everything since `horoscope-v4` (start passport, account birth, Vedic v4). `horoscopes-next` applies the same target on top of a live `start-passport`. Use exactly one, matching the live site. Both are web-only.
