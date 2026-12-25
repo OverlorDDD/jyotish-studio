@@ -47,7 +47,7 @@ export async function signCard(locale:string,system:HoroSystem,slug:string,perio
  const when:Record<HoroPeriod,string>=uk?{today:'на сьогодні',tomorrow:'на завтра',week:'на тиждень',month:'на місяць',year:'на '+HORO_YEAR+' рік'}:
   {today:'for today',tomorrow:'for tomorrow',week:'for the week',month:'for the month',year:'for '+HORO_YEAR};
  const kind=system==='vedic'?(uk?'Ведичний гороскоп':'Vedic horoscope'):(uk?'Гороскоп':'Horoscope');
- const sub=period==='year'?(uk?'Тема року · найкращі місяці · затемнення':'Theme of the year · best months · eclipses'):(uk?'Кохання · робота · гроші · здоров’я':'Love · work · money · health');
+ const sub=system==='western'&&(period==='today'||period==='tomorrow'||period==='week')?(uk?'День за годинами · точний час подій Місяця':'The day by the hour · exact lunar times'):period==='year'?(uk?'Тема року · найкращі місяці · затемнення':'Theme of the year · best months · eclipses'):(uk?'Кохання · робота · гроші · здоров’я':'Love · work · money · health');
  const accent=EL[s.element.en];
  return image(<Frame accent={accent}>
   <div style={{display:'flex',alignItems:'center',gap:64,width:'100%',paddingBottom:40}}>

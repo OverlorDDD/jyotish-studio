@@ -25,6 +25,12 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  horoscope_v4:
+    status: "Western hub and sign day/tomorrow/week; Vedic, month and year pages stay on the v3 API"
+    sky: "apps/web/lib/sky/day-sky.ts (vendored astronomy-engine 2.1.19, MIT; checked against Swiss Ephemeris)"
+    texts: "apps/web/lib/sky/texts.ts; apps/web/lib/sky/reading.ts"
+    web: "apps/web/app/components/horoscope/WesternPages.tsx; SkyWheel.tsx; BirthSign.tsx; ShareRow.tsx; Sky.module.css"
+    verification: "tools/horoscope-v4.test.mjs; e2e/horoscope-v4.spec.mjs; deploy/oracle/releases/horoscope-v4.json"
   iq1_index_quality:
     status: "Web release candidate, no ranking or deployment claim"
     policy: "apps/web/lib/index-policy.ts (robots meta and sitemap share it)"
