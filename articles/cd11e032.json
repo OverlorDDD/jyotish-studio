@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "cd11e032",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-25T21:14:34.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Планета в русі: Марс у Діві",
+  "lead": "Зараз небо пропонує нам більше уваги до деталей та чіткості у повсякденних справах. Варто розібратися, як цей вплив відчувається у щоденному житті та стосунках.",
+  "sections": [
+   {
+    "heading": "Тонкощі спілкування та праці",
+    "paragraphs": [
+     "Коли планета активності перебуває у знаку Діви, робота починає вимагати особливої точності. Ви можете помітити, що дрібні недбалості чи хаос починають дратувати сильніше, ніж зазвичай.",
+     "Це сприятливий час для наведення ладу в робочих документах чи побутових справах. Головне пам'ятати, що прагнення до ідеалу може втомлювати оточення, тому варто залишатися м'якшими до чужих помилок."
+    ]
+   },
+   {
+    "heading": "Особливості для різних знаків",
+    "paragraphs": [
+     "Люди з сонячною Дівою відчують чималий приплив сил, але терпіння може бракувати. Якщо ви відчуваєте напругу, важливо більше рухатися, інакше з'явиться ризик марних сварок із близькими.",
+     "У домі Близнюків може накопичуватися внутрішня напруженість. У такому випадку найкраще допомагає якась спільна фізична робота разом із рідними.",
+     "Для представників Риб інші люди можуть здаватися дещо настирливими або провокативними. Пам'ятайте просту річ: зовсім не кожен виклик потребує вашої негайної реакції.",
+     "Тим часом у Стрільців прокидаються нові амбіції. Це слушна мить, щоб залишити все зайве і взятися за справді головні життєві задачі."
+    ]
+   },
+   {
+    "heading": "Чутливий момент для примирення",
+    "paragraphs": [
+     "Небесний стан також дарує гарну нагоду для теплих зустрічей та щирих розмов. Зараз набагато легше знаходити спільну мову, миритися після непорозумінь та подобатися одне одному.",
+     "Скористайтеся цією сприятливою атмосферою, щоб запросити когось на розмову чи відновити втрачений зв'язок. Один розумний крок зараз — це зупинитися, видихнути та спрямувати енергію у мирне русло."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A planet on the move: Mars in Virgo",
+  "lead": "The sky now invites us to focus on practical precision and order in daily life. Let us look at how this cosmic placement shapes our work, relationships, and inner state.",
+  "sections": [
+   {
+    "heading": "Precision in work and talks",
+    "paragraphs": [
+     "When the energy of action moves through the sign of Virgo, tasks demand high accuracy. You might find that carelessness or disorder in your surroundings causes sudden irritation.",
+     "This is a wonderful period to sort through neglected details and organize your space. However, remember to stay gentle with others, as the urge for perfection can sometimes turn into undue strictness."
+    ]
+   },
+   {
+    "heading": "How different signs experience the energy",
+    "paragraphs": [
+     "For those with the Sun in Virgo, energy runs high while patience runs low. It is vital to keep moving and stay active, otherwise you risk getting into unnecessary arguments with people around you.",
+     "Tension may quietly build at home for Gemini placements. When this happens, engaging in shared physical work together with family members brings wonderful relief.",
+     "Pisces might feel that others are trying to provoke them. A helpful reminder here is simple: you do not need to accept every single challenge that comes your way.",
+     "Meanwhile, ambition awakens strongly for Sagittarius. This is a solid window to filter out distractions and focus entirely on what truly matters most."
+    ]
+   },
+   {
+    "heading": "A sensible step forward",
+    "paragraphs": [
+     "Cosmic alignments also support gentle connections, making it much easier to clear the air and heal old friction. Reaching out, extending an invitation, and feeling appreciated come naturally now.",
+     "Use this supportive atmosphere to mend misunderstandings or simply share a quiet moment with someone special. The most sensible step you can take today is to channel your drive into constructive actions rather than stress."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-25:0",
+ "model": "gemini-3.5-flash-lite"
+}

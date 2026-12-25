@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "f57d9255",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря завтрашнього дня",
+  "en": "Tomorrow’s star"
+ },
+ "publishedAt": "2026-12-25T21:14:35.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "М'яка сила зорі Пуш'я",
+  "lead": "Завтрашній день проходить під знаком накшатри Пуш'я, яку класичні тексти називають найсприятливішою та пов'язують із життєвою підтримкою і турботою.",
+  "sections": [
+   {
+    "heading": "Для чого сприятливий цей час",
+    "paragraphs": [
+     "Це зоря швидкості та практичних кроків, яка добре підходить для торгівлі, навчання та коротких справ. Якщо ви маєте наміри зайнятися питанням відновлення чи оздоровлення, цей період допоможе знайти потрібні рішення. Мудрість наставника богів Бріхаспаті поєднується тут із дисципліною Сатурна, тому енергія спрямована на створення міцного фундаменту.",
+     "Турбота у цей день не має на меті розпещувати. Це терпляча та щоденна увага, завдяки якій все живе може поступово зростати. Спокійний стан Місяця у знаку Рака створює умови для надійних і виважених дій без зайвого поспіху."
+    ]
+   },
+   {
+    "heading": "Що краще відкласти",
+    "paragraphs": [
+     "Оскільки накшатра пов'язана з життєдавними та швидкими процесами, складні глобальні проєкти, які вимагають тривалого часу на розкачку, краще перенести. Спрямуйте увагу на те, що можна завершити або покращити просто зараз, не розпорошуючись на занадто широкий спектр завдань.",
+     "Також варто пам'ятати про внутрішній баланс. Не намагайтеся взяти на себе занадто багато чужих обов'язків, адже головний урок цього часу полягає вмінні приймати допомогу так само просто, як ви її пропонуєте іншим."
+    ]
+   },
+   {
+    "heading": "Вплив на людей цієї зорі",
+    "paragraphs": [
+     "Ті, хто народжений під впливом Пуш'ї, зазвичай сприймаються як спокійні, надійні та щедрі особистості. Вони природно стають міцною опорою для свого оточення, шанують традиції та мають талант передавати знання іншим.",
+     "Ці люди повільно відкриваються для довіри, але якщо вже довіряють, то надовго. Їхнім важливим завданням є розрізнення щирої любові та простого виконання обов'язків, щоб жити в гармонії із собою та світом."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Gentle Strength of Pushya",
+  "lead": "Tomorrow brings the energy of the Pushya nakshatra, traditionally viewed as the most auspicious star of nourishment, protection, and steady growth.",
+  "sections": [
+   {
+    "heading": "What this star supports",
+    "paragraphs": [
+     "This is considered a star of speed suitable for trade, study, healing, and addressing short tasks. The teacher of the gods brings wisdom while the ruler Saturn adds discipline, meaning that the care offered today is never about spoiling. Instead, it represents the patient and daily effort through which things genuinely develop and strengthen.",
+     "The Moon resting here is generally calm, dependable, and generous. Because the star sits entirely within Cancer, the sign of mothering, the prevailing tendency is to create a safe space and offer genuine support to those around us."
+    ]
+   },
+   {
+    "heading": "What to leave for later",
+    "paragraphs": [
+     "While immediate and focused actions flow well under this influence, it is wise to keep your tasks grounded and manageable. Avoid overcomplicating simple matters with excessive demands or trying to rush through deep emotional boundaries that require time.",
+     "Remember the subtle lesson carried by this energy. People often lean toward giving support constantly, yet the true challenge is learning to receive help just as gracefully as you offer it, without confusing a sense of duty with pure affection."
+    ]
+   },
+   {
+    "heading": "Meaning for those born under it",
+    "paragraphs": [
+     "Individuals born under the influence of this star often become a natural anchor for others. They tend to respect traditions, possess a clear capacity for teaching, and project a generous spirit that comforts those in need.",
+     "Trust does not come instantly to these natures, but when they commit, their loyalty is deep and lasting. Their ongoing personal journey involves balancing the need to care for everyone else with the gentle art of accepting care in return."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/pushya",
+   "label": {
+    "uk": "Усе про накшатру Пуш’я",
+    "en": "All about Pushya"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-25:0",
+ "model": "gemini-3.5-flash-lite"
+}

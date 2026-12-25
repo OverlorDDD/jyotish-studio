@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "baa20d1e",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-25T21:14:40.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Дві карти разом: Паж Пентаклів і Світ",
+  "lead": "Коли поряд з'являються Паж Пентаклів та Світ, вони створюють особливий простір для роздумів про завершення старих циклів і початок нового досвіду.",
+  "sections": [
+   {
+    "heading": "Поєднання в коханні",
+    "paragraphs": [
+     "У романтичних питаннях таке поєднання вказує на повільний, проте щирий початок, який поступово переростає у зрілі та гармонійні стосунки. Тут йдеться про відчуття цілісності та спільне майбутнє, коли обидва партнери готові чути одне одного.",
+     "Ці дві енергії нагадують про важливість терпіння. Навіть найглибші почуття потребують часу для розвитку, турботи та спокійного щоденного росту без поспіху та зайвих очікувань."
+    ]
+   },
+   {
+    "heading": "Робота та справи",
+    "paragraphs": [
+     "У професійній сфері карта Світ говорить про успішне завершення великого проєкту або появу нових міжнародних можливостей. Водночас Паж Пентаклів привносить сюди практичність, старанність та готовність вчитися чомусь новому.",
+     "Це може бути перший крок до кар'єри, проходження курсу чи стажування. Ви перебуваєте на межі завершення важливого етапу та водночас отримуєте новину про нові можливості, що пов'язані з роботою чи фінансами."
+    ]
+   },
+   {
+    "heading": "Порада від карт",
+    "paragraphs": [
+     "Як порада таке поєднання пропонує відзначити власний пройдений шлях і водночас завершити одну давню справу, яка вже давно чекає на вашу увагу. Знайдіть час для вдячності за те, чого ви вже досягли.",
+     "Спробуйте розпочати вивчення чогось корисного, що згодом принесе стабільний дохід. Поєднуйте мудрість завершеного циклу з відкритістю до нових практичних знань, рухаючись у своєму власному темпі."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Two Cards Together: Page of Pentacles and The World",
+  "lead": "When the Page of Pentacles and The World appear side by side, they create a unique space for reflecting on completed cycles and fresh beginnings.",
+  "sections": [
+   {
+    "heading": "Harmony in Love",
+    "paragraphs": [
+     "Within matters of the heart, this combination points toward a slow yet sincere beginning that gradually unfolds into mature and harmonious relationships. It speaks of a deep sense of wholeness and the prospect of a shared future built on mutual trust.",
+     "These two energies gently remind us of the value of patience. Even the most meaningful connections require time to develop and flourish through gentle daily care rather than hurried expectations."
+    ]
+   },
+   {
+    "heading": "Work and Endeavors",
+    "paragraphs": [
+     "Professionally, The World represents the successful completion of a significant project and the potential for new international horizons. Meanwhile, the Page of Pentacles introduces a practical mindset, diligence, and a genuine eagerness to learn.",
+     "This dynamic may signify a first step into a new career path, an internship, or an educational course. You stand at the threshold of closing an important chapter while simultaneously welcoming fresh news regarding work and resources."
+    ]
+   },
+   {
+    "heading": "Guidance and Practice",
+    "paragraphs": [
+     "As advice, this pairing suggests celebrating your journey so far while finally finishing one long-standing task that has lingered on your list. Take a moment to acknowledge how far you have come.",
+     "Consider beginning to learn something practical today that can eventually support your stability and income. Combine the wisdom of a completed cycle with the humble curiosity of a diligent student."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/page-of-pentacles",
+   "label": {
+    "uk": "Паж Пентаклів",
+    "en": "Page of Pentacles"
+   }
+  },
+  {
+   "path": "tarot/cards/world",
+   "label": {
+    "uk": "Світ",
+    "en": "The World"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-25:0",
+ "model": "gemini-3.5-flash-lite"
+}

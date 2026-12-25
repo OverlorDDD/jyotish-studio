@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "8d2f0ffe",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-25T21:14:42.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Практика для дня Ашлеша",
+  "lead": "Зоря різкості нагадує про очищення від зайвого та внутрішнє дослідження замість примирення.",
+  "sections": [
+   {
+    "heading": "Рух за робочим столом",
+    "paragraphs": [
+     "Коли ви довго сидите біля монітора, вашому тілу потрібна делікатна розминка. Знайдіть стійкий стілець і почніть виконувати м'які рухи у звичайній та комфортній амплітуді.",
+     "Пам'ятайте, що біль ніколи не є метою практики. Тримайте рухи невеликими, уникайте різких закидів голови назад і ніколи не намагайтеся розтягуватися через силу.",
+     "Якщо ви маєте травми, обмеження рухливості або вагітність, завжди обирайте індивідуальні рекомендації фахівця. Турбота про безпеку є найвищим пріоритетом у будь-якій розминці."
+    ]
+   },
+   {
+    "heading": "Дихання по квадрату",
+    "paragraphs": [
+     "Для відновлення внутрішнього спокою спробуйте простий ритм дихання. Зробіть вдих протягом чотирьох секунд, затримайте дихання на чотири секунди, зробіть видих на чотири секунди та знову зробіть паузу на чотири секунди.",
+     "Зверніть увагу на свої відчуття під час цих пауз. Затримки дихання передбачаються лише тоді, коли вам дійсно комфортно.",
+     "Якщо затримувати дихання неприємно або складно, просто оберіть вільний режим без будь-яких пауз. Слухайте своє тіло і дихайте у зручному темпі."
+    ]
+   },
+   {
+    "heading": "Внутрішній фокус дня",
+    "paragraphs": [
+     "Сьогоднішня енергія сприятлива для того, щоб відпустити непотрібне та зосередитися на головному. Замість того, щоб шукати примирення там, де воно зараз не на часі, зосередьтеся на чесному дослідщенні.",
+     "Дозвольте собі попрощатися зі старими звичками, зайвими думками чи ролями, які більше не служать вашому добробуту. Цей день дарує простір для ясності.",
+     "Використовуйте цей час для спокійного внутрішнього спостереження. Нехай невеликі тілесні практики та усвідомлене дихання допоможуть вам зберегти рівновагу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Daily Practice for Ashlesha",
+  "lead": "The star of sharpness invites us to cut away the excess and explore within rather than seek reconciliation.",
+  "sections": [
+   {
+    "heading": "Desk-friendly mobility",
+    "paragraphs": [
+     "When you spend long hours sitting at a screen, your body benefits greatly from gentle mobility. Find a stable chair and begin making small, comfortable movements within your natural range.",
+     "Keep in mind that pain is never the goal of any practice. Never stretch into pain or sharply tip your head backward, as smooth and mindful movement protects your joints.",
+     "If you are dealing with injuries, mobility limitations, or pregnancy, please seek individualized guidance from a professional. Your personal well-being always comes first."
+    ]
+   },
+   {
+    "heading": "Box breathing rhythm",
+    "paragraphs": [
+     "To center your mind, you can use a structured breathing pattern. Inhale for four seconds, hold your breath for four seconds, exhale for four seconds, and hold again for four seconds.",
+     " Pay attention to how your body responds to the pauses. Holds are entirely optional and should only be practiced if they feel calm and natural.",
+     "If holding your breath creates any discomfort, simply choose a breathing pattern without pauses. Your breath should support you, never stress you."
+    ]
+   },
+   {
+    "heading": "Focus of the day",
+    "paragraphs": [
+     "The current energetic tendency favors research and parting ways with what is no longer needed. This is a time for cutting away excess rather than forcing reconciliations.",
+     "Allow yourself to release old patterns and clutter with quiet resolve. Clarity comes when we stop holding on to things that have already run their course.",
+     "Combine your gentle physical movements and steady breathing with this reflective mood. Let the day bring you quiet insight and grounded presence."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga/desk-mobility",
+   "label": {
+    "uk": "Розминка за столом",
+    "en": "Desk-friendly mobility"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-25:1",
+ "model": "gemini-3.5-flash-lite"
+}

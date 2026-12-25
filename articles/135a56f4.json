@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "135a56f4",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Питання й карта",
+  "en": "A question and a card"
+ },
+ "publishedAt": "2026-12-25T21:14:47.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Питання і карта: роздратування та рівновага",
+  "lead": "Часом складні люди стають нашими неочікуваними вчителями, а знаки карт допомагають знайти внутрішній баланс. Роздуми про те, що саме нас дратує, часто відкривають шлях до глибокого розуміння себе.",
+  "sections": [
+   {
+    "heading": "Уроки від тих, хто дратує",
+    "paragraphs": [
+     "Коли хтось у нашому оточенні викликає роздратування, ми рідко замислюємося над тим, чому це відбувається. Зазвичай хочеться просто відсторонитися і не витрачати душевні сили. Проте кожна людина, яка зачіпає наші почуття, виступає певним дзеркалом. Вона може вказувати на межі, які ми боїмося відстоювати, або на якості, які ми пригнічуємо в собі.",
+     "Варто зупинитися і запитати себе: чого саме навчає нас ця ситуація? Можливо, терпінню, можливо, вмінню говорити чітке ні або розумінню власних потреб. Роздратування зникає тоді, коли зникає внутрішній опір і з'являється простір для чесного усвідомлення."
+    ]
+   },
+   {
+    "heading": "Шістка Пентаклів та обмін",
+    "paragraphs": [
+     "Образ Шістки Пентаклів говорить про давання та отримання. Цей аркан нагадує про важливість підтримки, чесного обміну ресурсами та допомоги іншим. Тут немає місця для надмірного контролю чи розрахунку, адже енергія життя рухається у постійному потоці.",
+     "Коли ми балансуємо між тим, щоб віддавати, і тим, щоб приймати, життя стає гармонійнішим. Часом ми надто сфокусовані на тому, щоб захистити свої кордони, і забуваємо про просту людську щедрість. Карта підказує, що рівновага приходить через щирість і турботу про простір навколо."
+    ]
+   },
+   {
+    "heading": "Практика дня",
+    "paragraphs": [
+     "Щоб закріпити ці роздуми, спробуйте зробити сьогодні невеликий крок до гармонії. Зробіть добру справу без жодного очікування подяки чи нагороди у відповідь. Це може бути проста увага, допомога чи підтримка того, хто цього потребує.",
+     "Спостерігайте за своїми відчуттями у цей момент. Коли ми даруємо щось від щирого серця, ми розширюємо власний внутрішній простір і вчимося приймати світ без зайвих очікувань."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A question and a card: reflection and balance",
+  "lead": "Difficult people often become our unexpected teachers, while tarot archetypes help us find inner balance. Exploring what triggers us opens a pathway to a deeper understanding of ourselves.",
+  "sections": [
+   {
+    "heading": "Lessons from difficult people",
+    "paragraphs": [
+     "When someone in our surroundings triggers annoyance, we rarely pause to examine why this happens. Usually, we just want to distance ourselves and avoid spending emotional energy. Yet every person who touches a nerve acts as a mirror, pointing toward boundaries we are afraid to set or qualities we suppress within ourselves.",
+     "It is worth stopping to ask what this specific situation teaches us. Perhaps it is about patience, learning to say a clear no, or honoring our own needs. Annoyance begins to dissolve the moment we drop our inner resistance and allow space for honest awareness."
+    ]
+   },
+   {
+    "heading": "The Six of Pentacles",
+    "paragraphs": [
+     "The imagery of the Six of Pentacles speaks of giving and receiving. This archetype reminds us of the importance of support, a fair exchange of resources, and offering help to others. There is no room here for excessive control or cold calculation, as the energy of life moves in a continuous flow.",
+     "When we balance between giving and accepting, life naturally becomes more harmonious. Sometimes we are so focused on guarding our boundaries that we forget about simple human generosity. The card suggests that true equilibrium arrives through sincerity and care for the world around us."
+    ]
+   },
+   {
+    "heading": "Daily practice",
+    "paragraphs": [
+     "To ground these reflections, try taking a small step toward harmony today. Do a good deed without expecting any thanks or reward in return. It can be a simple gesture of attention, assistance, or support to someone in need.",
+     "Observe your feelings during this process. When we offer something from a genuine place in our hearts, we expand our inner landscape and learn to embrace the world without unnecessary demands."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/six-of-pentacles",
+   "label": {
+    "uk": "Шістка Пентаклів",
+    "en": "Six of Pentacles"
+   }
+  }
+ ],
+ "key": "self-development:2026-12-25:0",
+ "model": "gemini-3.5-flash-lite"
+}

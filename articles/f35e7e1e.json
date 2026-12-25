@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "f35e7e1e",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-25T21:14:44.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "П'ять тихих хвилин для вечірнього спокою",
+  "lead": "Короткий простір для завершення дня не обіцяє миттєвого засинання чи повного очищення думок від турбот.",
+  "sections": [
+   {
+    "heading": "Як влаштуватися та підготуватися",
+    "paragraphs": [
+     "Знайдіть час для тиші наприкінці дня, коли хочеться трохи сповільнити темп і побути наодинці з собою. Займіть зручну позу сидячи або лежачи в затишному місці. Освітлення залишайте таке, яке вам найбільше до вподоби, адже головне — це ваш власний комфорт і відчуття безпеки в цей момент.",
+     "Пам'ятайте про важливі застереження для вашого добробуту. Ніколи не практикуйте подібні паузи в ситуаціях, де потрібна пильна увага до дороги чи керування складними механізмами. Якщо ви відчуваєте, що тривога починає зростати, негайно зупиніться і поверніться до звичайної діяльності."
+    ]
+   },
+   {
+    "heading": "Рівне дихання без зайвих зусиль",
+    "paragraphs": [
+     "Зверніть увагу на рух повітря у вашому тілі та налаштуйтеся на рівний ритм. Робіть вдих протягом чотирьох секунд і видих також протягом чотирьох секунд, не роблячи жодних пауз чи затримок між ними. Такий простий рух допомагає м'яко повернути увагу до теперішнього моменту.",
+     "Ніколи не форсуйте глибину чи звичний темп дихання заради якогось результату. За найменшої потреби ви завжди можете повернутися до свого природного дихального ритму без жодних вагань чи докорів."
+    ]
+   },
+   {
+    "heading": "Питання для роздумів",
+    "paragraphs": [
+     "Коли дихання стає спокійнішим, можна звернути погляд усередину себе та поставити одне відверте запитання. Поміркуйте над тим, що саме ви відкладаєте на потім через страх, а не через просту фізичну втому. Спостереження за цією тенденцією дає їжу для роздумів.",
+     "Ця коротка практика не дає жодних гарантій чи обіцянок, вона лише пропонує м'який перехід від денної метушні до вечірнього відпочинку. Дозвольте собі побути в цьому стані стільки, скільки потрібно для внутрішньої рівноваги."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Five quiet minutes for the end of the day",
+  "lead": "A gentle transition out of the evening brings a quiet pause without any promises of instant sleep or cleared thoughts.",
+  "sections": [
+   {
+    "heading": "How to settle in with ease",
+    "paragraphs": [
+     "Create a small space at the end of your day when you want to soften the pace and turn inward. Choose a comfortable position, sitting or lying down, and keep whatever lighting feels most pleasant to you. The key is simply to allow yourself to unwind in a familiar setting.",
+     "Please keep safety in mind and never practice while driving or operating machinery of any kind. If you notice that your distress or anxiety begins to grow during the process, simply stop and return to your usual everyday activities right away."
+    ]
+   },
+   {
+    "heading": "Finding an even and natural breath",
+    "paragraphs": [
+     "Bring your gentle attention to the simple flow of air in and out of your body. Try an even rhythm consisting of a four-second inhale and a four-second exhale, keeping the breathing smooth without any holds between the turns. This steady pacing helps anchor your focus.",
+     "Never force the depth or the natural pace of your breathing for any reason. Whenever you feel the need, you are completely free to return to your normal, effortless breathing rhythm without second-guessing yourself."
+    ]
+   },
+   {
+    "heading": "A question to sit with quietly",
+    "paragraphs": [
+     "As your body settles into the quiet rhythm, you can gently turn your mind toward a single introspective inquiry. Consider what matters you might be putting off purely out of fear rather than actual physical tiredness. Observing this tendency offers a gentle insight.",
+     "This brief exercise exists simply as a quiet transition rather than a magical fix or a promise of deep transformation. Allow yourself to step away from the busy day at your own pace and rest in the quiet moments that follow."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga/evening-unwind",
+   "label": {
+    "uk": "Тиха вечірня пауза",
+    "en": "Evening unwind"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-25:1",
+ "model": "gemini-3.5-flash-lite"
+}

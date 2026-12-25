@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "736f235d",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-25T21:14:46.806Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Місячний день: час усувати перешкоди та досліджувати",
+  "lead": "Сьогоднішній місячний день запрошує нас сповільнити темп, розібратися зі старими завалами та залишити нові починання на потім.",
+  "sections": [
+   {
+    "heading": "День Ґанеші та енергія рікта-тітхі",
+    "paragraphs": [
+     "Цей день традиційно присвячено Ґанеші, який допомагає долати перешкоди на життєвому шляху. Водночас місячна доба має статус рікта-тітхі, що означає порожній або руйнівний характер для багатьох звичних справ.",
+     "Традиція радить не починати нічого нового та відкласти важливі зовнішні кроки. Натомість зосередьтеся на тому, щоб розчистити простір навколо себе та прибрати все зайве.",
+     "У домашніх умовах це чудовий момент для того, щоб навести лад у справах, завершити давні хвости та звільнити місце для майбутніх подій."
+    ]
+   },
+   {
+    "heading": "Мудрість накшатри Ашлеша",
+    "paragraphs": [
+     "Накшатра дня пов'язана з енергією Ашлеши, чиїми божественними покровителями є Наги, мудрі змії. Цю зоряну стоянку часто називають зіркою різкості.",
+     "Вона сприятлива для глибоких досліджень, самоаналізу та внутрішньої роботи. Це період, коли варто дивитися правді в очі та аналізувати приховані процеси.",
+     "Сьогодні краще займатися тим, що потребує пильної уваги до деталей, а не поверхневого погляду на речі."
+    ]
+   },
+   {
+    "heading": "Як прожити цей день удома",
+    "paragraphs": [
+     "Різкий характер енергій не сприяє примиренню чи пошуку компромісів. Натомість це ідеальний час для того, щоб остаточно розпрощатися з тим, що себе віджило.",
+     "Якщо ви відчуваєте втому від якихось зв'язків, звичок чи проєктів, дозвольте собі відпустити їх без жалю.",
+     "Побудьте в тиші, займіться спокійною домашньою рутиною та дайте собі час на відновлення внутрішньої рівноваги."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Lunar Day: Clearing Obstacles and Deep Research",
+  "lead": "Today's lunar alignment encourages us to slow down, clear away old blockages, and leave new beginnings for another time.",
+  "sections": [
+   {
+    "heading": "Ganesha day and the Rikta tithi",
+    "paragraphs": [
+     "This lunar period is traditionally connected with Ganesha, who is known for removing obstacles from our path. At the same time, it carries the quality of a Rikta tithi, which translates to an empty or purging day.",
+     "Tradition suggests avoiding brand new ventures and postponing major worldly undertakings. Instead, focus your attention on clearing out what no longer serves you.",
+     "At home, this is a wonderful moment to tidy up your space, wrap up lingering tasks, and create physical and mental breathing room."
+    ]
+   },
+   {
+    "heading": "The sharp nature of Ashlesha",
+    "paragraphs": [
+     "The day is guided by the nakshatra Ashlesha, whose deities are the Nagas, the wise serpents of ancient lore. This asterism is often called the star of sharpness.",
+     "It supports deep research, careful investigation, and intense inward focus. This is a time for looking at things with absolute honesty rather than sugarcoating reality.",
+     "Engage in analytical work or quiet study that benefits from intense concentration and a willingness to look beneath the surface."
+    ]
+   },
+   {
+    "heading": "Honouring the energy at home",
+    "paragraphs": [
+     "Because of the sharp and piercing quality of the day, it is not an ideal time for forced reconciliations or smoothing over deep conflicts. Instead, it supports cutting away the excess.",
+     "If you need to part ways with outdated habits, clutter, or stagnant projects, use this quiet domestic time to let them go.",
+     "Keep your activities simple, tend to your immediate surroundings, and allow yourself the space to process your thoughts in peace."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-25:1",
+ "model": "gemini-3.5-flash-lite"
+}
