@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "base": "c737c427aad2f0390c73e79a55ab73407787dea9",
+  "files": [
+    {
+      "path": "apps/web/app/components/horoscope/BirthSign.tsx",
+      "before": null,
+      "after": "23187fe1f1eaafee308629aa09f5850c667c62d6"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/MySign.tsx",
+      "before": "f311e2ac787035c58b3aa07a8044c4e19dc2c222",
+      "after": "f0eea9ba99248f3cfc41938cc70f4ed4d6a7ed68"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/ShareRow.tsx",
+      "before": null,
+      "after": "726a47fb29c8f83066597e7a41052ff5626d2d57"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Sky.module.css",
+      "before": null,
+      "after": "bf49e996c750ec32a80f2bdbae1ed6957f7c675e"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/SkyWheel.tsx",
+      "before": null,
+      "after": "4a7934c8d44ff26f72d66a1aef7cf4f0b4472dd5"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/WesternPages.tsx",
+      "before": null,
+      "after": "fc2e5daddb7ef39a7a423873bfc26a51c2a63a32"
+    },
+    {
+      "path": "apps/web/lib/horoscope-page.tsx",
+      "before": "75306afc48e96dc6d49fd3bb68bd05211cf3651a",
+      "after": "18cc6a4702495e6ee0765b797e37dcd3b3c77e84"
+    },
+    {
+      "path": "apps/web/lib/og-cards.tsx",
+      "before": "f0c661e250cf92f5b139f54267d5cde9f91b7918",
+      "after": "54e1bc24e5a0183ca8e7dd7cff1af055d8534a32"
+    },
+    {
+      "path": "apps/web/lib/sky/day-sky.ts",
+      "before": null,
+      "after": "6dab08d9adcd72d1d97b688796cea0ff4abc6b45"
+    },
+    {
+      "path": "apps/web/lib/sky/reading.ts",
+      "before": null,
+      "after": "6a0f7d2fe70eaede741aeade5f3cc7b5984fcc84"
+    },
+    {
+      "path": "apps/web/lib/sky/texts.ts",
+      "before": null,
+      "after": "f2cd5186887e76eef93421ad65422b337bed5e27"
+    },
+    {
+      "path": "apps/web/lib/sky/vendor/astronomy-engine.d.ts",
+      "before": null,
+      "after": "030d016979f3d74a7b5911c26c7c4c313e869b44"
+    },
+    {
+      "path": "apps/web/lib/sky/vendor/astronomy-engine.js",
+      "before": null,
+      "after": "6b73063bbc90bafe1ad9a712cfd9e9b958a54d60"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>"
+      ],
+      "absent": [
+        "/horoscope/leo/week<"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "html": [
+        "data-testid=\"signs-v4\"",
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"sky-line\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Що сьогодні у вашого знака"
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-hours\"",
+        "data-testid=\"sign-background\"",
+        "data-testid=\"sign-next-week\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/tomorrow",
+      "html": [
+        "data-testid=\"day-head\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/week",
+      "html": [
+        "data-testid=\"sign-next-week\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/month",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/2027",
+      "html": [
+        "id=\"year-theme\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic",
+      "html": [
+        "data-testid=\"rating-guide\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/leo",
+      "html": [
+        "id=\"horo-headline\""
+      ]
+    },
+    {
+      "path": "/en/horoscope",
+      "html": [
+        "data-testid=\"signs-v4\"",
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"sky-line\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "What your sign gets today"
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-hours\"",
+        "data-testid=\"sign-background\"",
+        "data-testid=\"sign-next-week\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/tomorrow",
+      "html": [
+        "data-testid=\"day-head\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/week",
+      "html": [
+        "data-testid=\"sign-next-week\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/month",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/2027",
+      "html": [
+        "id=\"year-theme\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic",
+      "html": [
+        "data-testid=\"rating-guide\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/leo",
+      "html": [
+        "id=\"horo-headline\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/astrology/jyotish",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/news",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/astrology/jyotish",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/news",
+    "/en/editorial"
+  ]
+}

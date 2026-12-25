@@ -23,7 +23,7 @@ export function MySignButton({system,slug,locale}:{system:HoroSystem;slug:string
  }}>{mine?(locale==='uk'?'✓ Це мій знак':'✓ My sign'):(locale==='uk'?'Це мій знак':'This is my sign')}</button>;
 }
 
-export function MySignPanel({system,locale}:{system:HoroSystem;locale:HoroLocale}){
+export function MySignPanel({system,locale,compact=false}:{system:HoroSystem;locale:HoroLocale;compact?:boolean}){
  const [slug,setSlug]=useState<string|null|undefined>(undefined),[fromProfile,setFromProfile]=useState(false);
  useEffect(()=>{
   // Old shared links used hub fragments (#vedic-aries); send them to the real sign page.
@@ -46,6 +46,8 @@ export function MySignPanel({system,locale}:{system:HoroSystem;locale:HoroLocale
  if(slug===undefined)return null;
  const s=SIGNS.find(x=>x.slug===slug);
  const uk=locale==='uk';
+ // The hub that already asks for a birth date needs no second invitation.
+ if(!s&&compact)return null;
  if(!s)return <aside className={styles.mine} aria-label={uk?'Ваш знак':'Your sign'}>
   <div><h2>{uk?'Оберіть свій знак — ми його запам’ятаємо':'Pick your sign — we will remember it'}</h2>
    <p>{uk?'Натисніть на свій знак нижче, а на його сторінці — «Це мій знак». Наступного разу ваш гороскоп відкриється першим.':'Tap your sign below, then “This is my sign”. Next time your horoscope opens first.'}</p></div>

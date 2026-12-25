@@ -3,6 +3,7 @@ import {cache} from 'react';
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import SignPage,{pageTitle} from '../app/components/horoscope/SignPage';
+import {WesternHub,WesternSign} from '../app/components/horoscope/WesternPages';
 import HoroscopeHome from '../app/components/horoscope/HoroscopeHome';
 import {isPortalLocale} from './brand';
 import {indexRobots} from './site-indexing';
@@ -20,7 +21,7 @@ export async function hubMetadata(rawLocale:string,system:HoroSystem):Promise<Me
  if(!isPortalLocale(rawLocale))return {};
  const locale=rawLocale as HoroLocale,uk=locale==='uk';
  const title=system==='western'?(uk?'Гороскоп на сьогодні для всіх знаків зодіаку':'Today’s horoscope for every zodiac sign'):(uk?'Ведичний гороскоп на сьогодні за знаком Місяця':'Today’s Vedic horoscope by Moon sign');
- const description=system==='western'?(uk?'Щоденний гороскоп для 12 знаків: кохання, робота, гроші й здоров’я за справжнім положенням планет. Завтра, тиждень, місяць і Зоряний паспорт.':'Daily horoscope for 12 signs: love, work, money and health from the real planetary positions. Tomorrow, week, month and the Star Passport.'):
+ const description=system==='western'?(uk?'Гороскоп для 12 знаків із точним часом: коли Місяць змінює знак, які години легші, а коли варто пригальмувати. Визначте свій знак за датою народження.':'A horoscope for 12 signs with exact times: when the Moon changes sign, which hours flow and when to slow down. Find your sign from your birth date.'):
   (uk?'Джйотиш-гороскоп за сидеричним зодіаком для 12 знаків Місяця з позначенням днів Чандраштами.':'Jyotish horoscope in the sidereal zodiac for the 12 Moon signs, with Chandrashtama days marked.');
  return {title:title+' | Galaxiora',description,robots:{...indexRobots(),'max-image-preview':'large'},
   alternates:alternates(l=>hubPath(l,system),locale),
@@ -29,6 +30,7 @@ export async function hubMetadata(rawLocale:string,system:HoroSystem):Promise<Me
 export async function renderHub(rawLocale:string,system:HoroSystem){
  if(!isPortalLocale(rawLocale))notFound();
  const locale=rawLocale as HoroLocale,today=editionDay();
+ if(system==='western')return <WesternHub locale={locale} date={today}/>;
  const data=await fetchAll(system,today);
  return <HoroscopeHome locale={locale} system={system} date={today} signs={data?.signs||null}/>;
 }
@@ -44,7 +46,9 @@ export async function signMetadata(rawLocale:string,system:HoroSystem,slug:strin
  const title=pageTitle(locale,system,sign,period,today);
  const what:Record<HoroPeriod,string>=uk?{today:'Гороскоп на сьогодні',tomorrow:'Гороскоп на завтра',week:'Гороскоп на тиждень',month:'Гороскоп на місяць з календарем вдалих днів',year:'Гороскоп на '+HORO_YEAR+' рік з прогнозом по місяцях'}:
   {today:'Today’s horoscope',tomorrow:'Tomorrow’s horoscope',week:'Weekly horoscope',month:'Monthly horoscope with a calendar of good days',year:'Horoscope for '+HORO_YEAR+' with a month-by-month forecast'};
- const description=uk?what[period]+' для знака '+sign.gen+(system==='vedic'?' (ведична астрологія, знак Місяця)':'')+(period==='year'?': головна тема року, уроки Сатурна, найкращі місяці для кохання, кар’єри й грошей, затемнення й ретроградні періоди.':period==='week'||period==='month'?'. Порівняйте дати для кохання, роботи й фінансів. Дізнайтеся, коли варто діяти обережніше.':': кохання, робота, гроші, здоров’я й оцінки дня за реальним положенням планет.'):
+ const description=system==='western'&&(period==='today'||period==='tomorrow'||period==='week')?(uk?
+  what[period]+' для знака '+sign.gen+' за годинами: головна думка дня, точний час подій Місяця й те, що триває довше. Час київський.':
+  what[period]+' for '+name+' by the hour: the main thought of the day, exact lunar events and what lasts longer. Kyiv time.'):uk?what[period]+' для знака '+sign.gen+(system==='vedic'?' (ведична астрологія, знак Місяця)':'')+(period==='year'?': головна тема року, уроки Сатурна, найкращі місяці для кохання, кар’єри й грошей, затемнення й ретроградні періоди.':period==='week'||period==='month'?'. Порівняйте дати для кохання, роботи й фінансів. Дізнайтеся, коли варто діяти обережніше.':': кохання, робота, гроші, здоров’я й оцінки дня за реальним положенням планет.'):
   what[period]+' for '+name+(system==='vedic'?' (Vedic, Moon sign)':'')+(period==='year'?': the theme of the year, Saturn’s lesson, the best months for love, career and money, eclipses and retrogrades.':period==='week'||period==='month'?'. Compare dates for love, work and money, and see which days call for extra care.':': love, work, money, health and daily ratings from the real planetary positions.');
  const indexable=isIndexable(signPath(locale,system,sign.slug,period).slice(locale.length+2));
  return {title:title+' | Galaxiora',description,robots:{...indexRobots(indexable),'max-image-preview':'large'},
@@ -54,6 +58,7 @@ export async function signMetadata(rawLocale:string,system:HoroSystem,slug:strin
 export async function renderSign(rawLocale:string,system:HoroSystem,slug:string,rawPeriod?:string){
  const p=parse(rawLocale,slug,rawPeriod);if(!p)notFound();
  const {locale,sign,period}=p,today=editionDay();
+ if(system==='western'&&(period==='today'||period==='tomorrow'||period==='week'))return <WesternSign locale={locale} sign={sign} period={period} today={today}/>;
  let day:DayReading|null=null,range:PeriodReading|null=null,year:YearReading|null=null;
  if(period==='year')year=await fetchYear(system,sign.n,HORO_YEAR);
  else if(period==='today')[day,range]=await Promise.all([fetchDay(system,sign.n,today),fetchPeriod(system,sign.n,today,7,4000)]);

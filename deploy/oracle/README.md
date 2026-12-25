@@ -49,3 +49,7 @@ The preview, active web and public probes require complete daily edition dates f
 ## IQ1 index quality
 
 Use the `iq1-index-quality` manifest on the approved main revision. It is a web-only release on top of GSR1 with the same NEWS4 web wrapper, live-environment build and service-stability checks. No API switch, migration or proxy change. The smoke test requires `noindex, follow` on the closed templated pages, `index` on the kept ones and a sitemap without the closed URLs. Rollback restores the previous web release, including its robots meta and sitemap.
+
+## Horoscope v4
+
+Use the `horoscope-v4` manifest on the approved main revision, after IQ1. It is web-only with the same guards. The Western hub and the sign pages for today, tomorrow and the week calculate the sky inside Next.js and no longer call the forecast API. The Vedic, month and year pages still do, so API health remains a precondition. No migration, API switch or dependency install. Rollback restores the v3 pages.

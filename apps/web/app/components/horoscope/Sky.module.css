@@ -1,0 +1,98 @@
+/* Horoscope v4: sky wheel, hour line, sign list. Colours come from the portal tokens. */
+.hero,.signHero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:24px 56px;align-items:center;margin-bottom:34px}
+.heroText>*{margin:0}
+.hero h1{margin:22px 0 12px;font-size:clamp(34px,4.6vw,58px);line-height:1.03;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.skyLine.skyLine.skyLine{font-size:18px;line-height:1.5;color:#CED6E6;max-width:54ch}
+.heroWheel{margin:0;text-align:center}
+.heroWheel figcaption{font-size:14px;line-height:1.45;color:var(--gx-mist);margin-top:8px;text-wrap:balance}
+.wheel{display:block;width:100%;max-width:420px;margin:0 auto}
+.ringOuter{fill:rgba(17,29,58,.55);stroke:rgba(243,238,228,.2)}
+.ringInner{fill:#0A1226;stroke:rgba(243,238,228,.14)}
+.spoke{stroke:rgba(243,238,228,.12)}
+.tick{stroke:var(--gx-gold);stroke-width:1.5}
+.signGlyph,.planetGlyph{text-anchor:middle;dominant-baseline:central;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols",sans-serif}
+.signGlyph{font-size:24px}
+.planetGlyph{font-size:21px;fill:var(--gx-ivory)}
+.planetGlyph[data-moon='1']{fill:#0A1226}
+.planetDot{fill:#16244A;stroke:rgba(243,238,228,.28)}
+.moonDot{fill:var(--gx-gold-2);stroke:none}
+
+.birth{margin-top:26px!important;max-width:520px}
+.birth label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
+.birth div{display:flex;flex-wrap:wrap;gap:10px}
+.birth input{flex:1 1 190px;height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(243,238,228,.24);background:#0A1226;color:var(--gx-ivory);font:500 17px var(--gx-font);color-scheme:dark}
+.birth p{margin:10px 0 0;font-size:14px;color:var(--gx-mist)}
+.primary{display:inline-flex!important;align-items:center;justify-content:center;height:52px;padding:0 26px;border:0;border-radius:14px;background:var(--gx-gold-2);color:#0A1226!important;font:700 16px var(--gx-font);cursor:pointer}
+.primary:disabled{opacity:.6;cursor:default}
+.quiet{display:inline-flex;align-items:center;height:52px;padding:0 6px;color:var(--gx-gold)!important}
+.birth .birthRes{display:block;margin:0 0 14px;font-size:26px;font-weight:700;color:var(--gx-ivory)}
+.birthRes span{color:var(--gx-gold-2)}
+.birthRes small{display:block;font-size:15px;font-weight:500;color:#CED6E6;margin-top:4px}
+
+.h2.h2.h2{margin:38px 0 14px;font-size:clamp(23px,2.5vw,30px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.signs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}
+.signs a{display:grid;grid-template-columns:46px 116px minmax(0,1fr);gap:2px 14px;align-items:center;padding:15px 4px;border-bottom:1px solid var(--gx-line)}
+.signs a:hover strong{color:var(--gx-gold-2)}
+.sg{grid-row:1/3;font-size:31px;line-height:1;color:var(--el);text-align:center}
+.sn{grid-row:1/3}
+.sn b{display:block;font-size:17px}
+.sn small{font-size:12.5px;line-height:1.3;color:var(--gx-mist)}
+.signs strong{font-size:17px;line-height:1.3;transition:color .15s}
+.st{font-size:14.5px;line-height:1.4;color:#B9C3D6}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+.hours,.longer,.days,.moonWeek{list-style:none;margin:0;padding:0}
+.hours li{display:grid;grid-template-columns:58px 38px minmax(0,1fr);gap:0 14px;position:relative;padding-bottom:22px}
+.hours li:not(:last-child)::before{content:"";position:absolute;left:90px;top:40px;bottom:2px;width:1px;background:rgba(243,238,228,.18)}
+.hours time{font-size:18px;font-weight:700;line-height:38px;font-variant-numeric:tabular-nums}
+.dot{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,238,228,.24);font-size:20px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols",sans-serif}
+.hours li[data-q=flow] .dot{border-color:#8FD3B8;color:#8FD3B8}
+.hours li[data-q=tension] .dot{border-color:#F0A08F;color:#F0A08F}
+.hours li[data-q=meet] .dot{border-color:var(--gx-gold);color:var(--gx-gold)}
+.hours li[data-q=shift] .dot{background:var(--gx-gold-2);border-color:transparent;color:#0A1226}
+.hours h3,.longer h3,.days h3{margin:0;font-size:17px;line-height:1.35;font-weight:700}
+.hours li>div{padding-top:7px}
+.hours.hours p{margin:4px 0 0;font-size:16px;line-height:1.55;color:#CED6E6}
+.hours li>p{margin:0;line-height:1.4;padding-top:8px;color:var(--gx-ivory)}
+.quietDay.quietDay.quietDay{margin:0;font-size:17px;line-height:1.6;color:#CED6E6;max-width:60ch}
+.tz.tz.tz{margin:0;font-size:14px;line-height:1.5;color:var(--gx-mist)}
+.moonWeek li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--gx-line);font-size:15.5px}
+.moonWeek time{color:var(--gx-mist)}
+.moonWeek li[aria-current] time{color:var(--gx-gold-2);font-weight:700}
+.moonWeek i{font-style:normal;color:var(--gx-gold)}
+.moonWeek small{font-size:14px;color:var(--gx-mist)}
+
+.signHero h1{margin:0 0 20px;font-size:18px;line-height:1.4;font-weight:600;color:var(--gx-gold)}
+.bigHead.bigHead.bigHead{margin:0 0 16px;font-size:clamp(34px,4.8vw,60px);line-height:1.04;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.bigText.bigText.bigText{margin:0;font-size:19px;line-height:1.6;color:#E4E8F1;max-width:56ch}
+.step.step.step{margin:22px 0 0;padding-left:18px;border-left:2px solid var(--el);font-size:18px;line-height:1.5;max-width:52ch}
+.step b{display:block;font-size:14px;color:var(--el)}
+.signMeta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:24px;font-size:14px;color:var(--gx-mist)}
+.longer li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--gx-line)}
+.longer small{margin-left:10px;font-size:14px;font-weight:500;color:var(--gx-mist)}
+.longer p,.days p{margin:4px 0 0;font-size:16px;line-height:1.55;color:#CED6E6}
+.days li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:15px 0;border-bottom:1px solid var(--gx-line)}
+.days time{font-size:14px;color:var(--gx-mist)}
+.days time b{display:block;font-size:16px;color:var(--gx-ivory)}
+
+.days small{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--gx-mist)}
+
+.share.share{margin:36px 0 0;padding:20px 22px;border-radius:18px;background:#111D3A}
+.share h2{margin:0 0 14px;font-size:20px;font-weight:700}
+.share>div{display:flex;flex-wrap:wrap;gap:8px}
+.share a,.share button:not(.primary){display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(243,238,228,.2);background:transparent;color:var(--gx-ivory)!important;font:600 15px var(--gx-font);cursor:pointer}
+.share .primary{height:44px;padding:0 20px;border-radius:12px;font-size:15px}
+.share a:hover,.share button:not(.primary):hover{border-color:var(--gx-gold)}
+.how.how{margin-top:44px;max-width:820px}
+.how h2{margin:0 0 14px;font-size:26px;letter-spacing:-.02em}
+.how ol{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16.5px;line-height:1.55;color:#CED6E6}
+.how b{color:var(--gx-ivory)}
+
+@media(max-width:900px){.hero,.signHero{grid-template-columns:minmax(0,1fr)}.wheel{max-width:330px}.two,.signs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:530px){
+ .signs a{grid-template-columns:38px minmax(0,1fr);gap:2px 12px}
+ .sg{grid-row:1/4;align-self:start;padding-top:2px}.sn{grid-row:auto}.sn b{display:inline;font-size:15px;margin-right:8px;color:var(--el)}
+ .days li{grid-template-columns:minmax(0,1fr);gap:4px}.days time b{display:inline;margin-right:8px}
+ .hours li{grid-template-columns:50px 34px minmax(0,1fr);gap:0 10px}.hours li:not(:last-child)::before{left:77px}.hours time{font-size:16px}.dot{width:34px;height:34px}
+ .birth .primary{flex:1 1 100%}
+}
