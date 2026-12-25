@@ -9,6 +9,7 @@ import {aspectText,TAROT_GROUPS,TAROT_LIBRARY,tarotCardBySlug,YES_NO} from '../.
 import {BRAND,isPortalLocale,type PortalLocale} from '../../../../../lib/brand';
 import {articleStructuredData} from '../../../../../lib/seo-structured';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../../lib/site-indexing';
+import {isIndexable} from '../../../../../lib/index-policy';
 import styles from '../TarotCards.module.css';
 
 export const dynamicParams=false;
@@ -22,7 +23,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const description=(uk?name+': '+t.k.join(', ')+'. ':name+': '+t.k.join(', ')+'. ')+t.u.split('. ')[0]+'. '+
   (uk?'Перевернуте значення, кохання, робота, так чи ні.':'Reversed meaning, love, work, yes or no.');
  const url='/'+locale+'/tarot/cards/'+slug;
- return {title:title+' | Galaxiora',description,robots:indexRobots(),
+ return {title:title+' | Galaxiora',description,robots:indexRobots(isIndexable('tarot/cards/'+slug)),
   alternates:{canonical:url,languages:{en:'/en/tarot/cards/'+slug,uk:'/uk/tarot/cards/'+slug,'x-default':'/en/tarot/cards/'+slug}},
   openGraph:{type:'article',siteName:'Galaxiora',title,description,url,locale:uk?'uk_UA':'en_US'}};
 }

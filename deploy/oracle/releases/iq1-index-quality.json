@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "base": "00f9bde79fa59308905076cee24a57c33091a517",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/horoscope/compatibility/[pair]/page.tsx",
+      "before": "e55fb0df0e810dc948ce5fb7b5ea42c869d0be60",
+      "after": "0e6220d6d7bf004c5968316f7531904f67811893"
+    },
+    {
+      "path": "apps/web/app/[locale]/news/[slug]/page.tsx",
+      "before": "ec8222e60e4b8cc909746d5fc1e5b58e069369b9",
+      "after": "4d0dfc3b0cf42f534d9739a85762eb12efb91751"
+    },
+    {
+      "path": "apps/web/app/[locale]/panchanga/[city]/page.tsx",
+      "before": "6054fef86b19a91767692557bb3841865bf4b6cb",
+      "after": "465fa5101adfee992c7cf01ae63e572efa41ee58"
+    },
+    {
+      "path": "apps/web/app/[locale]/tarot/cards/[slug]/page.tsx",
+      "before": "6b19bc2d8dd05957039409ca69bc34c64b7c3e0b",
+      "after": "948ffe6fc424e83104a8ae857e93fc40a7ff62f3"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Horoscope.module.css",
+      "before": "b17c5bfe0b047f82799c3db1879177b420294bf7",
+      "after": "18e267b3b241930b72861a2efee6a23cfd7355e6"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/HoroscopeHome.tsx",
+      "before": "1e845ddf7ced1aca4f3825378e32e889741aace4",
+      "after": "7969cee5e3cb165731c4e5e02f7f6276ef89c1bc"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/HubGuide.tsx",
+      "before": null,
+      "after": "7cb2e558ea21cfd5ce597d9cc2ee150535148bd5"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/SignPage.tsx",
+      "before": "efd5ebfa990bcf7f6b589556d22ffe6065c49957",
+      "after": "525a8ac8216bdb511d07e6f84a6f4006d4faf664"
+    },
+    {
+      "path": "apps/web/app/sitemap.ts",
+      "before": "2cfbf635282110144b6e50a249e981e2efb7d58c",
+      "after": "ea21c03617001545c7a8ada517c8fe3d5046df04"
+    },
+    {
+      "path": "apps/web/lib/day-highlights.ts",
+      "before": null,
+      "after": "324af8fe65c6ce795ec19050f760dbfb29f06f71"
+    },
+    {
+      "path": "apps/web/lib/horoscope-page.tsx",
+      "before": "0609df287de7cabf1faf0332ae24752e0b42ae60",
+      "after": "75306afc48e96dc6d49fd3bb68bd05211cf3651a"
+    },
+    {
+      "path": "apps/web/lib/horoscope-v3.ts",
+      "before": "76f070636af43e44a2d55061ced5abb58733c2f2",
+      "after": "1764bbb362714a8763b572b8a06955ea68f02aad"
+    },
+    {
+      "path": "apps/web/lib/index-policy.ts",
+      "before": null,
+      "after": "bfef983af147625bf3aae55741e55ea7caf8ceb9"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/tarot/cards/death<",
+        "/uk/panchanga/kyiv<",
+        "/uk/horoscope/leo/2027<"
+      ],
+      "absent": [
+        "/horoscope/leo/week<",
+        "/compatibility/aries-leo<",
+        "/tarot/cards/ace-of-cups<",
+        "/panchanga/sydney<",
+        "/news/astrology<"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"rating-guide\""
+      ],
+      "text": [
+        "Звідки беруться оцінки від 1 до 5"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"rating-guide\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"sign-next-week\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/2027",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/week",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/leo/tomorrow",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/compatibility",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/compatibility/aries-leo",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/kyiv",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/sydney",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/tarot/cards/death",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/tarot/cards/ace-of-cups",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/news/astrology",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"rating-guide\""
+      ],
+      "text": [
+        "Where the 1–5 scores come from"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"rating-guide\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow",
+        "data-testid=\"sign-next-week\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/2027",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/week",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/leo/tomorrow",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/compatibility",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/compatibility/aries-leo",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/kyiv",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/sydney",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/tarot/cards/death",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/tarot/cards/ace-of-cups",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "absent": [
+        "content=\"noindex, follow"
+      ],
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/news/astrology",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/astrology/jyotish",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/methodology",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/astrology/jyotish",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/methodology",
+    "/en/editorial"
+  ]
+}

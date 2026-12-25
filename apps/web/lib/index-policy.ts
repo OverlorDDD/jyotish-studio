@@ -1,0 +1,34 @@
+/** IQ1: which public pages we ask search engines to index.
+ * One rule for both the robots meta and the sitemap, so they can never disagree.
+ * A page that is left out stays public, linked and usable: it is `noindex, follow`.
+ * Never block these paths in robots.txt: crawlers must be able to read the noindex.
+ * Background and measurements: docs/seo/iq1-index-quality-20261225.md */
+import {SIGNS,HORO_YEAR} from './horoscope-signs.ts';
+import {parsePair} from './compatibility.ts';
+import {tarotCardBySlug} from './tarot-meanings.ts';
+import {tarotGuideBySlug} from './tarot-guides.ts';
+import {panchangaCityBySlug} from './panchanga-cities.ts';
+import {isNewsTopic} from './news-public.ts';
+
+/** City pages with real search demand before 12 December 2026. The other cities keep working. */
+export const INDEXED_CITIES:readonly string[]=['kyiv','lviv','kharkiv','warsaw','prague','tbilisi'];
+const SIGN_PERIODS:readonly string[]=['',String(HORO_YEAR)];
+
+/** `suffix` is the path without the locale: «horoscope/leo/week», «tarot/cards/death». */
+export function isIndexable(suffix:string):boolean{
+ const p=suffix.split('/').filter(Boolean);
+ if(p[0]==='horoscope'){
+  // 78 pairs assembled from shared element/aspect texts. The hub and the calculator stay.
+  if(p[1]==='compatibility')return !(p[2]&&parsePair(p[2]));
+  const rest=p[1]==='vedic'?p.slice(2):p.slice(1);
+  // One page per sign answers «today» and the days ahead; the yearly forecast is a separate reading.
+  if(SIGNS.some(s=>s.slug===rest[0]))return SIGN_PERIODS.includes(rest[1]??'');
+  return true;
+ }
+ // A card page opens for indexing as soon as an in-depth guide is written for it.
+ if(p[0]==='tarot'&&p[1]==='cards'&&p[2]&&tarotCardBySlug(p[2]))return tarotGuideBySlug(p[2])!=null;
+ if(p[0]==='panchanga'&&p[1]&&panchangaCityBySlug(p[1]))return INDEXED_CITIES.includes(p[1]);
+ // Topic feeds list other publishers' headlines. Our own stories and the news hub stay.
+ if(p[0]==='news'&&p[1]&&isNewsTopic(p[1]))return false;
+ return true;
+}

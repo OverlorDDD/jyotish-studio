@@ -50,7 +50,7 @@ test('Guest yes-or-no reading works without sign-in and shows a clear answer',as
  await expect(page.getByText(/Сьогодні залишилось розкладів: 2/)).toBeVisible();
 });
 
-test('All 78 card meaning pages are linked, rendered with FAQ data and in the sitemap',async({page,request})=>{
+test('All 78 card meaning pages are linked, rendered with FAQ data; only in-depth guides are in the sitemap',async({page,request})=>{
  await page.goto('/en/tarot/cards');
  await expect(page.getByTestId('tarot-library')).toBeVisible();
  expect(await page.getByTestId('tarot-library').locator('a[href^="/en/tarot/cards/"]').count()).toBe(78);
@@ -66,7 +66,8 @@ test('All 78 card meaning pages are linked, rendered with FAQ data and in the si
  }
  expect((await request.get('/en/tarot/cards/not-a-card')).status()).toBe(404);
  const xml=await (await request.get('/sitemap.xml')).text();
- expect(xml).toContain('/uk/tarot/cards/ace-of-cups');
+ expect(xml).toContain('/uk/tarot/cards/death<');
+ expect(xml).not.toContain('/tarot/cards/ace-of-cups');
 });
 
 test('Tarot hub has no horizontal overflow on phones and keeps the reader block last before FAQ',async({page})=>{

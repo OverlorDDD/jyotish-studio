@@ -7,6 +7,7 @@ import NewsStory from '../../../components/news/NewsStory';
 import NewsWorld from '../../../components/NewsWorld';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../lib/site-indexing';
+import {isIndexable} from '../../../../lib/index-policy';
 import {TOPIC_COPY,fetchNewsFeed,fetchNewsStory,fetchRubricData,fetchSkyEvents,isNewsTopic,isOwn,kyivDate,newsTeaser,newsTitle,
  storyIndexable,storyKey,storySlug,type NewsItem,type NewsLocale} from '../../../../lib/news-public';
 import {composeSkyArticle} from '../../../../lib/news-sky';
@@ -36,7 +37,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const c=TOPIC_COPY[slug],name=uk?c.uk:c.en;
   const title=uk?name+' — новини | GalaxiNews':name+' News | GalaxiNews';
   const description=uk?c.leadUk:c.leadEn;
-  return {title,description,robots:{...indexRobots(),'max-image-preview':'large'},
+  return {title,description,robots:{...indexRobots(isIndexable('news/'+slug)),'max-image-preview':'large'},
    alternates:{canonical:'/'+locale+'/news/'+slug,languages:{uk:'/uk/news/'+slug,en:'/en/news/'+slug,'x-default':'/en/news/'+slug}},
    openGraph:{type:'website',siteName:'Galaxiora',title,description,url:'/'+locale+'/news/'+slug,locale:uk?'uk_UA':'en_US'}};
  }

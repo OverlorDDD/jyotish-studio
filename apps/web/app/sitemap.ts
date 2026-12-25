@@ -12,6 +12,7 @@ import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
 import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../lib/editorial-public';
 import {NEWS_TOPICS,fetchNewsFeed} from '../lib/news-public';
+import {isIndexable} from '../lib/index-policy';
 import {signalCache,storyEntries,validInstant} from '../lib/sitemap-evidence';
 export const dynamic='force-dynamic';
 const readSignals=signalCache();
@@ -43,7 +44,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
    if(published)edits.set(prefix+'/'+item.slug,updated&&updated>published?updated:published);
   }
  }
- const localized:MetadataRoute.Sitemap=allPages.filter(suffix=>suffix!=='').flatMap(suffix=>(['en','uk'] as const).map(locale=>({
+ const localized:MetadataRoute.Sitemap=allPages.filter(suffix=>suffix!=='').filter(isIndexable).flatMap(suffix=>(['en','uk'] as const).map(locale=>({
   url:base+paths(locale,suffix),
   alternates:{languages:{en:base+paths('en',suffix),uk:base+paths('uk',suffix),'x-default':base+paths('en',suffix)}},
   lastModified:signals.get(paths(locale,suffix))??edits.get(suffix),

@@ -32,7 +32,7 @@ test('GSC canonicals consolidate the duplicate root into the EN natal URL',()=>{
  assert.ok(home.includes("canonical:'/en/astrology/jyotish'"));
  assert.ok(home.includes("'x-default':'/en/astrology/jyotish'"));
  assert.ok(alias.includes("permanentRedirect(portalPath(locale,'astrology/jyotish'))"));
- assert.ok(sitemap.includes("allPages.filter(suffix=>suffix!=='').flatMap"));
+ assert.ok(sitemap.includes("allPages.filter(suffix=>suffix!=='').filter(isIndexable).flatMap"));
  assert.ok(sitemap.includes('return localized;'));
  assert.ok(!sitemap.includes("url:base+'/'"),'200 root alias must never compete with the canonical EN URL in sitemap');
 });

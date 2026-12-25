@@ -25,7 +25,7 @@ async function getJson<T>(path:string,timeout=9000):Promise<T|null>{
 }
 export const fetchDay=(system:HoroSystem,sign:number,date:string)=>getJson<DayReading>('/api/v1/horoscope/v3/day?system='+system+'&sign='+sign+'&date='+date);
 export const fetchAll=(system:HoroSystem,date:string,timeout=9000)=>getJson<{system:HoroSystem;date:string;signs:DayReading[]}>('/api/v1/horoscope/v3/all?system='+system+'&date='+date,timeout);
-export const fetchPeriod=(system:HoroSystem,sign:number,start:string,days:number)=>getJson<PeriodReading>('/api/v1/horoscope/v3/period?system='+system+'&sign='+sign+'&start='+start+'&days='+days,15000);
+export const fetchPeriod=(system:HoroSystem,sign:number,start:string,days:number,timeout=15000)=>getJson<PeriodReading>('/api/v1/horoscope/v3/period?system='+system+'&sign='+sign+'&start='+start+'&days='+days,timeout);
 type Period={from:string;to:string};
 type Stay={sign:number;house:number;from:string;to:string;periods:Period[];title:L;text:L};
 export type YearMonth={month:number;sunHouse:number;title:L;text:L;ratings:{love:number;work:number;money:number;health:number};events:L[]};

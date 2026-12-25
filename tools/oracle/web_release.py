@@ -428,9 +428,10 @@ def daily_sitemap(data):
             prefix = "https://galaxiora.com/" + lang + "/" + path
             require(urls.get(prefix), "Missing daily hub date " + prefix)
             for sign in "aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split():
-                for suffix in ("", "/tomorrow"):
-                    url = prefix + "/" + sign + suffix
-                    require(urls.get(url) == urls[prefix], "Missing or inconsistent daily edition " + url)
+                url = prefix + "/" + sign
+                require(urls.get(url) == urls[prefix], "Missing or inconsistent daily edition " + url)
+                # IQ1: the shorter period pages are noindex and must not return to the sitemap.
+                require(url + "/tomorrow" not in urls, "Closed page in sitemap " + url + "/tomorrow")
 
 
 def smoke(plan, origin, workspace):

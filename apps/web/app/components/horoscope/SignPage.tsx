@@ -238,6 +238,10 @@ export default function SignPage({locale,system,sign,period,today,day,range,year
    <div className={styles.cols}>
     <div className={styles.main}>
      {(period==='today'||period==='tomorrow')&&(day?<DayView tomorrow={period==='tomorrow'} d={day} locale={locale} system={system}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний. Спробуйте оновити сторінку.':'The calculation is temporarily unavailable. Please refresh.'}</p>)}
+     {period==='today'&&range&&<section aria-labelledby="next-week" data-testid="sign-next-week">
+      <h2 id="next-week" className={styles.sectionTitle}>{uk?'Найближчі сім днів':'The next seven days'}</h2>
+      <WeekView p={range} locale={locale} system={system} today={today}/>
+     </section>}
      {period==='year'&&(year?<YearView y={year} locale={locale} system={system} sign={sign}/>:<p className={styles.error}>{uk?'Річний прогноз зараз розраховується. Оновіть сторінку за хвилину.':'The yearly forecast is being calculated. Refresh in a minute.'}</p>)}
      {period==='week'&&(range?<WeekView p={range} locale={locale} system={system} today={today}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний.':'Temporarily unavailable.'}</p>)}
      {period==='month'&&(range?<MonthView p={range} locale={locale} system={system} today={today}/>:<p className={styles.error}>{uk?'Розрахунок тимчасово недоступний.':'Temporarily unavailable.'}</p>)}

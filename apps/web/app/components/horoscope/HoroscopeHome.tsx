@@ -5,6 +5,7 @@ import PortalShell from '../PortalShell';
 import styles from './Horoscope.module.css';
 import {Dots,elClass} from './parts';
 import {MySignPanel} from './MySign';
+import {DayAcrossSigns,RatingGuide} from './HubGuide';
 import {HORO_YEAR,SIGNS,addDays,shortDay,dayLabel,glyph,hubPath,signByN,signPath,type HoroLocale,type HoroSystem} from '../../../lib/horoscope-signs';
 import {westernCardReading,type DayReading} from '../../../lib/horoscope-v3';
 
@@ -72,6 +73,7 @@ export default function HoroscopeHome({locale,system,date,signs}:{locale:HoroLoc
      </Link>;
     })}
    </div>
+   <DayAcrossSigns locale={locale} system={system} signs={signs}/>
    <details className={styles.yearStrip}>
     <summary className={styles.nextDay}>{uk?'Гороскоп на завтра, ':'Tomorrow’s horoscope, '}{shortDay(addDays(date,1),locale)}</summary>
     <ul>{SIGNS.map(s=><li key={s.slug}>
@@ -97,6 +99,7 @@ export default function HoroscopeHome({locale,system,date,signs}:{locale:HoroLoc
    </div>
    {!signs&&<p className={styles.error}>{uk?'Розрахунок прогнозу тимчасово недоступний. Спробуйте оновити сторінку за хвилину.':'The forecast calculation is temporarily unavailable. Please refresh in a minute.'}</p>}
 
+   <RatingGuide locale={locale} system={system}/>
    <section className={styles.faq} aria-labelledby="horo-faq">
     <h2 id="horo-faq">{uk?'Часті запитання':'FAQ'}</h2>
     {faq.map(f=><details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}

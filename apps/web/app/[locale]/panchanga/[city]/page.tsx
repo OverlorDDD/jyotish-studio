@@ -5,6 +5,7 @@ import PortalShell from '../../../components/PortalShell';
 import PanchangaCityIndex from '../../../components/PanchangaCityIndex';
 import {isPortalLocale,type PortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicSiteOrigin} from '../../../../lib/site-indexing';
+import {isIndexable} from '../../../../lib/index-policy';
 import {panchangaCityBySlug,type PanchangaCity} from '../../../../lib/panchanga-cities';
 import {cityChanges,cityCivilDate,cityClock,cityDayMatches,cityLongDate,cityMoment,citySunriseRows,
  nakshatraLabel,nextCivilDate,tithiLabel,varaLabel,type CityDay} from '../../../../lib/panchanga-city-day';
@@ -41,7 +42,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
  const description=uk
   ?'Панчанга на сьогодні для міста '+name+': тітхі, накшатра, нітья-йога, карана, схід і захід Сонця, Раху-кала за місцевим часом. Розрахунок Swiss Ephemeris, аянамша Лахірі.'
   :'Today’s Panchanga for '+name+': tithi, nakshatra, Nitya Yoga, karana, sunrise, sunset and Rahu Kalam in local time. Swiss Ephemeris with Lahiri ayanamsha.';
- return {title:title+' | Galaxiora',description,robots:indexRobots(),
+ return {title:title+' | Galaxiora',description,robots:indexRobots(isIndexable(path)),
   alternates:{canonical,languages:{uk:'/uk/'+path,en:'/en/'+path,'x-default':'/en/'+path}},
   openGraph:{title,description,type:'website',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
   twitter:{card:'summary_large_image',title,description}};

@@ -12,6 +12,8 @@ local_web=http://127.0.0.1:3000
 preview_url=http://127.0.0.1:3114
 record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0 live_web=0
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
+# Web-only profiles that reuse the listener's environment and require stable service invocations.
+web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1
@@ -147,7 +149,7 @@ release_main(){
  if [[ "$release" == ed2-editorial ]];then
   [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed Editorial 2.0 pair worker'
   source "$runtime/editorial-pair.sh";pair_enabled=1;live_web=1
- elif [[ "$release" == gsr1-recovery ]];then
+ elif web_guarded;then
   # Reuse the web listener's environment. Never enable API preparation or activation.
   source "$runtime/editorial-pair.sh";live_web=1
  fi
@@ -173,8 +175,8 @@ release_main(){
  planned_drop=$(select_drop) || fail 'Could not read or order effective systemd web drop-ins'
  planned_node=$(pinned_node "$old") || fail 'Could not verify the current web launcher'
  local envfile envhash prior_web prior_api started_web
- if [[ "$release" == gsr1-recovery ]];then
-  [[ "$planned_node" == news4:/usr/bin/node ]] || fail 'GSR1 requires the reviewed ED2 web launcher'
+ if web_guarded;then
+  [[ "$planned_node" == news4:/usr/bin/node ]] || fail 'This profile requires the reviewed ED2 web launcher'
   prior_web=$(invocation "$web") || fail 'Web invocation unavailable'
   prior_api=$(invocation "$api") || fail 'API invocation unavailable'
   stable_window "$prior_web" "$prior_api" || fail 'Unstable baseline, services untouched'
@@ -245,11 +247,11 @@ release_main(){
  fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
  if ((pair_enabled));then stage=api-switch;pair_activate;api_dir=$(unit_dir_now "$api");fi
- if [[ "$release" == gsr1-recovery ]];then
+ if web_guarded;then
   stable_window "$prior_web" "$prior_api" || fail 'Service changed during preview, switch cancelled'
  fi
  stage=switch;activate "$current" "$next$suffix" "$planned_drop" "$old" "$next" "$planned_node"
- if [[ "$release" == gsr1-recovery ]];then
+ if web_guarded;then
   started_web=$(invocation "$web") || fail 'No web invocation after switch'
   [[ "$started_web" != "$prior_web" && "$(pinned_node "$next")" == "$planned_node" ]] || fail 'New web launcher not active'
  fi
@@ -258,9 +260,9 @@ release_main(){
  run_check smoke "$public" "$next";match_baseline "$public" || fail 'Existing public route changed';health "$public" || fail 'Public health failed'
  [[ "$(unit_dir_now "$web")" == "$next$suffix" && "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'Active services changed during postcheck'
  if ((pair_enabled));then pair_verify "$local_web";pair_verify "$public";pair_switching=0;fi
- if [[ "$release" == gsr1-recovery ]];then
+ if web_guarded;then
   stable_window "$started_web" "$prior_api" || fail 'Web or API unstable after switch'
-  echo 'PASS GSR1 web invocation stable, API invocation unchanged'
+  echo "PASS $release web invocation stable, API invocation unchanged"
  fi
  switching=0;printf 'Previous web: %s\nReceipt: %s\nPASS ORACLE_WEB_RELEASE_VERIFIED %s %s\n' "$current" "$record" "$release" "$target"
 }

@@ -72,7 +72,7 @@ test('route contract: canonical, hreflang, sitemap, directory and no invented da
  const page=read('apps/web/app/[locale]/panchanga/[city]/page.tsx');
  assert.match(page,/panchangaCityBySlug\(slug\)/);assert.match(page,/notFound\(\)/);
  assert.match(page,/canonical,languages:\{uk:'\/uk\/'\+path,en:'\/en\/'\+path,'x-default':'\/en\/'\+path\}/);
- assert.match(page,/robots:indexRobots\(\)/);
+ assert.match(page,/robots:indexRobots\(isIndexable\(path\)\)/);
  assert.match(page,/\/api\/v1\/panchanga\/day\?/);assert.match(page,/cityDayMatches\(day,date,city\)/);
  assert.match(page,/panchanga-city-unavailable/);
  assert.doesNotMatch(page,/'use client'/);
