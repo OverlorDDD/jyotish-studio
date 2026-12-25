@@ -36,7 +36,7 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
 function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
     if (-not $RequiredWorkflows) {
         $RequiredWorkflows = @(382255305,406765012)
-        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth')) { $RequiredWorkflows += 438418287 }
+        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next')) { $RequiredWorkflows += 438418287 }
     }
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
@@ -90,7 +90,7 @@ if (-not $OracleHost) {
 }
 if ($OracleHost -cnotmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*(@[a-zA-Z0-9][a-zA-Z0-9.-]*)?$') { throw 'Invalid Oracle SSH host' }
 $ssh = (Get-Command ssh.exe -ErrorAction Stop).Source
-$sshArgs = @('-o','IdentitiesOnly=yes','-o','BatchMode=yes','-i',$KeyFile)
+$sshArgs = @('-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=20','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=8','-i',$KeyFile)
 if ($Mode -eq 'Rollback') {
     # The exact reviewed worker was saved on the server; rollback also works during a GitHub outage.
     $cmd = 'set -eu; b="$HOME/.galaxiora-release-backups"; r=$(cat "$b/web-RELEASE-TARGET.last"); case "$r" in "$b"/web-*) ;; *) exit 2;; esac; exec bash "$r/runtime/release-web.sh" rollback TARGET RELEASE 2>&1'
@@ -109,7 +109,7 @@ $created = $false
 try {
     $null = New-Item -Path $local -ItemType Directory
     $payload = @('release-web.sh','web_release.py','manifest.json')
-    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth')) { $payload += 'editorial-pair.sh' }
+    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next')) { $payload += 'editorial-pair.sh' }
     if ($Release -eq 'ed2-editorial') { $payload += @('editorial-pair.sh','editorial_pair.py') }
     foreach ($file in $payload) {
         $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }

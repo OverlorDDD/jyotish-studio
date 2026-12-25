@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "base": "bbbb006cf4b2573622740355d3f4093e1973fd36",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/passport/[code]/opengraph-image.tsx",
+      "before": null,
+      "after": "eca0cf503efd14412c0667709874878e29539a7b"
+    },
+    {
+      "path": "apps/web/app/[locale]/passport/[code]/page.tsx",
+      "before": null,
+      "after": "ccf4f7297fa4f61465a2fb7a1bb64fdb5859f473"
+    },
+    {
+      "path": "apps/web/app/[locale]/passport/[code]/story/route.tsx",
+      "before": null,
+      "after": "29ec2cc4aef8ec9f89459d296400dcd005e71fa3"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/NatalLanding.module.css",
+      "before": "a778a4701b404666c58f0e43e5c859e2582eb75b",
+      "after": "036eedb27350e80a67b170d7e0d150bef73fa4aa"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "9595cd414da73022c05f4b25f046415d0e546a05",
+      "after": "d8e70ac9d3007945f823c94cfd19509a4f3beea3"
+    },
+    {
+      "path": "apps/web/app/components/AccountPortal.tsx",
+      "before": "b87b5274418d43c72f5f1a7c73cbeec5ecca93ad",
+      "after": "a4beb9eb755c4a5c38171346e07e80489d41e2bb"
+    },
+    {
+      "path": "apps/web/app/components/CitySearch.tsx",
+      "before": "3737d96685f698208c571a3b27f2b87f3107099a",
+      "after": "b5396f6df9bb7fe2654eb20cef24e8f5e1058817"
+    },
+    {
+      "path": "apps/web/app/components/NatalFirstLook.module.css",
+      "before": "d61d9587be6ed5236b5fc3f5b840d76e7474e4dd",
+      "after": "70ebbc7d119074f7748d5cbe614e77de9ccdd2dc"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/BirthSign.tsx",
+      "before": "23187fe1f1eaafee308629aa09f5850c667c62d6",
+      "after": "e31284c2a58c806a48639b5d53871e1c880bf3d7"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/HoroscopeHome.tsx",
+      "before": "7969cee5e3cb165731c4e5e02f7f6276ef89c1bc",
+      "after": "cb35306b0550930f5d1a156fb27fadd8aca8adaa"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/MySign.tsx",
+      "before": "f0eea9ba99248f3cfc41938cc70f4ed4d6a7ed68",
+      "after": "07200b0f16749a26c67042ae33fac6c06d7f358f"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Passport.tsx",
+      "before": "f7d08dcab79ab2c76c306a046f6a5f6aaaf8164f",
+      "after": "8c2ca35e5e68e06aba9334b1cf822593c7068dcf"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/PassportCard.module.css",
+      "before": null,
+      "after": "a60c7369bb634cc47a574f88ca3fbe0a7e239590"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/PassportCard.tsx",
+      "before": null,
+      "after": "40be3542f23c52efe3bdf91bb51c0af08df505d1"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/ShareRow.tsx",
+      "before": "726a47fb29c8f83066597e7a41052ff5626d2d57",
+      "after": "c47a5745f9b1ec59a71217f41e896986d2da4b60"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Sky.module.css",
+      "before": "bf49e996c750ec32a80f2bdbae1ed6957f7c675e",
+      "after": "3d0a72c958b41da7f66fc49bfdfb3503aa937aba"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/Vedic.module.css",
+      "before": null,
+      "after": "0de1e9a88029d047b3596c973096b1c17224a119"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/VedicPages.tsx",
+      "before": null,
+      "after": "7a126fcc7eaf2c89f8366f5d5a10bbc68422909f"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/WesternPages.tsx",
+      "before": "fc2e5daddb7ef39a7a423873bfc26a51c2a63a32",
+      "after": "94088bc69a6cc88e61e95318e7bd8f64b593fa9d"
+    },
+    {
+      "path": "apps/web/lib/horoscope-page.tsx",
+      "before": "18cc6a4702495e6ee0765b797e37dcd3b3c77e84",
+      "after": "acd21e3a4dba6d1ae433d35b7be355cbcad98f34"
+    },
+    {
+      "path": "apps/web/lib/my-signs.ts",
+      "before": "c946533c73009aa41307d21dcf7aa339921c345a",
+      "after": "de44f44c4f8186fb4949965da437307e6b8078be"
+    },
+    {
+      "path": "apps/web/lib/og-cards.tsx",
+      "before": "54e1bc24e5a0183ca8e7dd7cff1af055d8534a32",
+      "after": "044ac0ebca9b1fc87af841fff032a74f61705db3"
+    },
+    {
+      "path": "apps/web/lib/passport-code.ts",
+      "before": null,
+      "after": "27693e6ed3c7b2ada3cf1a4b5cbceda16d91f270"
+    },
+    {
+      "path": "apps/web/lib/sky/day-sky.ts",
+      "before": "6dab08d9adcd72d1d97b688796cea0ff4abc6b45",
+      "after": "9e96bc37aa75387104b5bcb5d7e20f491754866a"
+    },
+    {
+      "path": "apps/web/lib/sky/reading.ts",
+      "before": "6a0f7d2fe70eaede741aeade5f3cc7b5984fcc84",
+      "after": "be0210d407727ffa26d6db5aaf8c288763a53509"
+    },
+    {
+      "path": "apps/web/lib/sky/texts.ts",
+      "before": "f2cd5186887e76eef93421ad65422b337bed5e27",
+      "after": "38a78a0d3f70168ea32f0af023031fd8249f10a6"
+    },
+    {
+      "path": "apps/web/lib/sky/vedic-sky.ts",
+      "before": null,
+      "after": "3dab3ea3654958064a342f65aa08dd66bedaa8b6"
+    },
+    {
+      "path": "apps/web/lib/sky/vedic-texts.ts",
+      "before": null,
+      "after": "28fe4af2a745e423df81079a084c3e9fdc1f0306"
+    },
+    {
+      "path": "apps/web/middleware.ts",
+      "before": "ae3695b893f2fc2e4af9854c8afa050f1fd587bd",
+      "after": "a065798b6bc3eceb8f552ae6b898852b963d01d2"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>"
+      ],
+      "absent": [
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic",
+      "html": [
+        "data-testid=\"vedic-signs\"",
+        "data-testid=\"vedic-sky\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"vedic-gochara\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Ваша зоря: Тара Бала"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio/month",
+      "html": [
+        "data-testid=\"vedic-month\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio/2027",
+      "html": [
+        "id=\"year-theme\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "html": [
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"signs-v4\""
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-background\""
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"passport-start\"",
+        "content=\"index, follow"
+      ],
+      "bundle": [
+        "birth-saved",
+        "/api/v1/horoscope/v3/passport"
+      ]
+    },
+    {
+      "path": "/uk/passport/leo-cancer-libra",
+      "html": [
+        "data-testid=\"passport-card\"",
+        "content=\"noindex, follow"
+      ],
+      "text": [
+        "Лев на Заході, Рак у Ведах"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic",
+      "html": [
+        "data-testid=\"vedic-signs\"",
+        "data-testid=\"vedic-sky\"",
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"vedic-gochara\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Your star: Tara Bala"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio/month",
+      "html": [
+        "data-testid=\"vedic-month\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio/2027",
+      "html": [
+        "id=\"year-theme\""
+      ]
+    },
+    {
+      "path": "/en/horoscope",
+      "html": [
+        "data-testid=\"birth-sign\"",
+        "data-testid=\"signs-v4\""
+      ],
+      "bundle": [
+        "gx-passport-result"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"sign-background\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"passport-start\"",
+        "content=\"index, follow"
+      ],
+      "bundle": [
+        "birth-saved",
+        "/api/v1/horoscope/v3/passport"
+      ]
+    },
+    {
+      "path": "/en/passport/leo-cancer-libra",
+      "html": [
+        "data-testid=\"passport-card\"",
+        "content=\"noindex, follow"
+      ],
+      "text": [
+        "Leo in the West, Cancer in the Vedas"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/news",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/news",
+    "/en/editorial"
+  ]
+}

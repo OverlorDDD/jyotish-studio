@@ -19,17 +19,17 @@ import {daySky,kyivParts,type DaySky} from '../../../lib/sky/day-sky';
 import {PLANET_NAME,aspectTitle,mainAspects,readingsFor,signReading,weekFor,type SignReading} from '../../../lib/sky/reading';
 import {LUNATION} from '../../../lib/sky/texts';
 
-const LOC_UK=['Овні','Тельці','Близнюках','Раку','Леві','Діві','Терезах','Скорпіоні','Стрільці','Козерозі','Водолії','Рибах'];
+export const LOC_UK=['Овні','Тельці','Близнюках','Раку','Леві','Діві','Терезах','Скорпіоні','Стрільці','Козерозі','Водолії','Рибах'];
 const PHASE={new:{uk:'Зараз молодик.',en:'It is the New Moon.'},waxing:{uk:'Він росте.',en:'It is waxing.'},full:{uk:'Зараз повня.',en:'It is the Full Moon.'},waning:{uk:'Він спадає.',en:'It is waning.'}};
-const inSign=(n:number,l:HoroLocale)=>l==='uk'?LOC_UK[n-1]:SIGNS[n-1].en;
+export const inSign=(n:number,l:HoroLocale)=>l==='uk'?LOC_UK[n-1]:SIGNS[n-1].en;
 const nav:readonly [HoroPeriod,string,string][]=[['today','Сьогодні','Today'],['tomorrow','Завтра','Tomorrow'],['week','Тиждень','Week'],['month','Місяць','Month'],['year',String(HORO_YEAR),String(HORO_YEAR)]];
 /** A Jupiter or Saturn stay may end in another year; say which. */
-const until=(d:string,today:string,l:HoroLocale)=>d.slice(0,4)===today.slice(0,4)||Date.parse(d)-Date.parse(today)<200*864e5?shortDay(d,l):dayLabel(d,l);
-const hm=(iso:string)=>kyivParts(Date.parse(iso)).time;
-const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
+export const until=(d:string,today:string,l:HoroLocale)=>d.slice(0,4)===today.slice(0,4)||Date.parse(d)-Date.parse(today)<200*864e5?shortDay(d,l):dayLabel(d,l);
+export const hm=(iso:string)=>kyivParts(Date.parse(iso)).time;
+export const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 /** Texts say «сьогодні»; elsewhere than on today's page the word must follow the date. */
-const onDay=(s:string,l:HoroLocale)=>l==='uk'?s.replace(/(?<![\p{L}])([Сс])ьогодні(?![\p{L}])/gu,(_,c)=>c==='С'?'Цього дня':'цього дня'):s.replace(/\b([Tt])oday\b/g,(_,c)=>c==='T'?'That day':'that day');
-const json=(v:unknown)=>JSON.stringify(v).replace(/</g,'\\u003c');
+export const onDay=(s:string,l:HoroLocale)=>l==='uk'?s.replace(/(?<![\p{L}])([Сс])ьогодні(?![\p{L}])/gu,(_,c)=>c==='С'?'Цього дня':'цього дня'):s.replace(/\b([Tt])oday\b/g,(_,c)=>c==='T'?'That day':'that day');
+export const json=(v:unknown)=>JSON.stringify(v).replace(/</g,'\\u003c');
 
 function skyLine(s:DaySky,l:HoroLocale){
  const uk=l==='uk',phase=PHASE[s.phase][l];

@@ -25,6 +25,13 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  vedic_v4:
+    status: "Vedic hub and Moon-sign day/tomorrow/week/month from the sidereal sky; the year page stays on the API"
+    docs: "docs/vedic-v4.md"
+    sky: "apps/web/lib/sky/vedic-sky.ts (Lahiri, checked against Swiss Ephemeris)"
+    texts: "apps/web/lib/sky/vedic-texts.ts"
+    web: "apps/web/app/components/horoscope/VedicPages.tsx; Vedic.module.css"
+    verification: "tools/vedic-v4.test.mjs; e2e/vedic-v4.spec.mjs; deploy/oracle/releases/horoscopes-full.json; horoscopes-next.json"
   account_birth:
     status: "signed-in visitors keep their birth chart in the account; horoscopes read their signs from it"
     docs: "docs/horoscope-audit-20261225.md"
