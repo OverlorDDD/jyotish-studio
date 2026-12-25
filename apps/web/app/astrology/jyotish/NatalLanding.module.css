@@ -36,3 +36,14 @@
 .choice{margin:22px 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;color:#e2cfab;font-weight:600}
 .choice select{max-width:100%;min-height:44px;font:inherit;padding:6px 12px}
 .periods{max-width:540px}.periods td,.periods th{text-align:start;white-space:nowrap}
+
+/* One date first, the full chart next */
+.birthForm [hidden]{display:none!important}
+.birthForm .question{font-size:clamp(28px,3.6vw,44px);line-height:1.06;font-weight:700;letter-spacing:-.03em;color:var(--gx-ivory);text-wrap:balance;margin:0 0 12px}
+.birthForm .lead{margin:0 0 18px;font-size:17px;line-height:1.5;color:#CED6E6}
+.birthForm .lead:empty{display:none}
+.birthForm .firstButton,.birthForm .skip,.birthForm .privacy{grid-column:1/-1}
+.birthForm .firstButton{min-height:52px;width:100%;margin:0;font-size:16px;justify-content:center}
+.skip{min-height:44px;padding:0;border:0;background:none;color:var(--gx-gold);font:500 15px var(--gx-font);text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.birthForm .privacy{margin:0;font-size:14px;color:var(--gx-mist)}
+.passport{margin:22px 0 30px}

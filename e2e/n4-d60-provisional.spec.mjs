@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /** UI synthetic transport only; numerical D60 is checked separately using real external PyJHora. */
 const names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 const divisions=[1,2,3,4,7,9,10,12,16,20,24,27,30,40,45];
@@ -57,6 +58,7 @@ async function ready(page,lang,data=fixture()){
  await page.goto('/'+lang+'/astrology/jyotish');
  await hydration;
  await page.locator('input[type=date]').fill('2000-01-01');
+ await openFullBirthForm(page);
  await page.locator('input[type=time]').fill('12:00');
  await page.locator('details.jy-n4-advanced > summary').click();
  const advanced=page.locator('details.jy-n4-advanced');

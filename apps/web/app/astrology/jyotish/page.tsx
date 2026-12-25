@@ -19,6 +19,10 @@ import CitySearch from '../../components/CitySearch';
 import {Sparkles,ArrowUpRight} from 'lucide-react';
 import {nakshatraSlugByName} from '../../../lib/nakshatra-slugs';
 import {loadMySigns} from '../../../lib/my-signs';
+import {fetchPassport,passportCode,passportSigns,type PassportResult} from '../../../lib/passport-code';
+import PassportCard,{passportTitle} from '../../components/horoscope/PassportCard';
+import ShareRow from '../../components/horoscope/ShareRow';
+import {rememberSigns} from '../../components/horoscope/MySign';
 type Graha={name:string;longitude:number;sign:number;signName:string;degreesInSign:number;house:number;nakshatra:string;pada:number;retrograde:boolean};
 type Period={lord:string;start:string;end:string;antardashas:{lord:string;start:string;end:string}[]};
 type Chart={n4?:N4RcView;n4D60?:N4D60UI;config?:{houses?:string;nodes?:string;ayanamsa?:string;dashaYearDays:number;dashaYearMode?:string};verification?:{version:string;status:'verified_internal';digest:string;checks:string[];externalReferenceChecked:false};id?:string;input:{date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;ephemeris:string;d1:Graha[];d9:Graha[];d10:Graha[];dasha:Period[]};
@@ -78,6 +82,15 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  const [positions,setPositions]=useState<string>('d1');
  const [periodIndex,setPeriodIndex]=useState<number|null>(null);
  const [runtimeMismatch,setRuntimeMismatch]=useState('');
+ // One date first, the full chart next. Both live in this form, so the date is typed once.
+ const [step,setStep]=useState<'date'|'full'>('date');
+ const [passport,setPassport]=useState<PassportResult|null>(null);
+ const passportRequest=useRef(0);
+ const announcePassport=useRef(false);
+ useEffect(()=>{if(passport&&announcePassport.current){announcePassport.current=false;document.getElementById('passport-title')?.focus();}},[passport]);
+ // Until React listens, a click would reload the page and lose the typed date.
+ const [listening,setListening]=useState(false);
+ useEffect(()=>setListening(true),[]);
  const startedEditing=useRef(false);
  const dateField=useRef<HTMLInputElement>(null);
  const timeField=useRef<HTMLInputElement>(null);
@@ -85,6 +98,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  useEffect(()=>{
   // The server renders usable controls before Next.js loads. Adopt any edits already in the DOM.
   const date=dateField.current?.value||'',time=timeField.current?.value||'';
+  if(time||new URLSearchParams(location.search).has('new')||/^#varga-d\d/.test(location.hash))setStep('full');
   if(date||time){
    startedEditing.current=true;
    setForm(old=>({...old,date,time}));
@@ -95,7 +109,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  const [editing,setEditing]=useState(false);
  const showResult=Boolean(chart)&&!editing;
  function openForm(){
-  setEditing(true);
+  setEditing(true);setStep('full');
   requestAnimationFrame(()=>document.getElementById('natal-birth-date')?.focus());
  }
  function editResult(){
@@ -154,7 +168,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   if(!verified(ready)||!hasN4RcView(ready)){
    setError(true);setStatus(lang==='uk'?'Перевірка натальної карти не пройдена.':'Natal chart integrity verification failed.');return;
   }
-  setPositions('d1');setPeriodIndex(null);setEditing(false);setChart(ready);
+  setStep('full');setPassport(null);setPositions('d1');setPeriodIndex(null);setEditing(false);setChart(ready);
   const compatibleSaved=saved?.language===lang&&saved?.readerVersion==='6.0.0'&&
    saved?.verification?.digest===ready.verification?.digest&&
     saved?.readerFormat==='n6-reader-v1'&&saved.readerQuality==='n6-quality-5'&&saved.minutesUncertain===minutesUncertain&&saved?.reader10?.chapters.some(c=>c.id==='timing')&&saved.asOf===new Date().toISOString().slice(0,10)&&
@@ -201,7 +215,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  const startNewChart=()=>{
-  readingRequestId.current++;setProfileChart(null);setChart(null);setReport(null);setInterpretation('');setStatus('');setError(false);
+  readingRequestId.current++;setProfileChart(null);setPassport(null);setChart(null);setReport(null);setInterpretation('');setStatus('');setError(false);
   setBirthRevision(n=>n+1);setForm(EMPTY_FORM);setManualMode(false);setCityReset(c=>c+1);
   setMinutesUncertain(false);setAiBusy(false);startedEditing.current=true;
   history.replaceState({...history.state,natalChartResult:false,natalChartEntry:false},'',location.pathname+location.search);openForm();
@@ -212,6 +226,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   // An explicit coordinate edit is sufficient to enable manual birthplace
   // entry, even when the browser has not delivered the details toggle event.
   if(manual)setManualMode(true);
+  if(key==='date'){passportRequest.current++;setPassport(null);}
   setForm(old=>({...old,[key]:value,...(manual?{place:undefined}:{})}));
   if(manual)setCityReset(count=>count+1);
  };
@@ -222,10 +237,28 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
    timeZone:city.timeZone,place:[city.name,city.region,city.country].filter(Boolean).join(', ')}));
   setStatus('');
  };
+ async function showPassport(input:{date:string;time?:string;zone?:string},announce:boolean){
+  const id=++passportRequest.current;
+  try{
+   const found=await fetchPassport(input),signs=passportSigns(found);
+   if(id!==passportRequest.current||!signs)return;
+   setPassport(found);rememberSigns({western:signs.west.slug,...(signs.moon?{vedic:signs.moon.slug}:{})});
+   if(announce){setStep('full');setStatus('');announcePassport.current=true;}
+  }catch{
+   // After a finished chart the passport is an extra; only the first step reports a failure.
+   if(announce&&id===passportRequest.current){setError(true);setStatus(lang==='uk'?'Не вдалося порахувати знаки. Перевірте дату й спробуйте ще раз.':'Your signs could not be calculated. Check the date and try again.');}
+  }
+ }
  async function calculate(e:React.FormEvent){e.preventDefault();
   if(calculating.current)return;
+  if(step==='date'){
+   if(!form.date)return;
+   calculating.current=true;setBusy(true);setError(false);setStatus('');
+   try{await showPassport({date:form.date},true);}finally{calculating.current=false;setBusy(false);}
+   return;
+  }
   if(!form.date||!form.time||(!form.place&&!manualMode)||!form.timeZone||!form.latitude||!form.longitude){
-   setError(true);setStatus(lang==='uk'?'Заповни дату й час та обери місто зі списку або введи ручні координати.':'Enter date and time, then select a city or enter manual coordinates.');return;
+   setError(true);setStatus(lang==='uk'?'Заповніть дату й час та оберіть місто зі списку або введіть ручні координати.':'Enter date and time, then select a city or enter manual coordinates.');return;
   }
   calculating.current=true;
   reportPublicToolEvent('public_tool_started','jyotish');readingRequestId.current++;setAiBusy(false);setBusy(true);setError(false);setChart(null);setReport(null);setStatus(i.working);try{const response=await fetch(`${api}/api/v1/charts/calculate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,latitude:Number(form.latitude),longitude:Number(form.longitude)})});const data=await readApiJson<Chart>(response);if(!verified(data))throw Error(lang==='uk'?'API повернуло карту без чинного підтвердження цілісності (потрібен jyotish-integrity-v3). Перезапустіть Next.js і NestJS з однієї оновленої гілки, потім повторіть розрахунок.':'API returned a chart without the current jyotish-integrity-v3 proof. Restart Next.js and NestJS from the same updated branch, then retry.');assertN4RcView(data);setChart(data);setReport(null);setInterpretation('');setStatus(`${i.completed} UTC: ${data.utc}`);reportGrowthEvent('jyotish_chart_completed');reportPublicToolEvent('public_tool_completed','jyotish');
@@ -238,6 +271,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     history.replaceState({...history.state,natalChartEntry:true,natalChartResult:false},'');
     history.pushState({...history.state,natalChartResult:true,natalChartEntry:false},'',location.pathname+location.search+'#chart-result');
    }
+   void showPassport({date:form.date,time:form.time,zone:form.timeZone},false);
    void interpret('local',data);}catch(e){reportPublicToolEvent('public_tool_failed','jyotish');setError(true);setStatus(e instanceof Error?e.message:String(e));}finally{calculating.current=false;setBusy(false)}}
  async function interpret(mode:'auto'|'local'='auto',freshChart:Chart|null=chart,uncertain=minutesUncertain){
   if(!freshChart)return;
@@ -289,6 +323,8 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  }
 
  const moon=chart?.d1.find(x=>x.name==='Moon');
+ const signs=passportSigns(passport);
+ const passportShare=signs&&<ShareRow locale={lang} title={lang==='uk'?'Покажіть друзям':'Show your friends'} text={(lang==='uk'?'Мій зоряний паспорт: ':'My Star Passport: ')+passportTitle(signs,lang)+(lang==='uk'?'. А ви?':'. And you?')} path={'/'+lang+'/passport/'+passportCode(signs)} image={'/'+lang+'/passport/'+passportCode(signs)+'/story'}/>;
  const now=Date.now();
  const activeDasha=chart?.dasha.find(d=>Date.parse(d.start)<=now&&Date.parse(d.end)>now);
  const period=chart?.dasha[periodIndex??Math.max(0,chart.dasha.indexOf(activeDasha!))];
@@ -313,35 +349,39 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
       {moon&&<span>{lang==='uk'?'Місяць':'Moon'} · {signFull(moon.sign,lang)} · {nakshatraGuideLink(moon.nakshatra,lang,nakshatraName(moon.nakshatra,lang))}</span>}
      </div>
     </NatalFirstResult>}
+    {showResult&&chart&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
     <div hidden={showResult}>
      {!showResult&&<header className={landing.pageHeading}>
       <h1 id="natal-page-title">{lang==='uk'?'Безкоштовний калькулятор натальної карти Джйотіш':'Free Vedic Birth Chart Calculator'}</h1>
-      <p>{lang==='uk'?'Побудуй безкоштовну ведичну карту за датою, місцевим часом і містом народження.':'Calculate your free Kundli from your birth date, local time and city.'}</p>
+      <p>{lang==='uk'?'Побудуйте безкоштовну ведичну карту за датою, місцевим часом і містом народження.':'Calculate your free Kundli from your birth date, local time and city.'}</p>
      </header>}
+     {!showResult&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
      <div className={landing.entry}>
      <section id="birth-details" aria-labelledby="birth-form-title" className={'panel '+landing.birthForm}>
-      <h2 id="birth-form-title">{i.details}</h2>
+      <h2 id="birth-form-title" className={step==='date'?landing.question:undefined}>{step==='date'?(lang==='uk'?'Ви точно знаєте свій знак?':'Are you sure you know your sign?'):passport?(lang==='uk'?'Відкрийте повну карту':'Open your full chart'):i.details}</h2>
+      <p className={landing.lead}>{step==='date'?(lang==='uk'?'На Заході й у ведичній астрології він часто різний. Почніть з однієї дати.':'It often differs between Western and Vedic astrology. Start with one date.'):
+       passport?(lang==='uk'?'Дату вже маємо. Час і місто додадуть асцендент, доми та ваші періоди.':'We have the date. Time and city add your ascendant, houses and periods.'):''}</p>
       <form onSubmit={calculate} onChangeCapture={()=>{startedEditing.current=true;}} className="jy-input-grid">
       <label>{i.date}<input id="natal-birth-date" key={birthRevision} ref={dateField} type="date" defaultValue={form.date} onChange={e=>edit('date',e.target.value)} required/></label>
-      <div className={landing.timeField}>
-       <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required/></label>
+      <div className={landing.timeField} hidden={step==='date'}>
+       <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required={step==='full'}/></label>
        <label className={landing.minuteOption}>
         <input type="checkbox" checked={minutesUncertain} onChange={e=>{const uncertain=e.target.checked;readingRequestId.current++;setAiBusy(false);setReport(null);setInterpretation('');setMinutesUncertain(uncertain);if(chart)void interpret('local',chart,uncertain);}}/>
         {lang==='uk'?'Не знаю точних хвилин':'I don’t know the exact minutes'}
        </label>
        {minutesUncertain&&<p className={landing.timeHint} role="status">
-        {lang==='uk'?'Без точних хвилин результат може бути неточним, особливо D60. Якщо хвилини невідомі, введи приблизний час (наприклад, 14:00) і познач це вище.':
+        {lang==='uk'?'Без точних хвилин результат може бути неточним, особливо D60. Якщо хвилини невідомі, введіть приблизний час (наприклад, 14:00) і позначте це вище.':
          'Without exact minutes, some placements may be inaccurate, especially D60. If you only know the hour, enter an approximate time (for example 14:00) and mark it above.'}
        </p>}
       </div>
-      <div className="jy-city-search-field">
+      <div className="jy-city-search-field" hidden={step==='date'}>
        <CitySearch locale={lang} onChoose={chooseCity} resetToken={cityReset} selectedPlace={form.place||''}
          onClear={()=>setForm(old=>({...old,place:undefined,latitude:'',longitude:'',timeZone:''}))}/>
        {form.place&&<small className="jy-selected-city" role="status">{lang==='uk'?'Обрано місце народження: ':'Birthplace selected: '}{form.place}</small>}
       </div>
-      <details className="jy-n4-advanced" onToggle={e=>{if(e.currentTarget.open)setManualMode(true)}}>
+      <details className="jy-n4-advanced" hidden={step==='date'} onToggle={e=>{if(e.currentTarget.open)setManualMode(true)}}>
        <summary>{lang==='uk'?'Ручні координати та часовий пояс (додатково)':'Manual coordinates and time zone (advanced)'}</summary>
-       <p>{lang==='uk'?'Вказуй координати й IANA-часовий пояс лише за перевіреними даними. Невизначений перехід літнього часу відхиляється.':'Only use verified coordinates and IANA timezone. Ambiguous daylight saving transitions are rejected.'}</p>
+       <p>{lang==='uk'?'Вказуйте координати й IANA-часовий пояс лише за перевіреними даними. Невизначений перехід літнього часу відхиляється.':'Only use verified coordinates and IANA timezone. Ambiguous daylight saving transitions are rejected.'}</p>
        <label>{lang==='uk'?'Широта':'Latitude'}<input type="number" step="any" min="-90" max="90" value={form.latitude} onChange={e=>edit('latitude',e.target.value)} required={manualMode}/></label>
        <label>{lang==='uk'?'Довгота':'Longitude'}<input type="number" step="any" min="-180" max="180" value={form.longitude} onChange={e=>edit('longitude',e.target.value)} required={manualMode}/></label>
        <label>{lang==='uk'?'Часовий пояс (Europe/Kyiv)':'IANA time zone (Europe/Kyiv)'}<input value={form.timeZone} onChange={e=>edit('timeZone',e.target.value)} required={manualMode}/></label>
@@ -351,7 +391,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
         {lang==='uk'?'Увага: історичні часові пояси до 1970 року не завжди підтверджені незалежними місцевими документами. Точні доми та дати потребують додаткової перевірки.':
          'Note: pre-1970 local time-zone history is not always independently attested for each birthplace. Exact houses and dates need additional verification.'}
        </p>}
-      <button className="primary-btn jy-calc-btn" disabled={busy||!form.date||!form.time||
+      {step==='date'&&<><button className={'primary-btn '+landing.firstButton} disabled={busy||!listening} data-testid="passport-start">{busy?i.working:(lang==='uk'?'Показати мої знаки':'Show my signs')}</button>
+       <button type="button" className={landing.skip} data-testid="natal-full-toggle" onClick={()=>{setStep('full');setError(false);setStatus('');requestAnimationFrame(()=>timeField.current?.focus());}}>{lang==='uk'?'Одразу повна карта: дата, час і місто':'Go straight to the full chart: date, time and city'}</button>
+       <p className={landing.privacy}>{lang==='uk'?'Без реєстрації. Дату не зберігаємо.':'No sign-up. We do not keep the date.'}</p></>}
+      <button className="primary-btn jy-calc-btn" hidden={step==='date'} disabled={busy||!form.date||!form.time||
         (!form.place&&!manualMode)||!form.latitude||!form.longitude||!form.timeZone}>{busy?i.working:i.calculate}<ArrowUpRight size={16}/></button>
      </form>
      <p className={`status ${error?'error':''}`} role="status">{status}</p>

@@ -48,7 +48,7 @@ export default function CitySearch({locale,onChoose,resetToken,selectedPlace,onC
  return <div className="gp-global-city-search" data-testid="global-city-search">
   <label htmlFor="global-city-input">{uk?'Пошук міста у світі':'Search any city worldwide'}</label>
   <input id="global-city-input" autoComplete="off" type="search" role="combobox"
-   value={query} placeholder={uk?'Введи назву, наприклад Кременчук, Tokyo…':'Search city: London, Tokyo, Mumbai…'}
+   value={query} placeholder={uk?'Введіть назву, наприклад Кременчук, Tokyo…':'Search city: London, Tokyo, Mumbai…'}
    onChange={e=>{setSelected(false);setActiveIndex(-1);setQuery(e.target.value);onClear?.();}}
    onKeyDown={onKeyDown}
    aria-autocomplete="list" aria-expanded={expanded}
@@ -56,7 +56,7 @@ export default function CitySearch({locale,onChoose,resetToken,selectedPlace,onC
    aria-activedescendant={expanded&&activeIndex>=0?listId+'-option-'+activeIndex:undefined}/>
   {state==='loading'&&<small role="status">{uk?'Шукаємо населені пункти…':'Searching cities…'}</small>}
   {state==='error'&&<small role="alert">{uk?'Пошук недоступний: можна ввести координати вручну.':'Search unavailable; manual coordinates are still available.'}</small>}
-  {state==='ready'&&cities.length===0&&<small role="status">{uk?'Нічого не знайдено. Спробуй іншу назву.':'No matches; try another name.'}</small>}
+  {state==='ready'&&cities.length===0&&<small role="status">{uk?'Нічого не знайдено. Спробуйте іншу назву.':'No matches; try another name.'}</small>}
   {expanded&&<div id={listId} role="listbox" aria-label={uk?'Результати пошуку міст':'City search results'}
    style={{display:'grid',gap:4,marginTop:6,maxHeight:260,overflowY:'auto'}}>
    {cities.map((c,i)=><div key={c.id} id={listId+'-option-'+i} role="option" aria-selected={activeIndex===i}

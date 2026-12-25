@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {enterSyntheticBirthFields} from './n4-rc-legacy-compat.mjs';
+import {enterSyntheticBirthFields,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 
 const birth={date:'2000-03-20',time:'12:00',latitude:51.5074,longitude:-0.1278,timeZone:'Europe/London'};
 for(const locale of ['uk','en']){
@@ -91,6 +91,7 @@ test('failed calculation keeps input, accepts a retry, and counts a double submi
  const route='/en/astrology/jyotish';
  await page.goto(route+'#chart-result');
  await expect(page.getByTestId('natal-chart-result')).toHaveCount(0);
+ await openFullBirthForm(page);
  await page.locator('#natal-birth-date').fill(birth.date);
  await page.locator('input[type=time]').fill(birth.time);
  const manual=page.locator('.jy-n4-advanced');await manual.locator('summary').click();
@@ -127,9 +128,10 @@ test('birth details typed before hydration survive the first interactive edit',a
  });
  await page.goto('/en/astrology/jyotish',{waitUntil:'commit'});
  const date=page.locator('#natal-birth-date'),time=page.locator('#birth-details input[type=time]');
- await date.fill(birth.date);await time.fill(birth.time);
+ await date.fill(birth.date);
  const ready=page.waitForRequest('**/api/v1/jyotish/runtime');
  resume();await ready;
+ await openFullBirthForm(page);await time.fill(birth.time);
  const advanced=page.locator('.jy-n4-advanced');
  await advanced.locator('summary').click();
  await advanced.locator('input').nth(0).fill('51.5074');

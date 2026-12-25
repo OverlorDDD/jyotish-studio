@@ -25,6 +25,11 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  start_passport:
+    status: "birth date first on the natal page, then the full chart; shareable sign card without birth data"
+    docs: "docs/start-passport.md"
+    web: "apps/web/app/astrology/jyotish/page.tsx; apps/web/app/components/horoscope/PassportCard.tsx; apps/web/lib/passport-code.ts; apps/web/app/[locale]/passport/[code]"
+    verification: "tools/start-passport.test.mjs; e2e/start-passport.spec.mjs; deploy/oracle/releases/start-passport.json"
   horoscope_v4:
     status: "Western hub and sign day/tomorrow/week; Vedic, month and year pages stay on the v3 API"
     sky: "apps/web/lib/sky/day-sky.ts (vendored astronomy-engine 2.1.19, MIT; checked against Swiss Ephemeris)"

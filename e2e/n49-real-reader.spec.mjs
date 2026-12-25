@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /**
  * E2E with REAL native Swiss → loopback no-DB report API → built Next UI.
  * No mocked Reader, no external AI, no user birth records.
@@ -7,6 +8,7 @@ import {test,expect} from '@playwright/test';
 async function createInventedBirth(page,lang){
  await page.goto('/'+lang+'/astrology/jyotish');
  await expect(page.locator('#birth-details')).toBeVisible();
+ await openFullBirthForm(page);
  await page.locator('#birth-details input[type="date"]').fill('1995-09-04');
  await page.locator('#birth-details input[type="time"]').fill('17:53');
  await page.locator('details.jy-n4-advanced > summary').click();

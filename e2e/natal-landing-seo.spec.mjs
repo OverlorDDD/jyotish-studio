@@ -1,11 +1,12 @@
 import {test,expect} from '@playwright/test';
+import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 for(const lang of ['en','uk']){
  test(lang+' natal page: user-first heading, SEO canonical, free tool and inline minute accuracy',async({page})=>{
   await page.goto('/'+lang+'/astrology/jyotish');
   await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
   await expect(page.getByRole('heading',{level:1})).toContainText(lang==='uk'?'Безкоштовний калькулятор натальної карти Джйотіш':'Free Vedic Birth Chart Calculator',{ignoreCase:true});
   // The search promise must be visibly explained, not merely placed in hidden metadata.
-  await expect(page.getByText(lang==='uk'?'Побудуй безкоштовну ведичну карту':'Calculate your free Kundli',{exact:false})).toBeVisible();
+  await expect(page.getByText(lang==='uk'?'Побудуйте безкоштовну ведичну карту':'Calculate your free Kundli',{exact:false})).toBeVisible();
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('/'+lang+'/astrology/jyotish$'));
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/16|birth chart|натальн/);
   await expect(page.locator('input[type=date]')).toHaveValue('');
@@ -17,6 +18,7 @@ for(const lang of ['en','uk']){
   expect(await page.locator('.as-brand-icon img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
   await expect(page.locator('#natal-faq-title')).toBeVisible();
   await expect(page.locator('input[type=checkbox]')).toHaveCount(1);
+  await openFullBirthForm(page);
   await page.locator('input[type=checkbox]').check();
   await expect(page.getByText(lang==='uk'?'Без точних хвилин':'Without exact minutes',{exact:false})).toBeVisible();
  });

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /** Synthetic UI/transport fixture, NOT a JHora astronomical oracle. */
 const names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 const divisions=[1,2,3,4,7,9,10,12,16,20,24,27,30,40,45];
@@ -44,6 +45,7 @@ async function load(page,lang='uk',data=sample()){
  await expect(page.locator('input[type=date]')).toHaveValue('');
  await expect(page.locator('input[type=time]')).toHaveValue('');
  await page.locator('input[type=date]').fill('2000-01-01');
+ await openFullBirthForm(page);
  await page.locator('input[type=time]').fill('12:00');
  await page.getByTestId('global-city-search').getByRole('combobox').fill('Kyiv');
  await page.getByRole('option',{name:/Kyiv/}).click();

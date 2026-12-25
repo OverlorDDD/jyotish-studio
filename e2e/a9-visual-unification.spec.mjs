@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 
 test('Global shell is single in Jyotish and the local tool preserves saved-chart access',async({page})=>{
  await page.goto('/uk/astrology/jyotish');
@@ -10,6 +11,8 @@ test('Global shell is single in Jyotish and the local tool preserves saved-chart
  await expect(page.locator('button.account-trigger')).toContainText('Зберегти карту');
  // The old duplicate Jyotish section rail was intentionally removed in the 16-chart redesign.
  await expect(page.locator('.jy-section-nav')).toHaveCount(0);
+ await expect(page.getByTestId('passport-start')).toBeVisible();
+ await openFullBirthForm(page);
  await expect(page.locator('#birth-details .jy-calc-btn')).toBeVisible();
  await expect(page.locator('.jy-portal-toolbar')).toContainText('GalaxiAstro');
 });

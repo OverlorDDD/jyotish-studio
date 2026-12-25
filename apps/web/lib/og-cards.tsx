@@ -7,6 +7,7 @@ import path from 'node:path';
 import {HORO_YEAR,SIGNS,glyph,signBySlug,type HoroPeriod,type HoroSystem,type SignInfo} from './horoscope-signs';
 import {bandLabel,parsePair,westernScores} from './compatibility';
 import {TAGLINE} from './compatibility-texts';
+import {parsePassportCode} from './passport-code';
 
 export const OG_SIZE={width:1200,height:630};
 const EL:Record<string,string>={fire:'#F0A06B',earth:'#B8C98A',air:'#9EC1F0',water:'#7FD3D9'};
@@ -99,10 +100,30 @@ export async function compatCard(locale:string){
  </Frame>);
 }
 
-async function image(el:React.ReactElement){
- try{return new ImageResponse(el,{...OG_SIZE,fonts:await fonts()});}
+/** Star Passport: 1200×630 link preview or a 1080×1920 story. */
+export async function passportImage(locale:string,code:string,kind:'preview'|'story'){
+ const p=parsePassportCode(code),uk=locale!=='en',story=kind==='story';
+ if(!p)return compatCard(locale);
+ const rows:[string,SignInfo][]=[[uk?'На Заході':'In the West',p.west],[uk?'У Ведах':'In the Vedas',p.vedic],...(p.moon?[[uk?'Місяць':'Moon',p.moon] as [string,SignInfo]]:[])];
+ const z=story?1:.5,question=uk?'А ви точно знаєте свій знак?':'Are you sure you know your sign?';
+ return image(<div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%',fontFamily:'Inter',color:'#F3EEE4',background:'#0B1428',padding:story?'130px 86px 100px':'44px 64px 40px'}}>
+  <div style={{display:'flex',fontSize:story?46:28,fontWeight:700,color:'#F2CC86'}}>{uk?'Мій зоряний паспорт':'My Star Passport'}</div>
+  <div style={{display:'flex',flexDirection:story?'column':'row',flex:1,justifyContent:story?'center':'space-between',alignItems:story?'flex-start':'center',gap:story?80:20}}>
+   {rows.map(([k,s])=><div key={k} style={{display:'flex',flexDirection:story?'row':'column',alignItems:story?'center':'flex-start',gap:story?56:14}}>
+    <Medal s={s} size={Math.round(260*z)}/>
+    <div style={{display:'flex',flexDirection:'column'}}><div style={{display:'flex',fontSize:story?42:26,fontWeight:500,color:'#CED6E6'}}>{k}</div>
+     <div style={{display:'flex',fontSize:story?104:58,fontWeight:700,letterSpacing:-2,lineHeight:1.1}}>{uk?s.uk:s.en}</div></div>
+   </div>)}
+  </div>
+  <div style={{display:'flex',flexDirection:story?'column':'row',justifyContent:'space-between',alignItems:story?'flex-start':'center',gap:12,padding:story?'48px 52px':'22px 30px',borderRadius:story?44:24,background:'#F2CC86',color:'#0B1428'}}>
+   <div style={{display:'flex',fontSize:story?55:32,fontWeight:700,letterSpacing:-1,lineHeight:1.15}}>{question}</div><div style={{display:'flex',fontSize:story?42:26,fontWeight:700}}>galaxiora.com</div></div>
+ </div>,story?{width:1080,height:1920}:OG_SIZE);
+}
+
+async function image(el:React.ReactElement,size=OG_SIZE){
+ try{return new ImageResponse(el,{...size,fonts:await fonts()});}
  catch{
   // Fonts unavailable: a plain branded card is better than a broken preview.
-  return new ImageResponse(<div style={{display:'flex',width:'100%',height:'100%',alignItems:'center',justifyContent:'center',background:'#0F1A35',color:'#E7BD72',fontSize:96,fontWeight:700}}>Galaxiora</div>,OG_SIZE);
+  return new ImageResponse(<div style={{display:'flex',width:'100%',height:'100%',alignItems:'center',justifyContent:'center',background:'#0F1A35',color:'#E7BD72',fontSize:96,fontWeight:700}}>Galaxiora</div>,size);
  }
 }
