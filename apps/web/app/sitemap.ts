@@ -12,6 +12,7 @@ import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
 import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../lib/editorial-public';
 import {NEWS_TOPICS,fetchNewsFeed} from '../lib/news-public';
+import {approvedAutoRows,autoPath} from '../lib/auto-news';
 import {isIndexable} from '../lib/index-policy';
 import {signalCache,storyEntries,validInstant} from '../lib/sitemap-evidence';
 export const dynamic='force-dynamic';
@@ -50,5 +51,10 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   lastModified:signals.get(paths(locale,suffix))??edits.get(suffix),
  })));
  localized.push(...storyEntries(base,ownUk.items,ownEn.items,now.getTime()));
+ // Automatic articles enter the sitemap one by one, after the owner approves each.
+ for(const row of await approvedAutoRows()){
+  const languages={en:base+autoPath(row,'en'),uk:base+autoPath(row,'uk'),'x-default':base+autoPath(row,'en')};
+  for(const locale of ['en','uk'] as const)localized.push({url:base+autoPath(row,locale),alternates:{languages},lastModified:new Date(row.publishedAt)});
+ }
  return localized;
 }

@@ -64,4 +64,8 @@ try { $null = Invoke-GitHubRuns 'https://api.github.com/runs' @{} } catch { $ref
 if (-not $refused -or $script:calls -ne 1) { throw 'A 403 that is not a spent limit must stop at once' }
 if ($script.Extent.Text -notmatch 'Waiting for " \+[^\n]+Start-Sleep -Seconds 60') { throw 'CI polling must stay under 60 requests per hour' }
 if ($script.Extent.Text -notmatch "ServerAliveInterval=15") { throw 'A silent SSH channel must be kept alive' }
+foreach ($step in 1..4) { if ($script.Extent.Text -notmatch "Step $step of 4") { throw "Silent release step $step" } }
+$definition = $script.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Disable-ConsoleSelection' }, $true)
+. ([ScriptBlock]::Create($definition.Extent.Text)); Disable-ConsoleSelection
+if (-not ('Galaxiora.ConsoleMode' -as [type])) { throw 'Console selection guard does not compile' }
 Write-Host 'PASS GitHub hourly limit is waited out and other refusals stop'

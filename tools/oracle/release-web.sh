@@ -13,7 +13,7 @@ preview_url=http://127.0.0.1:3114
 record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabled=0 live_web=0
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 # Web-only profiles that reuse the listener's environment and require stable service invocations.
-web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next || "$release" == own-news ]]; }
+web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next || "$release" == own-news || "$release" == auto-news || "$release" == news-full ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1
@@ -126,7 +126,7 @@ stage_workspace(){
 # It must not hold the release lock or keep the channel open after the worker ends.
 progress(){
  exec 9>&-;local n=0
- while sleep 60 >/dev/null 2>&1 && kill -0 "$$" 2>/dev/null;do n=$((n+1));echo "Oracle: build is running, $n min";done
+ while sleep 60 >/dev/null 2>&1 && kill -0 "$$" 2>/dev/null;do n=$((n+1));echo "Oracle: still working, $n min";done
 }
 # Check a systemd invocation, not just a directory that survives a crash loop.
 invocation(){
@@ -160,6 +160,7 @@ release_main(){
   source "$runtime/editorial-pair.sh";live_web=1
  fi
  trap finish EXIT;trap 'exit 130' INT TERM
+ echo 'Oracle: checking the running site before any change'
  mkdir -p -m0700 "$backups";exec 9>"/tmp/galaxiora-growth-oracle-$(id -u).lock";flock -n 9 || fail 'Another Oracle release is running'
  current=$(unit_dir_now "$web");old=$(web_root "$current") || fail "Unrecognized web workspace: $current"
  real=$(realpath -e -- "$current");suffix=${real#"$old"};api_dir=$(unit_dir_now "$api")
@@ -208,10 +209,11 @@ release_main(){
  build_size=$(du -sk "$(realpath -e -- "$old/apps/web/.next")" | awk '{print $1}')
  free=$(df -Pk "$root" | awk 'END{print $4}')
  ((free>needed+modules_size+build_size+262144)) || fail 'Insufficient space for an isolated copy and build'
+ echo 'Oracle: copying the site into a separate folder, a few minutes'
+ progress & beat=$!
  stage=candidate;next=$(sudo -n mktemp -d "$root/web-${release}-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
  stage_workspace "$old" "$next" "$planned_node";run_check overlay "$target" "$next"
  stage=build;echo 'Oracle: building the candidate, usually several minutes. The website keeps working.'
- progress & beat=$!
  (cd "$next"
   case "$(run_check dependencies)" in
    ci) npm ci --no-audit --no-fund || exit 1;;

@@ -25,6 +25,12 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  news_writer:
+    status: "automatic articles in the news-data branch; preview until NEWS_WRITER_MODE=live; noindex until the owner approves each"
+    docs: "docs/news-writer.md"
+    tools: "tools/news-writer/; .github/workflows/news-writer.yml; .github/workflows/news-review.yml"
+    web: "apps/web/lib/auto-news.ts; apps/web/app/components/news/AutoStory.tsx"
+    verification: "tools/news-writer.test.mjs; deploy/oracle/releases/auto-news.json"
   own_news:
     status: "GalaxiNews shows only our own sky events, daily notes and reports; other publishers' stories redirect to topics"
     docs: "docs/own-news.md"

@@ -4,6 +4,8 @@ import type {Metadata} from 'next';
 import {notFound,permanentRedirect} from 'next/navigation';
 import NewsPortal from '../../../components/news/NewsPortal';
 import NewsStory from '../../../components/news/NewsStory';
+import AutoStory from '../../../components/news/AutoStory';
+import {autoPath,fetchAutoArticle} from '../../../../lib/auto-news';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../lib/site-indexing';
 import {isIndexable} from '../../../../lib/index-policy';
@@ -38,7 +40,14 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
    alternates:{canonical:'/'+locale+'/news/'+slug,languages:{uk:'/uk/news/'+slug,en:'/en/news/'+slug,'x-default':'/en/news/'+slug}},
    openGraph:{type:'website',siteName:'Galaxiora',title,description,url:'/'+locale+'/news/'+slug,locale:uk?'uk_UA':'en_US'}};
  }
- const key=storyKey(slug);const data=key?await fetchNewsStory(key):null;
+ const key=storyKey(slug),auto=key?await fetchAutoArticle(key):null;
+ if(auto){
+  const a=auto[locale],path=autoPath(auto,locale),languages={uk:autoPath(auto,'uk'),en:autoPath(auto,'en'),'x-default':autoPath(auto,'en')};
+  return {title:a.title+' | Galaxiora',description:a.lead,alternates:{canonical:path,languages},
+   robots:auto.indexable?{...indexRobots(),'max-image-preview':'large'}:{index:false,follow:true},
+   openGraph:{type:'article',siteName:'Galaxiora',title:a.title,description:a.lead,url:path,locale:uk?'uk_UA':'en_US',publishedTime:auto.publishedAt}};
+ }
+ const data=key?await fetchNewsStory(key):null;
  if(!data)return {title:'GalaxiNews',robots:{index:false,follow:true}};
  const item=data.item,h=headline(item,locale);
  const other:NewsLocale=uk?'en':'uk',otherTitle=headline(item,other).title;
@@ -62,6 +71,11 @@ export default async function NewsSlugPage({params}:Props){
  if(slug==='for-you')permanentRedirect('/'+locale+'/news');
  if(isNewsTopic(slug))return <NewsPortal locale={locale} topic={slug}/>;
  const key=storyKey(slug);if(!key)notFound();
+ const auto=await fetchAutoArticle(key);
+ if(auto){
+  if('/'+locale+'/news/'+slug!==autoPath(auto,locale))permanentRedirect(autoPath(auto,locale));
+  return <AutoStory article={auto} locale={locale}/>;
+ }
  const data=await fetchNewsStory(key);if(!data)notFound();
  const item=data.item,h=headline(item,locale);
  // Stories of other publishers are no longer republished; old links lead to the topic.

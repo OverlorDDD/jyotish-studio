@@ -36,7 +36,7 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
 function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
     if (-not $RequiredWorkflows) {
         $RequiredWorkflows = @(382255305,406765012)
-        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news')) { $RequiredWorkflows += 438418287 }
+        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full')) { $RequiredWorkflows += 438418287 }
     }
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
@@ -81,6 +81,23 @@ function Confirm-WorkerPatch([string]$Feature, [string]$Worker, [string]$Profile
     Write-Host "PASS operational-only worker $Worker; application remains $Feature"
 }
 if (-not $WorkerCommit) { $WorkerCommit = $Commit }
+# A click in the classic Windows console starts text selection and freezes the program
+# until Enter or Esc. Switch that off for this window; failure to do so is harmless.
+function Disable-ConsoleSelection {
+    try {
+        if (-not ('Galaxiora.ConsoleMode' -as [type])) {
+            Add-Type -Namespace Galaxiora -Name ConsoleMode -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetStdHandle(int id); [DllImport("kernel32.dll")] public static extern bool GetConsoleMode(IntPtr handle, out uint mode); [DllImport("kernel32.dll")] public static extern bool SetConsoleMode(IntPtr handle, uint mode);'
+        }
+        $handle = [Galaxiora.ConsoleMode]::GetStdHandle(-10); $mode = [uint32]0
+        if ([Galaxiora.ConsoleMode]::GetConsoleMode($handle, [ref]$mode)) {
+            # 0x40 is QuickEdit, 0x80 makes the change effective.
+            $null = [Galaxiora.ConsoleMode]::SetConsoleMode($handle, [uint32]((($mode -bor 0x40) - 0x40) -bor 0x80))
+        }
+    } catch { Write-Host 'Do not click inside this window: a selection pauses the release. Enter resumes it.' }
+}
+function Write-Step([string]$Text) { Write-Host ((Get-Date -Format 'HH:mm:ss') + ' ' + $Text) }
+$ProgressPreference = 'SilentlyContinue'
+Disable-ConsoleSelection
 # Only this launcher's input and SSH functions differ between Windows and the Oracle worker.
 if (-not (Test-Path -LiteralPath $KeyFile -PathType Leaf)) { throw "FAIL Oracle SSH key not found: $KeyFile" }
 if (-not $OracleHost) {
@@ -109,22 +126,26 @@ $created = $false
 try {
     $null = New-Item -Path $local -ItemType Directory
     $payload = @('release-web.sh','web_release.py','manifest.json')
-    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news')) { $payload += 'editorial-pair.sh' }
+    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full')) { $payload += 'editorial-pair.sh' }
     if ($Release -eq 'ed2-editorial') { $payload += @('editorial-pair.sh','editorial_pair.py') }
+    Write-Step 'Step 1 of 4: downloading the release files from GitHub'
     foreach ($file in $payload) {
         $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }
         $origin = if ($file -eq 'manifest.json') { $raw } else { $workerRaw }
         Invoke-WebRequest -UseBasicParsing -Uri "$origin/$source" -OutFile (Join-Path $local $file) -TimeoutSec 60
     }
-    & $ssh @sshArgs $OracleHost "umask 077 && mkdir '$remote'"
+    Write-Step 'Step 2 of 4: connecting to Oracle'
+    & $ssh @sshArgs -n $OracleHost "umask 077 && mkdir '$remote'"
     if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle SSH or temporary directory' }; $created = $true
     $files = $payload | ForEach-Object { Join-Path $local $_ }
+    Write-Step 'Step 3 of 4: sending the release files'
     & $scp @sshArgs -q @files ("${OracleHost}:" + $remote + '/')
     if ($LASTEXITCODE -ne 0) { throw 'FAIL Oracle transfer' }
     $operation = $Mode.ToLowerInvariant()
-    & $ssh @sshArgs -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release' 2>&1"
+    Write-Step 'Step 4 of 4: Oracle checks, builds and switches. It reports at least once a minute.'
+    & $ssh @sshArgs -n -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release' 2>&1"
     if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle $Mode ($LASTEXITCODE). See the first FAIL, stage and rollback result above." }
 } finally {
-    if ($created) { & $ssh @sshArgs $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json' '$remote/editorial-pair.sh' '$remote/editorial_pair.py'; rmdir '$remote'" }
+    if ($created) { & $ssh @sshArgs -n $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json' '$remote/editorial-pair.sh' '$remote/editorial_pair.py'; rmdir '$remote'" }
     if (Test-Path -LiteralPath $local) { Remove-Item -LiteralPath $local -Force -Recurse }
 }

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "base": "cdc0a29ad86ba46feaa263fa0d68b6d438aa4418",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/news/[slug]/page.tsx",
+      "before": "2a1791cab737c7aea2d1290b30e180e7d71e840f",
+      "after": "9b2cd94fd2f968165d8ed0ceda72500790c1fc9a"
+    },
+    {
+      "path": "apps/web/app/components/news/AutoStory.tsx",
+      "before": null,
+      "after": "bd806571cc6abd56c335dfe57adeec8d6faba937"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsHub.module.css",
+      "before": "c41201773a8dbed9f375e212f4998ed308c113d6",
+      "after": "56157632a884004866cdad6c0bd8406ec1eadf1e"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsPortal.tsx",
+      "before": "56b4e0eb9079b3a6b51e7cdb46ce308a9a7e28bd",
+      "after": "d7c8efb94cb7dbaac99fd5c38948200cdb478970"
+    },
+    {
+      "path": "apps/web/app/sitemap.ts",
+      "before": "ea21c03617001545c7a8ada517c8fe3d5046df04",
+      "after": "22d3eb414824157704f3e3b84b748706ff77424b"
+    },
+    {
+      "path": "apps/web/lib/auto-news.ts",
+      "before": null,
+      "after": "d521add8734504a349089c4fb18f1f6c9f76f8d5"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Що зараз на небі"
+      ]
+    },
+    {
+      "path": "/uk/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "What is in the sky now"
+      ]
+    },
+    {
+      "path": "/en/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

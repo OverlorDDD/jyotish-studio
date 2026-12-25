@@ -1,0 +1,42 @@
+name: 'News: write'
+# Writes our own articles twice a day and stores them in the news-data branch.
+# It never touches main, the server or the database. See docs/news-writer.md.
+on:
+  schedule:
+    - cron: '23 3 * * *'
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Articles per topic today (1 or 2)
+        type: choice
+        options: ['1', '2']
+        default: '1'
+permissions:
+  contents: write
+concurrency:
+  group: news-data
+  cancel-in-progress: false
+jobs:
+  write:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Open the article branch
+        run: bash tools/news-writer/data-branch.sh open
+      - name: Write
+        id: write
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEWS_WRITER_MODE: ${{ vars.NEWS_WRITER_MODE || 'preview' }}
+          NEWS_WRITER_MODEL: ${{ vars.NEWS_WRITER_MODEL }}
+          NEWS_TARGET: ${{ inputs.target }}
+        run: node --experimental-strip-types tools/news-writer/run.mjs "$RUNNER_TEMP/news-data"
+      - name: Save
+        if: always()
+        run: bash tools/news-writer/data-branch.sh save "Articles of $(date -u +%F)"

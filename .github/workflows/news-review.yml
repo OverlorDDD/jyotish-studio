@@ -1,0 +1,36 @@
+name: 'News: review'
+# The owner decides what Google may see. Codes are in the news-data branch.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'google-yes: показати в пошуку; google-no: сховати з пошуку; publish: на сайт; hide: прибрати із сайту'
+        type: choice
+        options: [google-yes, google-no, publish, hide]
+        required: true
+      ids:
+        description: 'Коди статей через пробіл'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: news-data
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash tools/news-writer/data-branch.sh open
+      - env:
+          ACTION: ${{ inputs.action }}
+          IDS: ${{ inputs.ids }}
+        run: node tools/news-writer/review.mjs "$RUNNER_TEMP/news-data" "$ACTION" "$IDS"
+      - env:
+          ACTION: ${{ inputs.action }}
+        run: bash tools/news-writer/data-branch.sh save "Review $ACTION"

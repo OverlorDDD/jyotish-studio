@@ -1,5 +1,5 @@
 /** GalaxiNews front page and topic pages (server-rendered). Everything here is our
- * own: calculated sky events, daily rubrics and week/month reports. No headlines
+ * own: calculated sky events, daily rubrics, reports and our articles. No headlines
  * from other publishers. The question the page answers: what is in the sky now
  * and what does it mean for me. */
 import Link from 'next/link';
@@ -17,6 +17,7 @@ import {TOPIC_COPY,fetchNewsFeed,fetchPanchangaToday,fetchSkyEvents,formatKyiv,i
 import {composeSkyArticle,skyEventLabel} from '../../../lib/news-sky';
 import {eventForSigns} from '../../../lib/event-signs';
 import {cardOfDay,todayNotes,type TodayNote} from '../../../lib/today-notes';
+import {autoPath,fetchAutoIndex,type AutoRow} from '../../../lib/auto-news';
 import {TAROT_DECK_BACK,tarotDeckArt} from '../../../lib/tarot-art';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
@@ -133,8 +134,18 @@ export async function TodayPanel({locale}:{locale:NewsLocale}){
  </section>;
 }
 
+/** Articles written for the site: the newest first, no topic twice in a row on the front page. */
+function Fresh({rows,topic,locale}:{rows:AutoRow[];topic?:NewsTopic;locale:NewsLocale}){
+ const uk=locale==='uk',list=topic?rows.filter(r=>r.topic===topic).slice(0,12):rows.filter((r,i)=>rows.findIndex(x=>x.topic===r.topic)===i).slice(0,8);
+ if(!list.length)return null;
+ return <section aria-labelledby="news-fresh" data-testid="auto-news"><h2 id="news-fresh" className={hub.h2}>{uk?'Читати сьогодні':'Read today'}</h2>
+  <ul className={hub.fresh}>{list.map(r=><li key={r.id}><small style={{color:TOPIC_COPY[r.topic].color}}>{r.rubric?r.rubric[locale]:uk?TOPIC_COPY[r.topic].uk:TOPIC_COPY[r.topic].en}</small>
+   <h3><Link href={autoPath(r,locale)} prefetch={false}>{r[locale].title}</Link></h3><p>{r[locale].lead}</p></li>)}</ul></section>;
+}
+
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now)),uk=locale==='uk',sky=!topic||SKY_TOPICS.includes(topic);
+ const fresh=await fetchAutoIndex();
  const [own,all]=sky?await Promise.all([fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),fetchSkyEvents(kyivDate(new Date(now-2*DAY)),30)]):[{items:[] as NewsItem[]},[] as SkyEvent[]];
  const events=all.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon')),items=own.items.filter(isOwn);
  const lead=sky?leadEvent(events,now):null,notes=todayNotes(today,now),shown=topic?notes.filter(n=>n.topic===topic):notes;
@@ -153,6 +164,7 @@ export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic
    <NewsTabs locale={locale} active={topic||'all'}/>
    <section aria-labelledby="news-today-notes" data-testid="today-notes"><h2 id="news-today-notes" className={hub.h2}>{uk?'Сьогодні':'Today'}</h2>
     <div className={topic?hub.single:hub.today}>{tarot}{shown.length>0&&<ul className={hub.notes}>{shown.map(n=><Note key={n.topic} note={n} locale={locale}/>)}</ul>}</div></section>
+   <Fresh rows={fresh} topic={topic} locale={locale}/>
    {sky&&<div className={hub.two}><Calendar events={events} own={items} locale={locale} now={now}/><Stories items={topic?items.filter(i=>i.topic===topic):items} locale={locale} now={now}/></div>}
    {sky&&<Rubrics own={items.slice(0,24)} locale={locale}/>}
    {archive.length>0&&<details className={hub.archive}><summary>{uk?'Усі події та огляди':'All events and reports'}</summary>
