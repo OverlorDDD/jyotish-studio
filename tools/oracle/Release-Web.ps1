@@ -8,6 +8,17 @@ param(
     [ValidatePattern('^[a-f0-9]{40}$')][string]$WorkerCommit
 )
 $ErrorActionPreference = 'Stop'
+# Anonymous GitHub API use is limited to 60 requests per hour and IP address.
+# The rate_limit endpoint is free, so it can be read after the limit is spent.
+function Wait-GitHubLimit {
+    $core = (Invoke-RestMethod -Uri 'https://api.github.com/rate_limit' -Headers @{ 'User-Agent'='Galaxiora-Oracle-Web-Release' } -TimeoutSec 30).resources.core
+    if ([int]$core.remaining -gt 0) { return $false }
+    $seconds = [int64]$core.reset - [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + 5
+    $seconds = [int][Math]::Min(3700,[Math]::Max(5,$seconds))
+    Write-Host ("GitHub hourly limit is spent. Waiting " + [Math]::Ceiling($seconds / 60) + " min, keep this window open. Oracle was not changed.")
+    Start-Sleep -Seconds $seconds
+    return $true
+}
 # GitHub read-only checks can transiently fail while CI is running.
 function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
     for ($attempt = 1; $attempt -le 5; $attempt++) {
@@ -15,6 +26,7 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
         catch {
             $status = 0
             if ($_.Exception.Response -and $_.Exception.Response.StatusCode) { $status = [int]$_.Exception.Response.StatusCode }
+            if ($attempt -lt 5 -and $status -in @(403,429) -and (Wait-GitHubLimit)) { continue }
             if ($attempt -eq 5 -or $status -notin @(429,502,503,504)) { throw }
             Write-Host "GitHub HTTP $status; retrying read-only CI check"
             Start-Sleep -Seconds ([Math]::Min(16,[Math]::Pow(2,$attempt)))
@@ -39,7 +51,7 @@ function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
         }
         if ($pending.Count -eq 0) { Write-Host "PASS main CI $Sha"; return }
         if ([DateTime]::UtcNow -ge $deadline) { throw "STOP main CI pending for $Sha. Oracle was not changed." }
-        Write-Host ("Waiting for " + ($pending -join ', ')); Start-Sleep -Seconds 20
+        Write-Host ("Waiting for " + ($pending -join ', ')); Start-Sleep -Seconds 60
     } while ($true)
 }
 # Recovery only: retain the exact already-green application commit and manifest.

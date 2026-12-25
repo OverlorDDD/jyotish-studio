@@ -41,3 +41,26 @@ $script:comparison.files[0].status='modified'
 $script:comparison.merge_base_commit.sha='c'*40
 Expect-WorkerFailure 'ed2-editorial'
 Write-Host 'PASS worker-only descendant allowlist and separate exact CI gate'
+
+# A spent hourly GitHub limit must wait for its reset, and other refusals must still stop.
+foreach ($name in @('Invoke-GitHubRuns','Wait-GitHubLimit')) {
+    $definition = $script.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }.GetNewClosure(), $true)
+    . ([ScriptBlock]::Create($definition.Extent.Text))
+}
+class FakeHttpError : Exception { [object]$Response; FakeHttpError([int]$code) : base("HTTP $code") { $this.Response = @{ StatusCode = $code } } }
+$script:sleeps = @(); $script:calls = 0; $script:remaining = 0
+function Start-Sleep { param([int]$Seconds) $script:sleeps += $Seconds }
+function Invoke-RestMethod {
+    param($Uri, $Headers, $TimeoutSec)
+    if ($Uri -like '*/rate_limit') { return @{ resources=@{ core=@{ remaining=$script:remaining; reset=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + 600 } } } }
+    $script:calls++
+    if ($script:calls -eq 1) { throw [FakeHttpError]::new(403) }
+    return @{ workflow_runs=@() }
+}
+$null = Invoke-GitHubRuns 'https://api.github.com/runs' @{}
+if ($script:calls -ne 2 -or $script:sleeps.Count -ne 1 -or $script:sleeps[0] -lt 590 -or $script:sleeps[0] -gt 610) { throw "Spent limit was not waited out: $($script:calls) calls, sleeps $($script:sleeps -join ',')" }
+$script:calls = 0; $script:remaining = 10; $refused = $false
+try { $null = Invoke-GitHubRuns 'https://api.github.com/runs' @{} } catch { $refused = $true }
+if (-not $refused -or $script:calls -ne 1) { throw 'A 403 that is not a spent limit must stop at once' }
+if ($script.Extent.Text -notmatch 'Waiting for " \+[^\n]+Start-Sleep -Seconds 60') { throw 'CI polling must stay under 60 requests per hour' }
+Write-Host 'PASS GitHub hourly limit is waited out and other refusals stop'

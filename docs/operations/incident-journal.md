@@ -274,3 +274,10 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Owner receipt for `iq1-index-quality`: `DriveNotFoundException` for `E:` in `Invoke-WebRequest`, then `Unblock-File`, then a missing script. Nothing was downloaded, GitHub CI and Oracle were not contacted by the launcher, production was not changed.
 - Cause: the command trusted a drive letter recorded in the project rules, and the owner's machine no longer has it. Separately pasted lines kept running after the first error and produced two misleading follow-up errors. This is the existing class «Неперевірені припущення про середовище користувача».
 - Prevention: the current directory is `D:\Downloads`. Owner commands are one `& { … }` block with `$ErrorActionPreference = 'Stop'`. `tools/oracle/test_web_release.py` checks the current instructions. Earlier entries that mention `E:` are history. The SSH key path and access from this machine remain unverified until the next receipt.
+
+## GitHub hourly limit stopped a web release before deployment (2026-12-25)
+
+- Symptom: the owner ran `start-passport` for `a45728c0f6de62fe3b51976b58b8582bafc81244` soon after `horoscope-v4`. While waiting for workflow 382255305 the launcher stopped with `API rate limit exceeded`. Oracle was not contacted for this release.
+- Cause: the launcher asked GitHub every 20 seconds, up to 180 requests per hour. Anonymous access allows 60 per hour and IP address. HTTP 403 was not handled.
+- Prevention: the launcher asks once a minute. When the limit is spent it reads the free `rate_limit` endpoint and waits for the reset. Any other 403 still stops. `tools/oracle/test-launcher.ps1` covers both cases.
+- Recovery: run the same release again after main CI is green and the limit has reset.
