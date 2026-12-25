@@ -17,12 +17,13 @@ class ReleaseTests(unittest.TestCase):
             for group in ("horoscope", "horoscope/vedic"):
                 prefix = f"https://galaxiora.com/{lang}/{group}"
                 signs = "aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces"
-                for suffix in [""] + ["/" + x + y for x in signs.split() for y in ("", "/tomorrow")]:
+                for suffix in [""] + ["/" + x for x in signs.split()]:
                     entries.append(f"<url><loc>{prefix}{suffix}</loc><lastmod>2026-12-20T22:00:00Z</lastmod></url>")
         def xml(rows):
             return '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(rows) + "</urlset>"
         w.daily_sitemap(xml(entries))
-        for rows in (entries[:-1], entries + entries[:1], entries[:-1] + [entries[-1].replace("20T", "21T")]):
+        for rows in (entries[:-1], entries + entries[:1], entries[:-1] + [entries[-1].replace("20T", "21T")],
+                     entries + [entries[-1].replace("/pisces", "/pisces/tomorrow")]):
             with self.assertRaises(ValueError):
                 w.daily_sitemap(xml(rows))
 

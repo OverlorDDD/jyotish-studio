@@ -6,8 +6,9 @@ import SignPage,{pageTitle} from '../app/components/horoscope/SignPage';
 import HoroscopeHome from '../app/components/horoscope/HoroscopeHome';
 import {isPortalLocale} from './brand';
 import {indexRobots} from './site-indexing';
+import {isIndexable} from './index-policy';
 import {HORO_YEAR,addDays,hubPath,periodFromSegment,kyivToday,monthSpan,signBySlug,signPath,type HoroLocale,type HoroPeriod,type HoroSystem} from './horoscope-signs';
-import {fetchAll,fetchDay,fetchPeriod,fetchYear} from './horoscope-v3';
+import {fetchAll,fetchDay,fetchPeriod,fetchYear,type DayReading,type PeriodReading,type YearReading} from './horoscope-v3';
 
 // One date for metadata and content, including requests that span midnight.
 const editionDay=cache(()=>kyivToday());
@@ -45,16 +46,18 @@ export async function signMetadata(rawLocale:string,system:HoroSystem,slug:strin
   {today:'Today’s horoscope',tomorrow:'Tomorrow’s horoscope',week:'Weekly horoscope',month:'Monthly horoscope with a calendar of good days',year:'Horoscope for '+HORO_YEAR+' with a month-by-month forecast'};
  const description=uk?what[period]+' для знака '+sign.gen+(system==='vedic'?' (ведична астрологія, знак Місяця)':'')+(period==='year'?': головна тема року, уроки Сатурна, найкращі місяці для кохання, кар’єри й грошей, затемнення й ретроградні періоди.':period==='week'||period==='month'?'. Порівняйте дати для кохання, роботи й фінансів. Дізнайтеся, коли варто діяти обережніше.':': кохання, робота, гроші, здоров’я й оцінки дня за реальним положенням планет.'):
   what[period]+' for '+name+(system==='vedic'?' (Vedic, Moon sign)':'')+(period==='year'?': the theme of the year, Saturn’s lesson, the best months for love, career and money, eclipses and retrogrades.':period==='week'||period==='month'?'. Compare dates for love, work and money, and see which days call for extra care.':': love, work, money, health and daily ratings from the real planetary positions.');
- return {title:title+' | Galaxiora',description,robots:{...indexRobots(),'max-image-preview':'large'},
+ const indexable=isIndexable(signPath(locale,system,sign.slug,period).slice(locale.length+2));
+ return {title:title+' | Galaxiora',description,robots:{...indexRobots(indexable),'max-image-preview':'large'},
   alternates:alternates(l=>signPath(l,system,sign.slug,period),locale),
   openGraph:{type:'article',siteName:'Galaxiora',title,description,url:signPath(locale,system,sign.slug,period),locale:uk?'uk_UA':'en_US'}};
 }
 export async function renderSign(rawLocale:string,system:HoroSystem,slug:string,rawPeriod?:string){
  const p=parse(rawLocale,slug,rawPeriod);if(!p)notFound();
  const {locale,sign,period}=p,today=editionDay();
- let day=null,range=null,year=null;
+ let day:DayReading|null=null,range:PeriodReading|null=null,year:YearReading|null=null;
  if(period==='year')year=await fetchYear(system,sign.n,HORO_YEAR);
- else if(period==='today'||period==='tomorrow')day=await fetchDay(system,sign.n,period==='today'?today:addDays(today,1));
+ else if(period==='today')[day,range]=await Promise.all([fetchDay(system,sign.n,today),fetchPeriod(system,sign.n,today,7,4000)]);
+ else if(period==='tomorrow')day=await fetchDay(system,sign.n,addDays(today,1));
  else if(period==='week')range=await fetchPeriod(system,sign.n,today,7);
  else{const m=monthSpan(today);range=await fetchPeriod(system,sign.n,m.start,m.days);}
  return <SignPage locale={locale} system={system} sign={sign} period={period} today={today} day={day} range={range} year={year}/>;

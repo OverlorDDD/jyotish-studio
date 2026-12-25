@@ -59,7 +59,7 @@ test('R3.3 only canonical curated routes are indexed; no account or preview URLs
  assert.match(detail,/generateStaticParams/);
  assert.match(detail,/articleStructuredData/);
  assert.match(detail,/BreadcrumbList/);
- assert.match(detail,/indexRobots\(\)/);
+ assert.match(detail,/indexRobots\(isIndexable\(/);
  assert.match(detail,/tarotGuideBySlug/);
  for(const p of ['apps/web/app/[locale]/tarot/cards/page.tsx','apps/web/app/[locale]/eclipses/2027/page.tsx']){
   const html=read(p);

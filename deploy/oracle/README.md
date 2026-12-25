@@ -40,3 +40,7 @@ Only ED2 may pass `-WorkerCommit <full SHA>` with its original already-green `-C
 Use the single `gsr1-recovery` manifest on the approved main revision after the application, integration and Oracle workflow checks succeed. This profile expects the ED2 web service using the NEWS4 web wrapper. An unexpected launcher or inactive service stops the release. No API switch, migration or proxy configuration change is part of GSR1.
 
 The preview, active web and public probes require complete daily edition dates for all 100 forecast URLs, real links on the forecast hubs, the news archive and the natal guide without the old loading shell. Transient forecast outages can therefore stop this release even though the public sitemap can safely omit unverified dates. Compare the previous and current service invocations before and after the single web restart. An error after activation invokes receipt-guarded web rollback. Preserve the printed receipt and previous release. Use the same pinned revision and profile with Verify or Rollback.
+
+## IQ1 index quality
+
+Use the `iq1-index-quality` manifest on the approved main revision. It is a web-only release on top of GSR1 with the same NEWS4 web wrapper, live-environment build and service-stability checks. No API switch, migration or proxy change. The smoke test requires `noindex, follow` on the closed templated pages, `index` on the kept ones and a sitemap without the closed URLs. Rollback restores the previous web release, including its robots meta and sitemap.

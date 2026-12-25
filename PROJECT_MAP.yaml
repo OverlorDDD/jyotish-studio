@@ -25,6 +25,12 @@ runtimes:
     launch: "npm run dev"
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
+  iq1_index_quality:
+    status: "Web release candidate, no ranking or deployment claim"
+    policy: "apps/web/lib/index-policy.ts (robots meta and sitemap share it)"
+    hub_content: "apps/web/lib/day-highlights.ts; apps/web/app/components/horoscope/HubGuide.tsx"
+    verification: "tools/iq1-index-quality.test.mjs; deploy/oracle/releases/iq1-index-quality.json"
+    plan: "docs/seo/iq1-index-quality-20261225.md"
   gsr1_web_recovery:
     status: "Web release candidate, no ranking or deployment claim"
     discovery: "apps/web/app/sitemap.ts; apps/web/lib/sitemap-evidence.ts; apps/web/lib/forecast-display.ts"
