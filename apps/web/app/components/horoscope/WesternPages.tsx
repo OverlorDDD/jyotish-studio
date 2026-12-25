@@ -63,7 +63,7 @@ function HowItWorks({locale}:{locale:HoroLocale}){
 }
 
 export function WesternHub({locale,date}:{locale:HoroLocale;date:string}){
- const uk=locale==='uk',sky=daySky(date),signs=readingsFor(date),faq=FAQ(locale),aspects=mainAspects(sky,4);
+ const uk=locale==='uk',sky=daySky(date),signs=readingsFor(date,Date.now()),faq=FAQ(locale),aspects=mainAspects(sky,4);
  const week=Array.from({length:7},(_,i)=>daySky(addDays(date,i)));
  return <PortalShell locale={locale} active="horoscope" languagePath="horoscope">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:json({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))})}}/>
@@ -128,7 +128,7 @@ function Hours({r,locale,next,tomorrow}:{r:SignReading;locale:HoroLocale;next:Si
 
 export function WesternSign({locale,sign,period,today}:{locale:HoroLocale;sign:SignInfo;period:'today'|'tomorrow'|'week';today:string}){
  const uk=locale==='uk',name=uk?sign.uk:sign.en,date=period==='tomorrow'?addDays(today,1):today;
- const r=signReading(sign.n,date),next=signReading(sign.n,addDays(date,1)),sky=daySky(date),week=weekFor(sign.n,today);
+ const now=Date.now(),r=signReading(sign.n,date,period==='today'?now:undefined),next=signReading(sign.n,addDays(date,1)),sky=daySky(date),week=weekFor(sign.n,today,now);
  const title=pageTitle(locale,'western',sign,period,today),path=signPath(locale,'western',sign.slug,period),origin=publicSiteOrigin();
  const crumbs=publicIndexingEnabled()&&origin?json({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Galaxiora',item:origin+'/'+locale},{'@type':'ListItem',position:2,name:uk?'Гороскопи':'Horoscopes',item:origin+hubPath(locale,'western')},{'@type':'ListItem',position:3,name,item:origin+signPath(locale,'western',sign.slug)}]}):null;
  const matches=SIGNS.filter(o=>o.n!==sign.n).map(o=>({o,pct:westernScores(sign,o).overall})).sort((a,b)=>b.pct-a.pct||a.o.n-b.o.n).slice(0,3);

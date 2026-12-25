@@ -76,3 +76,12 @@ test('v4: a full year names every New and Full Moon, retrograde motion and tense
  }
  assert.ok(full>=12&&fresh>=12&&retro>100&&tense>5&&tense<80,[full,fresh,retro,tense].join());
 });
+test('today follows the clock: the headline changes when the Moon changes sign, not at noon',()=>{
+ const day='2026-12-25',ingress=Date.parse(daySky(day).ingress.at);
+ const before=signReading(5,day,ingress-60000),after=signReading(5,day,ingress+60000);
+ assert.equal(before.moonHouse,12);assert.equal(after.moonHouse,1);
+ assert.notEqual(before.head.uk,after.head.uk);assert.equal(after.head.uk,SCENES[0][0].head.uk);assert.equal(before.head.uk,SCENES[11][2].head.uk);
+ // Every scene of a stay is shown once, in order, over a whole lunar round.
+ let last='',seen=[];for(let t=ingress+60000;t<ingress+27*864e5;t+=36e5){const h=signReading(5,day,t).head.uk;if(h!==last){seen.push(h);last=h;}}
+ assert.deepEqual(seen.slice(0,33),SCENES.flat().map(s=>s.head.uk).slice(0,33));
+});

@@ -28,7 +28,9 @@ export function isIndexable(suffix:string):boolean{
  // A card page opens for indexing as soon as an in-depth guide is written for it.
  if(p[0]==='tarot'&&p[1]==='cards'&&p[2]&&tarotCardBySlug(p[2]))return tarotGuideBySlug(p[2])!=null;
  if(p[0]==='panchanga'&&p[1]&&panchangaCityBySlug(p[1]))return INDEXED_CITIES.includes(p[1]);
- // Topic feeds list other publishers' headlines. Our own stories and the news hub stay.
+ // The forum has no public discussions yet; open it again when it does.
+ if(p[0]==='community')return false;
+ // Topic pages repeat the hub in a short form. Our own stories and the news hub stay.
  if(p[0]==='news'&&p[1]&&isNewsTopic(p[1]))return false;
  return true;
 }

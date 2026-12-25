@@ -122,7 +122,7 @@ test('publisher previews are thumbnails only; large images still need a licence'
  const api=readFileSync(new URL('../apps/api/src/news.ts',import.meta.url),'utf8');
  assert.match(api,/imageUrl:licensed,thumbUrl:licensed\|\|preview/);
  const portal=readFileSync(new URL('../apps/web/app/components/news/NewsPortal.tsx',import.meta.url),'utf8');
- assert.match(portal,/Only openly licensed photos may be shown large/);
+ assert.doesNotMatch(portal,/scope:'portal'|sourceLabel|NewsThumb/,'the front page shows only our own stories');
  const media=readFileSync(new URL('../apps/api/src/news-open-media.ts',import.meta.url),'utf8');
  assert.match(media,/\{imageUrl:null\},/,'stock photos never replace a publisher preview');
 });

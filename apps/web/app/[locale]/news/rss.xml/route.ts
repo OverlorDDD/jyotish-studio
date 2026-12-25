@@ -1,4 +1,4 @@
-/** GalaxiNews RSS: own sky stories plus curated world stories (titles link to our story pages). */
+/** GalaxiNews RSS: our own sky stories and reports. */
 import {publicSiteOrigin} from '../../../../lib/site-indexing';
 import {fetchNewsFeed,newsTeaser,newsTitle,newsFeedDate,sourceLabel,storySlug,isOwn,type NewsLocale} from '../../../../lib/news-public';
 import {composeSkyArticle} from '../../../../lib/news-sky';
@@ -9,7 +9,7 @@ export async function GET(_req:Request,{params}:{params:Promise<{locale:string}>
  const {locale:raw}=await params;
  if(raw!=='uk'&&raw!=='en')return new Response('Not found',{status:404});
  const l=raw as NewsLocale,base=publicSiteOrigin()||'https://galaxiora.com';
- const feed=await fetchNewsFeed({locale:l,limit:40,sort:'latest'});
+ const feed=await fetchNewsFeed({locale:l,scope:'own',limit:40,sort:'latest'});
  const items=feed.items.map(i=>{
   const art=isOwn(i)&&i.event?composeSkyArticle(i.event):null;
   const title=art?art.headline[l]:newsTitle(i,l);if(!title)return '';

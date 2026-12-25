@@ -59,3 +59,10 @@ test('vedic v4: recommended days are favourable, outside Rikta tithis and match 
  assert.ok(found>20,String(found));
  assert.throws(()=>vedicReading(0,start));
 });
+test('vedic v4: Chandrashtama ends on the page when it ends in the sky',()=>{
+ const day='2026-12-25',end=Date.parse('2026-12-25T12:03:00Z');
+ assert.equal(vedicReading(8,day,end-120000).chandrashtama,true);
+ const after=vedicReading(8,day,end+120000);
+ assert.equal(after.chandrashtama,false);assert.equal(after.house,9);assert.doesNotMatch(after.text.uk,/Чандраштама/);
+ assert.ok(Date.parse(nextChandrashtama(8,day,end+120000).from)>end);
+});

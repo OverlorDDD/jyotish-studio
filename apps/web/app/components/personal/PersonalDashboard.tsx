@@ -240,7 +240,7 @@ export default function PersonalDashboard({locale}:{locale:PortalLocale}){
     </section>
     <section className={[styles['gp-panel'],styles['gp-future']].join(' ')}>
      <div className={styles['gp-panel-heading']}><div><span className={styles['gp-eyebrow']}>PERSONAL NEWS</span><h2>{t.news}</h2></div><Feather size={25}/></div>
-     <PersonalNewsPreview locale={locale} interests={overview.profile.newsTopics}/>
+     <PersonalNewsPreview locale={locale}/>
     </section>
    </div>
    <section id="astrological-path" className={[styles['gp-panel'],styles['gp-path']].join(' ')} data-testid="astrological-path" aria-label={t.path}>

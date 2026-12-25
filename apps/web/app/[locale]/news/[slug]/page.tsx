@@ -4,7 +4,6 @@ import type {Metadata} from 'next';
 import {notFound,permanentRedirect} from 'next/navigation';
 import NewsPortal from '../../../components/news/NewsPortal';
 import NewsStory from '../../../components/news/NewsStory';
-import NewsWorld from '../../../components/NewsWorld';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../lib/site-indexing';
 import {isIndexable} from '../../../../lib/index-policy';
@@ -31,8 +30,6 @@ function headline(item:NewsItem,locale:NewsLocale){
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {locale,slug}=await params;if(!isPortalLocale(locale))return {};
  const uk=locale==='uk';
- if(slug==='for-you')return {title:uk?'GalaxiNews — моя стрічка':'GalaxiNews — my feed',robots:{index:false,follow:true},
-  alternates:{canonical:'/'+locale+'/news/for-you'}};
  if(isNewsTopic(slug)){
   const c=TOPIC_COPY[slug],name=uk?c.uk:c.en;
   const title=uk?name+' — новини | GalaxiNews':name+' News | GalaxiNews';
@@ -61,11 +58,14 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function NewsSlugPage({params}:Props){
  const {locale:raw,slug}=await params;if(!isPortalLocale(raw))notFound();
  const locale=raw as NewsLocale;
- if(slug==='for-you')return <NewsWorld locale={locale}/>;
+ // The personal feed of other publishers' headlines is closed.
+ if(slug==='for-you')permanentRedirect('/'+locale+'/news');
  if(isNewsTopic(slug))return <NewsPortal locale={locale} topic={slug}/>;
  const key=storyKey(slug);if(!key)notFound();
  const data=await fetchNewsStory(key);if(!data)notFound();
  const item=data.item,h=headline(item,locale);
+ // Stories of other publishers are no longer republished; old links lead to the topic.
+ if(!isOwn(item))permanentRedirect('/'+locale+'/news/'+(isNewsTopic(item.topic)?item.topic:''));
  if(!h.title)notFound();
  const canonical=storySlug(item,locale);
  if(slug!==canonical)permanentRedirect('/'+locale+'/news/'+canonical);

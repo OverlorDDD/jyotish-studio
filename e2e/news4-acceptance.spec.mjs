@@ -16,12 +16,12 @@ test('GNR restored bilingual feed excludes reference panels and preserves respon
     const visit=await page.goto('/'+locale+'/news'+topic);
     expect(visit?.ok()).toBeTruthy();
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="news-latest"]')).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="news-today-notes"]')).toBeVisible();
     await expect(page.locator('section[aria-labelledby="news-watch"],section[aria-labelledby="news-discussions"],section[aria-labelledby="news-video"],iframe[src*="youtube"],img[src*="ytimg"]')).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
    }
    await page.goto('/'+locale+'/news/yoga');
-   await expect(page.getByText(locale==='uk'?'Основи поз йоги та дихальних вправ':'Yoga posture fundamentals and breathing exercises',{exact:true}).first()).toBeVisible();
+   await expect(page.getByText(locale==='uk'?'Основи поз йоги та дихальних вправ':'Yoga posture fundamentals and breathing exercises')).toHaveCount(0);
   }
  }
 });

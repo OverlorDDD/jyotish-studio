@@ -419,7 +419,7 @@ export default function NewsWorld({locale}:{locale:PortalLocale}){
    <header className={styles.hero}>
     <div className={styles.heroCopy}><h1>{t.title}</h1><p>{t.intro}</p></div>
    </header>
-   <NewsTabs locale={locale} active="for-you"/>
+   <NewsTabs locale={locale} active="all"/>
    <nav className={styles.views} aria-label={locale==='uk'?'Тип стрічки':'Feed type'}>
     {(['all','latest','mine'] as const).map(v=><button key={v} type="button" className={view===v?styles.active:''}
      aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);setItems([]);}}>{v==='mine'?<Heart size={15}/>:v==='latest'?<Compass size={15}/>:<Orbit size={15}/>} {t[v]}</button>)}

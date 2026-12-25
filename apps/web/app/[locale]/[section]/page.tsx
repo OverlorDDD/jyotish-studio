@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound,redirect,permanentRedirect} from 'next/navigation';
 import PortalSection,{isPortalSection,SECTIONS,SECTION_COPY} from '../../components/PortalSection';
+import {isIndexable} from '../../../lib/index-policy';
 import {BRAND,moduleTitle,isPortalLocale,portalPath,type PortalLocale} from '../../../lib/brand';
 import {indexRobots,INDEXED_SECTIONS} from '../../../lib/site-indexing';
 
@@ -20,7 +21,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:string;s
  }:section==='yoga'?{title:locale==='uk'?'Йога й медитація — покрокові практики':'Yoga & Mindfulness — Guided Practices',description:locale==='uk'?'Чотири доступні практики йоги та уважності з таймером і поясненнями.':'Four guided yoga and mindfulness sessions with step-by-step support.'}:section==='learn'?{title:locale==='uk'?'Академія — уроки Джйотіш, Таро та йоги':'Academy — Jyotish, Tarot & Yoga Lessons',description:locale==='uk'?'Вісім авторських уроків про Джйотіш, Таро та уважність із перевіркою знань.':'Eight original lessons on Jyotish, Tarot and mindful practice with quizzes.'}:null;
  return {
   title:moduleTitle(section)+(seo?' — '+seo.title:' — '+data.title),description:seo?.description??data.lead,
-  robots:indexRobots(INDEXED_SECTIONS.some(item=>item===section)),
+  robots:indexRobots(INDEXED_SECTIONS.some(item=>item===section)&&isIndexable(section)),
   alternates:{canonical:'/'+locale+'/'+section,languages:{en:'/en/'+section,uk:'/uk/'+section,'x-default':'/en/'+section}}
  };
 }
