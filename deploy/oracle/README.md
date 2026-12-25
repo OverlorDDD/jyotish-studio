@@ -53,3 +53,7 @@ Use the `iq1-index-quality` manifest on the approved main revision. It is a web-
 ## Horoscope v4
 
 Use the `horoscope-v4` manifest on the approved main revision, after IQ1. It is web-only with the same guards. The Western hub and the sign pages for today, tomorrow and the week calculate the sky inside Next.js and no longer call the forecast API. The Vedic, month and year pages still do, so API health remains a precondition. No migration, API switch or dependency install. Rollback restores the v3 pages.
+
+## Start passport
+
+Profile `start-passport` is web-only: one birth date first on the natal page, shareable sign cards and the Ukrainian redirect of `/`. It is cut from the merged `horoscope-v4` web tree, so release `horoscope-v4` first.

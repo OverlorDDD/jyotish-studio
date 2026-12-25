@@ -13,6 +13,8 @@ import styles from './Horoscope.module.css';
 import {ZONES,elClass} from './parts';
 import {rememberSigns} from './MySign';
 import {SIGNS,glyph,signPath,type HoroLocale} from '../../../lib/horoscope-signs';
+import {passportCode,passportSigns} from '../../../lib/passport-code';
+import ShareRow from './ShareRow';
 
 type Result={western:{sunSign:number};vedic:{sunSign:number;moonSigns:number[];nakshatra:{name:string;pada:number}|null};ayanamshaDegrees:number|null;timeKnown:boolean};
 type Source={kind:'profile';date:string;place:string}|{kind:'browser'}|{kind:'fresh'};
@@ -23,7 +25,7 @@ const dm=(deg:number)=>{const d=Math.floor(deg),m=Math.round((deg-d)*60);return 
 export default function Passport({locale}:{locale:HoroLocale}){
  const uk=locale==='uk';
  const [date,setDate]=useState(''),[time,setTime]=useState(''),[zone,setZone]=useState('Europe/Kyiv');
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[res,setRes]=useState<Result|null>(null),[saved,setSaved]=useState(false),[copied,setCopied]=useState(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[res,setRes]=useState<Result|null>(null),[saved,setSaved]=useState(false);
  const [source,setSource]=useState<Source>({kind:'fresh'}),[showForm,setShowForm]=useState(false),[ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false);
  useEffect(()=>{
   let live=true;
@@ -60,6 +62,7 @@ export default function Passport({locale}:{locale:HoroLocale}){
  const VM=res?res.vedic.moonSigns.map(n=>SIGNS[n-1]):[];
  const name=(s:typeof SIGNS[number])=>uk?s.uk:s.en;
  const shareText=W&&VS?(uk?'Мій зоряний паспорт: на Заході я '+W.uk+', у ведичній астрології Сонце — '+VS.uk+(VM.length===1?', Місяць — '+VM[0].uk:'')+'. А ви?':'My Star Passport: Western '+W.en+', Vedic Sun '+VS.en+(VM.length===1?', Vedic Moon '+VM[0].en:'')+'. And you?'):'';
+ const shared=res?passportSigns(res):null;
  const formVisible=ready&&(!res||showForm);
  const fmtDate=(d:string)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);return m?m[3]+'.'+m[2]+'.'+m[1]:d;};
  return <>
@@ -103,11 +106,8 @@ export default function Passport({locale}:{locale:HoroLocale}){
    </p>}
    <div style={{display:'flex',flexWrap:'wrap',gap:10}}>
     <button type="button" className={styles.btn} onClick={()=>{rememberSigns({western:W.slug,...(VM.length===1?{vedic:VM[0].slug}:{})});setSaved(true);}}>{saved?(uk?'✓ Запам’ятали':'✓ Saved'):(uk?'Запам’ятати мої знаки':'Remember my signs')}</button>
-    <button type="button" className={styles.btnGhost} onClick={async()=>{
-     const url=window.location.origin+'/'+locale+'/horoscope/my-sign';
-     try{if(navigator.share)await navigator.share({text:shareText,url});else{await navigator.clipboard.writeText(shareText+' '+url);setCopied(true);}}catch{/* cancelled */}
-    }}>{copied?(uk?'✓ Скопійовано':'✓ Copied'):(uk?'Поділитися з друзями':'Share with friends')}</button>
    </div>
+   {shared&&<ShareRow locale={locale} title={uk?'Покажіть друзям':'Show your friends'} text={shareText} path={'/'+locale+'/passport/'+passportCode(shared)} image={'/'+locale+'/passport/'+passportCode(shared)+'/story'}/>}
   </section>}
  </>;
 }

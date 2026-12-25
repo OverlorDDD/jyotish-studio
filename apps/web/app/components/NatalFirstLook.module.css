@@ -34,7 +34,7 @@
 .chart button :global(.jy-south-name){font-size:clamp(10px,2.5cqw,14px)}
 .chart button :global(.jy-south-planet strong){font-size:clamp(15px,4cqw,23px)}
 @media(max-width:720px){
- .sample{order:-1;padding:12px}.preview{display:grid;grid-template-columns:minmax(176px,1.2fr) minmax(0,.9fr);align-items:center;gap:10px}
+ .sample{padding:12px}.preview{display:grid;grid-template-columns:minmax(176px,1.2fr) minmax(0,.9fr);align-items:center;gap:10px}
  .preview .detail{margin:0;padding-left:8px}.preview .detail h3{font-size:15px}.preview .detail p{font-size:12px;line-height:1.4}
  .preview .chart button{padding:2px;gap:0}.preview .chart button :global(.jy-south-house){display:none}
  .preview .chart button :global(.jy-south-name){font-size:clamp(8px,3.6cqw,10px)}.preview .chart button :global(.jy-south-planet strong){font-size:clamp(9px,5.5cqw,14px)}

@@ -8,6 +8,12 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  if(request.nextUrl.pathname.startsWith('/api/docs')){
   return new NextResponse('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
  }
+ // The bare domain is an English page. A browser that asks for Ukrainian first goes to the
+ // Ukrainian one; crawlers send no such preference and keep the 200 English root.
+ if(request.nextUrl.pathname==='/'&&/^\s*uk\b/i.test(request.headers.get('accept-language')||'')){
+  const url=request.nextUrl.clone();url.pathname='/uk/astrology/jyotish';
+  const redirect=NextResponse.redirect(url,307);redirect.headers.set('Vary','Accept-Language');redirect.headers.set('Cache-Control','private, no-store');return redirect;
+ }
  const requestHeaders=new Headers(request.headers);
  const breathingEmbed=/^\/(?:en|uk)\/embed\/breathing\/?$/.test(request.nextUrl.pathname);
  requestHeaders.delete('x-galaxiora-embed');
@@ -49,6 +55,7 @@ export function middleware(request:NextRequest,event:NextFetchEvent){
  if(/^\/(?:uk|en)\/news(?:\/|$)/.test(request.nextUrl.pathname)){
   response.headers.set('X-Galaxiora-News-Revision','world-v1.8');
  }
+ if(path==='/')response.headers.append('Vary','Accept-Language');
  response.headers.set('X-Content-Type-Options','nosniff');
  if(breathingEmbed){
   response.headers.set('Content-Security-Policy',"frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*");

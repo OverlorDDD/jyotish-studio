@@ -1,3 +1,4 @@
+import {expect} from '@playwright/test';
 /** Synthetic E2E adapter. No astronomical or JHora source claims.
  * Keep old Reader v6/geometry browser regression fixtures compatible
  * with the new 15-card transport contract, avoiding fake external evidence.
@@ -37,9 +38,18 @@ export function withN4UiFixture(source){
  };
  return chart;
 }
+/** The page starts with one date. Open the full form; retried because a click before hydration does nothing. */
+export async function openFullBirthForm(page){
+ const toggle=page.getByTestId('natal-full-toggle'),time=page.locator('#birth-details input[type="time"]');
+ await expect(async()=>{
+  if(await toggle.isVisible())await toggle.click();
+  await expect(time).toBeVisible({timeout:500});
+ }).toPass({timeout:20000});
+}
 export async function enterSyntheticBirthFields(page,details={
  date:'2000-01-01',time:'12:00',latitude:28.6139,longitude:77.2090,timeZone:'Asia/Kolkata'
 }){
+ await openFullBirthForm(page);
  await page.locator('input[type="date"]').fill(details.date);
  await page.locator('input[type="time"]').fill(details.time);
  const advanced=page.locator('.jy-n4-advanced');
