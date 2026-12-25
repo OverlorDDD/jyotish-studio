@@ -288,3 +288,10 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Cause of the silence: the build on Oracle writes only to a private log. The SSH options had no keepalive, so a dropped idle channel would also look the same.
 - Prevention: the worker prints one line a minute during the build, and SSH uses `ConnectTimeout` and `ServerAliveInterval`. The release lock and the pinned manifest still stop a second run from overlapping the first.
 - Recovery: profiles `horoscopes-full` (on top of `horoscope-v4`) and `horoscopes-next` (on top of `start-passport`) lead to the same web tree. The owner command picks one by checking a public passport page.
+
+## Second silent stop after `PASS main CI` (2026-12-25)
+
+- Symptom: `own-news` for `cdc0a29a…` printed nothing for about 35 minutes after `PASS main CI`. The previous release stayed live. No `Oracle:` line appeared, so the build had not started.
+- Cause: not confirmed. Everything between the CI check and the build was silent: downloads, SSH, file transfer, server checks and copying. A click in the Windows console also pauses a program at its next output, and ssh.exe may wait for console input.
+- Prevention: every step prints a line with the time, the once-a-minute report starts before copying, QuickEdit is switched off for the window, and ssh no longer reads the console (`-n`).
+- Recovery: profile `news-full` takes the site from `horoscopes-full` straight to the current web tree; `auto-news` does the same from a live `own-news`.

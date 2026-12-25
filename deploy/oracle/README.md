@@ -73,3 +73,5 @@ Profile `own-news` is web-only, after `horoscopes-full` or `horoscopes-next`. Th
 ## Automatic news
 
 Profile `auto-news` is web-only, after `own-news`. The site reads our articles from the `news-data` branch. Without that branch or without live articles the news page looks as before.
+
+Profile `news-full` leads to the same web tree as `auto-news`, but starts from a live `horoscopes-full`. Use the one that matches the live site.
