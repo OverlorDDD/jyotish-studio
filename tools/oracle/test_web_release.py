@@ -7,7 +7,113 @@ import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import academy_activation as activation
 import web_release as w
+
+
+class AcademyActivationTests(unittest.TestCase):
+    def contract(self, role):
+        root = "/opt/galaxiora/releases/news5r-shadow-" + role + "-Abcd1234"
+        name = ".news5r-service-launch.py" if role == "api" else ".news4-service-launch.py"
+        argv = ["/usr/bin/python3", root + "/" + name, role, root, "/usr/bin/node"]
+        return root, {"type": "a(sasasttttuii)", "data": [[argv[0], argv, [], 0, 0, 0, 0, 0, 0, 0]]}
+
+    def test_shadow_api_and_r5_web_are_distinct(self):
+        for role in ("api", "web"):
+            root, contract = self.contract(role)
+            digest = activation.LAUNCHERS[role][1]
+            self.assertEqual(activation.validate_launcher(role, root, contract, digest), contract["data"][0][1])
+            with self.assertRaisesRegex(ValueError, "LAUNCHER_BYTES"):
+                activation.validate_launcher(role, root, contract, "0" * 64)
+            other = "api" if role == "web" else "web"
+            contract["data"][0][1][1] = root + "/" + activation.LAUNCHERS[other][0]
+            with self.assertRaisesRegex(ValueError, "EXECSTART"):
+                activation.validate_launcher(role, root, contract, activation.LAUNCHERS[other][1])
+
+    def test_reject_foreign_root_extra_commands_changed_argv_and_flags(self):
+        for edit in (lambda row: row[1].append("--extra"), lambda row: row[2].append("ignore-failure"),
+                     lambda row: row[1].__setitem__(2, "web"), lambda row: row.__setitem__(0, "/bin/sh")):
+            root, contract = self.contract("api")
+            edit(contract["data"][0])
+            with self.assertRaisesRegex(ValueError, "EXECSTART"):
+                activation.validate_launcher("api", root, contract, activation.LAUNCHERS["api"][1])
+        root, contract = self.contract("api")
+        with self.assertRaisesRegex(ValueError, "ROOT"):
+            activation.validate_launcher("api", "/tmp/other", contract, activation.LAUNCHERS["api"][1])
+        contract["data"] *= 2
+        with self.assertRaisesRegex(ValueError, "EXECSTART"):
+            activation.validate_launcher("api", root, contract, activation.LAUNCHERS["api"][1])
+
+    def test_activation_preserves_shadow_and_has_only_two_level_settings(self):
+        settings = dict(activation.SHADOW_FLAGS, NEWS_SCD30_ENABLED="1", NEWS_INGESTION_ENABLED="1")
+        activation.require_shadow(settings)
+        for k in settings:
+            with self.assertRaises(ValueError):
+                activation.require_shadow({**settings, k: "changed"})
+        path = "/home/ubuntu/.galaxiora-release-backups/academy-iv-release-Test1234/level-iv.env"
+        self.assertEqual(activation.api_dropin(path), "[Service]\nEnvironmentFile=" + path + "\n")
+        with self.assertRaises(ValueError):
+            activation.api_dropin(path + "\nExecStart=")
+        folder = "/srv/galaxiora-academy/private/ga7-release-Test1234"
+        self.assertEqual(activation.level_env(folder), {
+            "ACADEMY_LEVEL_IV_ENABLED": "1", "ACADEMY_LEVEL_IV_DIR": folder})
+        with self.assertRaises(ValueError):
+            activation.level_env("/tmp/other")
+
+    def snapshot(self, role, pid, start, requires="galaxiora-api.service", count=0):
+        values = {"MainPID": str(pid), "InvocationID": f"{pid:032x}",
+                  "ExecMainStartTimestampMonotonic": str(start), "NRestarts": str(count),
+                  "ActiveState": "active", "SubState": "running", "Result": "success",
+                  "Requires": requires if role == "web" else "", "PartOf": "", "BindsTo": ""}
+        def read(*args):
+            self.assertEqual(args[-1], "galaxiora-" + role + ".service")
+            return "\n".join(f"{key}={val}" for key, val in values.items())
+        return activation.service_state("galaxiora-" + role + ".service", str(pid), read)
+
+    def test_web_process_can_stay_or_relaunch_with_required_api(self):
+        old = {"api": self.snapshot("api", 11, 1), "web": self.snapshot("web", 12, 2)}
+        new = dict(old, api=self.snapshot("api", 21, 120))
+        self.assertEqual(activation.check_transition(old, new, 100, 150), "WEB_PROCESS_PRESERVED")
+        new["web"] = self.snapshot("web", 22, 127)
+        self.assertEqual(activation.check_transition(old, new, 100, 150),
+                         "WEB_DEPENDENT_RESTART_VERIFIED")
+        activation.check_stable(new, new)
+
+    def test_unexplained_or_unstable_service_change_is_rejected(self):
+        old = {"api": self.snapshot("api", 11, 1), "web": self.snapshot("web", 12, 2)}
+        new = {"api": self.snapshot("api", 21, 120), "web": self.snapshot("web", 22, 127)}
+        unrelated = "not-galaxiora-api.service"
+        with self.assertRaisesRegex(ValueError, "NO_DEPENDENCY"):
+            activation.check_transition(dict(old, web=self.snapshot("web", 12, 2, unrelated)),
+                                        dict(new, web=self.snapshot("web", 22, 127, unrelated)), 100, 150)
+        for change in ({"main": 12}, {"pid": 12}, {"invocation": old["web"]["invocation"]},
+                       {"started": 99}, {"started": 151}, {"links": ()}, {"restarts": 1}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "WEB_"):
+                activation.check_transition(old, dict(new, web={**new["web"], **change}), 100, 150)
+        for role in ("api", "web"):
+            for change in ({"pid": 99}, {"invocation": "b" * 32}, {"restarts": 2}):
+                with self.subTest(role=role, change=change), self.assertRaisesRegex(ValueError, "UNSTABLE"):
+                    activation.check_stable(new, {**new, role: {**new[role], **change}})
+        for api in (old["api"], self.snapshot("api", 99, 97), self.snapshot("api", 99, 120, count=1)):
+            with self.assertRaisesRegex(ValueError, "API_RESTART_UNVERIFIED"):
+                activation.check_transition(old, dict(new, api=api), 100, 150)
+
+    def test_service_state_rejects_incomplete_or_failed_units(self):
+        for reply in ("", "ActiveState=failed", "ActiveState=active\nActiveState=active",
+                      "ActiveState=active\nSubState=running\nResult=success\nMainPID=0"):
+            with self.assertRaises(ValueError):
+                activation.service_state("galaxiora-web.service", "22", lambda *args: reply)
+
+    @unittest.skipUnless(Path("/run/systemd/system").is_dir(), "requires a booted systemd runner")
+    def test_real_systemd_property_format(self):
+        def read(*args):
+            return subprocess.check_output(args, text=True).strip()
+        service = "systemd-journald.service"
+        main = read("systemctl", "show", "-p", "MainPID", "--value", service)
+        state = activation.service_state(service, main, read)
+        self.assertEqual(state["main"], int(main))
+        self.assertGreater(state["started"], 0)
+
 
 
 class ReleaseTests(unittest.TestCase):
