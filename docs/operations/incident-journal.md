@@ -268,3 +268,9 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Leading hypothesis, not proven: an algorithmic assessment of the whole domain. 810 of 980 URLs belonged to templated sets, most of them published on 12–15 November on a new domain. Within the compatibility pairs a median 9–10% of five-word phrases were unique; within the city Panchanga pages, 15–16%.
 - Prevention: `apps/web/lib/index-policy.ts` is the only place that decides indexability, and both the robots meta and the sitemap read it. A new programmatic set starts as noindex and opens in parts once its pages carry content their siblings lack. A growing number of indexed URLs is not evidence of search growth.
 - Release contract: `daily_sitemap` now requires the daily sign pages and rejects the closed `/tomorrow` pages. No ranking recovery is implied by a successful release.
+
+### Owner's downloads drive changed from E: to D: (2026-12-25)
+
+- Owner receipt for `iq1-index-quality`: `DriveNotFoundException` for `E:` in `Invoke-WebRequest`, then `Unblock-File`, then a missing script. Nothing was downloaded, GitHub CI and Oracle were not contacted by the launcher, production was not changed.
+- Cause: the command trusted a drive letter recorded in the project rules, and the owner's machine no longer has it. Separately pasted lines kept running after the first error and produced two misleading follow-up errors. This is the existing class «Неперевірені припущення про середовище користувача».
+- Prevention: the current directory is `D:\Downloads`. Owner commands are one `& { … }` block with `$ErrorActionPreference = 'Stop'`. `tools/oracle/test_web_release.py` checks the current instructions. Earlier entries that mention `E:` are history. The SSH key path and access from this machine remain unverified until the next receipt.

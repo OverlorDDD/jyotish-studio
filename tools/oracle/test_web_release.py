@@ -27,6 +27,14 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 w.daily_sitemap(xml(rows))
 
+    def test_owner_instructions_use_the_current_downloads_drive(self):
+        repo = Path(__file__).resolve().parents[2]
+        for name in ("AGENTS.md", "docs/operations/project-rules.md", "deploy/oracle/README.md"):
+            self.assertIn("D:\\Downloads", (repo / name).read_text(encoding="utf-8"), name)
+        guide = (repo / "deploy/oracle/README.md").read_text(encoding="utf-8")
+        self.assertNotIn("E:\\", guide)
+        self.assertIn("$ErrorActionPreference = 'Stop'", guide)
+
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
