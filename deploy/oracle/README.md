@@ -12,6 +12,7 @@ The Windows entry point is [Release-Web.ps1](../../tools/oracle/Release-Web.ps1)
   if (-not (Test-Path -LiteralPath $dir)) { $null = New-Item -ItemType Directory -Path $dir }
   Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/OverlorDDD/jyotish-studio/$commit/tools/oracle/Release-Web.ps1" -OutFile $file
   Unblock-File -LiteralPath $file
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
   & $file -Commit $commit -Release $release
 }
 ```

@@ -295,3 +295,9 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Cause: not confirmed. Everything between the CI check and the build was silent: downloads, SSH, file transfer, server checks and copying. A click in the Windows console also pauses a program at its next output, and ssh.exe may wait for console input.
 - Prevention: every step prints a line with the time, the once-a-minute report starts before copying, QuickEdit is switched off for the window, and ssh no longer reads the console (`-n`).
 - Recovery: profile `news-full` takes the site from `horoscopes-full` straight to the current web tree; `auto-news` does the same from a live `own-news`.
+
+## Launcher blocked by the Windows script policy (2026-12-25)
+
+- Symptom: in a new PowerShell window the `news-full` command stopped with `UnauthorizedAccess` before the launcher started. GitHub and Oracle were not contacted by it.
+- Cause: scripts are disabled on the owner's computer by default, and the command block did not allow them for its own window.
+- Prevention: the block in `deploy/oracle/README.md` sets the policy for the current process only. It ends when the window closes; the permanent policy stays as it was.
