@@ -92,6 +92,8 @@ export function safeGrowthPath(pathname:string):string|null{
  if(/^pedia\/(?:[a-z0-9-]+|topic\/[a-z0-9-]+)$/.test(section))return '/'+parts[0]+'/pedia';
  // Public news rubrics and stories share the feed's coarse analytics path.
  if(/^news\/(?:astrology|jyotish|astronomy|tarot|yoga|meditation|vedic|self-development|(?:[a-z0-9-]+-)?[0-9a-f]{8})$/.test(section))return '/'+parts[0]+'/news';
+ // A shared birth passport: the page counts, the signs in its address stay here.
+ if(/^passport\/[a-z0-9-]+$/.test(section))return '/'+parts[0]+'/passport';
  if(/^yoga\/[a-z-]+$/.test(section))return '/'+parts[0]+'/yoga';
  return null;
 }

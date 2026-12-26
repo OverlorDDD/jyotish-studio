@@ -26,3 +26,11 @@ Production showed 28 live browser views but historical cards read zero because t
 
 ## Key metrics: entrances, internal navigation and Google freshness
 First-party flow events use existing anonymous aggregates: an initial visible navigate with absent/external referrer is an entrance candidate; same-origin destination or visible public SPA route change is internal navigation; reload, BFCache and other views are separate. No identifier, raw referrer or path is submitted. Flows are best-effort and not sessions/unique people. Flow coverage is shown against existing browser views; no backfill. GA4 totalUsers remains consent-limited. Today Google Search uses dataState all, with missing rows shown unknown; preliminary values may change. GSC and GA4 dates are explicit and completed-period reports remain separate. No migrations, privacy mode changes, or new storage.
+
+## Why the statistics showed only the owner (26 December 2026)
+
+- Symptom: the owner knew of real visits, Google Analytics showed one user in seven days, usually with the owner's location.
+- Confirmed cause: Google Analytics loads only after consent, and the only place to consent was the privacy page. First-party counters work without consent (`anonymous` mode on production) and showed 35 entrances and 60 views in the same week, without location or unique people.
+- Also found: the referring site was sent with the configuration and then erased by an empty value in `page_view`; shared passport pages were not counted; the owner's browsers were counted like anyone else's.
+- Change: `ConsentBar` asks once on public pages; `OwnerBrowser` excludes a browser after the admin panel is opened in it; the referring host is kept for the first page view.
+- Limits: people who refuse, or whose browser sends DNT or GPC, stay out of the detailed statistics. Google's city comes from the network address and is often the provider's city.

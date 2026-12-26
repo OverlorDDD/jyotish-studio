@@ -163,3 +163,10 @@ test('TR3 reject private, unknown, malformed and deeper routes before GA4 opt-in
   }
  }
 });
+
+test('statistics: the visitor is asked, the owner is not counted, a shared passport is a page',()=>{
+ const bar=read('apps/web/app/components/ConsentBar.tsx'),tag=read('apps/web/app/components/GrowthConsent.tsx');
+ assert.match(bar,/navigator\.webdriver\|\|privacySignal\(\)\|\|ownerBrowser\(\)/);assert.match(tag,/ownerBrowser\(\)\?'rejected'/);
+ assert.match(tag,/page_referrer:first\?externalReferrer\(\):''/,'where the visitor came from is not erased');
+ assert.equal(safeGrowthPath('/uk/passport/leo-scorpio-any'),'/uk/passport');
+});
