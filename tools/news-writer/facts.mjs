@@ -21,8 +21,8 @@ export function allowed(robots,path){
  const hit=rules.filter(r=>new RegExp('^'+r.value.replace(/[.+?^{}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\\\$$|\$$/,'$')).test(path)).sort((a,b)=>b.value.length-a.value.length||Number(b.allow)-Number(a.allow))[0];
  return !hit||hit.allow;
 }
-const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'’',lsquo:'‘',ldquo:'“',rdquo:'”',ndash:'–',mdash:'—',hellip:'…',deg:'°'};
-const decode=s=>s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{try{return e[0]==='#'?String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):+e.slice(1)):entities[e.toLowerCase()]??m;}catch{return ' ';}});
+const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:'’',nbsp:' ',rsquo:'’',lsquo:'‘',ldquo:'“',rdquo:'”',ndash:'–',mdash:'—',hellip:'…',deg:'°'};
+const decode=s=>s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{try{return e[0]==='#'?String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):+e.slice(1)).replace("'",'’'):entities[e.toLowerCase()]??m;}catch{return ' ';}});
 export const plain=html=>decode(html.replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
 export function extract(html,limit=1800){
  const body=html.replace(/<(script|style|noscript|nav|header|footer|aside|form|figure|svg|iframe)\b[\s\S]*?<\/\1>/gi,' ');

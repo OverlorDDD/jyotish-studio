@@ -1,5 +1,6 @@
 /** Finds what is worth writing about. No AI: search, grouping and choice are plain code.
  * Titles and dates only; page text is read later and only for the chosen stories. */
+import {plain} from './facts.mjs';
 export const TOPICS=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
 /** GDELT DOC 2.0: an open index of world news, no key. One request in six seconds at most. */
 export const QUERIES={
@@ -46,6 +47,14 @@ export function pick(groups,recent,now){
  const known=recent.map(r=>({urls:new Set(r.urls),words:tokens(r.title)}));
  return groups.filter(g=>!known.some(k=>g.items.some(i=>k.urls.has(i.url))||overlap(k.words,tokens(g.title))>=.6))
   .map(g=>({...g,score:Math.log2(1+g.items.length)*2-(now-g.at)/864e5})).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+}
+/** Direct feeds, used when the world index is closed. A story still needs two publishers. */
+export const FEEDS={astronomy:['https://www.nasa.gov/news-release/feed/','https://science.nasa.gov/feed/','https://www.jpl.nasa.gov/feeds/news/','https://www.esa.int/rssfeed/Our_Activities/Space_Science','https://www.eso.org/public/news/feed/','https://www.universetoday.com/rss.xml','https://earthsky.org/feed/','https://www.astronomy.com/feed/','https://phys.org/rss-feed/space-news/astronomy/']};
+const SKY=/\b(planet\w*|exoplanet\w*|star|stars|galax\w*|comet\w*|asteroid\w*|meteor\w*|moon|lunar|eclipse\w*|mars|jupiter|saturn|venus|mercury|telescope\w*|webb|hubble|nebula\w*|supernova\w*|black holes?|solar|sun|aurora\w*|milky way|universe)\b/i;
+export function feedRows(xml){
+ const text=s=>plain(plain(String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1')));
+ const tag=(b,n)=>text(new RegExp('<'+n+'\\b[^>]*>([\\s\\S]*?)</'+n+'>','i').exec(b)?.[1]);
+ return [...xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)].slice(0,40).map(([b])=>({title:tag(b,'title'),url:tag(b,'link')||/<link\b[^>]*href=["']([^"']+)/i.exec(b)?.[1]||'',publishedAt:tag(b,'pubDate')||tag(b,'published')||tag(b,'updated')})).filter(r=>SKY.test(r.title)&&!/^APOD\b/.test(r.title));
 }
 export const gdeltRows=data=>(Array.isArray(data?.articles)?data.articles:[]).map(a=>({url:a.url,title:a.title,publishedAt:String(a.seendate||'').replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/,'$1-$2-$3T$4:$5:$6Z')}));
 export const siteRows=data=>(Array.isArray(data?.items)?data.items:[]).filter(i=>i.sourceKind!=='own'&&i.language==='en').map(i=>({url:i.url,title:i.title,publishedAt:i.publishedAt}));

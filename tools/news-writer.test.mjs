@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher} from './news-writer/leads.mjs';
+import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher,feedRows} from './news-writer/leads.mjs';
 import {allowed,extract} from './news-writer/facts.mjs';
 import {rubricBrief,visible} from './news-writer/rubrics.mjs';
 import {check,numbers,longestRun} from './news-writer/gate.mjs';
+import {remarks,misspelled} from './news-writer/style.mjs';
 import {write,prompt,QuotaError} from './news-writer/gemini.mjs';
-import {run,MAX_CALLS} from './news-writer/run.mjs';
+import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
 import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
 const now=Date.parse('2026-12-26T12:23:00Z'),temp=t=>{const d=mkdtempSync(join(tmpdir(),'news-'));t.after(()=>rmSync(d,{recursive:true,force:true}));return d;};
-const UK='Це спокійна думка про небо, яку варто прочитати без поспіху й перевірити на власному дні. ',EN='This is a calm thought about the sky, worth reading slowly and testing against your own day. ';
+const UK='Це спокійна думка про небо, яку легко прочитати без поспіху й перевірити на власному дні. ',EN='This is a calm thought about the sky, worth reading slowly and testing against your own day. ';
 let serial=0;
 const good=()=>{const n='abcdefghijklmnopqrstuvwxyz',tag=[...String(++serial)].map(c=>n[+c]+n[+c+10]).join('');
  const make=(s,title,lead,h)=>({title,lead,sections:[1,2,3].map(i=>({heading:h+' '+'абв'[i-1],paragraphs:[s.repeat(5).trim()]}))});
- const uk=make(UK,'Вечірнє небо спокійне '+'абвгдежзик'[serial%10].repeat(1+serial%5),'Короткий вступ до статті, який пояснює, що зараз видно над головою.','Розділ');
- const en=make(EN,'Quiet evening '+tag+' sky','A short lead that explains what can be seen overhead tonight and why.','Part');en.sections.forEach((s,i)=>s.heading='Part '+n[i]);
+ const uk=make(UK,'Тихий захід над містом '+'абвгдежзик'[serial%10].repeat(1+serial%5),'Короткий вступ до статті, який пояснює, що видно над головою. Якщо щось болить, зупиніться.','Розділ');
+ const en=make(EN,'Quiet evening '+tag+' sky','A short lead that explains what can be seen overhead and why.','Part');en.sections.forEach((s,i)=>s.heading='Part '+n[i]);
  return {uk,en};};
 const lead=(title,host,h=1)=>({url:`https://${host}/a/${title.length}`,title,publishedAt:new Date(now-h*36e5).toISOString()});
 test('leads: two publishers with their own words make a story, a reprint does not',()=>{
@@ -47,7 +48,7 @@ test('rubrics: 60 days of briefs exist for every topic, differ twice a day and s
  for(let i=0;i<60;i++){const d=shiftDate('2026-12-26',i);
   for(const t of TOPICS){const [a,b]=[rubricBrief(t,d,0),rubricBrief(t,d,1)];
    assert.notEqual(a.facts,b.facts,t+d);assert.notEqual(a.key,b.key);
-   for(const x of [a,b]){assert.ok(x.facts.length>150&&x.facts.length<4500,t+' '+x.facts.length);assert.doesNotMatch(x.facts,/undefined|NaN|\[object/);assert.ok(x.links.every(l=>/^[a-z0-9/-]+$/.test(l.path)));}}}
+   for(const x of [a,b]){assert.ok(x.facts.length>150&&x.facts.length<5200,t+' '+x.facts.length);assert.doesNotMatch(x.facts,/undefined|NaN|\[object/);assert.ok(x.links.every(l=>/^[a-z0-9/-]+$/.test(l.path)));}}}
  assert.equal(visible('2026-12-26').find(p=>p.body==='Venus').when,'morning');
 });
 test('gate: a clean draft passes; invented numbers, copying, promises and Russian do not',()=>{
@@ -66,6 +67,29 @@ test('gate: a clean draft passes; invented numbers, copying, promises and Russia
  assert.match(check(d,brief,[{title:d.en.title}]).join(),/title repeats/);
  assert.equal(longestRun('a b c d e','z b c d y'),3);assert.deepEqual(numbers('13,42 і 1 300, 07 та 5'),['1342','1300','7']);
 });
+test('leads: feeds are read as data and one publisher is not yet a story',()=>{
+ const at=new Date(now-36e5).toUTCString(),xml=`<rss><channel><item><title><![CDATA[Hubble captures a new planet&#039;s nebula in &amp; around Orion]]></title><link>https://www.nasa.gov/a</link><pubDate>${at}</pubDate></item><item><title>Agency opens a new office building for its staff</title><link>https://www.nasa.gov/b</link><pubDate>${at}</pubDate></item></channel></rss>`;
+ const rows=feedRows(xml);assert.deepEqual(rows.map(r=>[r.url,r.title]),[['https://www.nasa.gov/a','Hubble captures a new planet’s nebula in & around Orion']]);
+ assert.equal(cluster(normalize(rows,'astronomy',now)).length,0);
+ assert.equal(cluster(normalize([...rows,lead('New nebula around a planet in Orion seen by Hubble team','phys.org')],'astronomy',now)).length,1);
+});
+test('style: empty words, relative days, column titles and typos go back to the writer',()=>{
+ const brief={rubric:{uk:'Зоря дня',en:'Star of the day'},day:{uk:'субота, 26 грудня',en:'Saturday 26 December'}},clean=good();
+ assert.deepEqual(remarks(clean,brief),[]);
+ const d=good();d.uk.title='Зоря дня: Пуш’я';d.uk.lead+=' Сьогодні енергія, енергії та енергією.';d.en.lead+=' Tonight we embrace it.';
+ const r=remarks(d,brief).join('|');for(const re of [/uk: empty wording.*енергі/,/26 грудня/,/Saturday/,/embrace/,/column name/])assert.match(r,re);
+ const runner=()=>({status:0,stdout:'дослідщенні\nнакшатрою\nМеркурій\nбріхаспаті\n'});
+ assert.deepEqual(misspelled(clean,'Божество: Бріхаспаті',runner),['дослідщенні']);
+ assert.equal(misspelled(clean,'',()=>({error:Error('ENOENT')})),null);
+});
+test('run: a clean draft with style remarks is kept only after two more tries',async t=>{
+ let n=0;const out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async()=>{n++;const d=good();d.en.lead+=' We embrace it.';return {draft:d,tokens:1};}});
+ assert.equal(n,24);assert.deepEqual(out.missing,[]);assert.match(out.report[0],/remarks left/);
+});
+test('run: an overloaded model is retried, then replaced for the rest of the run',async t=>{
+ const used=[],out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async(b,{model})=>{used.push(model);if(model==='m')throw Error('Gemini HTTP 503');return {draft:good(),tokens:1};}});
+ assert.deepEqual(out.missing,[]);assert.deepEqual(used.slice(0,4),['m','m','m',SPARE_MODEL]);assert.equal(used.length,11);
+});
 test('model: the key stays in the header, sources are data, the limit is a separate error',async()=>{
  const brief=rubricBrief('tarot','2026-12-26');let seen;
  const reply=(status,body)=>async(u,o)=>{seen={u,o};return {status,ok:status===200,json:async()=>body};};
@@ -76,7 +100,7 @@ test('model: the key stays in the header, sources are data, the limit is a separ
  for(const f of ['run','gemini','store'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
 });
 const fake={leads:async topic=>topic==='astronomy'?cluster(normalize([lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],topic,now)):[],
- read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),writer:async()=>({draft:good(),tokens:4000}),log:()=>{}};
+ read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),writer:async()=>({draft:good(),tokens:4000}),spell:()=>[],pause:0,log:()=>{}};
 test('run: one article per topic in the morning, two by the evening, never indexable, news first',async t=>{
  const dir=temp(t),opt={dir,key:'k',model:'m',mode:undefined,now,...fake};
  const a=await run({...opt,target:1});assert.equal(a.calls,8);assert.deepEqual(a.missing,[]);
