@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "9fbaa840",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-26T15:38:08.611Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Марсохід Curiosity побив рекорд тривалості роботи на поверхні Марса",
+  "lead": "Марсохід Curiosity встановив рекорд тривалості місії на Марсі. Апарат перевершив досягнення Opportunity.",
+  "sections": [
+   {
+    "heading": "Як працює селфі-палиця на іншій планеті",
+    "paragraphs": [
+     "З посадки у 2012 році апарат працює в кратері Гейл. Він нарахував 5112 солей. Один такий день триває 24 години і 39 хвилин.",
+     "Напередодні рекорду ровер створив складний автопортрет із кадрів, зібраних 11 та 17 грудня на 5101-й та 5106-й солях. Камера MAHLI на кінці 7-футової руки фіксувала деталі. Траєкторію руху руки розрахували так, щоб мінімально зношувати гальма. На кадрах видніється запилений корпус у долині Валле-Гранде та скеля Кордильєра. Процес фотографування зафіксувала щоглова камера."
+    ]
+   },
+   {
+    "heading": "Осадові пластівці та підйом на гору Шарп",
+    "paragraphs": [
+     "У долині Валле-Гранде ровер просвердлив породу. У зразку помічено кристалічні пластівці розміром із рисове зерно. Вони сформувалися з осадових відкладень.",
+     "Через 2 роки після посадки апарат розпочав підйом на схили гори Шарп. Гора здіймається на 3 милі від дна кратера. Північний край видно крізь пиловий серпанок. 26 серпня 2026 року висота підйому сягнула 1 кілометра."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Curiosity sets the record for the longest-operating surface mission on Mars",
+  "lead": "NASA's Curiosity rover surpassed Opportunity to become the longest-operating mission on the Martian surface.",
+  "sections": [
+   {
+    "heading": "How a robotic arm works on another planet",
+    "paragraphs": [
+     "Operating in Gale Crater since 2012, the machine reached 5,112 sols. One sol equals 24 hours and 39 minutes.",
+     "Before the milestone, the rover assembled a self-portrait from frames captured on December 11 and December 17 during the 5,101st and 5,106th sols. Details came from the MAHLI camera positioned on the 7-foot robotic arm. Engineers calculated arm movements to reduce brake wear. Frames display the dusty vehicle in Valle Grande alongside the Cordillera butte while the mast camera documented the photography session."
+    ]
+   },
+   {
+    "heading": "Sedimentary flakes and the climb up Mount Sharp",
+    "paragraphs": [
+     "Inside Valle Grande, the rover drilled into rock. The retrieved sample contains rice-grain-size crystalline flakes formed from sedimentary deposits.",
+     "Mount Sharp rises 3 miles from the crater floor. Two years after landing, the machine started climbing the slopes. The northern rim appears through a dust haze, and the climbing height reached 1 kilometer on August 26, 2026."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "NASA’s Curiosity Mars rover sets record for longest-operating surface mission",
+   "url": "https://phys.org/news/2026-12-nasa-curiosity-mars-rover-longest.html",
+   "publisher": "phys.org"
+  },
+  {
+   "title": "NASA’s Curiosity Mars Rover Becomes Longest-Operating Surface Mission",
+   "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
+   "publisher": "nasa.gov"
+  }
+ ],
+ "links": [],
+ "key": "https://phys.org/news/2026-12-nasa-curiosity-mars-rover-longest.html https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   9,
+   8,
+   7,
+   8
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  }
+ }
+}

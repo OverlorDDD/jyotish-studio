@@ -2,6 +2,50 @@
  "v": 1,
  "items": [
   {
+   "id": "1b545185",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-26T15:38:16.611Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Практика з ногами на стіну та дихання",
+    "lead": "Найдивніше у положенні з ногами на стіну полягає в тому, що стопи раптово стають легшими, хоча тіло не робить жодних активних рухів."
+   },
+   "en": {
+    "title": "Legs up the wall and breathing",
+    "lead": "The strangest thing about the legs up the wall pose is how the feet suddenly feel lighter, even though the body makes no active movements."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-26:5"
+  },
+  {
+   "id": "9fbaa840",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-26T15:38:08.611Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Марсохід Curiosity побив рекорд тривалості роботи на поверхні Марса",
+    "lead": "Марсохід Curiosity встановив рекорд тривалості місії на Марсі. Апарат перевершив досягнення Opportunity."
+   },
+   "en": {
+    "title": "Curiosity sets the record for the longest-operating surface mission on Mars",
+    "lead": "NASA's Curiosity rover surpassed Opportunity to become the longest-operating mission on the Martian surface."
+   },
+   "urls": [
+    "https://phys.org/news/2026-12-nasa-curiosity-mars-rover-longest.html",
+    "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"
+   ],
+   "key": "https://phys.org/news/2026-12-nasa-curiosity-mars-rover-longest.html https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"
+  },
+  {
    "id": "bf56b4b4",
    "kind": "rubric",
    "topic": "self-development",
@@ -508,5 +552,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-26T11:41:12.535Z"
+ "updatedAt": "2026-12-26T16:33:51.418Z"
 }

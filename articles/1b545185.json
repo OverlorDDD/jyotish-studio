@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "1b545185",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-26T15:38:16.611Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Практика з ногами на стіну та дихання",
+  "lead": "Найдивніше у положенні з ногами на стіну полягає в тому, що стопи раптово стають легшими, хоча тіло не робить жодних активних рухів.",
+  "sections": [
+   {
+    "heading": "Як лягти і що заважає",
+    "paragraphs": [
+     "Сядьте боком упритул до стіни, плавно закиньте ноги вгору і лягайте на спину. Руки залиште лежати поруч із тулубом на кілька хвилин, поки тіло звикає до опори.",
+     "Головна помилка виникає через затиснуту задню поверхню ніг. У таких випадках таз намагаються силою притиснути до стіни, створюючи зайвий тиск у попереку. Достатньо відсунутися від стіни далі, щоб таз вільно лежав на підлозі.",
+     "У цьому положенні дихання сповільнюється самостійно без додаткових зусиль."
+    ]
+   },
+   {
+    "heading": "Правила безпеки",
+    "paragraphs": [
+     "Під час виконання напруга з ніг зникає. Існують суворі обмеження для цього положення. При глаукомі вправу виконувати заборонено.",
+     "Поява болю є сигналом до негайної зупинки. Виходити з положення слід повільно, перекочуючись через один бік."
+    ]
+   },
+   {
+    "heading": "Дихання",
+    "paragraphs": [
+     "Завершіть практику диханням по квадрату. Робіть вдих 4 секунди, затримку 4 секунди, видих 4 секунди та затримку 4 секунди. Затримки використовуйте лише за комфорту. За неприємних відчуттів обирайте режим без пауз."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Legs up the wall and breathing",
+  "lead": "The strangest thing about the legs up the wall pose is how the feet suddenly feel lighter, even though the body makes no active movements.",
+  "sections": [
+   {
+    "heading": "How to lie down and what gets in the way",
+    "paragraphs": [
+     "Sit sideways right against the wall, smoothly swing your legs up, and lie down on your back. Leave your arms resting beside your torso for several minutes while the body gets used to the support.",
+     "The main mistake comes from tight backs of the legs. In such cases, people try to force the pelvis against the wall, creating extra pressure in the lower back. It is enough to move further away from the wall so the pelvis rests freely on the floor.",
+     "In this position, breathing slows down on its own without extra effort."
+    ]
+   },
+   {
+    "heading": "Safety rules",
+    "paragraphs": [
+     "During the practice, tension leaves the legs. There are strict limits for this position. Do not do this exercise if you have glaucoma.",
+     "The appearance of pain is a signal to stop immediately. You should come out of the position slowly by rolling over onto one side."
+    ]
+   },
+   {
+    "heading": "Breathing",
+    "paragraphs": [
+     "Finish the practice with box breathing. Inhale for 4 seconds, hold for 4 seconds, exhale for 4 seconds, and hold for 4 seconds. Use holds only if you feel comfortable. If you feel any unpleasant sensations, choose a pattern without pauses."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-26:5",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   8,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  }
+ }
+}
