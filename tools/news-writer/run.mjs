@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,siteRows,normalize,cluster,pick} from './leads.mjs';
 import {getText,readSource} from './facts.mjs';
 import {rubricBrief} from './rubrics.mjs';
-import {check} from './gate.mjs';
-import {remarks,misspelled} from './style.mjs';
+import {check,shape} from './gate.mjs';
+import {remarks,misspelled,repair} from './style.mjs';
 import {write,QuotaError} from './gemini.mjs';
 import {openStore} from './store.mjs';
 export const MAX_CALLS=90,SPARE_MODEL='gemini-3.1-flash-lite',PER_DAY=2;
@@ -59,9 +59,10 @@ export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLe
     state.calls++;
     try{
      const answer=await writer(forModel(brief),{key,model:active,problems});state.tokens+=answer.tokens;
+     const slips=shape(answer.draft).length?[]:spell(answer.draft,brief.facts)||[];let typos=slips;if(slips.length)({draft:answer.draft,left:typos}=repair(answer.draft,slips));
      const hard=check(answer.draft,brief,recent),shaped=!hard.some(p=>/wrong structure/.test(p)),soft=shaped?remarks(answer.draft,brief):[];
-     const typos=shaped?spell(answer.draft,brief.facts)||[]:[];if(typos.length)soft.push('uk: check the spelling or replace: '+typos.slice(0,8).join(', '));
-     if(!hard.length&&typos.length<4&&(!best||soft.length<best.soft.length))best={draft:answer.draft,soft};
+     if(typos.length)soft.push('uk: check the spelling or replace: '+typos.slice(0,8).join(', '));
+     if(!hard.length&&typos.length<3&&(!best||soft.length<best.soft.length))best={draft:answer.draft,soft};
      problems=[...hard,...soft];
     }catch(e){
      // An overloaded model is not a bad draft: wait, then move the rest of the run to the spare one.

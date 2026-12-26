@@ -9,9 +9,9 @@ type Props={params:Promise<{locale:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {locale}=await params;if(!isPortalLocale(locale))return {};
  const uk=locale==='uk';
- const title=uk?'Що зараз на небі: новини планет, Місяця й накшатр | Galaxiora':'What Is in the Sky Now: Planets, Moon and Nakshatras | Galaxiora';
- const description=uk?'Події неба з точним часом і поясненням для вашого знака Місяця: переходи планет, молодик і повня, затемнення, накшатра дня, карта дня й практика.':
-  'Sky events with exact times and a line for your Moon sign: planetary ingresses, New and Full Moon, eclipses, the nakshatra, card and practice of the day.';
+ const title=uk?'Новини астрології та неба: що відбувається зараз | Galaxiora':'Astrology and Sky News: What Is Happening Now | Galaxiora';
+ const description=uk?'Астрологія, астрономія, Таро й практика простими словами: що скоро зміниться на небі, гороскоп на сьогодні, карта дня та свіжі статті щодня.':
+  'Astrology, astronomy, Tarot and practice in plain words: what is about to change in the sky, today’s horoscope, the card of the day and new articles daily.';
  return {title,description,robots:{...indexRobots(),'max-image-preview':'large'},
   alternates:{canonical:'/'+locale+'/news',languages:{uk:'/uk/news',en:'/en/news','x-default':'/en/news'},
    types:{'application/rss+xml':'/'+locale+'/news/rss.xml'}},

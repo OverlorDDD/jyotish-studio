@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {todayNotes,cardOfDay,moonLight,QUESTIONS,TITHI_NOTE,nextLunation} from '../apps/web/lib/today-notes.ts';
 import {eventForSigns} from '../apps/web/lib/event-signs.ts';
+import {existsSync,readdirSync} from 'node:fs';
+import {COVERS,cardsInTitle,eventCover,reportCover,storyCover} from '../apps/web/lib/news-cover.ts';
+import {plainEvent,plainLine} from '../apps/web/lib/event-plain.ts';
+import {GOCHARA} from '../apps/web/lib/sky/vedic-texts.ts';
 import {NEWS_TOPICS} from '../apps/web/lib/news-public.ts';
 import {isIndexable} from '../apps/web/lib/index-policy.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
@@ -44,4 +48,23 @@ test('own news: other publishers are gone from pages, RSS and index; the course 
  assert.match(read('app/[locale]/news/rss.xml/route.ts'),/scope:'own'/);
  assert.equal(isIndexable('community'),false);assert.equal(isIndexable('news'),true);assert.equal(isIndexable('news/tarot'),false);
  assert.match(read('app/components/PortalShell.tsx'),/languagePath!=='academy'&&<CourseStrip/);
+});
+test('news front: every picture exists, matches its subject and repeats only when it must',()=>{
+ const dir=new URL('../apps/web/public/news/covers/',import.meta.url);
+ for(const n of COVERS)for(const f of [n+'.webp',n+'-sm.webp'])assert.ok(existsSync(new URL(f,dir)),f);
+ assert.equal(readdirSync(dir).length,COVERS.length*2,'no unused files');
+ assert.equal(eventCover({kind:'sidereal_ingress',body:'Venus'}),'venus');assert.equal(eventCover({kind:'new_moon'}),'moon-new');
+ assert.match(storyCover({id:'a1b2c3d4',topic:'astrology',titleEn:'Mars in Virgo and a purchase'}).src,/mars/);
+ assert.deepEqual(cardsInTitle('Page of Pentacles and The World').map(c=>c.id),['pentacles-page','major-world']);
+ assert.equal(storyCover({id:'a1b2c3d4',topic:'tarot',titleEn:'Page of Pentacles and The World'}).cards.length,2);
+ const used=new Set(),seen=['1','2','3','4'].map(i=>storyCover({id:i,topic:'yoga',titleEn:'x'},used).src);assert.equal(new Set(seen).size,4);
+ assert.match(reportCover('week','2026-12-28').src,/sign-sagittarius/);assert.match(reportCover('week','2027-01-18').src,/sign-capricorn/);
+ for(const t of NEWS_TOPICS)assert.ok(storyCover({id:'ff',topic:t,titleEn:''}).src);
+});
+test('news front: events are told without terms',()=>{
+ for(const [body,list] of Object.entries(GOCHARA))if(body!=='Rahu')for(const t of list){const p=plainLine(t);
+  assert.doesNotMatch(p.uk,/Шукра|Будга|Мангал|Сур’я|Гуру|Шані| у? ?восьмому/,p.uk);assert.doesNotMatch(p.en,/Shukra|Budha|Mangal|Surya|Guru|Shani|in the (second|eighth)/,p.en);assert.match(p.uk,/^\p{Lu}/u);}
+ for(const body of ['Sun','Mercury','Venus','Mars','Jupiter','Saturn'])for(let s=1;s<=12;s++){const p=plainEvent({kind:'sidereal_ingress',body,toSign:s,atUtc:'2027-01-01T17:52:00Z'});assert.ok(p&&!/undefined/.test(JSON.stringify(p)));}
+ assert.match(plainEvent({kind:'retrograde_station',body:'Venus',atUtc:'2027-01-01T17:52:00Z'}).title.uk,/^Ретроградна Венера/);
+ assert.equal(plainEvent({kind:'sidereal_ingress',body:'Pluto',toSign:3,atUtc:'2027-01-01T17:52:00Z'}),null);
 });

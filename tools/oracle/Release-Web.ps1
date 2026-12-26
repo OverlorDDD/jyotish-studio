@@ -36,7 +36,7 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
 function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
     if (-not $RequiredWorkflows) {
         $RequiredWorkflows = @(382255305,406765012)
-        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full')) { $RequiredWorkflows += 438418287 }
+        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full','news-front')) { $RequiredWorkflows += 438418287 }
     }
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
@@ -126,7 +126,7 @@ $created = $false
 try {
     $null = New-Item -Path $local -ItemType Directory
     $payload = @('release-web.sh','web_release.py','manifest.json')
-    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full')) { $payload += 'editorial-pair.sh' }
+    if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full','news-front')) { $payload += 'editorial-pair.sh' }
     if ($Release -eq 'ed2-editorial') { $payload += @('editorial-pair.sh','editorial_pair.py') }
     Write-Step 'Step 1 of 4: downloading the release files from GitHub'
     foreach ($file in $payload) {

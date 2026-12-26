@@ -2,7 +2,6 @@
  * verified event, with a line for each of the twelve Moon signs. */
 import Link from 'next/link';
 import PortalShell from '../PortalShell';
-import NewsArt from './NewsArt';
 import {NewsTabs,SkyStrip,TodayPanel} from './NewsPortal';
 import styles from './News.module.css';
 import hub from './NewsHub.module.css';
@@ -12,7 +11,8 @@ import {TOPIC_COPY,formatKyiv,isOwn,newsTeaser,newsTitle,newsDateLabel,sourceLab
  type NewsItem,type NewsLocale,type SkyEvent} from '../../../lib/news-public';
 import {composeSkyArticle,nextEventFor} from '../../../lib/news-sky';
 import {composeRubric,type RubricData} from '../../../lib/news-rubric';
-import {rubricArt} from '../../../lib/news-rubric-art';
+import {cover,eventCover,reportCover} from '../../../lib/news-cover';
+import CoverArt,{CoverCredit} from './CoverArt';
 import NewsDiscuss from './NewsDiscuss';
 
 function Related({items,locale,now}:{items:NewsItem[];locale:NewsLocale;now:number}){
@@ -33,7 +33,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
  const rubric=own&&item.rubric&&rubricData?composeRubric(rubricData,storyFor,now):null;
  const title=article?article.headline[locale]:newsTitle(item,locale)||item.title;
  const crumbs=<nav className={styles.crumbs} aria-label={locale==='uk'?'Хлібні крихти':'Breadcrumbs'}>
-  <Link href={'/'+locale+'/news'}>GalaxiNews</Link> <span aria-hidden="true">/</span> <Link href={topicPath(item.topic,locale)}>{locale==='uk'?topic.uk:topic.en}</Link></nav>;
+  <Link href={'/'+locale+'/news'}>{locale==='uk'?'Новини':'News'}</Link> <span aria-hidden="true">/</span> <Link href={topicPath(item.topic,locale)}>{locale==='uk'?topic.uk:topic.en}</Link></nav>;
  const tg='https://t.me/share/url?url='+encodeURIComponent(shareUrl)+'&text='+encodeURIComponent(title);
  const visibleEvents=events.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon'));
  return <PortalShell locale={locale} active="news" languagePath={storyPath(item,locale).slice(locale.length+2)}>
@@ -52,11 +52,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
        <time dateTime={item.publishedAt}>{formatKyiv(item.publishedAt,locale,{day:'numeric',month:'long',year:'numeric'})}</time>
        <span className={styles.share}><a href={tg} target="_blank" rel="noopener noreferrer">{locale==='uk'?'Поділитися в Telegram':'Share on Telegram'}</a></span>
       </div>
-      {(()=>{const pic=rubricArt(item.rubric.kind,item.rubric.key);return <figure className={styles.figure}>
-       {pic?<img className={styles.heroImage} src={pic.src} alt={pic.alt[locale]} width={1200} height={675} fetchPriority="high"/>:
-        <NewsArt art={rubric.art} id={'rubric-'+item.id.slice(0,8)} label={(locale==='uk'?'Календар неба: ':'Sky calendar: ')+title}/>}
-       <figcaption>{pic?pic.caption[locale]:(locale==='uk'?'Ілюстрація Galaxiora.':'Galaxiora illustration.')}</figcaption>
-      </figure>;})()}
+      <div className={hub.storyCover}><CoverArt cover={reportCover(item.rubric.kind,item.rubric.key)} large eager/><CoverCredit locale={locale}/></div>
       <section className={styles.facts} aria-labelledby="story-facts">
        <h2 id="story-facts">{locale==='uk'?'Коротко':'At a glance'}</h2>
        <dl>{rubric.facts.map(f=><div key={f.label.en} style={{display:'contents'}}><dt>{f.label[locale]}</dt><dd>{f.value[locale]}</dd></div>)}</dl>
@@ -88,10 +84,7 @@ export default function NewsStory({item,related,events,ownItems,locale,jsonLd,sh
        <time dateTime={item.publishedAt}>{formatKyiv(item.publishedAt,locale,{day:'numeric',month:'long',year:'numeric'})}</time>
        <span className={styles.share}><a href={tg} target="_blank" rel="noopener noreferrer">{locale==='uk'?'Поділитися в Telegram':'Share on Telegram'}</a></span>
       </div>
-      <figure className={styles.figure}>
-       <NewsArt art={article.art} id={'story-'+item.id.slice(0,8)} label={(locale==='uk'?'Схема події: ':'Event diagram: ')+title}/>
-       <figcaption>{locale==='uk'?'Схема події неба. Ілюстрація Galaxiora.':'Diagram of the sky event. Galaxiora illustration.'}</figcaption>
-      </figure>
+      <div className={hub.storyCover}><CoverArt cover={cover(eventCover(item.event!))} large eager/><CoverCredit locale={locale}/></div>
       <section className={styles.facts} aria-labelledby="story-facts">
        <h2 id="story-facts">{locale==='uk'?'Коротко':'At a glance'}</h2>
        <dl>{article.facts.map(f=><div key={f.label.en} style={{display:'contents'}}><dt>{f.label[locale]}</dt><dd>{f.value[locale]}</dd></div>)}</dl>

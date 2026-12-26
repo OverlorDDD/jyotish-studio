@@ -76,3 +76,5 @@ Profile `own-news` is web-only, after `horoscopes-full` or `horoscopes-next`. Th
 Profile `auto-news` is web-only, after `own-news`. The site reads our articles from the `news-data` branch. Without that branch or without live articles the news page looks as before.
 
 Profile `news-full` leads to the same web tree as `auto-news`, but starts from a live `horoscopes-full`. Use the one that matches the live site.
+
+Profile `news-front` is web-only, after `auto-news` or `news-full`. It replaces the look of the news pages: covers, plain headlines, topic shelves. 76 pictures are added under `public/news/covers`.

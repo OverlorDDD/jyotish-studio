@@ -8,7 +8,7 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Gate.** Structure and length, numbers and names present in the facts, no nine-word run from a source, Ukrainian without Russian letters, address «ви», no promises, medical claims or links, no repeated title. Up to two rewrites; a draft with a factual or safety problem is dropped.
 
-**Style.** `style.mjs` sends back empty words, «today» in place of a date, the column name in a title and Ukrainian misspellings (Hunspell on the runner). The draft with the fewest remarks wins; four or more unknown words reject it. `library.mjs` holds our notes on poses, meditations and observing, because the site itself has only four practices.
+**Style.** `style.mjs` sends back empty words, «today» in place of a date, the column name in a title and Ukrainian misspellings (Hunspell on the runner). The draft with the fewest remarks wins; a slip between similar letters (и/і, е/є, г/ґ) is corrected from the dictionary; three or more unknown words reject the draft. `library.mjs` holds our notes on poses, meditations and observing, because the site itself has only four practices.
 
 **Limits.** 90 requests a day. The first run took 28 requests and 38,683 tokens for seven articles. Rewrites and the model's thinking raise that; the real number is in each run's summary. After three rejected news drafts a topic uses only columns until the next day. A closed key or a spent quota stops the run.
 
