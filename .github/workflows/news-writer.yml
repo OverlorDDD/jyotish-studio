@@ -13,10 +13,10 @@ on:
         options: ['1', '2', '3', '4']
         default: '1'
       author:
-        description: Model that writes the first draft (free limits differ)
+        description: Strong models write the first drafts within their free limits
         type: choice
-        options: ['gemini-3.6-flash', 'gemini-3.8-flash', 'none']
-        default: 'gemini-3.6-flash'
+        options: ['all', 'none']
+        default: 'all'
 permissions:
   contents: write
 concurrency:
@@ -26,7 +26,7 @@ jobs:
   write:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEWS_WRITER_MODE: ${{ vars.NEWS_WRITER_MODE || 'preview' }}
           NEWS_WRITER_MODEL: ${{ vars.NEWS_WRITER_MODEL }}
-          NEWS_STRONG_MODEL: ${{ inputs.author || vars.NEWS_STRONG_MODEL }}
+          NEWS_STRONG_MODEL: ${{ inputs.author == 'none' && 'none' || vars.NEWS_STRONG_MODEL }}
           NEWS_TARGET: ${{ inputs.target }}
         run: node --experimental-strip-types tools/news-writer/run.mjs "$RUNNER_TEMP/news-data"
       - name: Save

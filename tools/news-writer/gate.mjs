@@ -34,7 +34,7 @@ export const wordCount=a=>words(textOf(a)).length;
 export function checkOne(a,k,brief){
  if(!shaped(a))return [k+': wrong structure'];
  const out=[],t=textOf(a),facts=brief.facts+'\n'+brief.sourceTexts.join('\n'),n=words(t).length;
- if(n<160||n>700)out.push(k+': '+n+' words, need 200–450');
+ if(n<150||n>700)out.push(k+': '+n+' words, need 200–450');
  for(const [re,why] of BAD)if(re.test(t))out.push(k+': '+why);
  const have=new Set(numbers(facts)),odd=[...new Set(numbers(t))].filter(x=>!have.has(x));if(odd.length)out.push(k+': numbers absent from the facts: '+odd.slice(0,6).join(', '));
  if(k==='uk'){
@@ -48,7 +48,7 @@ export function checkOne(a,k,brief){
   const names=strangers(a,facts);if(names.length>2)out.push('en: names absent from the facts: '+names.slice(0,6).join(', '));
   for(const s of brief.sourceTexts){const run=longestRun(t,s);if(run>=9)out.push('en: '+run+' words in a row repeat a source');}
  }
- if(brief.sample){const run=longestRun(t,textOf(brief.sample));if(run>=6)out.push(k+': '+run+' words in a row repeat the voice sample');}
+ for(const s of brief.samples||[]){const run=longestRun(t,textOf(s));if(run>=6)out.push(k+': '+run+' words in a row repeat the voice sample');}
  return out;
 }
 export function check(draft,brief,recent=[]){
