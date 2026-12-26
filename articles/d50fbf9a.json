@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "d50fbf9a",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-26T10:17:41.124Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Практика для дня: спокійне дихання",
+  "lead": "Сьогоднішній день несе енергію змін, тому важливо знайти внутрішню рівновагу через просту та безпечну практику дихання.",
+  "sections": [
+   {
+    "heading": "Підготовка до процесу",
+    "paragraphs": [
+     "Знайдіть зручне місце та сядьте так, щоб ваша спина мала надійну опору. Покладіть долоню трохи нижче ребер, щоб відчувати кожен рух тіла.",
+     "Зробіть м'який вдих, під час якого живіт повинен дещо розширитися. На видиху він має природно опуститися без жодних зусиль з вашого боку.",
+     "Починайте виконання лише тоді, коли відчуєте внутрішню готовність та спокій. Не поспішайте і дайте собі час налаштуватися на процес."
+    ]
+   },
+   {
+    "heading": "Основа практики",
+    "paragraphs": [
+     "Для налаштування можна використовувати візуальний квадрат, який проводить через вдих, паузу після нього, видих та паузу після видиху.",
+     "Класичний варіант передбачає чотирисекундний вдих, чотирисекундну паузу, чотирисекундний видих та ще одну чотирисекундну паузу.",
+     "Обирайте цей ритм лише за умови повного комфорту. Нагадуємо, що існують альтернативні техніки зовсім без затримок дихання."
+    ]
+   },
+   {
+    "heading": "Безпека та уважність",
+    "paragraphs": [
+     "Будьте уважні до свого стану впродовж усього часу. Затримки дихання є необов'язковими, тому одразу обирайте режим без пауз, якщо відчуваєте хоча б найменший дискомфорт.",
+     "Ніколи не форсуйте глибину чи ритм дихання. Якщо ви відчули запаморочення або легку задишку, негайно зупиніть практику та поверніться до звичного дихання.",
+     "Зоряний вплив дня закликає до рішучості у ламанні старого, проте будь-яка турбота про себе вимагає м'якості та відсутності зайвого тиску."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Practice for the Day: Unhurried Breathing",
+  "lead": "Today brings a unique atmosphere of force, making it essential to ground yourself through a gentle and mindful breathing practice.",
+  "sections": [
+   {
+    "heading": "Getting Ready",
+    "paragraphs": [
+     "Find a comfortable place to sit and ensure your back has proper support. Place one hand just below your ribs so you can feel the natural movement of your body.",
+     "As you take a soft inhale, let your belly rise gently. On the exhale, allow it to settle naturally without forcing any movements.",
+     "Begin the practice only when you feel completely ready. There is no need to rush into the rhythm until you are settled."
+    ]
+   },
+   {
+    "heading": "The Breathing Pattern",
+    "paragraphs": [
+     "A visual square can help guide your flow, leading you through an inhale, a pause after the inhale, an exhale, and a pause after the exhale.",
+     "The traditional structure consists of four seconds for the inhale, four seconds for the hold, four seconds for the exhale, and four seconds for the final hold.",
+     "Keep in mind that holds are entirely optional. If holding your breath feels uncomfortable at any point, simply choose a no-hold alternative."
+    ]
+   },
+   {
+    "heading": "Listening to Your Body",
+    "paragraphs": [
+     "Pay close attention to how you feel throughout the exercise. If holds cause any unpleasant sensations, switch immediately to a pattern without pauses.",
+     "Never force the depth of your breath. If you experience dizziness or breathlessness, stop the practice right away and rest.",
+     "The energy of the day encourages breaking old patterns while remaining mindful of your limits. Move forward with care and respect for your current well-being."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga/gentle-breath",
+   "label": {
+    "uk": "Дихання без поспіху",
+    "en": "Unhurried breathing"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-26:2",
+ "model": "gemini-3.5-flash-lite"
+}

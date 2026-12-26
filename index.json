@@ -2,6 +2,50 @@
  "v": 1,
  "items": [
   {
+   "id": "d50fbf9a",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-26T10:17:41.124Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Практика для дня: спокійне дихання",
+    "lead": "Сьогоднішній день несе енергію змін, тому важливо знайти внутрішню рівновагу через просту та безпечну практику дихання."
+   },
+   "en": {
+    "title": "Practice for the Day: Unhurried Breathing",
+    "lead": "Today brings a unique atmosphere of force, making it essential to ground yourself through a gentle and mindful breathing practice."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-26:2"
+  },
+  {
+   "id": "7468ce3b",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Дві карти поруч",
+    "en": "Two cards together"
+   },
+   "publishedAt": "2026-12-26T10:17:38.124Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Дві карти разом: Ієрофант і П'ятірка Пентаклів",
+    "lead": "Коли старший аркан традицій зустрічається зім моделлю труднощів, ми отримуємо унікальну картину змін. Поглянемо, як ці дві енергії впливають одна на одну."
+   },
+   "en": {
+    "title": "Two cards together: The Hierophant and the Five of Pentacles",
+    "lead": "When the archetype of tradition meets a symbol of hardship, we see how they shift each other's meaning. Let us explore these combined energies."
+   },
+   "urls": [],
+   "key": "tarot:2026-12-26:2"
+  },
+  {
    "id": "135a56f4",
    "kind": "rubric",
    "topic": "self-development",
@@ -156,5 +200,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-25T21:18:14.547Z"
+ "updatedAt": "2026-12-26T10:20:50.088Z"
 }

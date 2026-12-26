@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "7468ce3b",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-26T10:17:38.124Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Дві карти разом: Ієрофант і П'ятірка Пентаклів",
+  "lead": "Коли старший аркан традицій зустрічається зім моделлю труднощів, ми отримуємо унікальну картину змін. Поглянемо, як ці дві енергії впливають одна на одну.",
+  "sections": [
+   {
+    "heading": "Поєднання у романтичних стосунках",
+    "paragraphs": [
+     "У коханні Ієрофант приносить тему серйозних намірів, офіційних зобов'язань та спільних цінностей. Проте поруч із П'ятіркою Пентаклів цей союз може проходити через перевірку на міцність. Тут ідеться про складні періоди, які доводиться долати удвох.",
+     "Іноді таке поєднання вказує на відчуття самотності навіть усередині пари. Коли здається, що підтримки немає, важливо згадати про спільну основу вашого зв'язку. Традиційні цінності допомагають триматися разом попри тимчасові бурі та холод.",
+     "Зверніться до перевірених часом рішень у вашому спільному житті. Спілкування та спільне подолання скрути здатні зміцнити навіть найскладніші етапи ваших стосунків."
+    ]
+   },
+   {
+    "heading": "Праця та професійний шлях",
+    "paragraphs": [
+     "У робочих питаннях Ієрофант традиційно віщує навчання, проходження сертифікації чи службу у великій організації. Коли ж з'являється П'ятірка Пентаклів, фокус зміщується на фінансові труднощі або тимчасові перешкоди.",
+     "Це може бути період, коли доводиться шукати нові джерела стабільності та звертатися по підтримку до колег чи керівництва. Не бійтеся складних завдань, адже досвід великої структури допоможе знайти вихід.",
+     "Навчання і досвід старших колег стануть тим рятівним колом, яке допоможе подолати кризу на робочому місці."
+    ]
+   },
+   {
+    "heading": "Мудра порада дня",
+    "paragraphs": [
+     "Головна порада від цього дуету звучить просто: не соромтеся просити про допомогу. Допомога часто знаходиться набагато ближче, ніж здається у хвилини розпачу чи самотності.",
+     "Зверніться за порадою до людини, якій ви справді довіряєте. Досвідчений наставник чи знавець своєї справи підкаже правильний напрямок.",
+     "Час вимагає терпіння та довіри до перевірених часом знань."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Two cards together: The Hierophant and the Five of Pentacles",
+  "lead": "When the archetype of tradition meets a symbol of hardship, we see how they shift each other's meaning. Let us explore these combined energies.",
+  "sections": [
+   {
+    "heading": "Dynamics in love and relationships",
+    "paragraphs": [
+     "In matters of the heart, the Hierophant brings serious intentions, formal commitments, and shared core values. Yet alongside the Five of Pentacles, this pairing can point to testing times for the partnership.",
+     "Sometimes this combination highlights facing hardships together or even experiencing a sense of isolation while in a couple. When support feels distant, returning to established values helps anchor the connection.",
+     "Relying on time-tested principles offers stability during cold or difficult seasons. Sharing the burden brings partners closer through trials."
+    ]
+   },
+   {
+    "heading": "Work and professional endeavors",
+    "paragraphs": [
+     "Professionally, the Hierophant often speaks of study, professional certification, or working within a large and established organization. The Five of Pentacles introduces financial difficulties or temporary lack into the picture.",
+     "This is a moment when you might face monetary challenges or temporary instability at your job. Looking for support and exploring new sources of income becomes essential during such phases.",
+     "Lean on the structure of your organization and seek guidance from seasoned colleagues to navigate these professional hurdles."
+    ]
+   },
+   {
+    "heading": "The guiding advice",
+    "paragraphs": [
+     "The main advice from this unique card combination is straightforward: do not hesitate to ask for help today. Help is often much closer than it initially appears to be.",
+     "Reach out and ask for advice from someone you truly trust. An experienced mentor or a knowledgeable guide can offer valuable perspective when times get tough.",
+     "Embrace the wisdom of community and spiritual practice as you move forward step by step."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/hierophant",
+   "label": {
+    "uk": "Ієрофант",
+    "en": "The Hierophant"
+   }
+  },
+  {
+   "path": "tarot/cards/five-of-pentacles",
+   "label": {
+    "uk": "П’ятірка Пентаклів",
+    "en": "Five of Pentacles"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-26:2",
+ "model": "gemini-3.5-flash-lite"
+}
