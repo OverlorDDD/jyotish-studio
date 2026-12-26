@@ -71,7 +71,7 @@ export function patterns(a,k,facts=''){
 const KIND={unknown:'немає такого слова',nonstandard:'ненормативне слово, замініть',case:'неправильний відмінок',agreement:'слова не узгоджені'};
 /** Spelling, case and agreement; null when Python or the dictionary is missing. */
 export function morphology(text,facts,runner=spawnSync){
- const r=runner('python3',['-I',fileURLToPath(new URL('./morph.py',import.meta.url))],{input:JSON.stringify({text,facts}),encoding:'utf8',timeout:60000});
+ const r=runner('python3',['-E','-P',fileURLToPath(new URL('./morph.py',import.meta.url))],{input:JSON.stringify({text,facts}),encoding:'utf8',timeout:60000});
  if(r.error||r.status!==0)return null;
  try{return JSON.parse(r.stdout);}catch{return null;}
 }
