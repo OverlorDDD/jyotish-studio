@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "9294835f",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-26T11:32:06.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Місія MoonFall та нові дрони для дослідження Місяця",
+  "lead": "Проєкт MoonFall спрямований на відправку безпілотників до південного полюса нашого супутника. Лабораторія реактивного руху готує нові апарати для вивчення важкодоступних місць.",
+  "sections": [
+   {
+    "heading": "Натхнення марсіанським польотом",
+    "paragraphs": [
+     "Інженери у Південній Каліфорнії надихнулися польотами вертольота на Червоній планеті. Нова розробка стала частиною першого етапу створення місячної бази. Фахівці з NASA розповідають про створення групи літаючих апаратів.",
+     "Керівник проєкту зазначає стрімкий темп розробки апаратів за короткий час. Команда зі ста сорока фахівців створює робочі прототипи та збирає обладнання. Вони випробовують програмне забезпечення на звичайних комерційних моделях."
+    ]
+   },
+   {
+    "heading": "Завдання та прилади на поверхні",
+    "paragraphs": [
+     "Три автономні дрони на ракетній тязі вирушать до супутника Землі. Кожен із них здійснить кілька коротких стрибків для картографування скель та рівнин. Це дозволить заглянути туди, куди не доїдуть колесні ровери.",
+     "Окрім польотів, апарати шукатимуть приховані під землею поклади льоду. Вони також вимірюватимуть рівень небезпечного випромінювання. Сейсмометр розрахований на тривалу роботу протягом півтора року навіть у нічний час."
+    ]
+   },
+   {
+    "heading": "Чому це важливо для спостережень",
+    "paragraphs": [
+     "Видання NASA та Phys.org повідомляють про активну підготовку обладнання до випробувань. За рік перший готовий апарат перевірятимуть на витривалість. Це допоможе витримати складні умови запуску та приземлення.",
+     "Для любителів астрономії такі кроки наближають розуміння сусідніх світів. Прямі вимірювання на поверхні розширюють наші знання про формування космічних тіл. Ми бачимо, як теорія перетворюється на металеві конструкції."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "MoonFall Drones Take Shape for Lunar South Pole",
+  "lead": "MoonFall is a mission developing flying drones to explore the southern polar region. NASA reports that engineers in California are building these novel craft.",
+  "sections": [
+   {
+    "heading": "Building on Mars Experience",
+    "paragraphs": [
+     "Inspired by flights on the Red Planet, a group of specialists is advancing a new aerial concept. This effort operates within the Jet Propulsion Laboratory as part of an outpost initiative. Reports from Phys.org outline how the hardware takes shape quickly.",
+     "Project manager Ray Baker describes the rapid shift from early ideas to actual metal. A team of roughly one hundred forty staff members builds and tests prototypes. They currently trial flight software using commercial quadcopters to prepare systems."
+    ]
+   },
+   {
+    "heading": "Planned Tasks on the Surface",
+    "paragraphs": [
+     "Three rocket-powered drones will execute several short hops across rugged terrain. These flights aim to map areas that wheeled rovers cannot easily reach. Each machine carries instruments to search for subsurface ice and measure radiation levels.",
+     "A separate seismometer package will endure the long lunar night for months. NASA sources explain that the first flight unit approaches environmental testing. Engineers test structures to ensure they survive launch vibrations and heavy impacts."
+    ]
+   },
+   {
+    "heading": "Significance for Astronomy Enthusiasts",
+    "paragraphs": [
+     "Reports from space agencies detail the timeline leading toward a launch. These milestones show how theoretical designs turn into physical exploration tools. Observers watch as physical testing confirms flight readiness.",
+     "For anyone fascinated by the night sky, these missions provide concrete data. Direct measurements of polar ice and seismic activity ground our theories in reality. Understanding our nearest neighbor helps us grasp planetary evolution."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "MoonFall drones take shape ahead of a 2028 mission to scout the lunar south pole",
+   "url": "https://phys.org/news/2026-12-moonfall-drones-mission-scout-lunar.html",
+   "publisher": "phys.org"
+  },
+  {
+   "title": "NASA’s MoonFall Lunar Drones Taking Shape at JPL",
+   "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+   "publisher": "nasa.gov"
+  }
+ ],
+ "links": [],
+ "key": "https://phys.org/news/2026-12-moonfall-drones-mission-scout-lunar.html https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+ "model": "gemini-3.5-flash-lite"
+}

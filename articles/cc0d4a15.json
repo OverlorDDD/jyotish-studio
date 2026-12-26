@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "cc0d4a15",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-26T11:32:08.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Поза дитини для тихого вечора вдома",
+  "lead": "Поза дитини допомагає повернутися до себе після тривалого дня за робочим столом. Вона створює простір для спокійного дихання у власній кімнаті.",
+  "sections": [
+   {
+    "heading": "Вхід у практику",
+    "paragraphs": [
+     "Станьте на коліна на м’який килимок посеред кімнати. Повільно опускайте таз назад до п’ят, дозволяючи тілу знайти зручне положення. Зігніться вперед і торкніться чолом підлоги. Якщо підлога здається занадто твердою, покладіть під лоб невелику подушку або складіть долоні кулаками.",
+     "Зверніть увагу на відчуття у спині під час цього руху. З кожним вдихом ваша спина природно розширюється і стає ширшою. Часто новачки роблять типову помилку, намагаючись силою притиснути таз до п’ят. Не тисніть на власне тіло, дозвольте йому адаптуватися самостійно без зайвих зусиль."
+    ]
+   },
+   {
+    "heading": "Турбота про суглоби",
+    "paragraphs": [
+     "Якщо ви відчуваєте дискомфорт у колінах, не ігноруйте цей сигнал. Покладіть м’яку подушку між стегнами та ікрами, щоб зменшити навантаження на суглоби. Коли коліна болять надто сильно, краще повністю змінити положення. Замість килимка сядьте на стілець і зробіть нахил вперед звідти, щоб зберегти безпеку.",
+     "Біль є чітким сигналом до зупинки. Тіло завжди підказує, коли рух стає небезпечним для здоров’я. Повільно вийдіть із положення, якщо відчули різкий чи неприємний тиск. Спостереження за власними відчуттями захищає від зайвих травм у повсякденному житті."
+    ]
+   },
+   {
+    "heading": "Рівне дихання",
+    "paragraphs": [
+     "Залишаючись у положенні, налаштуйтеся на рівне дихання. Зробіть вдих тривалістю чотири секунди, а потім видих такої ж тривалості. У цьому циклі немає пауз чи затримок повітря між вдихом і видихом. Спокійний ритм допомагає відпустити напругу, що накопичилася за день.",
+     "Ніколи не форсуйте глибину чи темп дихання заради кращого результату. За найменшої потреби одразу повертайтеся до свого звичного природного ритму. Повільно піднімайтеся з килимка, зберігаючи набутий стан спокою. Ця коротка дія завершує вечірню практику без поспіху."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Child Pose for a Quiet Evening at Home",
+  "lead": "Child pose helps you return to yourself after a long day at the desk. It creates space for quiet breathing right in your room.",
+  "sections": [
+   {
+    "heading": "Entering the Practice",
+    "paragraphs": [
+     "Kneel down on a soft rug in the middle of the room. Slowly sit back towards your heels, letting the body find a comfortable shape. Fold forward and rest your forehead on the floor. If the floor feels too firm, place a small cushion or stacked fists under your head.",
+     "Notice the sensation in your back as you settle into this shape. With every inhale, your back widens naturally and expands. A common mistake is forcing the hips down to the heels with muscle tension. Do not push your body, and let it adjust without unnecessary effort."
+    ]
+   },
+   {
+    "heading": "Caring for Joints",
+    "paragraphs": [
+     "If you feel trouble or discomfort in your knees, pay attention to that signal. Put a pillow between your thighs and calves to ease the pressure on the joints. When knee pain persists, choose a seated fold on a chair instead of the floor. This adaptation keeps the movement safe and accessible.",
+     "Pain is always a clear signal to stop the movement immediately. Your body tells you when a position crosses the line into strain. Slowly leave the shape if you notice any sharp or unpleasant pressure. Listening closely to these physical limits protects you from injury during daily routines."
+    ]
+   },
+   {
+    "heading": "Equal Breathing",
+    "paragraphs": [
+     "Stay in the shape while you tune into equal breathing. Take a four-second inhale followed by a four-second exhale without any holds. This steady cadence helps release the tension that built up during your workday. It brings focus back to the present moment.",
+     "Never force the depth or pace of your breath to chase a specific outcome. Return to your natural rhythm whenever needed without hesitation. Slowly rise back up from the rug while keeping the quiet state intact. This simple action finishes the practice session calmly."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "6a40b7ff",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Питання й карта",
+  "en": "A question and a card"
+ },
+ "publishedAt": "2026-12-26T11:32:13.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Що сьогодні було красивим та карта Суд",
+  "lead": "Питання про те, що сьогодні було красивим, повертає вас до простих речей на кухонному столі. Карта Суд відповідає на нього через пробудження та переосмислення всього прожитого дня.",
+  "sections": [
+   {
+    "heading": "Вечірнє світло",
+    "paragraphs": [
+     "Ви дивитеся на порожню чашку біля вікна, де повільно затухає вечірнє світло. У тиші кімнати починається підсумок пройдених годин і звичних турбот. Погляд зупиняється на тому, що минуло, не викликаючи зайвого жалю чи тривоги. Чай остигнув, а вечір набирає темних відтінків за склом. Тиша навколо стає густішою і ближчою.",
+     "Питання про те, що сьогодні було красивим, звучить раптово, наче м'який поштовх до внутрішнього пробудження. Ви згадуєте випадковий сонячний промінь на шпалерах чи тихий голос випадкового перехожого. Це прості дрібниці, які раптом набувають ваги і особливого сенсу. Вони тримають вас у цьому моменті краще за будь-які роздуми. Вечір приносить відчуття завершеності."
+    ]
+   },
+   {
+    "heading": "Внутрішній поклик",
+    "paragraphs": [
+     "На столі лежить карта Суд, нагадуючи про час для глибоких підсумків. Ви чітко чуєте поклик, що лунає з глибини буденності й вимагає повної уваги. Старе життя остаточно лишається позаду, бо з'являється готовність до нового циклу. Усе зайве відсікається простим і невідворотним рухом. Час для сумнівів минає безповоротно.",
+     "Переосмислення трапляється тоді, коли ви перестаєте відкладати важливі внутрішні рішення на потім. Зображення на карті показує момент, коли завіса минулого падає і відкривається справжня суть прожитих днів. Ви більше не боїтеся дивитися правді в очі та визнавати власні зміни. Цей стан приносить глибокий спокій замість колишнього галасу. Простір довкола наповнюється простотою."
+    ]
+   },
+   {
+    "heading": "Розмова з папером",
+    "paragraphs": [
+     "Коротка вправа з пером на п'ять хвилин вимагає лише чистого аркуша паперу і вашої щирості. Ви берете до рук звичну ручку, щоб записати відповіді на найголовніші запитання поточного вечора. Рука рухається папером повільно, фіксуючи те, що шепоче серце. Жодні сторонні думки вже не заважають цьому сталому процесу. Настає момент повної чесності перед собою.",
+     "Запитайте себе письмово, до чого саме вас кличе серце саме у цю хвилину. Слова лягають рядками без зайвих вагань, виправлень чи редагування. Цей простий запис стає першим реальним кроком до звільнення від того, що вже віджило. Ви залишаєтеся наодинці з власним почерком та чистим аркушем. Рука зупиняється, залишаючи відповідь на папері."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "What was beautiful today and the Judgement card",
+  "lead": "The question of what was beautiful today brings you back to simple items on the kitchen table. The Judgement card answers it through an awakening and a reckoning with the day.",
+  "sections": [
+   {
+    "heading": "The Evening Light",
+    "paragraphs": [
+     "You look at an empty ceramic mug by the window where the evening light is slowly fading. In the quiet of the room, a reckoning with the past hours and routine chores begins. Your gaze rests upon what has passed without bringing any sudden regret or anxiety. The tea has grown cold while the darkness deepens outside the glass pane. Silence settles comfortably in the corners.",
+     "The question about what was beautiful today arrives suddenly like a gentle push toward an inner awakening. You remember a casual ray of sunlight on the wallpaper or the quiet voice of a passerby. These are simple details that suddenly acquire weight and a distinct meaning. They anchor you in the present moment far better than elaborate thoughts. The evening brings a quiet sense of closure."
+    ]
+   },
+   {
+    "heading": "The Inner Call",
+    "paragraphs": [
+     "The Judgement card lies on the table, reminding you that the time for taking stock has arrived. You clearly hear a calling that rises from the depths of daily life and demands your full attention. The past life stays behind because a readiness for a new cycle is born. Everything unnecessary is cut away by a simple and inevitable motion. The time for hesitation fades away entirely.",
+     "Reckoning happens when you stop postponing important internal decisions for later. The image on the card shows a moment when the veil drops and the true essence of your days is revealed. You no longer fear looking the truth in the eye and acknowledging your own changes. This condition brings profound quiet instead of former noise. The room around you feels remarkably still."
+    ]
+   },
+   {
+    "heading": "Writing with a Pen",
+    "paragraphs": [
+     "A short five-minute exercise with a pen requires only a blank sheet of paper and your complete honesty. You pick up a familiar pen to write down the answers to the most crucial questions of this evening. Your hand moves slowly across the paper, capturing what your heart whispers. No extraneous thoughts interfere with this steady process anymore. A moment of total self-honesty arrives.",
+     "Ask yourself in writing what your heart is calling you toward right now at this exact moment. Words fall into lines without unnecessary hesitation, corrections, or second-guessing. This simple note becomes the first real step toward freeing yourself from what has already expired. You remain alone with your own handwriting and a clean page. The hand finally stops, leaving the answer on paper."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/judgement",
+   "label": {
+    "uk": "Суд",
+    "en": "Judgement"
+   }
+  }
+ ],
+ "key": "self-development:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

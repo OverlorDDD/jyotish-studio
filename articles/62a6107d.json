@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "62a6107d",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-26T11:32:05.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Телескоп Габбл зафіксував унікальне явище біля зірки DS Tuc A",
+  "lead": "Видання phys.org та nasa.gov повідомили про відкриття космічного телескопа Габбл, який зафіксував, як молоде світило за допомогою магнітного поля витягує атмосферу власної планети.",
+  "sections": [
+   {
+    "heading": "Пошуки біля далекого світила",
+    "paragraphs": [
+     "Коли ви дивитеся на нічне небо з кухні з чашкою чаю, важко уявити бурю на відстані ста сорока світлових років від нас. Саме там молода зірка DS Tuc A тримає у тісному обіймах теплу планету розміром з Нептун. Телескоп Габбл, за даними nasa.gov та phys.org, спрямував свої прилади на цей далекий світ. Вчені давно спостерігають за подібними тісними орбітами, де випромінювання нищить газові оболонки.",
+     "Планета DS Tucanae A b робить повний оберт навколо свого світила всього за вісім днів. Супутник TESS відкрив її ще у дві тисячі дев'ятнадцятому році за допомогою транзитного методу. Така близькість робить цей світ вразливим до потужних вітрів та радіації. Активне світило постійно тисне на свого супутника, створюючи екстремальні умови для існування."
+    ]
+   },
+   {
+    "heading": "Магнітне полювання на водень",
+    "paragraphs": [
+     "Дослідники помітили незвичний потік водню, що рухається зі швидкістю від ста до чотирьохсот кілометрів на секунду. Газ зафіксували як попереду, так і позаду планети під час її руху орбітою. Видання phys.org зазначає, що такі дані найкраще пояснюються роботою магнітного поля світила. Воно не просто зриває оболонку, а спрямовує її назад до зірки.",
+     "Це явище, назване магнітним сифонуванням, раніше ніколи не спостерігалося у космосі. Зірка та планета взаємодіють у такий спосіб, який виходить за межі звичних уявлень про еволюцію систем. Науковці опублікували ці результати у виданні Nature Astronomy. Вони доводять, що магнітні сили здатні скеровувати розпечені потоки газу крізь порожнечу."
+    ]
+   },
+   {
+    "heading": "Значення для земних спостерігачів",
+    "paragraphs": [
+     "Для читача, якого цікавить астрономія та рух небесних тіл, ці спостереження відкривають нові шари реальності. Навіть на кухні, гортаючи карти або плануючи спостереження за сузір'ями, ви розумієте масштаб космічних процесів. Ранні етапи життя планетних систем сповнені жорстких випробувань та несподіваних зв'язків. Магнітні поля виконують роль невидимих ниток, що з'єднують далекі об'єкти.",
+     "Звіти nasa.gov та phys.org нагадують про складність Всесвіту, де навіть розрив оболонки підпорядкований суворим законам фізики. Вивчаючи такі приклади, астрономи отримують ключ до розуміння формування світів. Це допомагає глибше осягнути, як саме народжуються та змінюються зоряні системи. Знання про подібні процеси розширюють наше розуміння неба над головою."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Hubble detects star magnetic field siphoning a planet atmosphere",
+  "lead": "Reports from nasa.gov and phys.org detail how the Hubble telescope caught a young star using its magnetic field to draw in the escaping atmosphere of a nearby planet.",
+  "sections": [
+   {
+    "heading": "The close orbit of DS Tuc A b",
+    "paragraphs": [
+     "Sitting by the window with a notebook, you might ponder the quiet stability of the night sky, far removed from distant stellar storms. Yet one hundred forty light-years away, a young Sun-like star named DS Tuc A hosts a warm, Neptune-sized world. NASA and phys.org report that astronomers used the Hubble telescope to examine this system closely. The planet, named DS Tucanae A b, orbits its host star every eight days at a very short distance.",
+     "This world was originally discovered in two thousand nineteen by the TESS satellite using the transit method. Because the orbit lies so close to the active star, intense radiation and stellar winds constantly batter the planet. Researchers knew this tight arrangement made the system an ideal target to search for atmospheric loss. The harsh environment subjects the young planet to severe physical stresses."
+    ]
+   },
+   {
+    "heading": "Hydrogen streams and magnetic siphoning",
+    "paragraphs": [
+     "Observations from Hubble revealed hydrogen streaming toward the star at speeds between one hundred and four hundred kilometers per second. This gas was detected both ahead of and behind the planet along its path. According to phys.org, the data are best explained by the stellar magnetic field channeling the escaping gas directly toward the star. This process represents a previously unseen example of magnetic star-planet interaction.",
+     "The findings were published in Nature Astronomy, illustrating the severe conditions young worlds face. Instead of simply blowing away into the void, some of the stripped gas is funneled by magnetic forces back toward the host star. Nasa.gov notes that this phenomenon demonstrates the powerful role magnetic fields play in early planetary system evolution. It highlights a unique mechanism where a star actively pulls material from its own companion."
+    ]
+   },
+   {
+    "heading": "What this reveals for astronomy",
+    "paragraphs": [
+     "For anyone who enjoys following astronomy, such discoveries ground abstract sky watching in concrete physical reality. When you sit at your desk reviewing star charts, these findings show how dynamic stellar environments truly are. The interaction between DS Tuc A and its planet proves that planetary evolution involves complex forces beyond simple gravity. Magnetic fields act as invisible conduits shaping the destiny of young worlds.",
+     "The reports by nasa.gov and phys.org offer a clear look into processes that occur far beyond our solar system. Understanding how stellar magnetic fields interact with escaping atmospheres gives researchers vital clues about planetary survival. These insights help build a fuller picture of how young planetary systems change over time. Every new observation refines our knowledge of the mechanisms at play across the galaxy."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Hubble spots signs of a star’s magnetic field siphoning a planet’s escaping atmosphere",
+   "url": "https://phys.org/news/2026-12-hubble-star-magnetic-field-siphoning.html",
+   "publisher": "phys.org"
+  },
+  {
+   "title": "NASA’s Hubble Telescope Spots Host Star Stripping Planet’s Atmosphere",
+   "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/",
+   "publisher": "nasa.gov"
+  }
+ ],
+ "links": [],
+ "key": "https://phys.org/news/2026-12-hubble-star-magnetic-field-siphoning.html https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/",
+ "model": "gemini-3.5-flash-lite"
+}

@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "0949569a",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-26T11:32:07.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Четвірка Жезлів та Туз Мечів на столі",
+  "lead": "Четвірка Жезлів і Туз Мечів поруч поєднують радість дому та різку рішучість.",
+  "sections": [
+   {
+    "heading": "Світло і сталева різкість",
+    "paragraphs": [
+     "На зеленому сукні столу лежить Четвірка Жезлів, що пахне святом і затишком рідного дому. Ця карта несе стабільність завершеного етапу, коли хочеться зібрати близьких за великим столом. Поруч лягає Туз Мечів, холодна сталь якого розтинає тишу соснових гілок. Він приносить ясність і ту саму правду, яку шукали тижнями.",
+     "Спочатку здається, що галаслива радість і гострий клинок не можуть стояти поряд. Одне говорить про свято і заслужену винагороду в дружньому колі, а інше про прорив і різке рішення. Проте саме холодна думка часто дає ту міцну основу, на якій згодом будується справжній спокій."
+    ]
+   },
+   {
+    "heading": "Почуття та робочі справи",
+    "paragraphs": [
+     "У стосунках ця пара виявляється через спільне житло, заручини чи весілля, до яких прийшли через чесну розмову. Коли накопичені питання висловлено вголос, усе стає на свої місця без зайвих емоцій. М’яке світло домашнього вогнища сусідить із прозорістю намірів, де кожен знає своє місце.",
+     "На роботі завершується важливий етап, і дружній колектив отримує заслужену винагороду за спільні зусилля. Водночас свіжа ідея чи перемога в суперечці задають чітку стратегію на майбутнє. Товариші по службі обговорюють результати за чашкою ранкової кави біля вікна офісу."
+    ]
+   },
+   {
+    "heading": "Рішення та тихе свято",
+    "paragraphs": [
+     "Коли ці двоє випадають разом на один день, варто сказати правду чітко, але без зайвої різкості. Слова знаходять правильний тон, якщо промовляти їх спокійно і прямо в очі співрозмовнику. Така розмова очищує простір у кімнаті від давніх непорозумінь.",
+     "Після цього зберіть своїх людей за спільним столом, щоб відзначити маленьку перемогу. Навіть найпростіший вечір із чаєм і печивом стає початком нового стабільного етапу. Час розслабитися серед тих, хто розділяє ваші цінності та підтримує у буденних справах."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Four of Wands and Ace of Swords together",
+  "lead": "The Four of Wands and the Ace of Swords meet on the table, joining warm home stability with a sharp mental breakthrough.",
+  "sections": [
+   {
+    "heading": "Light and Steel",
+    "paragraphs": [
+     "The Four of Wands lies on the cloth, smelling of celebration, home, and a stable stage that has finally come to an end. It carries the joy of gathering loved ones close to the hearth. Right beside it, the Ace of Swords cuts through the fog with cold precision, bringing a long-sought truth and a clear thought.",
+     "At first glance, warm celebration and a sharp blade seem unlikely companions on the same wooden surface. One speaks of a friendly team and a deserved reward, while the other splits old illusions apart. Yet this sharp clarity is precisely what makes the final stability truly last."
+    ]
+   },
+   {
+    "heading": "Feelings and Labor",
+    "paragraphs": [
+     "In matters of the heart, this combination points toward an engagement, a wedding, or moving into a shared home. Such a milestone follows an honest talk that places everything neatly where it belongs. A clear mind clears away lingering doubts before the guests arrive for dinner.",
+     "At work, a finished stage brings a friendly team together to enjoy their well-earned reward. At the same time, a fresh idea or a winning argument shapes a sharp strategy for the upcoming weeks. Colleagues discuss the new goals over a quiet cup of tea near the desk."
+    ]
+   },
+   {
+    "heading": "Truth and Gathering",
+    "paragraphs": [
+     "When these two cards appear together, the day calls for speaking the truth gently yet clearly. A calm voice delivers the necessary words without causing unnecessary friction in the room. This direct approach clears the air and lets everyone breathe easier.",
+     "Once the conversation ends, gather your people to celebrate a small win over a simple meal. Small victories deserve recognition among those who share your everyday life. A quiet evening at home crowns the effort with genuine joy."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/four-of-wands",
+   "label": {
+    "uk": "Четвірка Жезлів",
+    "en": "Four of Wands"
+   }
+  },
+  {
+   "path": "tarot/cards/ace-of-swords",
+   "label": {
+    "uk": "Туз Мечів",
+    "en": "Ace of Swords"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

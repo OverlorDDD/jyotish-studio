@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "ec994ed9",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-26T11:32:10.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Практика сканування тіла",
+  "lead": "Сканування тіла допомагає повернутися до себе через просту увагу до власних стоп і голови.",
+  "sections": [
+   {
+    "heading": "Початок у тиші",
+    "paragraphs": [
+     "Ляжте на килимок або сядьте на зручний стілець, де вас ніхто не турбуватиме. Переконайтеся, що ви не за кермом автомобіля, адже ця практика вимагає спокою та безпеки. Зробіть кілька видихів і спрямуйте увагу на свої стопи. Відчуйте, як вони торкаються підлоги або тканини дивана.",
+     "Затримайтеся тут на кілька дихань, нічого не змінюючи у своєму стані. Повільно переводьте фокус вище, оминаючи коліна та стегна. Кожна ділянка тіла потребує лише короткої зупинки та вашої присутності. Рухайтеся вгору крок за кроком, не поспішаючи завершити весь процес."
+    ]
+   },
+   {
+    "heading": "Коли увага губиться",
+    "paragraphs": [
+     "Часом трапляється так, що певні місця здаються порожніми чи ніби зникають з поля зору. Просто відзначте для себе цей факт і спокійно йдіть далі. Не намагайтеся змусити тіло відчути те, чого зараз немає. Якщо ж замість спокою раптом з'являється тривога, зупиніться одразу.",
+     "У такому разі розплющіть очі та уважно роззирніться по кімнаті, помічаючи знайомі предмети на стінах. Поверніться до звичних речей, таких як чашка на столі чи вікно навпроти. Практика має заземлювати, а не створювати зайвий тиск. Продовжуйте рух угору до самої маківки, коли знову відчуєте стійкість."
+    ]
+   },
+   {
+    "heading": "Завершення дня",
+    "paragraphs": [
+     "Дійшовши до верхівки голови, відчуйте весь контур свого тіла одночасно від маківки до п'ят. Повільно поворушіть пальцями рук і ніг, повертаючись до звичного ритму. У цьому стані спокою запитайте себе, кому винні просту розмову. Відповідь прийде сама, без зайвих роздумів.",
+     "Чашка гарячого чаю на столі чекатиме на вас після завершення вправи. Не залишайте на потім слова, які давно просяться бути висловленими комусь близькому. П'ять хвилин тиші дають простір для найважливіших кроків. Ви готові підвестися і зробити цей крок із чистим розумом."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Body Scan Practice",
+  "lead": "A body scan helps you return to yourself through simple attention directed from your feet to your head.",
+  "sections": [
+   {
+    "heading": "Settling In",
+    "paragraphs": [
+     "Lie down on a mat or sit on a comfortable chair where no one will disturb you. Make sure you are not driving a car, because this practice requires complete stillness and safety. Take a few steady breaths and direct your attention straight to your feet. Notice how they touch the floor or the fabric of the sofa.",
+     "Rest there for a few breaths without trying to change anything about your posture. Slowly move your focus higher, passing through your knees and hips. Each part of the body needs only a brief pause and your quiet presence. Move upward step by step, never rushing to finish the process."
+    ]
+   },
+   {
+    "heading": "Blank Spots and Safety",
+    "paragraphs": [
+     "Sometimes it happens that certain areas feel completely blank or seem to vanish from your awareness. Simply note this fact to yourself and quietly move on. Do not try to force your body to feel something that is absent right now. If anxiety grows instead of calm, stop immediately.",
+     "Open your eyes in that moment and look around the room, noticing familiar objects on the walls. Return to ordinary things like a cup on the table or the window across the space. The practice should ground you rather than create extra pressure. Continue moving upward toward the crown of your head once you feel steady again."
+    ]
+   },
+   {
+    "heading": "The Final Outline",
+    "paragraphs": [
+     "Having reached the crown, feel the entire outline of your body at once from top to bottom. Slowly move the fingers of your hands and feet, returning to your usual rhythm. In this quiet state, ask yourself whom you owe a simple talk. The answer will arrive on its own without forced thinking.",
+     "A warm cup on the table will wait for you right after you finish the exercise. Do not put off words that have long been asking to be spoken to someone close. Five minutes of quiet give space for the most necessary steps. You are ready to stand up and make that move with a clear mind."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-26:1",
+ "model": "gemini-3.5-flash-lite"
+}

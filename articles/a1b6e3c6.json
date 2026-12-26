@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "a1b6e3c6",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-26T11:32:02.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Марс у Діві та покупка: неділя, 27 грудня",
+  "lead": "Марс рухається по знаку Діви в західному тропічному зодіаку прямо, працюючи точно й дратуючись через недбалість.",
+  "sections": [
+   {
+    "heading": "Ранкові роздуми та покупка",
+    "paragraphs": [
+     "Чайна чашка на столі здається недостатньо міцною, коли на календарі неділя, 27 грудня. Ви дивитесь на річ у кіоску, про яку згадуєте вже третій день поспіль. О пів на шосту ранку квадрат Місяця до Венери легко штовхає купити зайве чи образитися через дрібницю.",
+     "Люди із Сонцем у Козорозі відчувають гостре бажання кудись вирватися й щось довести оточуючим. Тим часом люди із Сонцем у Раку говорять різкіше, ніж планували. Зате справи починають рухатися з мертвої точки завдяки цьому тону."
+    ]
+   },
+   {
+    "heading": "Полуденні справи та рух",
+    "paragraphs": [
+     "Опівдні Місяць переходить у знак Лева, змінюючи атмосферу в кімнаті. Люди із Сонцем в Овні стикаються з цілими горами справ, які нарешті хочеться зрушити з місця. У цьому пориві важливо берегти спину й власний сон.",
+     "Люди із Сонцем у Терезах помічають, що роздратування ховається всередині. Найкращий спосіб дати йому вихід полягає у звичайному русі. Ви застібаєте пальто перед виходом у прохолодний двір."
+    ]
+   },
+   {
+    "heading": "Вечірній вибір і підсумки",
+    "paragraphs": [
+     "Близько половини сьомої вечора Місяць зустрічається з Юпітером у небі. У цей момент виникає спокуса сказати так усьому підряд. Варто обрати лише найкраще з того, що пропонує вечір.",
+     "Ви повертаєтеся до столу, де лежить блокнот із записами на неділя, 27 грудня. Та сама річ у списку вже не здається такою потрібною. Одна розумна дія тут полягає в тому, щоб закрити вкладку магазину."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mars in Virgo and the Item: Sunday 27 December",
+  "lead": "Mars moves directly through Virgo in the Western tropical zodiac, working with precision and growing annoyed by carelessness.",
+  "sections": [
+   {
+    "heading": "Morning Choices and Persistent Items",
+    "paragraphs": [
+     "A ceramic mug on the kitchen table feels too light on Sunday 27 December. You keep thinking about an item you saw online days ago. At half past five in the morning, the Moon squares Venus, making it easy to buy too much."
+    ]
+   },
+   {
+    "heading": "Midday Mountains and Hidden Tension",
+    "paragraphs": [
+     "By noon the Moon shifts into Leo, bringing a brighter presence into the room. People with the Sun in Aries face mountains of work they finally want to move. In this rush, you must look after your back and sleep.",
+     "People with the Sun in Libra notice that their irritation stays hidden deep inside. Letting that tension out through physical movement helps clear the mind. You zip up your coat before stepping into the yard."
+    ]
+   },
+   {
+    "heading": "Evening Choices and Quiet Order",
+    "paragraphs": [
+     "Around half past six in the evening the Moon meets Jupiter in the sky. At this hour, you might want to say yes to every single offer. It pays off to choose only the best option available."
+    ]
+   },
+   {
+    "heading": "Closing the Store Page",
+    "paragraphs": [
+     "You sit back down at your desk with your notes for Sunday 27 December. That long-thought-of purchase no longer carries the urgent weight of the morning. Careful attention to everyday details brings quiet order back to the room. Your one sensible step is leaving the store page closed."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-26:1",
+ "model": "gemini-3.5-flash-lite"
+}

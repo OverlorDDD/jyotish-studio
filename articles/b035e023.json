@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "b035e023",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-26T11:32:04.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Понеділок, 28 грудня: зоря Магха та царський трон",
+  "lead": "Понеділок, 28 грудня проходить під знаком накшатри Магха, чиїм символом є царський трон. Ця зоря в серці Лева нагадує про коріння й обов'язок перед тими, хто був до нас.",
+  "sections": [
+   {
+    "heading": "Царський трон та спадок предків",
+    "paragraphs": [
+     "Чашка ранкової кави на столі ще димить, а за вікном ледь видніється зоря Регул у серці сузір'я Лева. У понеділок, 28 грудня небо вказує на накшатру Магха, ім'я якої означає велику. Її головним символом є старовинний царський трон, який завжди успадковують, а не забирають силоміць. Цей образ говорить про важку ношу спадкоємця, який сідає на місце попередників не заради розкоші.",
+     "Шанобливе ставлення до роду тут переплітається з суворим обов'язком перед тими, хто закладав перші камені вашого дому. Божествами цієї зорі виступають Пітри, тобто предки, чия присутність відчувається за кожним правильним вчинком. Управитель Кету тихо нагадує, що будь-яка влада є тимчасовим служінням, а не особистою власністю. Рано чи пізно кожен правитель мусить передати цей жезл далі іншій руці."
+    ]
+   },
+   {
+    "heading": "Натиск і ламання старого",
+    "paragraphs": [
+     "У такий день добре ламати старі перегородки, викидати непотрібні папери та зупиняти те, що давно віджило свій вік. Зоря несе чималий натиск, тому різкі рішення вдаються напрочуд легко. Рука сама тягнеться переставити важку шафу або звільнити полицю від мотлоху в кабінеті.",
+     "Проте зовсім не варто починати ніжні справи чи братися за те, що вимагає крихкого догляду. Посадити тендітну рослину або обговорювати болючі особисті образи зараз точно не час. Груба сила цього понеділка здатна легко пошкодити те, чому потрібен лагідний дотик і обережне ставлення."
+    ]
+   },
+   {
+    "heading": "Люди під знаком зорі",
+    "paragraphs": [
+     "Люди із Місяцем у Магсі тримають спину прямо за робочим столом навіть тоді, коли ніхто не дивиться. Вони природно беруть на себе провід у складній ситуації, бо звикли покладатися лише на власні плечі. Їхня щедрість межує з царською широтою, але вимагає до себе беззаперечної поваги від оточення.",
+     "Глибоке знання свого роду дає їм внутрішню опору, яка допомагає вистояти у будь-яку бурю. Головний урок для них полягає в тому, щоб відрізнити справжню гідність від сліпої пихи. Справжній престол тримається не на страху підлеглих, а на мовчазній повазі тих, кому вірно служать."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Monday 28 December and the Royal Throne of Magha",
+  "lead": "Monday 28 December is shaped by the nakshatra Magha, represented by a royal throne. This star in the heart of Leo points straight to lineage, dignity, and duty to the past.",
+  "sections": [
+   {
+    "heading": "The Throne and the Ancestors",
+    "paragraphs": [
+     "The ceramic mug of morning tea cools on the wooden desk while winter light catches the windowpane. In the sky of Monday 28 December, the nakshatra Magha shines as the great one, anchored by the star Regulus in the heart of Leo. Its primary symbol is a heavy royal throne that is strictly inherited rather than seized by force. This image speaks of an ancient duty where sitting down brings a burden rather than mere privilege.",
+     "The deities of this star are the Pitris, the revered ancestors whose silent presence guides every step you take in the room. Ketu acts as the strict ruler, whispering that authority is never private property but a temporary service. Every leader eventually has to hand this heavy staff of office over to someone else's hands."
+    ]
+   },
+   {
+    "heading": "Force and Fragility",
+    "paragraphs": [
+     "This is a distinct star of force, making it a fitting moment to break down old structures and clear away useless clutter. You might find yourself tossing out old files from the bottom drawer or tearing down a rickety shelf on the wall. Such abrupt actions come easily when the sky demands a clean sweep of what is rotten.",
+     "At the same time, leave all tender beginnings for another day when the air is softer. Planting delicate seedlings or trying to mend a fragile personal disagreement will only lead to accidental breakage. The raw momentum of the day has no patience for things that need careful handling."
+    ]
+   },
+   {
+    "heading": "The People of the Star",
+    "paragraphs": [
+     "Individuals born with the Moon in Magha sit straight at their desks and take the lead without waiting for an invitation. They carry a natural generosity and expect a high degree of respect from everyone in the room. Knowing precisely where they come from gives them an anchor against sudden storms.",
+     "Their lifelong lesson is learning to draw a sharp line between genuine dignity and mere arrogance. A true throne never rests on the fear of others, but solely on the quiet loyalty of the people you serve. They carry this realization into every ordinary conversation and workplace decision."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/magha",
+   "label": {
+    "uk": "Усе про накшатру Магха",
+    "en": "All about Magha"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-26:1",
+ "model": "gemini-3.5-flash-lite"
+}

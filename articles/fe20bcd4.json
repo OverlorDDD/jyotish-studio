@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "fe20bcd4",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-26T11:32:09.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Практика п’яти чуттів для тиші",
+  "lead": "Практика п’яти чуттів допомагає повернутися до тиші у звичній кімнаті за лічені хвилини. Вона повертає увагу до простих речей навколо вас.",
+  "sections": [
+   {
+    "heading": "Називаємо побачене й почуте",
+    "paragraphs": [
+     "Сядьте за письмовий стіл біля вікна, де лежить зошит і чашка з холодною водою. Почніть із простого переліку того, що вас оточує в цю хвилину. Назвіть уголос або про себе п’ять речей, які ви чітко бачите перед собою. Це може бути стіна, край килима чи світло на столі.",
+     "Після цього знайдіть чотири речі, які можна почути або торкнутися рукою. Проведіть долонею по деревині стола або прислухайтеся до шуму за вікном. Коли якесь із чуттів раптом нічого не дає, просто скажіть про це і йдіть далі. Не потрібно шукати те, чого немає поруч."
+    ]
+   },
+   {
+    "heading": "Запах, смак і один подих",
+    "paragraphs": [
+     "Далі перейдіть до запаху та смаку, дозволивши собі помітити найменші відтінки. Можливо, в повітрі залишився легкий аромат кави або просто запах паперу. Якщо нюх чи смак зараз мовчать, не зупиняйтеся на цьому довго. Зробіть один глибокий подих, відчуваючи рух повітря.",
+     "Ніколи не виконуйте цю практику під час керування автомобілем, адже увага має залишатися на дорозі. Якщо під час вправи тривога починає зростати, одразу зупиніться. Розплющте очі, якщо вони були заплющені, і уважно огляньте кімнату навколо себе."
+    ]
+   },
+   {
+    "heading": "Завершення та головне запитання",
+    "paragraphs": [
+     "Наприкінці виберіть лише одне враження з усього пережитого, яке хочете зберегти з цього місця. Це може бути дотик до холодного скла чи ковток води. Тримайте цей образ у пам’яті ще кілька секунд, перш ніж повернутися до справ.",
+     "Залишившись наодинці з цим досвідом, поставте собі просте запитання. Що залишиться важливим через рік із того, про що ви думаєте зараз? Час покаже відповідь, якщо дарувати собі такі хвилини щодня."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Practice of Five Senses for Silence",
+  "lead": "The practice of the five senses helps you return to silence in an ordinary room in a few minutes. It brings your attention back to simple things around you.",
+  "sections": [
+   {
+    "heading": "Naming what you see and hear",
+    "paragraphs": [
+     "Sit at a wooden desk by the window where a notebook and a glass of cold water rest. Begin with a simple list of what surrounds you at this exact moment. Name five things you clearly see in front of you. This might be a wall, the edge of a rug, or the light on the table.",
+     "After that, find four things you can hear or touch with your hand. Run your palm over the wood of the desk or listen to the street noise outside. If one of the senses gives you nothing at all, simply say so and go on. There is no need to search for what is absent."
+    ]
+   },
+   {
+    "heading": "Smell, taste, and one breath",
+    "paragraphs": [
+     "Next, move on to smell and taste, allowing yourself to notice the slightest nuances. Perhaps the air holds a faint trace of paper or old wood. If smell or taste offers nothing right now, do not linger on it. Take one single breath, feeling the air move inside you.",
+     "Never practise this exercise while driving a car, because attention must stay entirely on the road. If anxiety grows while you do this, stop immediately. Open your eyes if they were closed and look around the room to ground yourself."
+    ]
+   },
+   {
+    "heading": "Finishing and the main question",
+    "paragraphs": [
+     "At the end, choose just one impression you want to keep from this place. It could be the touch of cold glass or the texture of the desk. Hold this single impression in your mind for a few seconds before returning to your tasks.",
+     "Sitting with this quiet experience, ask yourself a simple question. What will still matter in a year out of everything on your mind right now? The answer becomes clearer when you allow yourself moments like this."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

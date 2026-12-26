@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "7f326aee",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-26T11:32:11.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Неділя, 27 грудня: день Ґанеші та зорі Ашлеша",
+  "lead": "Неділя, 27 грудня приносить час, коли традиція радить зосередитися на усуненні перешкод замість закладання нових справ. Мудрі змії та суворий характер цього дня вимагають не примирення, а рішучого очищення простору навколо вас.",
+  "sections": [
+   {
+    "heading": "Усунення перешкод",
+    "paragraphs": [
+     "Неділя, 27 грудня проходить під знаком порожніх днів та покровителя Ґанеші. Ви можете помітити це за бажанням розібрати старі полиці або викинути те, що давно заважає на кухні. Нові проєкти краще відкласти, натомість присвятивши годину прибиранню кутів, де збирається пил.",
+     "Чайна чашка стоїть на столі занадто довго немитою, а ручка дверей у коридорі знову хитається. Візьміть викрутку чи ганчірку та наведіть лад у цих дрібницях без зайвих роздумів. Такий жест повертає відчуття опори в кімнаті, де ви живете щодня."
+    ]
+   },
+   {
+    "heading": "Дослідження та глибина",
+    "paragraphs": [
+     "Накшатра Ашлеша пов'язана з образом мудрих змій і гострим розумом. Настав момент зазирнути в папери, які ви місяцями відкладали у шухляду столу. Пошук помилки у старих квитанціях чи старий зошит із нотатками дасть відповідь на давнє питання.",
+     "Зірка різкості не сприяє пошуку компромісів чи м'яким розмовам за кавою. Якщо вам потрібно розірвати давню непотрібну угоду чи закрити сторінку в блокноті, зробіть це мовчки. Зосередженість на деталях зараз важливіша за спроби сподобатися комусь."
+    ]
+   },
+   {
+    "heading": "Відсікання зайвого",
+    "paragraphs": [
+     "Спадний Місяць і четвертий тітхі вимагають позбутися надлишку в побуті. Переберіть шухляду з ліками чи косметикою, викидаючи все прострочене без жалю. Цей простий рух руки очищує простір від важких спогадів.",
+     "Замість того щоб миритися з кимось у неділя, 27 грудня, займіться власними речами. Порвані шкарпетки чи старі журнали лежать на полиці не просто так, а заважають дихати кімнаті. Довіртеся цій гострій тиші та залиште лише те, що справді служить вашому дому."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Sunday 27 December: Ganesha and Ashlesha",
+  "lead": "Sunday 27 December brings a lunar day when tradition asks you to clear obstacles rather than begin new ventures. The wise serpents and a sharp star call for cutting away excess instead of seeking reconciliation.",
+  "sections": [
+   {
+    "heading": "Clearing Obstacles",
+    "paragraphs": [
+     "Sunday 27 December falls on a day dedicated to Ganesha and marked by the thinning phases of the waning Moon. You might notice a sudden urge to tidy up long-forgotten corners of your apartment rather than plan the week ahead. Leave new undertakings for another time and spend an hour sweeping the floors instead.",
+     "A loose drawer handle in the hallway or a stack of old newspapers by the sofa calls for your attention. Grab a screwdriver or tie up the paper bundles with simple, quiet movements. Such small physical actions restore stability to the room where you spend your evenings."
+    ]
+   },
+   {
+    "heading": "Sharp Research",
+    "paragraphs": [
+     "The nakshatra Ashlesha links this period with the wisdom of serpents and a piercing clarity of thought. Now is the right hour to open that drawer with old tax forms or forgotten bills. Researching a financial tangle or checking a forgotten contract brings the exact answer you missed before.",
+     "This sharp star does not favor soft compromises or pleasant chats with people who drained you. If an old connection has run its course, let it go without writing long explanations. Focusing on hard facts serves you much better than trying to mend what is already broken."
+    ]
+   },
+   {
+    "heading": "Cutting the Excess",
+    "paragraphs": [
+     "The waning lunar phase invites you to remove redundant items from your immediate surroundings. Go through your medicine cabinet and throw out expired pills or dried-out creams without hesitation. This small ritual lightens the shelves and clears the air in your workspace.",
+     "Instead of forcing a reconciliation on Sunday 27 December, tend to your own belongings. Broken mugs or unread books gathering dust do not belong in a calm home. Trust this sharp impulse and leave only what truly belongs in your quiet rooms."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

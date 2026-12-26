@@ -2,6 +2,314 @@
  "v": 1,
  "items": [
   {
+   "id": "bf56b4b4",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Питання й карта",
+    "en": "A question and a card"
+   },
+   "publishedAt": "2026-12-26T11:32:14.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Відлюдник відповідає на запитання про легкість дня",
+    "lead": "Карта Відлюдника допомагає осягнути те, що сьогодні вдалося без зайвих зусиль. Вона пропонує зазирнути у тишу й знайти власні відповіді."
+   },
+   "en": {
+    "title": "The Hermit Answers the Question of Ease",
+    "lead": "The Hermit card helps make sense of what flowed effortlessly today. It invites a quiet turn inward to find personal answers."
+   },
+   "urls": [],
+   "key": "self-development:2026-12-26:1"
+  },
+  {
+   "id": "6a40b7ff",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Питання й карта",
+    "en": "A question and a card"
+   },
+   "publishedAt": "2026-12-26T11:32:13.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Що сьогодні було красивим та карта Суд",
+    "lead": "Питання про те, що сьогодні було красивим, повертає вас до простих речей на кухонному столі. Карта Суд відповідає на нього через пробудження та переосмислення всього прожитого дня."
+   },
+   "en": {
+    "title": "What was beautiful today and the Judgement card",
+    "lead": "The question of what was beautiful today brings you back to simple items on the kitchen table. The Judgement card answers it through an awakening and a reckoning with the day."
+   },
+   "urls": [],
+   "key": "self-development:2026-12-26:0"
+  },
+  {
+   "id": "1bc5b337",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Місячний день",
+    "en": "The lunar day"
+   },
+   "publishedAt": "2026-12-26T11:32:12.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Понеділок, 28 грудня: день Картікеї та Магхи",
+    "lead": "Понеділок, 28 грудня приносить місячний день, коли рішучість допомагає захистити свої межі. Згадують предків і ламають те, що вже віджило своє."
+   },
+   "en": {
+    "title": "Monday 28 December: The Resolve of Magha",
+    "lead": "Monday 28 December brings a lunar day of strong resolve and protection of boundaries under the sixth tithi of the waning Moon."
+   },
+   "urls": [],
+   "key": "vedic:2026-12-26:1"
+  },
+  {
+   "id": "7f326aee",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Місячний день",
+    "en": "The lunar day"
+   },
+   "publishedAt": "2026-12-26T11:32:11.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Неділя, 27 грудня: день Ґанеші та зорі Ашлеша",
+    "lead": "Неділя, 27 грудня приносить час, коли традиція радить зосередитися на усуненні перешкод замість закладання нових справ. Мудрі змії та суворий характер цього дня вимагають не примирення, а рішучого очищення простору навколо вас."
+   },
+   "en": {
+    "title": "Sunday 27 December: Ganesha and Ashlesha",
+    "lead": "Sunday 27 December brings a lunar day when tradition asks you to clear obstacles rather than begin new ventures. The wise serpents and a sharp star call for cutting away excess instead of seeking reconciliation."
+   },
+   "urls": [],
+   "key": "vedic:2026-12-26:0"
+  },
+  {
+   "id": "ec994ed9",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-26T11:32:10.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Практика сканування тіла",
+    "lead": "Сканування тіла допомагає повернутися до себе через просту увагу до власних стоп і голови."
+   },
+   "en": {
+    "title": "The Body Scan Practice",
+    "lead": "A body scan helps you return to yourself through simple attention directed from your feet to your head."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-26:1"
+  },
+  {
+   "id": "fe20bcd4",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-26T11:32:09.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Практика п’яти чуттів для тиші",
+    "lead": "Практика п’яти чуттів допомагає повернутися до тиші у звичній кімнаті за лічені хвилини. Вона повертає увагу до простих речей навколо вас."
+   },
+   "en": {
+    "title": "The Practice of Five Senses for Silence",
+    "lead": "The practice of the five senses helps you return to silence in an ordinary room in a few minutes. It brings your attention back to simple things around you."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-26:0"
+  },
+  {
+   "id": "cc0d4a15",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-26T11:32:08.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Поза дитини для тихого вечора вдома",
+    "lead": "Поза дитини допомагає повернутися до себе після тривалого дня за робочим столом. Вона створює простір для спокійного дихання у власній кімнаті."
+   },
+   "en": {
+    "title": "Child Pose for a Quiet Evening at Home",
+    "lead": "Child pose helps you return to yourself after a long day at the desk. It creates space for quiet breathing right in your room."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-26:0"
+  },
+  {
+   "id": "0949569a",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Дві карти поруч",
+    "en": "Two cards together"
+   },
+   "publishedAt": "2026-12-26T11:32:07.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Четвірка Жезлів та Туз Мечів на столі",
+    "lead": "Четвірка Жезлів і Туз Мечів поруч поєднують радість дому та різку рішучість."
+   },
+   "en": {
+    "title": "Four of Wands and Ace of Swords together",
+    "lead": "The Four of Wands and the Ace of Swords meet on the table, joining warm home stability with a sharp mental breakthrough."
+   },
+   "urls": [],
+   "key": "tarot:2026-12-26:0"
+  },
+  {
+   "id": "9294835f",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-26T11:32:06.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Місія MoonFall та нові дрони для дослідження Місяця",
+    "lead": "Проєкт MoonFall спрямований на відправку безпілотників до південного полюса нашого супутника. Лабораторія реактивного руху готує нові апарати для вивчення важкодоступних місць."
+   },
+   "en": {
+    "title": "MoonFall Drones Take Shape for Lunar South Pole",
+    "lead": "MoonFall is a mission developing flying drones to explore the southern polar region. NASA reports that engineers in California are building these novel craft."
+   },
+   "urls": [
+    "https://phys.org/news/2026-12-moonfall-drones-mission-scout-lunar.html",
+    "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/"
+   ],
+   "key": "https://phys.org/news/2026-12-moonfall-drones-mission-scout-lunar.html https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/"
+  },
+  {
+   "id": "62a6107d",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-26T11:32:05.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Телескоп Габбл зафіксував унікальне явище біля зірки DS Tuc A",
+    "lead": "Видання phys.org та nasa.gov повідомили про відкриття космічного телескопа Габбл, який зафіксував, як молоде світило за допомогою магнітного поля витягує атмосферу власної планети."
+   },
+   "en": {
+    "title": "Hubble detects star magnetic field siphoning a planet atmosphere",
+    "lead": "Reports from nasa.gov and phys.org detail how the Hubble telescope caught a young star using its magnetic field to draw in the escaping atmosphere of a nearby planet."
+   },
+   "urls": [
+    "https://phys.org/news/2026-12-hubble-star-magnetic-field-siphoning.html",
+    "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/"
+   ],
+   "key": "https://phys.org/news/2026-12-hubble-star-magnetic-field-siphoning.html https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/"
+  },
+  {
+   "id": "b035e023",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-26T11:32:04.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Понеділок, 28 грудня: зоря Магха та царський трон",
+    "lead": "Понеділок, 28 грудня проходить під знаком накшатри Магха, чиїм символом є царський трон. Ця зоря в серці Лева нагадує про коріння й обов'язок перед тими, хто був до нас."
+   },
+   "en": {
+    "title": "Monday 28 December and the Royal Throne of Magha",
+    "lead": "Monday 28 December is shaped by the nakshatra Magha, represented by a royal throne. This star in the heart of Leo points straight to lineage, dignity, and duty to the past."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-26:1"
+  },
+  {
+   "id": "8f3a5161",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-26T11:32:03.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Зоря 27 грудня: згорнута змія",
+    "lead": "Згорнута змія зустрічає нас на перетині зими, нагадуючи про підземні скарби та слова, здатні змінювати реальність."
+   },
+   "en": {
+    "title": "Star of December 27: A Coiled Serpent",
+    "lead": "A coiled serpent greets us in the depths of winter, guarding underground treasures and the subtle power of speech."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-26:0"
+  },
+  {
+   "id": "a1b6e3c6",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-26T11:32:02.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Марс у Діві та покупка: неділя, 27 грудня",
+    "lead": "Марс рухається по знаку Діви в західному тропічному зодіаку прямо, працюючи точно й дратуючись через недбалість."
+   },
+   "en": {
+    "title": "Mars in Virgo and the Item: Sunday 27 December",
+    "lead": "Mars moves directly through Virgo in the Western tropical zodiac, working with precision and growing annoyed by carelessness."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-26:1"
+  },
+  {
+   "id": "fc9914ca",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-26T11:32:01.677Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Меркурій у Козорозі 26 грудня: розмова після сварки",
+    "lead": "У суботу, 26 грудня, західний зодіак пропонує шукати згоду через короткі слова та ділову мову."
+   },
+   "en": {
+    "title": "Mercury in Capricorn on 26 December: speaking after a quarrel",
+    "lead": "On Saturday, 26 December, the tropical zodiac invites you to find agreement through concise speech and practical focus."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-26:0"
+  },
+  {
    "id": "d50fbf9a",
    "kind": "rubric",
    "topic": "yoga",
@@ -200,5 +508,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-26T10:20:50.088Z"
+ "updatedAt": "2026-12-26T11:41:12.535Z"
 }

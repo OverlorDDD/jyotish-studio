@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "8f3a5161",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-26T11:32:03.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Зоря 27 грудня: згорнута змія",
+  "lead": "Згорнута змія зустрічає нас на перетині зими, нагадуючи про підземні скарби та слова, здатні змінювати реальність.",
+  "sections": [
+   {
+    "heading": "Образ дня",
+    "paragraphs": [
+     "Наги, мудрі змії, стережуть те, що сховане від очей у самій глибині підземних сховищ. Вони тримають охорону над таємним знанням, яке не дається випадковим перехожим на вулиці. У тиші кабінету, де на столі лежить розгорнутий блокнот, цей образ нагадує про обережність.",
+     "Згорнута змія завершує знак Рака, де почуття сягають своєї найвищої точки і вже не потребують гучних слів. Управитель Меркурій робить розум гнучким, здатним помічати приховані рухи та чути те, про що інші вважають за краще мовчати."
+    ]
+   },
+   {
+    "heading": "Для чого цей час",
+    "paragraphs": [
+     "Неділя підходить для глибоких досліджень та розставання з усім зайвим, що давно обтяжує вас у побуті чи думках. Час підходить для того, щоб скинути стару шкіру, не шкодуючи про пройдений шлях і залишаючи позаду непотрібні речі.",
+     "Цей день зовсім не підходить для бурхливих примирень чи спроб налагодити зламані зв'язки. Гостроту сприйняття краще спрямувати на розуміння власних мотивів, а не на контроль за іншими людьми."
+    ]
+   },
+   {
+    "heading": "Люди цього дня",
+    "paragraphs": [
+     "Люди із Сонцем у Близнюках чи ті, хто народився під цією зорею, володіють сильною інтуїцією та помічають деталі, які інші часто пропускають. Вони ніколи не поспішають відкриватися першому зустрічному, зберігаючи дистанцію та внутрішню стриманість.",
+     "Їм близькі психологія, стратегія та цілительство, адже сила слова тут перетворюється на справжній інструмент. Урок для них полягає в тому, щоб спрямувати свою природну проникливість на пізнання, а не на маніпуляції."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Star of December 27: A Coiled Serpent",
+  "lead": "A coiled serpent greets us in the depths of winter, guarding underground treasures and the subtle power of speech.",
+  "sections": [
+   {
+    "heading": "Image of the day",
+    "paragraphs": [
+     "The wise serpents, the Nagas, watch over the wealth hidden far beneath the surface of the earth. They stand guard above secret knowledge that is never handed out to casual passersby on a busy street. At a quiet desk where an open notebook rests, this symbol whispers of watchfulness.",
+     "The coiled serpent closes the sign of Cancer, where feelings reach their absolute depth and no longer need loud noises. Mercury acts as ruler, making the mind sharp and supple so it catches hidden motives and hears what others leave unsaid."
+    ]
+   },
+   {
+    "heading": "What to do",
+    "paragraphs": [
+     "This Sunday is well suited for careful research and for cutting away the excess that clutters your daily routines or your thoughts. It is a fitting moment to shed your old skin without regret for the path already left behind.",
+     "This day is certainly not meant for eager reconciliations or attempts to mend broken bridges in a hurry. The sharpness of the moment should serve a deeper understanding rather than any wish to control people around you."
+    ]
+   },
+   {
+    "heading": "People of this star",
+    "paragraphs": [
+     "People with the Sun in Gemini or those touched by this star possess strong intuition and notice things that everyone else simply misses. They are never in a rush to open their hearts to strangers, preferring to keep a thoughtful distance.",
+     "Strategy, healing and psychology feel entirely natural to them, since the power of words works like a fine instrument in their hands. Their main lesson is to turn this sharp insight toward genuine comprehension rather than manipulation."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/ashlesha",
+   "label": {
+    "uk": "Усе про накшатру Ашлеша",
+    "en": "All about Ashlesha"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}

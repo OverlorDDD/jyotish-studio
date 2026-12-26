@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "1bc5b337",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-26T11:32:12.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Понеділок, 28 грудня: день Картікеї та Магхи",
+  "lead": "Понеділок, 28 грудня приносить місячний день, коли рішучість допомагає захистити свої межі. Згадують предків і ламають те, що вже віджило своє.",
+  "sections": [
+   {
+    "heading": "Наведення ладу вдома",
+    "paragraphs": [
+     "Понеділок, 28 грудня зустрічає нас шостим місячним днем спадного Місяця. Ви берете до рук стару полицю або викидаєте надщерблений посуд із кухонної шафи. Це час для рішучих дій, коли зоря Магха вимагає ламати старе і непотрібне. Предки, яких вшановують сьогодні, вчать нас триматися свого кореня без зайвих вагань.",
+     "На столі лежить кілька старих паперів, які давно чекали на знищення. Ви рішуче розриваєте їх надвоє, відчуваючи твердість у кожному поруху рук. День Картікеї дає внутрішню силу, щоб відкинути те, що тягне назад. У кімнаті стає вільніше, бо простір очищається від зайвого мотлоху."
+    ]
+   },
+   {
+    "heading": "Захист особистих кордонів",
+    "paragraphs": [
+     "На кухні ви заварюєте міцний чай і дивитеся у вікно на зимове небо. Понеділок, 28 грудня вимагає чітко окреслити межі власного простору перед чужими вимогами. Не час починати тендітні справи чи садити нові кімнатні квіти. Зірки радять зайнятися захистом того, що ви вже маєте і чим дорожите.",
+     "Ви пишете коротке повідомлення людині, яка надто часто порушує ваші кордони. Слова звучать твердо, без зайвих виправдань чи довгих пояснень. Це день воїна Картікеї, який не просить дозволу бути собою. Межі тримаються на власній волі, а не на чужій доброзичливості."
+    ]
+   },
+   {
+    "heading": "Пам'ять роду",
+    "paragraphs": [
+     "У дальньому кутку кімнати стоїть стара чорно-біла фотографія у простій рамці. Понеділок, 28 грудня звертає вашу увагу до роду та предків, яких увічнює накшатра Магха. Ви берете ганчірку і змахуєте пил із цієї рамки, мовчки згадуючи тих, хто був до нас. У цьому простому жесті немає смутку, лише спокійна повага до минулого.",
+     "Сидячи у кріслі, ви дивитеся на вогонь свічки, яку запалили на столі. Сила цього дня не потребує гучних слів чи складних ритуалів. Ви просто завершуєте стару справу, яку відкладали тижнями. Понеділок дає рішучість довести її до кінця, залишивши позаду сумніви."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Monday 28 December: The Resolve of Magha",
+  "lead": "Monday 28 December brings a lunar day of strong resolve and protection of boundaries under the sixth tithi of the waning Moon.",
+  "sections": [
+   {
+    "heading": "Clearing the Old",
+    "paragraphs": [
+     "Monday 28 December arrives with the sixth lunar day of the waning Moon. You pick up a chipped ceramic plate from the kitchen counter and drop it into the bin. This is Kartikeya day, dedicated to resolve and setting firm limits. The star Magha asks you to break what is old and no longer serves you.",
+     "A stack of outdated bills sits on the wooden desk by the window. You tear them apart with a firm motion, leaving nothing for tomorrow. The ancestors, honored under this nakshatra, teach us to stand on solid ground. The room feels lighter as the unnecessary weight disappears from the shelves."
+    ]
+   },
+   {
+    "heading": "Guarding Your Borders",
+    "paragraphs": [
+     "Standing by the kitchen sink, you pour hot water into a plain mug. Monday 28 December demands that you protect your personal boundaries from outside intrusions. This is not a time to start tender projects or plant delicate seeds in soil. The force of the day breaks the obsolete instead of nurturing the vulnerable.",
+     "You type a short, clear message to someone who routinely asks for too much of your time. The words carry no apologies, only a quiet and unwavering limit. Kartikeya’s resolve lives in simple gestures like closing a door or saying a direct no. Your space remains intact because you chose to hold the line."
+    ]
+   },
+   {
+    "heading": "Honoring the Roots",
+    "paragraphs": [
+     "An old black and white photograph rests on the shelf near the bookshelf. Monday 28 December turns your attention toward the Pitris and the ancestors. You wipe a thin layer of dust from the glass with a dry cloth. There are no grand rituals, just a quiet moment of recognition for those who came before.",
+     "Sitting down in the armchair, you watch the early winter dusk gather outside the glass. The day asks for force and closure rather than soft beginnings. You finish a task you abandoned weeks ago, letting the final stroke complete the work. Monday grants the persistence to finish what was broken and leave it behind."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-26:1",
+ "model": "gemini-3.5-flash-lite"
+}

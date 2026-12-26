@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "bf56b4b4",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Питання й карта",
+  "en": "A question and a card"
+ },
+ "publishedAt": "2026-12-26T11:32:14.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Відлюдник відповідає на запитання про легкість дня",
+  "lead": "Карта Відлюдника допомагає осягнути те, що сьогодні вдалося без зайвих зусиль. Вона пропонує зазирнути у тишу й знайти власні відповіді.",
+  "sections": [
+   {
+    "heading": "Кухонна тиша і несподівана течія",
+    "paragraphs": [
+     "Карта Відлюдника та питання про те, що сьогодні вийшло легше, ніж ви очікували, зустрічають вас на кухні біля завареного чаю. Ви ставите посуд на стіл, де за вікном уже вечоріє і згасає денне світло. Повсякденний шум стихає, і залишається лише те, що справді має значення у цю хвилину. Складні справи вирішуються самі собою, лишаючи по собі приємний подив.",
+     "Ми зазвичай готуємося до тривалої боротьби з перешкодами на робочому столі чи в розмовах з іншими людьми. Проте певні справи розгортаються плавно і без жодного опору з боку обставин. Ви дивитеся на папери чи порожню чашку і помічаєте, як вузол розв'язався сам. Це змушує зупинитися й переглянути свої звичні очікування від щоденного ритму."
+    ]
+   },
+   {
+    "heading": "Ліхтар старшого аркана у темряві",
+    "paragraphs": [
+     "Колода Таро пропонує на цей вечір образ Відлюдника, який тримає у руці невеликий ліхтар. Цей персонаж добре знайомий усім, хто втомився від навколишньої метушні та гучних голосів. Він запрошує на час відійти від шуму й подивитися всередину себе без поспіху. Його світло не заливає площу довкола, а вихоплює з темряви лише один найближчий метр простору.",
+     "У реальному житті такий підхід означає відмову від зайвих планів на увесь тиждень уперед. Ви зосереджуєтеся на тому єдиному кроці, який потрібно зробити просто зараз. Ліхтар Відлюдника освітлює лише наступний крокі і цього насправді виявляється достатньо для руху вперед. Пошук власних орієнтирів вимагає самоти, у якій зникають чужі поради та сумніви."
+    ]
+   },
+   {
+    "heading": "Вечірня розмова з папером та ручкою",
+    "paragraphs": [
+     "Практика цього вечора вимагає лише аркуша паперу та звичайної кулькової ручки біля вашої настільної лампи. Виділіть сьогодні час на самоту й чесну розмову з собою у тиші кімнати. Покладіть перед собою запитання про те, що саме сьогодні пішло напрочуд легко. Рука сама почне писати відповіді, виводячи рядки без цензури та зайвих роздумів.",
+     "П'яти хвилин вистачить, аби зафіксувати на папері справжні мудрість та розуміння ситуації. Ви дивитеся на написане і бачите, як мудрість приходить через просте визнання власних успіхів. Відлюдник киває здалеку своєю темною постаттю, нагадуючи про цінність мовчазного споглядання. Така вправа повертає спокій і чіткість бачення тим, хто втомився шукати складні пояснення простим речам."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Hermit Answers the Question of Ease",
+  "lead": "The Hermit card helps make sense of what flowed effortlessly today. It invites a quiet turn inward to find personal answers.",
+  "sections": [
+   {
+    "heading": "The quiet kitchen and the unexpected flow",
+    "paragraphs": [
+     "The Hermit card and the question of what went easier today than you expected meet you in the kitchen near a warm mug. You place the kettle on the stove as dusk settles outside the window and daylight fades. The daily noise recedes, leaving only what truly matters in this quiet moment. Certain tasks resolve themselves on their own, leaving a pleasant sense of surprise behind.",
+     "People usually prepare for a long struggle against obstacles on their desk or in conversations with colleagues. Yet certain matters unfold smoothly and without any resistance from the surrounding circumstances. You look down at the papers or an empty mug and notice how the knot untied itself. This prompts you to pause and reconsider ordinary expectations regarding your daily rhythm."
+    ]
+   },
+   {
+    "heading": "The lantern of the Hermit in the dark",
+    "paragraphs": [
+     "The Tarot deck offers the image of the Hermit holding a small lantern in his hand for this evening. This figure is familiar to anyone tired of surrounding commotion and loud voices. He invites you to step away from the noise for a while and look within without rushing. His light does not flood the entire square, catching only the nearest space from the dark.",
+     "In practical life, this approach means letting go of excessive plans for the entire week ahead. You focus solely on the single step that needs to be taken right now. The Hermit lantern lights only the next step and that is enough to keep moving forward. The search for personal bearings requires solitude, a space where foreign advice and doubts simply fade away."
+    ]
+   },
+   {
+    "heading": "An evening writing exercise with a pen",
+    "paragraphs": [
+     "The practice for this evening requires only a blank sheet of paper and an ordinary ballpoint pen near your desk lamp. Set aside time alone today for an honest talk with yourself in the silence of the room. Place the question about what went easier than expected right in front of you. Your hand will start writing answers, tracing lines without censorship or overthinking.",
+     "Five minutes will suffice to capture true wisdom and understanding on paper. You look at the written words and see how insight arrives through simple acknowledgment of your own progress. The Hermit nods from afar, reminding you of the value of silent contemplation. This exercise restores calm and clarity of vision to anyone tired of seeking complicated explanations for simple things."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/hermit",
+   "label": {
+    "uk": "Відлюдник",
+    "en": "The Hermit"
+   }
+  }
+ ],
+ "key": "self-development:2026-12-26:1",
+ "model": "gemini-3.5-flash-lite"
+}

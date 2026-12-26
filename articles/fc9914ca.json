@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "fc9914ca",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-26T11:32:01.677Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Меркурій у Козорозі 26 грудня: розмова після сварки",
+  "lead": "У суботу, 26 грудня, західний зодіак пропонує шукати згоду через короткі слова та ділову мову.",
+  "sections": [
+   {
+    "heading": "Сухі слова",
+    "paragraphs": [
+     "Меркурій перебуває в Козорозі до тринадцятого січня наступного року і рухається прямо. У цій зоні говорять коротко та по суті, без зайвих емоцій на кухні чи в офісі. Коли ви сваритеся з кимось біля вікна, краще відкласти гучні фрази.",
+     "Тут цінують зміст, а не тон. Ви можете помітити, що довга розмова про старі образи втрачає сенс, бо лишаються тільки факти. Така прямота допомагає зупинити суперечку на півслові."
+    ]
+   },
+   {
+    "heading": "Знаки та новини",
+    "paragraphs": [
+     "Опівдні Місяць перебуває у Леві, додаючи драматизму до щоденних справ. Для людей із Сонцем у Рибах корисні новини приносять друзі, які заглядають на каву. Тим часом люди із Сонцем у Стрільці помічають, що думки крутяться навколо доходів і вартості.",
+     "Люди із Сонцем у Діві відчувають, що слова стають грою з жартами, фліртом та вигадками. Водночас люди із Сонцем у Близнюках можуть докопатися до того, про що зазвичай мовчать. Це розкриває приховані причини нещодавніх конфліктів у родині."
+    ]
+   },
+   {
+    "heading": "Рівний рух",
+    "paragraphs": [
+     "О дванадцятій шістнадцятій за київським часом Місяць утворює тригон із Сатурном. Цей аспект приносить спокійну зосередженість за робочим столом. Довга праця над звітом чи текстом просувається рівно і без поспіху.",
+     "Візьміть один аркуш паперу і запишіть суть претензій без звинувачень. Такий простий крок повертає ґрунт під ногами після найгучнішої сварки."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mercury in Capricorn on 26 December: speaking after a quarrel",
+  "lead": "On Saturday, 26 December, the tropical zodiac invites you to find agreement through concise speech and practical focus.",
+  "sections": [
+   {
+    "heading": "Sparse words",
+    "paragraphs": [
+     "Mercury sits in Capricorn until the thirteenth of January next year with direct motion. In this zone, speech is short and to the point, avoiding excess drama at the kitchen table or the desk. When you argue with someone by the window, it helps to drop loud phrases.",
+     "Here people value substance over tone. You may notice that a long dispute about old grievances loses ground because only bare facts remain. Such directness stops an argument halfway through."
+    ]
+   },
+   {
+    "heading": "Signs and news",
+    "paragraphs": [
+     "At noon the Moon is in Leo, adding warmth to daily routines. For people with the Sun in Pisces, friends bring the useful news while stopping by for tea. Meanwhile, people with the Sun in Sagittarius find their thoughts circling around income and value.",
+     "People with the Sun in Virgo notice that words become play with jokes, flirting, and invention. At the same time, people with the Sun in Gemini can get to the bottom of what is left unsaid. This uncovers hidden reasons behind recent household friction."
+    ]
+   },
+   {
+    "heading": "Steady work",
+    "paragraphs": [
+     "At sixteen minutes past twelve Kyiv time, the Moon trines Saturn. This aspect brings a calm focus to your workspace. Long work on a report or household task moves steadily forward without rush.",
+     "Take a blank sheet of paper and write down the core of a disagreement without blame. Such a sensible step brings solid ground back under your feet after a loud quarrel."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-26:0",
+ "model": "gemini-3.5-flash-lite"
+}
