@@ -1,10 +1,10 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {usePathname} from 'next/navigation';
-import {allowed,ownChoice,privacySignal,publicSection,browserDayLag,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,ACADEMY_METRICS,type OwnMode} from '../../lib/first-party-analytics';
+import {allowed,ownerBrowser,ownChoice,privacySignal,publicSection,browserDayLag,browserFlowMetric,newsNavigationMetric,OWN_DAY,OWN_EVENT,ACADEMY_METRICS,type OwnMode} from '../../lib/first-party-analytics';
 const eventMap:Record<string,string>={public_tool_started:'tool_start',public_tool_completed:'tool_success',public_tool_failed:'tool_failure',public_tool_auth_required:'tool_auth_required'};
 async function send(section:string,metric:string,mode:OwnMode){
- const choice=ownChoice();if(!allowed(mode,choice,privacySignal()))return false;
+ const choice=ownChoice();if(ownerBrowser()||!allowed(mode,choice,privacySignal()))return false;
  if(metric.startsWith('browser_day_')&&choice!=='accepted')return false;
  try{
   const response=await fetch('/api/analytics/event',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,

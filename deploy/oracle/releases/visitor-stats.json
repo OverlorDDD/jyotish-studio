@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "base": "a6a6f33c665589835ed169c9bd616210f4f222f0",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/privacy/page.tsx",
+      "before": "bf94ea76d4d40bdd0faae12ee0bbaee5cc556960",
+      "after": "2e1617b5f75b1cd2ed255a25d0a3a66aac6beabb"
+    },
+    {
+      "path": "apps/web/app/components/AdminAnalyticsPanel.tsx",
+      "before": "56bd178532b1262082209732fbbe024702ce402d",
+      "after": "b4a36f08d87d2966b78f3a11ce3e35f02bdfc4bc"
+    },
+    {
+      "path": "apps/web/app/components/ConsentBar.module.css",
+      "before": null,
+      "after": "5b58cdfc8c118281d8d4ae8dba2adde9ff419e82"
+    },
+    {
+      "path": "apps/web/app/components/ConsentBar.tsx",
+      "before": null,
+      "after": "67b3dcf8fd0010f08ad16e7e35bc9e8216a12efd"
+    },
+    {
+      "path": "apps/web/app/components/FirstPartyAnalytics.tsx",
+      "before": "d8104c64bbb40df88493613d7d899a79ece8ec54",
+      "after": "1e27c687d53436ff6ddeffc752e9c71b17a7aee8"
+    },
+    {
+      "path": "apps/web/app/components/GrowthConsent.tsx",
+      "before": "13caeda77960cf60d6046f8e2731d90c3a299532",
+      "after": "d7437166d7dff012f00d2467e3830fc5c397cc47"
+    },
+    {
+      "path": "apps/web/app/components/OwnerBrowser.tsx",
+      "before": null,
+      "after": "231bf7398d843738a6ca8977c747219486f62e53"
+    },
+    {
+      "path": "apps/web/app/layout.tsx",
+      "before": "0fc9aed887c2de1c02a296fe7b7e1f86340bcb8f",
+      "after": "508efcaa119bd49002cab86c461c0ef8b811121d"
+    },
+    {
+      "path": "apps/web/lib/first-party-analytics.ts",
+      "before": "355edea244902f60644b04bfab3822f4c6a64def",
+      "after": "656e0238014c5727ec1e1aaaa9f7e983a00c1bd7"
+    },
+    {
+      "path": "apps/web/lib/growth-metrics.ts",
+      "before": "16102d6fb373147637a66136beb31f5f0d418d89",
+      "after": "d8a7322b3591a8d3e606f5da4b6bd3f67a354bca"
+    },
+    {
+      "path": "apps/web/lib/visitor-analytics-policy.ts",
+      "before": "f9602be3fcdd6f6a02fab0d6e6d0bd6a5bf653bb",
+      "after": "2d32082feb37dc6b60ac8c68ce834174ba1a8e70"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/uk/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/en/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/privacy",
+      "text": [
+        "Оновлено: 26 грудня 2026 року"
+      ]
+    },
+    {
+      "path": "/en/privacy",
+      "text": [
+        "Updated: December 26, 2026"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

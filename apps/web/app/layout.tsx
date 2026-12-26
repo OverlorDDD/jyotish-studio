@@ -7,6 +7,7 @@ import './fonts.css';
 import './globals.css';
 import {Suspense} from 'react';
 import GrowthConsent from './components/GrowthConsent';
+import ConsentBar from './components/ConsentBar';
 import FirstPartyAnalytics from './components/FirstPartyAnalytics';
 import {currentMode} from '../lib/first-party-analytics';
 import {SKIP_TO_CONTENT_SCRIPT} from '../lib/skip-to-content';
@@ -58,6 +59,6 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   {children}
   <Suspense fallback={null}><FirstPartyAnalytics mode={currentMode()}/></Suspense>
-  {!auraPreview&&<Suspense fallback={null}><GrowthConsent/></Suspense>}
+  {!auraPreview&&<Suspense fallback={null}><GrowthConsent/><ConsentBar/></Suspense>}
  </body></html>;
 }

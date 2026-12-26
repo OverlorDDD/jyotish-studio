@@ -1,4 +1,5 @@
 'use client';
+import OwnerBrowser from './OwnerBrowser';
 import OwnGrowthDashboard,{type OwnGrowth} from './OwnGrowthDashboard';
 import AdminGrowthPerformance,{type AccountMetrics} from './AdminGrowthPerformance';
 import styles from './AdminAnalyticsPanel.module.css';
@@ -77,6 +78,7 @@ export default function AdminAnalyticsPanel({
    </div>
 
   </div>
+  <OwnerBrowser locale={locale}/>
   <AdminGrowthPerformance locale={locale} days={days} own={visitors?.days===days?visitors.observatory:undefined} onDaysChange={onDaysChange} accounts={accounts}/>
   <details className={styles.advanced}><summary>{uk?'Розширена аналітика сайту':'Advanced site analytics'}</summary>
   <OwnGrowthDashboard data={visitors?.observatory} locale={locale}/>

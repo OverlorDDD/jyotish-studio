@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {safeGrowthCampaign,safeGrowthEvent,safeGrowthPath,safeGrowthToolForPath,safePublicToolEvent,safePublicTool,safeAiSearchSource} from '../../lib/growth-metrics';
 
+import {ownerBrowser} from '../../lib/first-party-analytics';
 const CONSENT_KEY='galaxiora-analytics-choice-v1';
 const measurementId=process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID?.trim()||'';
 const enabled=/^G-[A-Z0-9]{6,16}$/.test(measurementId);
@@ -32,6 +33,11 @@ function watchCollectorRequests(){
  });
  try{observer.observe({type:'resource',buffered:true});}catch{observer.disconnect();}
 }
+/** Only the site a visitor came from, never the page or its query. */
+function externalReferrer(){
+ try{if(document.referrer){const source=new URL(document.referrer);if(source.protocol==='https:'&&source.hostname!=='galaxiora.com')return source.origin+'/';}}catch{}
+ return '';
+}
 function startAnalytics(safePath:string){
  if(typeof window==='undefined'||!enabled||window.__galaxioraAnalyticsReady)return;
  window.__galaxioraAnalyticsReady=true;
@@ -54,13 +60,7 @@ function startAnalytics(safePath:string){
  window.gtag('js',new Date());
  // Never let GA discover a raw URL query, birth details or private referrer.
  const safeLocation='https://galaxiora.com'+safePath;
- let safeReferrer='';
- try{
-  if(document.referrer){
-   const source=new URL(document.referrer);
-   if(source.protocol==='https:'&&source.hostname!=='galaxiora.com')safeReferrer=source.origin+'/';
-  }
- }catch{}
+ const safeReferrer=externalReferrer();
  window.gtag('config',measurementId,{send_page_view:false,page_location:safeLocation,page_referrer:safeReferrer,...(safeGrowthCampaign(window.location.search)||{}),allow_google_signals:false,allow_ad_personalization_signals:false});
  // Keep automatic GA4 page_view disabled; the route effect below emits exactly one.
  const script=document.createElement('script');
@@ -88,13 +88,12 @@ export default function GrowthConsent(){
  const pathname=usePathname();
  const [choice,setChoice]=useState<Choice>(null);
  const [loaded,setLoaded]=useState(false);
- // Quiet consent: never place a banner or floating control over public content.
- // A visitor can opt in or withdraw from the privacy page at any time.
+ // ConsentBar asks once; the privacy page changes the answer at any time.
  useEffect(()=>{
   const syncChoice=()=>{
    try{
     const stored=localStorage.getItem(CONSENT_KEY);
-    setChoice(stored==='accepted'||stored==='rejected'?stored:null);
+    setChoice(ownerBrowser()?'rejected':stored==='accepted'||stored==='rejected'?stored:null);
    }catch{setChoice(null)}
   };
   syncChoice();
@@ -113,12 +112,13 @@ export default function GrowthConsent(){
   // StrictMode, hydration and repeated consent clicks must not duplicate a view.
   // Count every new public document route, including two articles sharing a
   // sanitized section URL; still avoid root vs canonical /en duplicates.
+  const first=!window.__galaxioraLastPageView;
   const routeKey=pathname==='/'?'/en':pathname;
   if(window.__galaxioraLastPageView===routeKey)return;
   window.__galaxioraLastPageView=routeKey;
   const debug=new URLSearchParams(window.location.search).get('ga4_debug')==='1';
   window.gtag?.('event','page_view',{page_path:safe,page_location:'https://galaxiora.com'+safe,
-   page_title:'Galaxiora',page_referrer:'',send_to:measurementId,...(debug?{debug_mode:true}:{})});
+   page_title:'Galaxiora',page_referrer:first?externalReferrer():'',send_to:measurementId,...(debug?{debug_mode:true}:{})});
   // G4: only after existing affirmative consent. One coarse allowlisted event
   // per public landing; NEVER include raw referrer, UTM query, URL or birth data.
   const aiSource=safeAiSearchSource(window.location.search,document.referrer);

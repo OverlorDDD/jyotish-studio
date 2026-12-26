@@ -6,6 +6,9 @@ export const OWN_EVENT='galaxiora:first-party-choice';
 export type OwnMode='off'|'consent'|'anonymous';
 export function publicSection(path:string,agent:string){return eligiblePublicHtmlSection(path,{accept:'text/html',agent,purpose:null,routerPrefetch:null,rsc:null,fetchDest:'document'});}
 export function ownChoice(){try{return localStorage.getItem(OWN_CHOICE);}catch{return null;}}
+/** The owner's own browsers must not look like visitors. '1' excluded, '0' the owner asked to count this one. */
+export const OWNER_KEY='galaxiora-owner-browser-v1';
+export function ownerBrowser(){try{return localStorage.getItem(OWNER_KEY)==='1';}catch{return false;}}
 export function privacySignal(){return navigator.doNotTrack==='1'||(navigator as Navigator&{globalPrivacyControl?:boolean}).globalPrivacyControl===true;}
 export function allowed(mode:OwnMode,choice:string|null,signal:boolean){return !signal&&mode!=='off'&&choice!=='rejected'&&(choice==='accepted'||mode==='anonymous');}
 export function currentMode():OwnMode{return process.env.NEXT_PUBLIC_FIRST_PARTY_MODE==='anonymous'?'anonymous':process.env.NEXT_PUBLIC_FIRST_PARTY_MODE==='off'?'off':'consent';}

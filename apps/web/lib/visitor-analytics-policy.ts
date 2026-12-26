@@ -29,7 +29,7 @@ export function eligiblePublicHtmlSection(pathname:string,headers:{
  if(!safe)return null;
  const section=safe.split('/').slice(2).join('/');
  if(!section)return 'home';
- if(section==='astrology/jyotish')return 'jyotish';
+ if(section==='astrology/jyotish'||section==='passport')return 'jyotish';
  if(section==='tarot/cards')return 'tarot_cards';
  if(section==='eclipses/2027')return 'eclipses';
  return section==='astrology'||section==='tarot'||section==='panchanga'||

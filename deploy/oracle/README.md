@@ -78,3 +78,5 @@ Profile `auto-news` is web-only, after `own-news`. The site reads our articles f
 Profile `news-full` leads to the same web tree as `auto-news`, but starts from a live `horoscopes-full`. Use the one that matches the live site.
 
 Profile `news-front` is web-only, after `auto-news` or `news-full`. It replaces the look of the news pages: covers, plain headlines, topic shelves. 76 pictures are added under `public/news/covers`.
+
+Profile `visitor-stats` is web-only, after `news-front`. Visitors are asked once about statistics, the owner's browsers are not counted, Google Analytics learns the referring site.
