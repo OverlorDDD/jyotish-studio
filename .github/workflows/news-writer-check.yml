@@ -1,0 +1,20 @@
+name: 'News: writer check'
+# The desk editor against real good and bad texts, with the Ukrainian dictionary installed.
+on:
+  pull_request:
+    paths: ['tools/news-writer/**', 'tools/news-writer.test.mjs', '.github/workflows/news-writer*.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 -m pip install -q --break-system-packages -r tools/news-writer/requirements.txt
+      - run: node --experimental-strip-types --test tools/news-writer.test.mjs
+        env:
+          REQUIRE_DICTIONARY: '1'
