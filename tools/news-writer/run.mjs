@@ -7,11 +7,13 @@ import {pathToFileURL} from 'node:url';
 import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,siteRows,normalize,cluster,pick} from './leads.mjs';
 import {getText,readSource} from './facts.mjs';
 import {rubricBrief} from './rubrics.mjs';
-import {check,shape} from './gate.mjs';
-import {remarks,misspelled,repair} from './style.mjs';
-import {write,QuotaError} from './gemini.mjs';
+import {ask,QuotaError,FORMS} from './gemini.mjs';
+import {produce} from './desk.mjs';
+import {sampleFor} from './samples.mjs';
+import {morphology} from './lint.mjs';
 import {openStore} from './store.mjs';
-export const MAX_CALLS=90,SPARE_MODEL='gemini-3.1-flash-lite',PER_DAY=2;
+export const MAX_CALLS=220,SPARE_MODEL='gemini-3.1-flash-lite',STRONG_MODEL='gemini-3.6-flash',PER_DAY=2;
+class Stop extends Error{}
 const kyiv=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
 export async function findLeads(topic,now,{wait=6000}={}){
  const rows=[];
@@ -33,60 +35,54 @@ export async function newsBrief(topic,group,read=readSource){
 }
 /** Reports are sent once: `facts` holds the list, `sourceTexts` the texts used by the gate and the prompt. */
 const forModel=b=>({...b,facts:b.kind==='news'?b.sourceTexts.map((t,i)=>b.facts.split('\n')[i]+'\n'+t).join('\n\n'):b.facts});
-export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLeads,read=readSource,writer=write,spell=misspelled,pause=65000,log=console.log}){
- const store=openStore(dir),{state,index}=store,date=kyiv(now);
+export async function run({dir,key,model,strong='',mode,now=Date.now(),target,leads=findLeads,read=readSource,asker=ask,words,pause=4500,log=console.log}){
+ const store=openStore(dir),{state,index}=store,date=kyiv(now),sleep=ms=>pause?new Promise(r=>setTimeout(r,ms)):null;
  if(state.date!==date)Object.assign(state,{date,calls:0,tokens:0,failures:{}});
- const report=[];let stop=false,paused=false,active=model;
+ const report=[];let stop=false,active=model,author=strong,rested=false;
+ /** One request with patience: an overloaded or spent model is replaced, never blamed on the text. */
+ const call=async(role,args)=>{
+  for(let busy=0;;){
+   if(state.calls>=MAX_CALLS)throw new Stop('daily request limit');
+   const used=role==='write'&&author?author:active;state.calls++;
+   try{const r=await asker(role,args,{key,model:used});state.tokens+=r.tokens;await sleep(pause);return r.value;}
+   catch(e){
+    const gone=/HTTP (400|401|403|404)/.test(e.message);
+    if(used===author&&(e instanceof QuotaError||gone)){log('the strong model is not available today ('+e.message+')');author='';continue;}
+    if(e instanceof QuotaError&&!rested){rested=true;await sleep(65000);continue;}
+    if(e instanceof QuotaError||gone)throw new Stop(e.message);
+    if(++busy>6)throw new Stop(e.message);
+    if(busy%3===0){if(used===author)author='';else if(active!==SPARE_MODEL){log(active+' is overloaded, using '+SPARE_MODEL);active=SPARE_MODEL;}}
+    else await sleep(busy*15000);
+   }
+  }
+ };
  for(const topic of TOPICS){
   const today=()=>index.items.filter(i=>i.topic===topic&&kyiv(Date.parse(i.publishedAt))===date);
   let groups=null,turn=0;
   while(today().length<target&&!stop){
-   const recent=index.items.map(i=>({title:i.en.title,urls:i.urls}));
+   const recent=index.items.map(i=>({title:i.en.title,titleUk:i.uk.title,urls:i.urls})),old=index.items.slice(0,60).map(i=>store.get(i.id)).filter(Boolean),past={uk:old.map(a=>a.uk),en:old.map(a=>a.en)};
    let brief=null;
    if((state.failures[topic]||0)<3){
     groups??=pick(await leads(topic,now),recent,now).slice(0,4);
     while(groups.length&&!brief)brief=await newsBrief(topic,groups.shift(),read);
    }
    if(!brief){
-    while(turn<4&&index.items.some(i=>i.key===topic+':'+date+':'+turn))turn++;
-    if(turn>=4)break;
+    while(turn<6&&index.items.some(i=>i.key===topic+':'+date+':'+turn))turn++;
+    if(turn>=6)break;
     brief=rubricBrief(topic,date,turn++);
    }
-   // Facts and safety must be clean. Style remarks are sent back too; the best clean draft wins.
-   let problems=[],best=null,busy=0;
-   for(let attempt=0;attempt<3;attempt++){
-    if(state.calls>=MAX_CALLS){stop=true;break;}
-    state.calls++;
-    try{
-     const answer=await writer(forModel(brief),{key,model:active,problems});state.tokens+=answer.tokens;
-     const slips=shape(answer.draft).length?[]:spell(answer.draft,brief.facts)||[];let typos=slips;if(slips.length)({draft:answer.draft,left:typos}=repair(answer.draft,slips));
-     const hard=check(answer.draft,brief,recent),shaped=!hard.some(p=>/wrong structure/.test(p)),soft=shaped?remarks(answer.draft,brief):[];
-     if(typos.length)soft.push('uk: check the spelling or replace: '+typos.slice(0,8).join(', '));
-     if(!hard.length&&typos.length<3&&(!best||soft.length<best.soft.length))best={draft:answer.draft,soft};
-     problems=[...hard,...soft];
-    }catch(e){
-     // An overloaded model is not a bad draft: wait, then move the rest of the run to the spare one.
-     if(/HTTP 5\d\d|timeout|fetch failed/i.test(e.message)&&busy<4){
-      if(++busy===3&&active!==SPARE_MODEL){log(topic+': '+active+' is overloaded, using '+SPARE_MODEL);active=SPARE_MODEL;}
-      else if(pause)await new Promise(r=>setTimeout(r,busy*15000));
-      attempt--;continue;
-     }
-     problems=[e.message.slice(0,120)];
-     if(e instanceof QuotaError&&pause&&!paused){paused=true;await new Promise(r=>setTimeout(r,pause));continue;}
-     if(e instanceof QuotaError||/HTTP (400|401|403|404)/.test(e.message)){stop=true;break;}
-    }
-    if(!problems.length)break;
-   }
-   const draft=best?.draft;
-   if(draft){
+   const n=index.items.length+report.length;let out;
+   try{out=await produce({...forModel(brief),sample:sampleFor(topic,n)},{call,past,recent,form:FORMS[n%FORMS.length],words});}
+   catch(e){if(!(e instanceof Stop))throw e;stop=true;report.push(`${topic}: stopped, ${e.message}`);log(report.at(-1));break;}
+   if(out.draft){
     const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8);
-    store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:new Date(now+report.length*1000).toISOString(),status:mode==='live'?'live':'preview',indexable:false,uk:draft.uk,en:draft.en,sources:brief.sources,links:brief.links,key:brief.key,model:active});
+    store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:new Date(now+report.length*1000).toISOString(),status:mode==='live'?'live':'preview',indexable:false,uk:out.draft.uk,en:out.draft.en,sources:brief.sources,links:brief.links,key:brief.key,model:author||active,quality:{marks:out.marks,cost:out.cost}});
     if(brief.kind==='news')state.failures[topic]=0;
-    report.push(`${topic}: ${brief.kind} ${id}${best.soft.length?' (remarks left: '+best.soft.join('; ').slice(0,400)+')':''}`);log(report.at(-1));
+    report.push(`${topic}: ${brief.kind} ${id}, critic ${out.marks.join('/')}, remarks ${out.cost.uk}/${out.cost.en}`);log(report.at(-1));
    }else{
     if(brief.kind==='news')state.failures[topic]=(state.failures[topic]||0)+1;
-    report.push(`${topic}: rejected ${brief.kind}: ${problems.join('; ')}`);log(report.at(-1));
-    if(brief.kind==='rubric'&&turn>=4)break;
+    report.push(`${topic}: rejected ${brief.kind}: ${out.problems.join('; ').slice(0,700)}`);log(report.at(-1));
+    if(brief.kind==='rubric'&&turn>=6)break;
    }
   }
  }
@@ -97,10 +93,12 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const key=process.env.GEMINI_API_KEY,dir=process.argv[2];
  if(!dir)throw Error('Usage: run.mjs <news-data dir>');
  if(!key){console.log('::notice::GEMINI_API_KEY is not set. Nothing was written.');process.exit(0);}
+ // Without the dictionary nobody would notice «у неділя»: better no articles than such ones.
+ if(!morphology('у неділя','')?.length){console.log('::error::The Ukrainian dictionary is missing. Nothing was written.');process.exit(2);}
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',hourCycle:'h23'}).format(Date.now()));
- const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',mode:process.env.NEWS_WRITER_MODE,target:Number(process.env.NEWS_TARGET)||(hour<13?1:PER_DAY)});
+ const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',strong:process.env.NEWS_STRONG_MODEL==='none'?'':process.env.NEWS_STRONG_MODEL||STRONG_MODEL,mode:process.env.NEWS_WRITER_MODE,target:Number(process.env.NEWS_TARGET)||(hour<13?1:PER_DAY)});
  const summary=`### Статті\n\n${out.report.map(r=>'- '+r.replace(/[<>`]/g,'')).join('\n')}\n\nЗапитів сьогодні: ${out.calls} з ${MAX_CALLS}. Токенів: ${out.tokens}.${out.missing.length?' Бракує: '+out.missing.join(', ')+'.':''}\n`;
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);
  // Articles already written are saved by the next step; the red mark tells the owner to look.
- if(out.stopped&&!out.report.some(r=>!r.includes('rejected'))){console.log('::error::The writer stopped before the first article. See the summary.');process.exitCode=2;}
+ if(out.stopped&&!out.report.some(r=>r.includes('critic ')&&!r.includes('rejected'))){console.log('::error::The writer stopped before the first article. See the summary.');process.exitCode=2;}
 }

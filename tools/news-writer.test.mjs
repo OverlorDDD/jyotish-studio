@@ -7,8 +7,10 @@ import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher,feedRows} fro
 import {allowed,extract} from './news-writer/facts.mjs';
 import {rubricBrief,visible} from './news-writer/rubrics.mjs';
 import {check,numbers,longestRun} from './news-writer/gate.mjs';
-import {remarks,misspelled,repair} from './news-writer/style.mjs';
-import {write,prompt,QuotaError} from './news-writer/gemini.mjs';
+import {lint,morphology,echoes} from './news-writer/lint.mjs';
+import {SAMPLES,SAMPLE_EN,sampleFor} from './news-writer/samples.mjs';
+import {produce} from './news-writer/desk.mjs';
+import {ask,prompts,verdict,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
 import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
@@ -73,42 +75,62 @@ test('leads: feeds are read as data and one publisher is not yet a story',()=>{
  assert.equal(cluster(normalize(rows,'astronomy',now)).length,0);
  assert.equal(cluster(normalize([...rows,lead('New nebula around a planet in Orion seen by Hubble team','phys.org')],'astronomy',now)).length,1);
 });
-test('style: empty words, relative days, column titles and typos go back to the writer',()=>{
- const brief={rubric:{uk:'Зоря дня',en:'Star of the day'},day:{uk:'субота, 26 грудня',en:'Saturday 26 December'}},clean=good();
- assert.deepEqual(remarks(clean,brief),[]);
- const d=good();d.uk.title='Зоря дня: Пуш’я';d.uk.lead+=' Сьогодні енергія, енергії та енергією.';d.en.lead+=' Tonight we embrace it.';
- const r=remarks(d,brief).join('|');for(const re of [/uk: empty wording.*енергі/,/26 грудня/,/Saturday/,/embrace/,/column name/])assert.match(r,re);
- const runner=()=>({status:0,stdout:'дослідщенні\nнакшатрою\nМеркурій\nбріхаспаті\n'});
- assert.deepEqual(misspelled(clean,'Божество: Бріхаспаті',runner),['дослідщенні']);
- const say=(c,a)=>({stdout:'Hunspell\n& крокі 3 0: кроки, крок, строки\n'}),slip=good();slip.uk.lead+=' Наступний крокі.';
- const fixed=repair(slip,['крокі'],say);assert.match(fixed.draft.uk.lead,/Наступний кроки\./);assert.deepEqual(fixed.left,[]);
- assert.deepEqual(repair(slip,['оточуючим'],()=>({stdout:'& оточуючим 1 0: оточуючи\n'})).left,['оточуючим']);
- assert.equal(misspelled(clean,'',()=>({error:Error('ENOENT')})),null);
+test('desk: the owner’s good texts pass, the drafts he disliked do not',()=>{
+ for(const [k,a] of Object.entries(SAMPLES)){const r=lint(a,'uk');assert.ok(r.cost<=2,k+': '+r.notes.join('; '));}
+ assert.ok(lint(SAMPLE_EN,'en').cost<=2);
+ for(const d of JSON.parse(readFileSync(new URL('./news-writer/rejected-drafts.json',import.meta.url),'utf8')))assert.ok(lint(d.uk,'uk').cost>4,d.id);
 });
-test('run: a clean draft with style remarks is kept only after two more tries',async t=>{
- let n=0;const out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async()=>{n++;const d=good();d.en.lead+=' We embrace it.';return {draft:d,tokens:1};}});
- assert.equal(n,24);assert.deepEqual(out.missing,[]);assert.match(out.report[0],/remarks left/);
+test('desk: machine habits are named with a quotation',()=>{
+ const with_=(k,line)=>{const a=structuredClone(k==='uk'?SAMPLES.yoga:SAMPLE_EN);a.sections[0].paragraphs[0]+=' '+line;return lint(a,k,{words:()=>[],day:{uk:'26 грудня',en:'26 December'}}).notes.join('|');};
+ for(const [line,re] of [['Це не просто поза, а розмова з тілом.',/«не просто поза, а»/],['Варто пам’ятати про подих.',/повчання/],['Поруч стоїть чашка чаю.',/декорація/],['Планету знайшли у дві тисячі дев’ятнадцятому році.',/цифрами/],['Сьогодні спробуйте ще.',/26 грудня/],['Ця поза відкриває нові грані життя.',/роздування/]])assert.match(with_('uk',line),re);
+ assert.match(with_('en','It’s not a photo, it’s a journey.'),/say Y/);
+ const candle=structuredClone(SAMPLES.yoga);candle.lead+=' Поставте свічку.';assert.equal(lint(candle,'uk',{words:()=>[],facts:'Погляд на свічку'}).notes.some(n=>/декорація/.test(n)),false,'words from the facts are allowed');
+ assert.match(echoes(SAMPLES.yoga,'uk',[SAMPLES.yoga]).map(x=>x.note).join('|'),/так само починається[\s\S]*вже були/);
 });
-test('run: an overloaded model is retried, then replaced for the rest of the run',async t=>{
- const used=[],out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async(b,{model})=>{used.push(model);if(model==='m')throw Error('Gemini HTTP 503');return {draft:good(),tokens:1};}});
- assert.deepEqual(out.missing,[]);assert.deepEqual(used.slice(0,4),['m','m','m',SPARE_MODEL]);assert.equal(used.length,11);
+test('desk: Ukrainian cases and agreement',t=>{
+ const found=morphology('День припадає на неділя. Наступний крокі прості. Планета у тісному обіймах зорі. Користь оточуючим.','');
+ if(!found){assert.ok(!process.env.REQUIRE_DICTIONARY,'dictionary is required here');return t.skip('pymorphy3 is not installed');}
+ assert.deepEqual(found.map(x=>x.kind+':'+x.quote),['case:на неділя','agreement:Наступний крокі','agreement:тісному обіймах','nonstandard:оточуючим'].sort((a,b)=>found.findIndex(x=>a.endsWith(x.quote))-found.findIndex(x=>b.endsWith(x.quote))));
+ for(const a of Object.values(SAMPLES))assert.deepEqual(morphology([a.title,a.lead,...a.sections.flatMap(s=>[s.heading,...s.paragraphs])].join('\n'),''),[]);
 });
-test('model: the key stays in the header, sources are data, the limit is a separate error',async()=>{
- const brief=rubricBrief('tarot','2026-12-26');let seen;
+/** Meaningless but well-behaved text: new words every time, sentences of different length. */
+let seed=1;const rnd=n=>{seed=(seed*48271)%2147483647;return seed%n;};
+const text=(k,n)=>{const v=k==='uk'?['ба','ку','ли','мо','не','по','ру','со','та','жи']:['ba','cu','li','mo','ne','po','ru','so','ta','zi'],w=()=>Array.from({length:3},()=>v[rnd(10)]).join('');return Array.from({length:n},()=>{const s=Array.from({length:3+rnd(15)},w).join(' ');return s[0].toUpperCase()+s.slice(1)+'.';}).join(' ');};
+const piece=k=>({title:text(k,1).slice(0,60).padEnd(20,k==='uk'?'о':'o'),lead:text(k,3).slice(0,200).padEnd(60,k==='uk'?'о':'o')+(k==='uk'?' Болить, зупиніться.':''),sections:[2,1,1].map(n=>({heading:text(k,1).slice(0,24).padEnd(8,k==='uk'?'о':'o'),paragraphs:Array.from({length:n},()=>text(k,7))}))});
+const praise={unsupported:[],weak:[],concrete:8,useful:8,natural:8,fresh:8};
+const roles=(over={})=>async(role,args)=>{const f=over[role];return {value:f?await f(args):role==='judge'?praise:piece(role.startsWith('e')&&role!=='edit'?'en':'uk'),tokens:100};};
+const desk=(over,brief=rubricBrief('tarot','2026-12-26'))=>{const log=[],r=roles(over);return produce({...brief,sample:SAMPLES.yoga},{call:async(role,args)=>{log.push(role);return (await r(role,args)).value;},words:()=>[]}).then(out=>({...out,log}));};
+test('desk: author, critic, translator; an unfit text goes to the editor and is dropped if it stays unfit',async()=>{
+ const ok=await desk({});assert.ok(ok.draft,ok.problems.join());assert.deepEqual(ok.log,['write','judge','english']);
+ const dull=()=>{const a=piece('uk');a.lead+=' Енергія, гармонія, баланс, унікальна глибина внутрішнього простору і справжній сенс.';return a;};
+ const fixed=await desk({write:dull});assert.ok(fixed.draft);assert.deepEqual(fixed.log,['write','edit','judge','english']);
+ const never=await desk({write:dull,edit:dull});assert.equal(never.draft,null);assert.deepEqual(never.log,['write','edit','edit']);assert.match(never.problems.join(),/порожнє слово/);
+});
+test('desk: the critic can stop a text, but only with real quotations',async()=>{
+ let text0;const lie=args=>({...praise,unsupported:[{quote:args[1].sections[0].paragraphs[0].slice(0,40),why:'x'}]});
+ const stopped=await desk({judge:lie});assert.equal(stopped.draft,null);assert.match(stopped.problems.join(),/немає у фактах/);
+ const invented=await desk({judge:()=>({...praise,unsupported:[{quote:'цього речення в тексті немає',why:'x'}]})});assert.ok(invented.draft);
+ const low=await desk({judge:args=>({...praise,natural:5,weak:[{quote:args[1].lead.slice(0,30),fix:'y'}]})});assert.equal(low.draft,null);
+ assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);
+});
+test('model: rules, sample and forms reach the model, the key does not reach the body',async()=>{
+ const brief={...rubricBrief('tarot','2026-12-26'),sample:sampleFor('tarot',3)};let seen;
  const reply=(status,body)=>async(u,o)=>{seen={u,o};return {status,ok:status===200,json:async()=>body};};
- const out=await write(brief,{key:'TEST-KEY',model:'m',fetcher:reply(200,{candidates:[{content:{parts:[{text:'{"uk":1}'}]}}],usageMetadata:{totalTokenCount:4100}})});
- assert.deepEqual(out,{draft:{uk:1},tokens:4100});assert.doesNotMatch(seen.u+seen.o.body,/TEST-KEY/);assert.equal(seen.o.headers['x-goog-api-key'],'TEST-KEY');
- await assert.rejects(write(brief,{key:'k',model:'m',fetcher:reply(429,{})}),QuotaError);
- assert.match(prompt(brief,['too long']),/REJECTED[\s\S]*too long/);
- for(const f of ['run','gemini','store'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
+ const out=await ask('write',[brief,{form:'FORM-X',titles:['Old title']}],{key:'TEST-KEY',model:'m',fetcher:reply(200,{candidates:[{content:{parts:[{text:'{"title":"x"}'}]}}],usageMetadata:{totalTokenCount:4100}})});
+ assert.deepEqual(out,{value:{title:'x'},tokens:4100});assert.doesNotMatch(seen.u+seen.o.body,/TEST-KEY/);assert.equal(seen.o.headers['x-goog-api-key'],'TEST-KEY');
+ for(const re of [/Правила редакції/,/FORM-X/,/Old title/,/ЗРАЗОК ТОНУ/,/ФАКТИ/])assert.match(seen.o.body,re);
+ for(const topic of TOPICS)for(let i=0;i<9;i++)assert.notEqual(sampleFor(topic,i),SAMPLES[topic]);
+ await assert.rejects(ask('write',[brief,{}],{key:'k',model:'m',fetcher:reply(429,{})}),QuotaError);
+ assert.match(prompts.edit(brief,piece('uk'),['зауваження-1']),/зауваження-1/);
+ for(const f of ['run','gemini','store','desk'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
 });
 const fake={leads:async topic=>topic==='astronomy'?cluster(normalize([lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],topic,now)):[],
- read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),writer:async()=>({draft:good(),tokens:4000}),spell:()=>[],pause:0,log:()=>{}};
+ read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{}};
 test('run: one article per topic in the morning, two by the evening, never indexable, news first',async t=>{
  const dir=temp(t),opt={dir,key:'k',model:'m',mode:undefined,now,...fake};
- const a=await run({...opt,target:1});assert.equal(a.calls,8);assert.deepEqual(a.missing,[]);
- const b=await run({...opt,now:now+3e6,target:2});assert.equal(b.calls,16);assert.deepEqual(b.missing,[]);
- assert.equal((await run({...opt,now:now+4e6,target:2})).calls,16,'a repeated run adds nothing');
+ const a=await run({...opt,target:1});assert.equal(a.calls,24,a.report.join('\n'));assert.deepEqual(a.missing,[]);
+ const b=await run({...opt,now:now+3e6,target:2});assert.equal(b.calls,48);assert.deepEqual(b.missing,[]);
+ assert.equal((await run({...opt,now:now+4e6,target:2})).calls,48,'a repeated run adds nothing');
  const index=JSON.parse(readFileSync(join(dir,'index.json'),'utf8'));
  assert.equal(index.items.length,16);assert.ok(index.items.every(i=>i.status==='preview'&&i.indexable===false));
  const news=index.items.filter(i=>i.kind==='news');assert.equal(news.length,1);assert.equal(news[0].topic,'astronomy');
@@ -116,10 +138,17 @@ test('run: one article per topic in the morning, two by the evening, never index
  assert.match(readFileSync(join(dir,'README.md'),'utf8'),/Автоматичні статті/);
 });
 test('run: bad drafts are never saved, the daily limit holds and a closed key stops at once',async t=>{
- const bad=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,writer:async()=>({draft:{uk:{},en:{}},tokens:10})});
+ const bad=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,asker:async()=>({value:{},tokens:10})});
  assert.ok(bad.calls<=MAX_CALLS);assert.equal(bad.missing.length,8);
- const closed=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,writer:async()=>{throw Error('Gemini HTTP 403');}});
+ const closed=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,asker:async()=>{throw Error('Gemini HTTP 403');}});
  assert.equal(closed.calls,1);assert.equal(closed.stopped,true);
+});
+test('run: the strong model writes, a spent or overloaded one is replaced without blaming the text',async t=>{
+ const base={dir:temp(t),key:'k',model:'lite',strong:'strong',now,...fake,leads:async()=>[],target:1},used=[],good_=roles();
+ const spent=await run({...base,asker:async(role,args,{model})=>{used.push(role+':'+model);if(model==='strong'&&used.length>3)throw new QuotaError('spent');return good_(role,args);}});
+ assert.deepEqual(spent.missing,[]);assert.equal(used[0],'write:strong');assert.equal(used[1],'judge:lite');assert.deepEqual(used.slice(3,5),['write:strong','write:lite']);assert.equal(used.filter(x=>x.endsWith('strong')).length,2);
+ const busy=[],over=await run({...base,dir:temp(t),strong:'',asker:async(role,args,{model})=>{busy.push(model);if(model==='lite')throw Error('Gemini HTTP 503');return good_(role,args);}});
+ assert.deepEqual(over.missing,[]);assert.deepEqual(busy.slice(0,4),['lite','lite','lite',SPARE_MODEL]);
 });
 test('review: only the owner’s action opens an article to Google; the site checks every field',async t=>{
  const dir=temp(t);await run({dir,key:'k',model:'m',mode:'live',now,...fake,target:1});
