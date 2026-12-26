@@ -2,7 +2,11 @@
 
 **Why.** The feed republished other sites' headlines in machine translation. It gave readers little and matched the pattern Google describes as scaled content.
 
-**Page.** One question: what is in the sky now and what does it mean for me. The lead event has a line for each Moon sign; the choice is remembered in the browser, and an account chart wins. Below are seven daily notes and a card of the day, the calendar ahead, our articles and the week and month reports. Every event article now has twelve lines by Moon sign.
+**Page (26 December 2026).** The owner found the first version poor and unclear: one abstract diagram and «Шукра у восьмому» instead of news. The page is now a magazine: one big story with a picture, five beside it, twelve doors to the horoscope, what is about to change in the sky, fresh stories, the day's card and notes, topic shelves. A fresh report from the article writer leads; otherwise the nearest weighty event does.
+
+**Words.** `event-plain.ts` writes headlines and one sentence for a reader without any knowledge of astrology, and takes house numbers and Sanskrit planet names out of the lines by Moon sign. The article itself still explains the tradition.
+
+**Pictures.** `tools/news-art/covers.py` renders 38 covers: planets from real surface maps, Moon phases, landscapes, twelve constellations. `news-cover.ts` picks by subject; Tarot stories show their own cards. Planet maps are Solar System Scope, CC BY 4.0, so `CoverCredit` stays on every page with covers; the Moon map is NASA's.
 
 **Daily notes.** `today-notes.ts` builds them from the calculated sky and our own library: no AI, no cost, no separate URLs.
 

@@ -20,7 +20,7 @@ export function visible(date){
  return ['Mercury','Venus','Mars','Jupiter','Saturn'].map(b=>{const e=gap(longitude(b,t),sun),a=Math.round(Math.abs(e));
   return {body:b,elongation:a,when:a<15?'hidden':a>150?'all night':e>0?'evening':a>100?'late night and morning':'morning'};});
 }
-const spoken=date=>{const f=lang=>new Intl.DateTimeFormat(lang,{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(date+'T12:00:00Z'));return {uk:f('uk-UA'),en:f('en-GB')};};
+const spoken=date=>{const f=lang=>new Intl.DateTimeFormat(lang,{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(date+'T12:00:00Z'));return {uk:f('uk-UA'),en:f('en-GB')};};
 /** One planet stays in a sign for weeks, so each day looks at it from another side. */
 const LENS=['a conversation that has been put off','work with a deadline','closeness between two people','the home and those who live in it','a quarrel and making peace','a purchase one keeps thinking about, without money advice','rest and one’s own pace, without health advice'];
 /** `turn` 0 or 1: two rubrics of one topic on one day must differ. */

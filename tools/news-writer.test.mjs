@@ -7,7 +7,7 @@ import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher,feedRows} fro
 import {allowed,extract} from './news-writer/facts.mjs';
 import {rubricBrief,visible} from './news-writer/rubrics.mjs';
 import {check,numbers,longestRun} from './news-writer/gate.mjs';
-import {remarks,misspelled} from './news-writer/style.mjs';
+import {remarks,misspelled,repair} from './news-writer/style.mjs';
 import {write,prompt,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
@@ -80,6 +80,9 @@ test('style: empty words, relative days, column titles and typos go back to the 
  const r=remarks(d,brief).join('|');for(const re of [/uk: empty wording.*енергі/,/26 грудня/,/Saturday/,/embrace/,/column name/])assert.match(r,re);
  const runner=()=>({status:0,stdout:'дослідщенні\nнакшатрою\nМеркурій\nбріхаспаті\n'});
  assert.deepEqual(misspelled(clean,'Божество: Бріхаспаті',runner),['дослідщенні']);
+ const say=(c,a)=>({stdout:'Hunspell\n& крокі 3 0: кроки, крок, строки\n'}),slip=good();slip.uk.lead+=' Наступний крокі.';
+ const fixed=repair(slip,['крокі'],say);assert.match(fixed.draft.uk.lead,/Наступний кроки\./);assert.deepEqual(fixed.left,[]);
+ assert.deepEqual(repair(slip,['оточуючим'],()=>({stdout:'& оточуючим 1 0: оточуючи\n'})).left,['оточуючим']);
  assert.equal(misspelled(clean,'',()=>({error:Error('ENOENT')})),null);
 });
 test('run: a clean draft with style remarks is kept only after two more tries',async t=>{

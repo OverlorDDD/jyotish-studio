@@ -1,0 +1,570 @@
+{
+  "version": 1,
+  "base": "92bf0f0915093ada9ce9cb4a23b2537a38638484",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/news/page.tsx",
+      "before": "a64936c7a2416d777f219d7ed7ed63584aaff042",
+      "after": "0e175e6d7db9b88adafd592f8d0b30c688935f1f"
+    },
+    {
+      "path": "apps/web/app/components/news/AutoStory.tsx",
+      "before": "bd806571cc6abd56c335dfe57adeec8d6faba937",
+      "after": "d43fde1f11b8a4c75a6ba1e6d23cd30f0ffa5a99"
+    },
+    {
+      "path": "apps/web/app/components/news/CoverArt.tsx",
+      "before": null,
+      "after": "870b59d8c7eb4eff9363ba366b8203687fe78176"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsArt.tsx",
+      "before": "a3d563b936e61eb76791f0127e467c971bc2a014",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/NewsHub.module.css",
+      "before": "56157632a884004866cdad6c0bd8406ec1eadf1e",
+      "after": "38eff6c9d6be0fe25d0daeb4adfefe442dc93a19"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsPortal.tsx",
+      "before": "d7c8efb94cb7dbaac99fd5c38948200cdb478970",
+      "after": "467ecfe8a80244d8de394f9feb7ff8915a288cb0"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsRow.tsx",
+      "before": "c2b2956de3c72b6fe4a1fa19c436b440c3df0daa",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/NewsStory.tsx",
+      "before": "3c545af4bd0bb21487e4865f16bf34967978c0d8",
+      "after": "496d8393057f81afb7d8a6f31ae24de9d5aadadc"
+    },
+    {
+      "path": "apps/web/app/components/news/NewsThumb.tsx",
+      "before": "e8af38a111d3dbc436022d68d7c4c0afbb377679",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/news/SignLens.tsx",
+      "before": "f55bb5972b4728cfe9a804b608ae1cdc3978f3be",
+      "after": null
+    },
+    {
+      "path": "apps/web/app/components/personal/PersonalNewsPreview.tsx",
+      "before": "6fdf4f8cfa16b79e2bf74623b15a187e0c3033e3",
+      "after": "dd1776cec9ceb13585cecfe6ffd9c5c3422ffc3a"
+    },
+    {
+      "path": "apps/web/lib/event-plain.ts",
+      "before": null,
+      "after": "01ebb219d0f69f853675a3a886b800ac24b2a10a"
+    },
+    {
+      "path": "apps/web/lib/event-signs.ts",
+      "before": "48ce4fc9cdecf3619d5c5cd6e1efae482d01a7a1",
+      "after": "a2b4f7757aa044d1c260247e08192c2580ded92a"
+    },
+    {
+      "path": "apps/web/lib/news-cover.ts",
+      "before": null,
+      "after": "5f108f243d88cbc4940eb7b50648a33e517d1982"
+    },
+    {
+      "path": "apps/web/public/news/covers/candle-sm.webp",
+      "before": null,
+      "after": "5950623200dad956f49dbe4ebcfd23ea8279fa63"
+    },
+    {
+      "path": "apps/web/public/news/covers/candle.webp",
+      "before": null,
+      "after": "3a388eb03e7e508887d3e165dac088542a87f098"
+    },
+    {
+      "path": "apps/web/public/news/covers/dawn-hills-sm.webp",
+      "before": null,
+      "after": "ad04fa1a9cea5fdaff4c8c83a6bfa7ff17d17d41"
+    },
+    {
+      "path": "apps/web/public/news/covers/dawn-hills.webp",
+      "before": null,
+      "after": "ecab878dae68e31044a483835b925a00c4f63c61"
+    },
+    {
+      "path": "apps/web/public/news/covers/dunes-sm.webp",
+      "before": null,
+      "after": "29e22e4d1f1176a68c2c431444fa52cfc074835d"
+    },
+    {
+      "path": "apps/web/public/news/covers/dunes.webp",
+      "before": null,
+      "after": "60e8a5be94e884bb4fb69e77524a3209cb6ef875"
+    },
+    {
+      "path": "apps/web/public/news/covers/eclipse-lunar-sm.webp",
+      "before": null,
+      "after": "bef0c7661bdfa4323885cd4eb0857deea3ffdc9e"
+    },
+    {
+      "path": "apps/web/public/news/covers/eclipse-lunar.webp",
+      "before": null,
+      "after": "90d761189eda47295bc018890b426ba1d4baa996"
+    },
+    {
+      "path": "apps/web/public/news/covers/eclipse-solar-sm.webp",
+      "before": null,
+      "after": "09bdfd3cbdcc1c993547ae13524bf9fbc6d51533"
+    },
+    {
+      "path": "apps/web/public/news/covers/eclipse-solar.webp",
+      "before": null,
+      "after": "f4df181005c18e8254658f9cb262857734037031"
+    },
+    {
+      "path": "apps/web/public/news/covers/forest-mist-sm.webp",
+      "before": null,
+      "after": "ef0dc28227996af4ef35111536d4920a26d66325"
+    },
+    {
+      "path": "apps/web/public/news/covers/forest-mist.webp",
+      "before": null,
+      "after": "b90dc877e9a1c409d688510e74f5de46659f53f3"
+    },
+    {
+      "path": "apps/web/public/news/covers/jupiter-sm.webp",
+      "before": null,
+      "after": "df5cd054c7e2d66c8601a8d312db51900fb2d84e"
+    },
+    {
+      "path": "apps/web/public/news/covers/jupiter.webp",
+      "before": null,
+      "after": "318b334518d1c090979d6bc06cc089c78b00820d"
+    },
+    {
+      "path": "apps/web/public/news/covers/lake-moon-sm.webp",
+      "before": null,
+      "after": "ce3e02cdbea6e2fb4255ce1d239ceeab448a749e"
+    },
+    {
+      "path": "apps/web/public/news/covers/lake-moon.webp",
+      "before": null,
+      "after": "c89b3949c58a7d82cb08c834b5e90a48362ca828"
+    },
+    {
+      "path": "apps/web/public/news/covers/lamps-river-sm.webp",
+      "before": null,
+      "after": "853a810379cefc516bae54fc21f0e944f22d85fc"
+    },
+    {
+      "path": "apps/web/public/news/covers/lamps-river.webp",
+      "before": null,
+      "after": "48994638118170ca31a6bcf9af6dd1140bacd170"
+    },
+    {
+      "path": "apps/web/public/news/covers/lotus-sm.webp",
+      "before": null,
+      "after": "f188db497da330b006e77e3b0f000040ca8ed181"
+    },
+    {
+      "path": "apps/web/public/news/covers/lotus.webp",
+      "before": null,
+      "after": "5873af955ab70846ae4d39e77e4583af04596918"
+    },
+    {
+      "path": "apps/web/public/news/covers/mars-close-sm.webp",
+      "before": null,
+      "after": "c9503f33d0411d3af8fe8a9d2c85b97dc9e3e34c"
+    },
+    {
+      "path": "apps/web/public/news/covers/mars-close.webp",
+      "before": null,
+      "after": "89c80d040a1ce1adc14d0eddb23af7b69df2adf3"
+    },
+    {
+      "path": "apps/web/public/news/covers/mars-sm.webp",
+      "before": null,
+      "after": "7946becf07f1cd50c823eb2552daa90c3c35bc61"
+    },
+    {
+      "path": "apps/web/public/news/covers/mars.webp",
+      "before": null,
+      "after": "b6af923e3330a724864733aaea96efd21fcb9111"
+    },
+    {
+      "path": "apps/web/public/news/covers/mercury-sm.webp",
+      "before": null,
+      "after": "44ff6d060fb7c72f3247a849eccf8c5e6b653491"
+    },
+    {
+      "path": "apps/web/public/news/covers/mercury.webp",
+      "before": null,
+      "after": "49641bcdf746ef9fd2131254dd1da06f10d3fa0a"
+    },
+    {
+      "path": "apps/web/public/news/covers/meteors-sm.webp",
+      "before": null,
+      "after": "c213ee4359760fced1aeff92942352323466cabd"
+    },
+    {
+      "path": "apps/web/public/news/covers/meteors.webp",
+      "before": null,
+      "after": "50aeb97d6016284fa650fd48b22c21ad53c54a54"
+    },
+    {
+      "path": "apps/web/public/news/covers/milky-way-sm.webp",
+      "before": null,
+      "after": "198b720360242e8bd89cf57128974e2b23ea3251"
+    },
+    {
+      "path": "apps/web/public/news/covers/milky-way.webp",
+      "before": null,
+      "after": "56aeea8d8d1ab4f1b0b5e1db03a692d43b5b2fee"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-first-sm.webp",
+      "before": null,
+      "after": "877c16d45dd6b35543d49705c85e9c27578f2830"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-first.webp",
+      "before": null,
+      "after": "240ddef0851a91522c6ef7f3a388d3d0247e46cf"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-full-sm.webp",
+      "before": null,
+      "after": "ffe1259df6532a32709885c2fe9d65b22b5c1a7f"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-full.webp",
+      "before": null,
+      "after": "6d21be6f4bb3c97bd4db26652e90f473bb50aad4"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-hills-sm.webp",
+      "before": null,
+      "after": "266fe487c5241802a11b92cdd6ec8c0c80d5e3aa"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-hills.webp",
+      "before": null,
+      "after": "ff8720e56f8aaf21388ed0cb606845d065a2df61"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-last-sm.webp",
+      "before": null,
+      "after": "489a7a7211f11da8d8d1cad09b6fefd3f8dda4f7"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-last.webp",
+      "before": null,
+      "after": "fd1d9d2ddcd2d403f7310e2357410f7a889b9b07"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-new-sm.webp",
+      "before": null,
+      "after": "29923a29d8ea02672a061b6636c609ad4a73e329"
+    },
+    {
+      "path": "apps/web/public/news/covers/moon-new.webp",
+      "before": null,
+      "after": "56e035054ddd7958dd9092fb142b451c80856286"
+    },
+    {
+      "path": "apps/web/public/news/covers/saturn-sm.webp",
+      "before": null,
+      "after": "fadb8b678f78d644fbc8c3084a5c0cb01dd9cb0e"
+    },
+    {
+      "path": "apps/web/public/news/covers/saturn.webp",
+      "before": null,
+      "after": "9f2e5da110c7763cc6c20388453203e0f41a9bf1"
+    },
+    {
+      "path": "apps/web/public/news/covers/sea-sunrise-sm.webp",
+      "before": null,
+      "after": "94c2a5777264a8d679bece80b96b62e977340936"
+    },
+    {
+      "path": "apps/web/public/news/covers/sea-sunrise.webp",
+      "before": null,
+      "after": "85fa6df5fad571d93f9e20e18a4d3ad75f88557c"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-aquarius-sm.webp",
+      "before": null,
+      "after": "c7429c1a756bc9616a6ac8d9a73b9b6c49abe253"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-aquarius.webp",
+      "before": null,
+      "after": "40e620c221177ab89f7411320be67d559fa9cd24"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-aries-sm.webp",
+      "before": null,
+      "after": "8ad6c75349520457a519475ff7a1ec60726e71d3"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-aries.webp",
+      "before": null,
+      "after": "ef1359241ffd16fcda8ad3a9c4d93295c1760665"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-cancer-sm.webp",
+      "before": null,
+      "after": "d211b61f7267e82e750f979f457368a44f6c513c"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-cancer.webp",
+      "before": null,
+      "after": "3a3e4c58ca1c403000098c24800ad2b0c16e72fb"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-capricorn-sm.webp",
+      "before": null,
+      "after": "80c051d19bf6f1d574dadac124a6a441a0365f3e"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-capricorn.webp",
+      "before": null,
+      "after": "7b1094708cd820f3806392a2e414bc8ef530a86f"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-gemini-sm.webp",
+      "before": null,
+      "after": "202ca0d3e5fd8dbc7f4e2a5f5eb7ede5d49e870a"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-gemini.webp",
+      "before": null,
+      "after": "fedac26eea202e974cba071a780b90f285010158"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-leo-sm.webp",
+      "before": null,
+      "after": "52c4ba3c1546518582155211c6f4b6667de27ff4"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-leo.webp",
+      "before": null,
+      "after": "e0929c86ce14e62f6fef6ffe08a1513f73d8e30d"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-libra-sm.webp",
+      "before": null,
+      "after": "185d6049365ac4483bb5c20bc63875cc9aa809df"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-libra.webp",
+      "before": null,
+      "after": "dc06db65c0043070e3d98530465597df459b8b19"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-pisces-sm.webp",
+      "before": null,
+      "after": "63c9d06fd66861a007e91ac190294573cbc06ddd"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-pisces.webp",
+      "before": null,
+      "after": "f1a064dc8cf5ef0b0189413aee61da6e614e618d"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-sagittarius-sm.webp",
+      "before": null,
+      "after": "fd296a17935f6a92eed64f0fd3400e5abf752ca8"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-sagittarius.webp",
+      "before": null,
+      "after": "51b3f260d454ce82fbe3649071bf52935009022b"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-scorpio-sm.webp",
+      "before": null,
+      "after": "fda0d2d45756382ac0b4262e0d5cd6c8158c3800"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-scorpio.webp",
+      "before": null,
+      "after": "2cff2c0cbac34c909a5486ddda1071220aa734b7"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-taurus-sm.webp",
+      "before": null,
+      "after": "a62ab20794ae991f3289a7e5e24b7252c5ff1187"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-taurus.webp",
+      "before": null,
+      "after": "25551872d583c0afa79af97143413ce93143d9e3"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-virgo-sm.webp",
+      "before": null,
+      "after": "09a62d752844876109b8ec700187aec4da7c4118"
+    },
+    {
+      "path": "apps/web/public/news/covers/sign-virgo.webp",
+      "before": null,
+      "after": "dcaea716f208c138a0fd77feb1963ee30193d1c3"
+    },
+    {
+      "path": "apps/web/public/news/covers/stones-sm.webp",
+      "before": null,
+      "after": "605251e84f61eb5a7fe0b693ab381a2ae3fef349"
+    },
+    {
+      "path": "apps/web/public/news/covers/stones.webp",
+      "before": null,
+      "after": "4e1294e677ae2c7eba5ead646d8b8b6904632290"
+    },
+    {
+      "path": "apps/web/public/news/covers/sun-sm.webp",
+      "before": null,
+      "after": "5507c515c0348bee489371452e47060c9bb1daf4"
+    },
+    {
+      "path": "apps/web/public/news/covers/sun.webp",
+      "before": null,
+      "after": "98f03dbff0e4920badb5ef4daad5ce69986a85e5"
+    },
+    {
+      "path": "apps/web/public/news/covers/venus-dusk-sm.webp",
+      "before": null,
+      "after": "2b1c39da6f16e45eb3be03fad288b57a81dbeb6f"
+    },
+    {
+      "path": "apps/web/public/news/covers/venus-dusk.webp",
+      "before": null,
+      "after": "5a9e68df94e507e7571add9aed2f919342b24743"
+    },
+    {
+      "path": "apps/web/public/news/covers/venus-sm.webp",
+      "before": null,
+      "after": "630f194b49f03499ad8dbee50aaf31a980e79ab2"
+    },
+    {
+      "path": "apps/web/public/news/covers/venus.webp",
+      "before": null,
+      "after": "2a3e79534ac5bd3aa65164050d0bca76b93d7f5b"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/community",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/scorpio",
+      "html": [
+        "data-testid=\"chandrashtama\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/uk/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/en/news/tarot",
+      "html": [
+        "data-testid=\"day-card\"",
+        "content=\"noindex, follow"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

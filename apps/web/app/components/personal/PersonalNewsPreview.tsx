@@ -19,6 +19,6 @@ export default function PersonalNewsPreview({locale}:{locale:PortalLocale}){
   {state==='loading'&&<p role="status">{uk?'Дивимося, що на небі…':'Looking at the sky…'}</p>}
   {state==='error'&&<p role="status">{uk?'Новини тимчасово недоступні.':'News is temporarily unavailable.'}</p>}
   {items.length>0&&<div className={styles.list}>{items.map(i=><article className={styles.story} key={i.id}><Link href={storyPath(i,locale)}>{newsTitle(i,locale)}</Link></article>)}</div>}
-  <Link href={portalPath(locale,'news')} className={styles.more}>{uk?'Що зараз на небі':'What is in the sky now'}</Link>
+  <Link href={portalPath(locale,'news')} className={styles.more}>{uk?'Усі новини':'All news'}</Link>
  </div>;
 }

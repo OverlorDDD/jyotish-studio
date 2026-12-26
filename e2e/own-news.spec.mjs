@@ -2,22 +2,26 @@ import {test,expect} from '@playwright/test';
 const noOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 for(const locale of ['uk','en']){
  const uk=locale==='uk';
- test('own news '+locale+': an event, a line for my sign and the card of the day',async({page})=>{
-  await page.route('**/api/v1/personal/horoscope/signs',r=>r.fulfill({status:401,json:{}}));
+ test('news '+locale+': a big story, horoscopes, what changes soon and the card of the day',async({page})=>{
   await page.goto('/'+locale+'/news');
-  await expect(page.locator('h1')).toHaveText(uk?'Що зараз на небі':'What is in the sky now');
-  const lens=page.getByTestId('sign-lens');
-  await lens.getByRole('button',{name:uk?'Скорпіон':'Scorpio'}).click();
-  await expect(lens).toContainText(uk?'Скорпіон.':'Scorpio.');
-  await page.reload();
-  await expect(lens.getByRole('button',{name:uk?'Скорпіон':'Scorpio'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('h1')).toHaveText(uk?'Новини астрології та неба':'Astrology and sky news');
+  const lead=page.getByTestId('news-lead');
+  await expect(lead.locator('h3').first()).toBeVisible();
+  await expect(page.getByTestId('news-signs').getByRole('link')).toHaveCount(12);
+  await expect(page.getByTestId('news-coming').getByRole('listitem').first()).toBeVisible();
+  // No terms on the first screens: a reader should not need a glossary.
+  expect(await page.locator('main').innerText()).not.toMatch(uk?/Шукра|Будга|Мангал| у восьмому/:/Shukra|Budha|Mangal|in the eighth/);
   const card=page.getByTestId('day-card');
-  await expect(card.getByRole('link')).toHaveCount(0);
   await card.getByRole('button').click();
   await expect(card.getByRole('link')).toHaveAttribute('href',new RegExp('/'+locale+'/tarot/cards/'));
-  await expect(page.getByTestId('today-notes').getByRole('listitem')).toHaveCount(7);
+  const broken=await page.evaluate(async()=>{const bad=[];for(const i of document.querySelectorAll('main img')){i.loading='eager';try{await i.decode();}catch{bad.push(i.src);}}return bad;});
+  expect(broken).toEqual([]);
+  const link=lead.locator('h3 a').first(),href=await link.getAttribute('href');
+  await link.click();await expect(page).toHaveURL(new RegExp(href.split('?')[0]+'(\\?|$)'));
+  await expect(page.locator('h1').first()).toBeVisible();
+  if(href.includes('/news/'))await expect(page.locator('article img').first()).toBeVisible();
  });
- test('own news '+locale+': every topic has something for today and fits a phone',async({page})=>{
+ test('news '+locale+': every topic has something for today and fits a phone',async({page})=>{
   for(const width of [1280,390,320])for(const t of ['','/astrology','/jyotish','/astronomy','/tarot','/yoga','/meditation','/vedic','/self-development']){
    await page.setViewportSize({width,height:800});const r=await page.goto('/'+locale+'/news'+t);
    expect(r.status(),t).toBe(200);expect(await noOverflow(page),t+' '+width).toBe(true);
