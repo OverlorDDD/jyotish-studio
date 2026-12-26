@@ -40,7 +40,7 @@ export function cluster(items){
   const independent=[];
   for(const i of g.items)if(!independent.some(x=>x.publisher===i.publisher||overlap(x.words,i.words)>.9))independent.push(i);
   return {items:independent,size:g.items.length,at:g.items[0].at,title:independent[0].title};
- }).filter(g=>g.items.length>=2||OFFICIAL.has(g.items[0].publisher));
+ }).filter(g=>g.items.length>=2);
 }
 /** Freshest and most widely covered first; a subject already written about is skipped. */
 export function pick(groups,recent,now){
@@ -48,10 +48,8 @@ export function pick(groups,recent,now){
  return groups.filter(g=>!known.some(k=>g.items.some(i=>k.urls.has(i.url))||overlap(k.words,tokens(g.title))>=.6))
   .map(g=>({...g,score:Math.log2(1+g.items.length)*2-(now-g.at)/864e5})).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
 }
-/** Direct feeds, used when the world index is closed. A press office is the first source of its own
- * news, so one report from it is enough; every other story still needs two publishers. */
+/** Direct feeds, used when the world index is closed. A story still needs two publishers. */
 export const FEEDS={astronomy:['https://www.nasa.gov/news-release/feed/','https://science.nasa.gov/feed/','https://www.jpl.nasa.gov/feeds/news/','https://www.esa.int/rssfeed/Our_Activities/Space_Science','https://www.eso.org/public/news/feed/','https://www.universetoday.com/rss.xml','https://earthsky.org/feed/','https://www.astronomy.com/feed/','https://phys.org/rss-feed/space-news/astronomy/']};
-export const OFFICIAL=new Set(['nasa.gov','esa.int','eso.org']);
 const SKY=/\b(planet\w*|exoplanet\w*|star|stars|galax\w*|comet\w*|asteroid\w*|meteor\w*|moon|lunar|eclipse\w*|mars|jupiter|saturn|venus|mercury|telescope\w*|webb|hubble|nebula\w*|supernova\w*|black holes?|solar|sun|aurora\w*|milky way|universe)\b/i;
 export function feedRows(xml){
  const text=s=>plain(plain(String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1')));

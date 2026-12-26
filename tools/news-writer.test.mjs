@@ -9,7 +9,7 @@ import {rubricBrief,visible} from './news-writer/rubrics.mjs';
 import {check,numbers,longestRun} from './news-writer/gate.mjs';
 import {remarks,misspelled} from './news-writer/style.mjs';
 import {write,prompt,QuotaError} from './news-writer/gemini.mjs';
-import {run,MAX_CALLS} from './news-writer/run.mjs';
+import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
 import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
@@ -67,11 +67,11 @@ test('gate: a clean draft passes; invented numbers, copying, promises and Russia
  assert.match(check(d,brief,[{title:d.en.title}]).join(),/title repeats/);
  assert.equal(longestRun('a b c d e','z b c d y'),3);assert.deepEqual(numbers('13,42 і 1 300, 07 та 5'),['1342','1300','7']);
 });
-test('leads: a press office counts as a source of its own news, feeds are read as data',()=>{
+test('leads: feeds are read as data and one publisher is not yet a story',()=>{
  const at=new Date(now-36e5).toUTCString(),xml=`<rss><channel><item><title><![CDATA[Hubble captures a new planet&#039;s nebula in &amp; around Orion]]></title><link>https://www.nasa.gov/a</link><pubDate>${at}</pubDate></item><item><title>Agency opens a new office building for its staff</title><link>https://www.nasa.gov/b</link><pubDate>${at}</pubDate></item></channel></rss>`;
  const rows=feedRows(xml);assert.deepEqual(rows.map(r=>[r.url,r.title]),[['https://www.nasa.gov/a','Hubble captures a new planet’s nebula in & around Orion']]);
- assert.equal(cluster(normalize(rows,'astronomy',now)).length,1);
- assert.equal(cluster(normalize([{...rows[0],url:'https://blog.example.com/a'}],'astronomy',now)).length,0);
+ assert.equal(cluster(normalize(rows,'astronomy',now)).length,0);
+ assert.equal(cluster(normalize([...rows,lead('New nebula around a planet in Orion seen by Hubble team','phys.org')],'astronomy',now)).length,1);
 });
 test('style: empty words, relative days, column titles and typos go back to the writer',()=>{
  const brief={rubric:{uk:'Зоря дня',en:'Star of the day'},day:{uk:'субота, 26 грудня',en:'Saturday 26 December'}},clean=good();
@@ -85,6 +85,10 @@ test('style: empty words, relative days, column titles and typos go back to the 
 test('run: a clean draft with style remarks is kept only after two more tries',async t=>{
  let n=0;const out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async()=>{n++;const d=good();d.en.lead+=' We embrace it.';return {draft:d,tokens:1};}});
  assert.equal(n,24);assert.deepEqual(out.missing,[]);assert.match(out.report[0],/remarks left/);
+});
+test('run: an overloaded model is retried, then replaced for the rest of the run',async t=>{
+ const used=[],out=await run({dir:temp(t),key:'k',model:'m',now,...fake,leads:async()=>[],target:1,writer:async(b,{model})=>{used.push(model);if(model==='m')throw Error('Gemini HTTP 503');return {draft:good(),tokens:1};}});
+ assert.deepEqual(out.missing,[]);assert.deepEqual(used.slice(0,4),['m','m','m',SPARE_MODEL]);assert.equal(used.length,11);
 });
 test('model: the key stays in the header, sources are data, the limit is a separate error',async()=>{
  const brief=rubricBrief('tarot','2026-12-26');let seen;

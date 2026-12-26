@@ -4,14 +4,14 @@
 import {createHash} from 'node:crypto';
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,OFFICIAL,siteRows,normalize,cluster,pick} from './leads.mjs';
+import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,siteRows,normalize,cluster,pick} from './leads.mjs';
 import {getText,readSource} from './facts.mjs';
 import {rubricBrief} from './rubrics.mjs';
 import {check} from './gate.mjs';
 import {remarks,misspelled} from './style.mjs';
 import {write,QuotaError} from './gemini.mjs';
 import {openStore} from './store.mjs';
-export const MAX_CALLS=60,PER_DAY=2;
+export const MAX_CALLS=90,SPARE_MODEL='gemini-3.1-flash-lite',PER_DAY=2;
 const kyiv=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
 export async function findLeads(topic,now,{wait=6000}={}){
  const rows=[];
@@ -27,7 +27,7 @@ export async function newsBrief(topic,group,read=readSource){
   try{const text=await read(i.url);sources.push({title:i.title,url:i.url,publisher:i.publisher,at:i.at,text});}catch{/* closed or unreadable page: try the next publisher */}
   if(sources.length===3)break;
  }
- if(sources.length<2&&!OFFICIAL.has(sources[0]?.publisher))return null;
+ if(sources.length<2)return null;
  return {kind:'news',topic,rubric:null,angle:'',links:[],sources:sources.map(({title,url,publisher})=>({title,url,publisher})),sourceTexts:sources.map(s=>s.title+'\n'+s.text),
   facts:sources.map((s,i)=>`REPORT ${i+1} by ${s.publisher}, ${new Date(s.at).toISOString().slice(0,10)}`).join('\n'),key:sources.map(s=>s.url).sort().join(' ')};
 }
@@ -36,7 +36,7 @@ const forModel=b=>({...b,facts:b.kind==='news'?b.sourceTexts.map((t,i)=>b.facts.
 export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLeads,read=readSource,writer=write,spell=misspelled,pause=65000,log=console.log}){
  const store=openStore(dir),{state,index}=store,date=kyiv(now);
  if(state.date!==date)Object.assign(state,{date,calls:0,tokens:0,failures:{}});
- const report=[];let stop=false,paused=false;
+ const report=[];let stop=false,paused=false,active=model;
  for(const topic of TOPICS){
   const today=()=>index.items.filter(i=>i.topic===topic&&kyiv(Date.parse(i.publishedAt))===date);
   let groups=null,turn=0;
@@ -53,17 +53,23 @@ export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLe
     brief=rubricBrief(topic,date,turn++);
    }
    // Facts and safety must be clean. Style remarks are sent back too; the best clean draft wins.
-   let problems=[],best=null;
+   let problems=[],best=null,busy=0;
    for(let attempt=0;attempt<3;attempt++){
     if(state.calls>=MAX_CALLS){stop=true;break;}
     state.calls++;
     try{
-     const answer=await writer(forModel(brief),{key,model,problems});state.tokens+=answer.tokens;
+     const answer=await writer(forModel(brief),{key,model:active,problems});state.tokens+=answer.tokens;
      const hard=check(answer.draft,brief,recent),shaped=!hard.some(p=>/wrong structure/.test(p)),soft=shaped?remarks(answer.draft,brief):[];
      const typos=shaped?spell(answer.draft,brief.facts)||[]:[];if(typos.length)soft.push('uk: check the spelling or replace: '+typos.slice(0,8).join(', '));
      if(!hard.length&&typos.length<4&&(!best||soft.length<best.soft.length))best={draft:answer.draft,soft};
      problems=[...hard,...soft];
     }catch(e){
+     // An overloaded model is not a bad draft: wait, then move the rest of the run to the spare one.
+     if(/HTTP 5\d\d|timeout|fetch failed/i.test(e.message)&&busy<4){
+      if(++busy===3&&active!==SPARE_MODEL){log(topic+': '+active+' is overloaded, using '+SPARE_MODEL);active=SPARE_MODEL;}
+      else if(pause)await new Promise(r=>setTimeout(r,busy*15000));
+      attempt--;continue;
+     }
      problems=[e.message.slice(0,120)];
      if(e instanceof QuotaError&&pause&&!paused){paused=true;await new Promise(r=>setTimeout(r,pause));continue;}
      if(e instanceof QuotaError||/HTTP (400|401|403|404)/.test(e.message)){stop=true;break;}
@@ -73,7 +79,7 @@ export async function run({dir,key,model,mode,now=Date.now(),target,leads=findLe
    const draft=best?.draft;
    if(draft){
     const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8);
-    store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:new Date(now+report.length*1000).toISOString(),status:mode==='live'?'live':'preview',indexable:false,uk:draft.uk,en:draft.en,sources:brief.sources,links:brief.links,key:brief.key,model});
+    store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:new Date(now+report.length*1000).toISOString(),status:mode==='live'?'live':'preview',indexable:false,uk:draft.uk,en:draft.en,sources:brief.sources,links:brief.links,key:brief.key,model:active});
     if(brief.kind==='news')state.failures[topic]=0;
     report.push(`${topic}: ${brief.kind} ${id}${best.soft.length?' (remarks left: '+best.soft.join('; ').slice(0,400)+')':''}`);log(report.at(-1));
    }else{
