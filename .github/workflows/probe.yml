@@ -1,0 +1,12 @@
+name: probe
+on: {push: {branches: ['probe/**']}}
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python3 tools/probe/fetch.py
+      - uses: actions/upload-artifact@v4
+        with: {name: out, path: out, retention-days: 2}
