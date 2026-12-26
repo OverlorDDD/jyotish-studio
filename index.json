@@ -2,6 +2,28 @@
  "v": 1,
  "items": [
   {
+   "id": "4b878bc8",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-26T17:28:00.105Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Чи можна відпочивати 29 грудня, коли попереду залишилася купа незавершених справ?",
+    "lead": "Так, 29 грудня припадає на час зоряного гамака й бога щасливої долі Бхаги, тому перепочинок стає природною потребою. Проте повністю кидати поточні обов’язки наприкінці дня не варто."
+   },
+   "en": {
+    "title": "Can you rest on 29 December with unfinished tasks left?",
+    "lead": "On 29 December the Moon is in Purva Phalguni, the star of the hammock and the god Bhaga, so rest is a natural need. Yet you should finish your work before you stop."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-26:2"
+  },
+  {
    "id": "1b545185",
    "kind": "rubric",
    "topic": "yoga",
@@ -552,5 +574,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-26T16:33:51.418Z"
+ "updatedAt": "2026-12-26T18:28:41.374Z"
 }

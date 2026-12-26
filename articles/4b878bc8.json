@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "4b878bc8",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-26T17:28:00.105Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Чи можна відпочивати 29 грудня, коли попереду залишилася купа незавершених справ?",
+  "lead": "Так, 29 грудня припадає на час зоряного гамака й бога щасливої долі Бхаги, тому перепочинок стає природною потребою. Проте повністю кидати поточні обов’язки наприкінці дня не варто.",
+  "sections": [
+   {
+    "heading": "Що несуть гамак і бог Бхага",
+    "paragraphs": [
+     "Символом зоряної ділянки Пурва Пхалгуні є гамак або передні ніжки ложа, на яких перепочивають після виснажливої праці. Бог щасливої долі Бхага роздає кожній людині її законну частку радості, а управитель Венера додає смаку й творчого хисту. Після обов'язків Магхи тут дозволено слухати музику, приділяти час коханню та збирати товариство за спільним столом. Життя в цей час святкують, і саме із радості народжується мистецтво.",
+     "Традиція називає її зорею натиску, тому вона підходить для зламу застарілих конструкцій і позбавлення від усього непотрібного. Водночас не починайте зараз нічого ніжного чи тендітного, бо різкий натиск зашкодить слабким паросткам. Залиште перші побачення чи запуск ніжних проєктів для іншого дня. Якщо вам потрібно щось зламати або остаточно закрити, зробіть це впевнено."
+    ]
+   },
+   {
+    "heading": "Якими ростуть люди цієї зорі",
+    "paragraphs": [
+     "Люди з Місяцем у Пурва Пхалгуні відрізняються теплотою, артистизмом і любов'ю до комфорту. Вони вміють зачаровувати людей поруч, цінують стосунки й легко створюють нові речі. Людина під цією зорею виявляє щедрість до своїх друзів і зовсім не любить самотності. Зручні умови дають їм наснагу для щоденних справ.",
+     "Головний урок для цієї зоряної позиції полягає у відмові від звички відкладати роботу на потім. Не відкладайте справи, щоб не перетворити відпочинок на звичайні лінощі. Пам'ятайте, що відпочинок смакує солодше після повністю зробленої роботи. Спочатку завершіть заплановані завдання, а вже після цього переходьте до радості."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Can you rest on 29 December with unfinished tasks left?",
+  "lead": "On 29 December the Moon is in Purva Phalguni, the star of the hammock and the god Bhaga, so rest is a natural need. Yet you should finish your work before you stop.",
+  "sections": [
+   {
+    "heading": "The hammock and god Bhaga",
+    "paragraphs": [
+     "Purva Phalguni is the nakshatra of rest and delight. After Magha's duties, you are allowed to enjoy music, love, and company. Bhaga hands each person their share of happiness, while Venus gives taste, charm, and a creative gift. Life is celebrated here, and art is born of joy.",
+     "This is a star of force. Break old things, but do not begin anything tender. Leave first dates for another day. If you need to break or close something, do it firmly."
+    ]
+   },
+   {
+    "heading": "People of this star",
+    "paragraphs": [
+     "Tradition gives the Moon in Purva Phalguni warmth, artistry, and a love of comfort. These people know how to charm, value relationships, and create with ease. They are generous with friends and dislike solitude.",
+     "The lesson of the nakshatra is not to postpone work. Do not let rest turn into laziness. Rest tastes sweeter after you finish the job. Finish your tasks first, then move on to joy."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/purva-phalguni",
+   "label": {
+    "uk": "Усе про накшатру Пурва Пхалгуні",
+    "en": "All about Purva Phalguni"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-26:2",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   7,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 1
+  }
+ }
+}
