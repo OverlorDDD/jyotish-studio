@@ -6,16 +6,20 @@ import {join} from 'node:path';
 import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher,feedRows} from './news-writer/leads.mjs';
 import {allowed,extract} from './news-writer/facts.mjs';
 import {rubricBrief,visible} from './news-writer/rubrics.mjs';
-import {check,numbers,longestRun} from './news-writer/gate.mjs';
+import {check,checkOne,numbers,longestRun} from './news-writer/gate.mjs';
 import {lint,morphology,echoes} from './news-writer/lint.mjs';
 import {SAMPLES,SAMPLE_EN,samplesFor} from './news-writer/samples.mjs';
-import {produce,passes} from './news-writer/desk.mjs';
+import {COLUMNS} from './news-writer/columns.mjs';
+import {PICTURE} from './news-writer/cards.mjs';
+import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
+import {produce,passes,FIT} from './news-writer/desk.mjs';
 import {applyPatches,metric} from './news-writer/patch.mjs';
 import {ask,prompts,verdict,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
 import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
+const ROUTES=new Set(['horoscope','horoscope/vedic','nakshatra','panchanga','tarot','tarot/cards','yoga','astrology/jyotish']);
 const now=Date.parse('2026-12-26T12:23:00Z'),temp=t=>{const d=mkdtempSync(join(tmpdir(),'news-'));t.after(()=>rmSync(d,{recursive:true,force:true}));return d;};
 const UK='Це спокійна думка про небо, яку легко прочитати без поспіху й перевірити на власному дні. ',EN='This is a calm thought about the sky, worth reading slowly and testing against your own day. ';
 let serial=0;
@@ -126,8 +130,8 @@ test('desk: false claims are cut out by code, advice stays, invented quotations 
  const cut=await desk({judge:lie});assert.ok(cut.draft,cut.problems.join());assert.ok(!JSON.stringify(cut.draft.uk).includes(shown));assert.equal(cut.log.filter(x=>x==='judge').length,1);
  const advice=await desk({judge:args=>({...praise,claims:[{quote:args[1].lead.slice(0,40),kind:'advice',text:''}]})});assert.ok(advice.draft);
  const ghost=await desk({judge:()=>({...praise,claims:[{quote:'цього речення в тексті немає',kind:'fact',text:''}]})});assert.ok(ghost.draft);
- const low=await desk({judge:()=>({...praise,natural:5})});assert.equal(low.draft,null);assert.match(low.problems.join(),/critic 8\/8\/5\/8/);
- assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);assert.ok(passes([7,7,7,6]));assert.ok(!passes([7,6,9,9]));
+ const low=await desk({judge:()=>({...praise,natural:4})});assert.equal(low.draft,null);assert.match(low.problems.join(),/critic 8\/8\/4\/8/);
+ assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);assert.ok(passes([6,6,6,5]));assert.ok(!passes([9,9,9,4]));assert.ok(!passes([6,6,5,5]));
 });
 test('model: rules, sample and forms reach the model, the key does not reach the body',async()=>{
  const brief=rubricBrief('tarot','2026-12-26'),samples=samplesFor('tarot',3);let seen;
@@ -141,7 +145,7 @@ test('model: rules, sample and forms reach the model, the key does not reach the
  for(const f of ['run','gemini','store','desk'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
 });
 const fake={leads:async topic=>topic==='astronomy'?cluster(normalize([lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],topic,now)):[],
- read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{}};
+ read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{},shelf:[]};
 test('run: one article per topic in the morning, two by the evening, never indexable, news first',async t=>{
  const dir=temp(t),opt={dir,key:'k',model:'m',mode:undefined,now,...fake};
  const a=await run({...opt,target:1});const first=a.calls;assert.ok(first>=24,a.report.join('\n'));assert.deepEqual(a.missing,[]);
@@ -170,6 +174,25 @@ test('run: drafts go round the free strong models, a spent one is replaced witho
 test('run: refused drafts are kept with reasons for the next improvement',async t=>{
  const dir=temp(t),out=await run({dir,key:'k',model:'m',now,...fake,leads:async()=>[],target:1,asker:roles({write:dull})});
  assert.equal(out.missing.length,8);const kept=JSON.parse(readFileSync(join(dir,'rejected.json'),'utf8'));assert.ok(kept.length>8&&kept[0].problems.length&&kept[0].uk.title);
+});
+test('shelf: finished columns pass the same desk, link to real cards and tell the author what is drawn',()=>{
+ const past={uk:[],en:[]},seen=new Set();
+ for(const x of COLUMNS){
+  assert.ok(TOPICS.includes(x.topic)&&!seen.has(x.id),x.id);seen.add(x.id);assert.match(x.link[0],/^[a-z0-9/-]{1,120}$/);
+  if(!x.link[0].startsWith('tarot/cards/'))assert.ok(ROUTES.has(x.link[0]),x.link[0]);
+  const card=/^tarot\/cards\/(.+)/.exec(x.link[0]);if(card)assert.ok(PICTURE[card[1]],x.link[0]);
+  for(const k of ['uk','en']){const brief={topic:x.topic,kind:'rubric',facts:JSON.stringify(x),sourceTexts:[]};
+   assert.deepEqual(checkOne(x[k],k,brief),[],x.id);const r=lint(x[k],k,{facts:brief.facts,past:past[k]});assert.ok(r.cost<=FIT,x.id+' '+k+': '+r.notes.join('; '));past[k].push(x[k]);}
+ }
+ assert.deepEqual(TAROT_LIBRARY.map(c=>c.slug).filter(s=>!PICTURE[s]),[]);assert.match(rubricBrief('tarot','2026-12-26').facts,/На малюнку: \S/);
+});
+test('run: the shelf fills a failed topic once a day and never repeats',async t=>{
+ const dir=temp(t),opt={dir,key:'k',model:'m',...fake,shelf:COLUMNS,leads:async()=>[],asker:roles({write:dull})};
+ const morning=await run({...opt,now,target:1});assert.equal(morning.missing.length,8,'the morning leaves Gemini a second try');
+ const one=await run({...opt,now:now+1e6,target:2});assert.equal(one.report.filter(r=>r.includes('from the shelf')).length,7);assert.equal(one.shelf.tarot,3);
+ assert.equal((await run({...opt,now:now+2e6,target:2})).shelf.tarot,3);
+ for(let i=1;i<6;i++)await run({...opt,now:now+i*864e5,target:2});
+ const keys=JSON.parse(readFileSync(join(dir,'index.json'),'utf8')).items.map(i=>i.key);assert.equal(keys.length,COLUMNS.length);assert.equal(new Set(keys).size,keys.length);
 });
 test('review: only the owner’s action opens an article to Google; the site checks every field',async t=>{
  const dir=temp(t);await run({dir,key:'k',model:'m',mode:'live',now,...fake,target:1});

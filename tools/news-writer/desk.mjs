@@ -5,8 +5,9 @@ import {lint} from './lint.mjs';
 import {verdict} from './gemini.mjs';
 import {applyPatches} from './patch.mjs';
 export const FIT=4,DRAFTS=3;
-/** Marks: concrete, useful, natural, fresh. Freshness is a wish, the other three are a must. */
-export const passes=m=>m.slice(0,3).every(x=>x>=7)&&m[3]>=6;
+/** Marks: concrete, useful, natural, fresh. A small model gives 5 or 6 to good texts too, so the marks
+ * only stop the plainly weak ones. Invented facts and the code's own remarks decide the rest. */
+export const passes=m=>m.length===4&&m.every(x=>x>=5)&&m.reduce((a,b)=>a+b,0)>=23;
 /** `call(role,args)` returns the model's value; it throws when the budget is spent. */
 export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''],samples=[],words}){
  const look=(a,k)=>{const hard=checkOne(a,k,{...brief,samples});if(!shaped(a))return {a,hard,notes:[],cost:99};
