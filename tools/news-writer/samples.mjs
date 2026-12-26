@@ -24,5 +24,5 @@ export const SAMPLES={
 export const SAMPLE_EN=art('Eight telescopes and one black hole','The Antarctic data arrived half a year late, because no planes fly out of there in winter.',
  ['What they saw','On 10 April 2019 the Event Horizon Telescope team showed the black hole in the galaxy M87: an uneven orange ring with a dark middle. The light comes from hot gas racing around the hole at close to the speed of light.','The galaxy is 55 million light-years away. No single telescope could make it out.'],
  ['How they did it','Eight observatories, from Chile to the South Pole, looked at M87 at the same time in April 2017. There was too much data to send online, so the hard drives went by plane. Four groups then worked apart and kept their pictures secret from each other.']);
-/** A neighbour's sample, never the column's own: the tone travels, the content does not. */
-export const sampleFor=(topic,n)=>{const keys=Object.keys(SAMPLES).filter(k=>k!==topic);return SAMPLES[keys[n%keys.length]];};
+/** Two neighbours' samples, never the column's own: the tone travels, the content does not. */
+export const samplesFor=(topic,n)=>{const keys=Object.keys(SAMPLES).filter(k=>k!==topic);return [SAMPLES[keys[n%keys.length]],SAMPLES[keys[(n+1+n%(keys.length-1))%keys.length]]];};

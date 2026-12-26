@@ -28,6 +28,9 @@ export const PATTERNS={uk:[
  w(u('(?:іноді|часом|буває|трапляється)'),2,1,'розмите «іноді»: наведіть випадок'),
  w(/—|–(?!\d)/gu,2,1,'забагато тире: розділіть на речення'),
  w(/!/gu,0,2,'знак оклику'),
+ w(u('(?:виконувати|робити|практикувати) заборонено|слід \\p{L}+ти|необхідно|у таких випадках|існу(?:є|ють)|є сигналом|під час виконання|дан(?:ий|а|е|і) (?:практика|вправа|поза|положення)|без додаткових зусиль|самостійно'),1,1,'мова інструкції: скажіть, як тренер людині поруч'),
+ w(u('\\d*-?(?:фут|дюйм|мил[ьія]|фунт)\\p{L}*'),0,1.5,'переведіть у метри, кілометри чи кілограми'),
+ w(u('найдивніш\\p{L}*|найцікавіш\\p{L}*'),0,1.5,'не оголошуйте, що буде цікаво: покажіть саму деталь'),
  w(u('ШІ|нейромереж\\p{L}*|мовн\\p{L}+ модел\\p{L}*'),0,3,'автор говорить про себе')],
 en:[
  w(/\bnot (?:just|only|merely|simply)\b[^.!?\n]{2,80}?\bbut\b|\bit(?:’|')?s not [^.!?\n]{2,60}[.,;] it(?:’|')?s\b/gi,0,2,'«not just X but Y»: say Y'),
@@ -47,7 +50,7 @@ export function rhythm(a,k){
  const out=[],paragraphs=a.sections.flatMap(s=>s.paragraphs),all=paragraphs.flatMap(sentences),n=all.map(count);
  const add=(cost,note)=>out.push({cost,note:k+': '+note}),uk=k==='uk';
  if(n.length>=8){const m=n.reduce((x,y)=>x+y,0)/n.length,sd=Math.sqrt(n.reduce((x,y)=>x+(y-m)**2,0)/n.length);
-  if(sd/m<.3)add(2,uk?'усі речення однакової довжини (близько '+Math.round(m)+' слів): десь поставте коротке, десь довше':'sentences are all about '+Math.round(m)+' words long: vary them');}
+  if(sd/m<.3)add(1,uk?'усі речення однакової довжини (близько '+Math.round(m)+' слів): десь поставте коротке, десь довше':'sentences are all about '+Math.round(m)+' words long: vary them');}
  const starts=all.map(s=>s.toLowerCase().match(/^[«"“]?(\p{L}+)/u)?.[1]).filter(Boolean),many=Object.entries(starts.reduce((o,s)=>(o[s]=(o[s]||0)+1,o),{})).filter(([s,c])=>c>Math.max(3,all.length*.18)&&s.length>1);
  if(many.length)add(1,(uk?'речення починаються однаково: ':'sentences begin alike: ')+many.map(x=>x[0]).join(', '));
  const sizes=a.sections.map(s=>s.paragraphs.length+':'+s.paragraphs.map(p=>sentences(p).length).join());

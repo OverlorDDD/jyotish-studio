@@ -12,6 +12,8 @@ export function openStore(dir){
  return {index,state,
   has:id=>existsSync(file(id)),get:id=>read(file(id),null),
   put(a){save(file(a.id),a);index.items=[row(a),...index.items.filter(x=>x.id!==a.id)].sort((x,y)=>y.publishedAt.localeCompare(x.publishedAt)).slice(0,KEEP);},
+  /** The last refused drafts with reasons: the material for the next improvement of the rules. */
+  reject(r){const p=join(dir,'rejected.json');save(p,[r,...read(p,[])].slice(0,40));},
   flush(){index.updatedAt=new Date().toISOString();save(join(dir,'index.json'),index);save(join(dir,'state.json'),state);writeFileSync(join(dir,'README.md'),preview(index.items,id=>read(file(id),null)));}
  };
 }

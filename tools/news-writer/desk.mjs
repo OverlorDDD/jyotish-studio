@@ -1,40 +1,58 @@
-/** The editorial desk: author → code check → editor → critic → English → last gate.
- * A text that does not get better is not printed; the next subject is tried instead. */
+/** The editorial desk. Several drafts, the code picks the best, sentences are mended one by one,
+ * the critic checks the facts, false claims are cut out by code. A weak text is not printed. */
 import {checkOne,check,shaped} from './gate.mjs';
 import {lint} from './lint.mjs';
 import {verdict} from './gemini.mjs';
-export const FIT=4,MARK=7;
-/** `call(role,args)` returns the model's value; it throws Stop when the budget is spent. */
-export async function produce(brief,{call,past={uk:[],en:[]},recent=[],form='',words}){
- const look=(a,k)=>{const hard=checkOne(a,k,brief);if(!shaped(a))return {hard,notes:[],cost:99};
-  return {hard,...lint(a,k,{facts:brief.facts+'\n'+brief.sourceTexts.join('\n'),past:past[k],day:brief.day,rubric:brief.rubric,...(words?{words}:{})})};};
- const better=(x,y)=>!y||x.hard.length<y.hard.length||(x.hard.length===y.hard.length&&x.cost<y.cost);
- /** Rewrites until the text is fit, at most `tries` times, and keeps the best version seen. */
- const polish=async(a,k,role,tries,extra=[])=>{
-  let best={a,...look(a,k)};if(extra.length)best.cost+=FIT+1;
-  for(let i=0,notes=[...best.hard,...extra,...best.notes];i<tries&&(best.hard.length||best.cost>FIT)&&shaped(best.a);i++){
-   const next=await call(role,[brief,best.a,notes.slice(0,14)]),seen={a:next,...look(next,k)};
-   if(better(seen,best))best=seen;notes=[...best.hard,...best.notes];
+import {applyPatches} from './patch.mjs';
+export const FIT=4,DRAFTS=3;
+/** Marks: concrete, useful, natural, fresh. Freshness is a wish, the other three are a must. */
+export const passes=m=>m.slice(0,3).every(x=>x>=7)&&m[3]>=6;
+/** `call(role,args)` returns the model's value; it throws when the budget is spent. */
+export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''],samples=[],words}){
+ const look=(a,k)=>{const hard=checkOne(a,k,{...brief,samples});if(!shaped(a))return {a,hard,notes:[],cost:99};
+  return {a,hard,...lint(a,k,{facts:brief.facts+'\n'+brief.sourceTexts.join('\n'),past:past[k],day:brief.day,rubric:brief.rubric,...(words?{words}:{})})};};
+ const worth=x=>x.hard.length*10+x.cost,fit=x=>!x.hard.length&&x.cost<=FIT;
+ /** Asks for replacements of the marked sentences; a change that makes things worse is dropped. */
+ const mend=async(x,k,role,tries)=>{
+  for(let i=0;i<tries&&!fit(x)&&shaped(x.a);i++){
+   const r=await call(role,[brief,x.a,[...x.hard,...x.notes].slice(0,12)]),y=look(applyPatches(x.a,r?.changes).article,k);
+   if(worth(y)<worth(x))x=y;
   }
-  return best;
+  return x;
  };
- let uk=await call('write',[brief,{form,titles:recent.slice(0,10).map(r=>r.titleUk||r.title)}]);
- if(!shaped(uk))uk=await call('write',[brief,{form}]);
- let now=await polish(uk,'uk','edit',2),marks=null;
- const fail=notes=>({draft:null,problems:notes.slice(0,6),marks});
- if(now.hard.length||now.cost>FIT)return fail([...now.hard,...now.notes]);
- for(let round=0;;round++){
-  const v=verdict(await call('judge',[brief,now.a]),now.a);
-  if(!v)return fail(['critic gave no verdict']);
-  marks=v.marks;
-  if(!v.lies.length&&v.low>=MARK)break;
-  const notes=[...v.lies,...v.weak];
-  if(round===2||!notes.length)return fail(['critic: '+v.marks.join('/'),...notes]);
-  const before=now;now=await polish(now.a,'uk','edit',2,notes);
-  if(now.a===before.a||now.hard.length||now.cost>FIT)return fail(['the edit did not help',...notes,...now.hard,...now.notes]);
+ const titles=recent.slice(0,10).map(r=>r.titleUk||r.title),drafts=[],log=[];
+ for(let i=0;i<DRAFTS;i++){
+  const x=look(await call('write',[brief,{form:forms[i%forms.length],titles,samples}]),'uk');
+  drafts.push(x);if(!x.hard.length&&x.cost<=1)break;
  }
- const en=await polish(await call('english',[brief,now.a]),'en','editEn',2);
- if(en.hard.length||en.cost>FIT)return fail([...en.hard,...en.notes]);
- const draft={uk:now.a,en:en.a},last=check(draft,brief,recent);
- return last.length?fail(last):{draft,problems:[],marks,left:[...now.notes,...en.notes],cost:{uk:now.cost,en:en.cost}};
+ drafts.sort((x,y)=>worth(x)-worth(y));
+ let marks=null;
+ for(const first of drafts.slice(0,2)){
+  let x=await mend(first,'uk','patch',2);
+  if(!fit(x)){log.push(...x.hard,...x.notes);continue;}
+  let good=false;
+  for(let round=0;round<3;round++){
+   const v=verdict(await call('judge',[brief,x.a]),x.a);
+   if(!v){log.push('critic gave no verdict');break;}
+   marks=v.marks;
+   if(!v.lies.length&&passes(marks)){good=true;break;}
+   log.push('critic '+marks.join('/'),...v.lies.map(c=>'not in the facts: '+c.quote.slice(0,120)));
+   if(round===2)break;
+   // False claims go first and without discussion; then the critic's own replacements, if they help.
+   const cut=look(applyPatches(x.a,v.lies).article,'uk'),better=look(applyPatches(cut.a,v.weak).article,'uk');
+   let y=better.hard.length<=cut.hard.length&&better.cost<=Math.max(FIT,cut.cost)?better:cut;
+   y=await mend(y,'uk','patch',1);
+   if(!fit(y)){log.push(...y.hard,...y.notes);break;}
+   const clean=v.lies.length>0&&passes(marks);x=y;
+   if(clean){good=true;break;}
+  }
+  if(!good)continue;
+  let en=look(await call('english',[brief,x.a]),'en');if(!shaped(en.a))en=look(await call('english',[brief,x.a]),'en');
+  en=await mend(en,'en','patchEn',2);
+  if(!fit(en)){log.push(...en.hard,...en.notes);continue;}
+  const draft={uk:x.a,en:en.a},last=check(draft,{...brief,samples},recent);
+  if(last.length){log.push(...last);continue;}
+  return {draft,problems:[],marks,cost:{uk:x.cost,en:en.cost}};
+ }
+ return {draft:null,problems:[...new Set(log)].slice(0,8),marks,rejected:drafts[0]?.a};
 }
