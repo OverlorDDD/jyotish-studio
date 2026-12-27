@@ -1,0 +1,12 @@
+name: probe
+on: {push: {branches: ['probe/**']}}
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node --experimental-strip-types tools/probe/world.mjs
