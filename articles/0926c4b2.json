@@ -7,7 +7,7 @@
   "uk": "Колонка",
   "en": "Column"
  },
- "indexable": false,
+ "indexable": true,
  "uk": {
   "title": "Ретроградний Меркурій: планета нікуди не повертає",
   "lead": "Тричі або чотири рази на рік Меркурій ніби задкує серед зірок. Насправді це ми його обганяємо чи він нас.",
@@ -72,5 +72,5 @@
  ],
  "key": "column:mercury-retrograde",
  "publishedAt": "2026-12-27T11:17:56.461Z",
- "status": "preview"
+ "status": "live"
 }
