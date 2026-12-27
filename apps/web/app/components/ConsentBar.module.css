@@ -5,4 +5,4 @@
 .bar button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(243,238,228,.45);background:transparent;color:inherit;font:600 16px/1 var(--gx-font);cursor:pointer;white-space:nowrap}
 .bar button:hover{background:rgba(243,238,228,.12)}
 .bar button:focus-visible,.bar a:focus-visible{outline:2px solid var(--gx-gold-2,#F6DCA4);outline-offset:2px}
-@media(max-width:700px){.bar{flex-direction:column;align-items:stretch}.bar p{font-size:15px}.bar div button{flex:1}}
+@media(max-width:700px){.bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}.bar p{font-size:14px;line-height:1.4}.bar div button{flex:1}}

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openMenu} from './open-menu.mjs';
 import {PrismaClient} from '@prisma/client';
 const Chrome='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36';
 async function total(metric='public_html_request'){
@@ -103,7 +104,7 @@ test('First-party browser aggregates are independent of Google and honor explici
  await expect.poll(totalHourlyViews).toBeGreaterThanOrEqual(beforeHour+1);
  await expect.poll(()=>total('browser_entry')).toBeGreaterThanOrEqual(beforeEntry+1);
  expect(events).toContainEqual({section:'jyotish',metric:'browser_entry',consented:true});
- await page.getByRole('link',{name:'Panchanga',exact:true}).first().click();
+ await openMenu(page);await page.getByRole('link',{name:'Panchanga',exact:true}).first().click();
  await expect.poll(()=>events.filter(x=>x.metric==='browser_view'&&x.section==='panchanga').length).toBe(1);
  await expect.poll(()=>total('browser_navigation')).toBeGreaterThanOrEqual(beforeNavigation+1);
  expect(events).toContainEqual({section:'panchanga',metric:'browser_navigation',consented:true});

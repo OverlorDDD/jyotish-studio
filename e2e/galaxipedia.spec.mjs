@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openMenu} from './open-menu.mjs';
 
 test('GalaxiPedia migration: all former Academy URLs 308 to locale-preserving pages',async({request})=>{
  for(const lang of ['en','uk']){
@@ -18,6 +19,7 @@ test('GalaxiPedia: static lessons + guides, category filters, text search and no
  await expect(page.getByRole('heading',{level:1})).toContainText('GalaxiPedia — Astrology');
  await expect(page.locator('[data-lesson]')).toHaveCount(8);
  await expect(page.locator('a[href$="/pedia/panchanga-five-limbs-explained"]')).toBeVisible();
+ await openMenu(page);
  const header=page.locator('.as-main-nav');
  await expect(header.getByRole('link',{name:'GalaxiPedia'})).toHaveCount(1);
  await page.getByRole('searchbox',{name:'Search GalaxiPedia'}).fill('Moon phases');

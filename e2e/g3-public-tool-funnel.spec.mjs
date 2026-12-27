@@ -58,7 +58,7 @@ test('G3.2 GalaxiPedia article CTA is attributed without query or reading data',
  await page.getByRole('button',{name:'Allow analytics'}).click();
  await page.goto('/en/pedia/panchanga-five-limbs-explained?birthDate=SECRET_BIRTH_DATE');
  await expect.poll(async()=> (await eventData(page)).some(e=>e.name==='page_view')).toBe(true);
- const link=page.locator('a[href="/en/panchanga"]').first();
+ const link=page.locator('#main-content a[href="/en/panchanga"]').first();
  await expect(link).toBeVisible();
  // Keep the browser on the article long enough to inspect the queued event.
  await link.evaluate(a=>a.addEventListener('click',e=>e.preventDefault(),{once:true}));

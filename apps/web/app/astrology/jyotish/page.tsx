@@ -242,13 +242,16 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
    timeZone:city.timeZone,place:[city.name,city.region,city.country].filter(Boolean).join(', ')}));
   setStatus('');
  };
+ /** Filling in the time or the city, or asking for the whole form, is the second step. Counted once. */
+ const fullFormUsed=useRef(false);
+ const countFullForm=()=>{if(!fullFormUsed.current){fullFormUsed.current=true;reportGrowthEvent('natal_full_form_used');}};
  async function showPassport(input:{date:string;time?:string;zone?:string},announce:boolean){
   const id=++passportRequest.current;
   try{
    const found=await fetchPassport(input),signs=passportSigns(found);
    if(id!==passportRequest.current||!signs)return;
    setPassport(found);rememberSigns({western:signs.west.slug,...(signs.moon?{vedic:signs.moon.slug}:{})});
-   if(announce){setStep('full');setStatus('');announcePassport.current=true;}
+   if(announce){reportGrowthEvent('natal_signs_shown');setStep('full');setStatus('');announcePassport.current=true;}
   }catch{
    // After a finished chart the passport is an extra; only the first step reports a failure.
    if(announce&&id===passportRequest.current){setError(true);setStatus(lang==='uk'?'Не вдалося порахувати знаки. Перевірте дату й спробуйте ще раз.':'Your signs could not be calculated. Check the date and try again.');}
@@ -267,7 +270,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   if(calculating.current)return;
   if(step==='date'){
    if(!form.date)return;
-   calculating.current=true;setBusy(true);setError(false);setStatus('');
+   calculating.current=true;setBusy(true);setError(false);setStatus('');reportGrowthEvent('natal_date_submitted');
    try{await showPassport({date:form.date},true);}finally{calculating.current=false;setBusy(false);}
    return;
   }
@@ -371,7 +374,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     <div hidden={showResult}>
      {!showResult&&<header className={landing.pageHeading}>
       <h1 id="natal-page-title">{lang==='uk'?'Безкоштовний калькулятор натальної карти Джйотіш':'Free Vedic Birth Chart Calculator'}</h1>
-      <p>{lang==='uk'?'Побудуйте безкоштовну ведичну карту за датою, місцевим часом і містом народження.':'Calculate your free Kundli from your birth date, local time and city.'}</p>
+      <p>{lang==='uk'?'Джйотіш — індійська традиція астрології. Побудуйте безкоштовну ведичну карту: для початку досить дати народження.':'Jyotish is the Indian tradition of astrology. Calculate your free Kundli: your birth date is enough to start.'}</p>
      </header>}
      {!showResult&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
      <div className={landing.entry}>
@@ -379,7 +382,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
       <h2 id="birth-form-title" className={step==='date'?landing.question:undefined}>{step==='date'?(lang==='uk'?'Ви точно знаєте свій знак?':'Are you sure you know your sign?'):passport?(lang==='uk'?'Відкрийте повну карту':'Open your full chart'):i.details}</h2>
       <p className={landing.lead}>{step==='date'?(lang==='uk'?'На Заході й у ведичній астрології він часто різний. Почніть з однієї дати.':'It often differs between Western and Vedic astrology. Start with one date.'):
        passport?(lang==='uk'?'Дату вже маємо. Час і місто додадуть асцендент, доми та ваші періоди.':'We have the date. Time and city add your ascendant, houses and periods.'):''}</p>
-      <form onSubmit={calculate} onChangeCapture={()=>{startedEditing.current=true;}} className="jy-input-grid">
+      <form onSubmit={calculate} onChangeCapture={e=>{startedEditing.current=true;if(step==='full'&&(e.target as HTMLElement).id!=='natal-birth-date')countFullForm();}} className="jy-input-grid">
       <label>{i.date}<input id="natal-birth-date" key={birthRevision} ref={dateField} type="date" defaultValue={form.date} onChange={e=>edit('date',e.target.value)} required/></label>
       <div className={landing.timeField} hidden={step==='date'}>
        <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required={step==='full'}/></label>
@@ -410,8 +413,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
          'Note: pre-1970 local time-zone history is not always independently attested for each birthplace. Exact houses and dates need additional verification.'}
        </p>}
       {step==='date'&&<><button className={'primary-btn '+landing.firstButton} disabled={busy||!listening} data-testid="passport-start">{busy?i.working:(lang==='uk'?'Показати мої знаки':'Show my signs')}</button>
-       <button type="button" className={landing.skip} data-testid="natal-full-toggle" onClick={()=>{setStep('full');setError(false);setStatus('');requestAnimationFrame(()=>(form.date?timeField:dateField).current?.focus());}}>{lang==='uk'?'Одразу повна карта: дата, час і місто':'Go straight to the full chart: date, time and city'}</button>
-       <p className={landing.privacy}>{lang==='uk'?'Без реєстрації. Дату не зберігаємо.':'No sign-up. We do not keep the date.'}</p></>}
+       <button type="button" className={landing.skip} data-testid="natal-full-toggle" onClick={()=>{countFullForm();setStep('full');setError(false);setStatus('');requestAnimationFrame(()=>(form.date?timeField:dateField).current?.focus());}}>{lang==='uk'?'Одразу повна карта: дата, час і місто':'Go straight to the full chart: date, time and city'}</button>
+       <p className={landing.privacy}>{lang==='uk'?'Без реєстрації. Дату не зберігаємо.':'No sign-up. We do not keep the date.'}</p>
+       <p className={landing.trust} data-testid="natal-trust">{lang==='uk'?<>Сайт робить <a href="/uk/about-me">Денис Авраменко</a>. Положення планет рахуємо за Swiss Ephemeris: <a href="/uk/methodology">як ми це перевіряємо</a>.</>:
+        <>Made by <a href="/en/about-me">Denys Avramenko</a>. Planet positions come from Swiss Ephemeris: <a href="/en/methodology">how we check them</a>.</>}</p></>}
       {kept&&<label className={landing.keep} hidden={step==='date'}><input type="checkbox" data-testid="keep-birth" checked={keep} onChange={e=>setKeep(e.target.checked)}/>
        <span>{kept.length?(lang==='uk'?'Зберегти й цю карту в моєму акаунті':'Save this chart to my account too'):(lang==='uk'?'Це моя карта: зберегти в акаунті, щоб не вводити дані знову':'This is my chart: save it to my account so I need not enter it again')}</span></label>}
       <button className="primary-btn jy-calc-btn" hidden={step==='date'} disabled={busy||!form.date||!form.time||

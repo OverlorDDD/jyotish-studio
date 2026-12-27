@@ -291,8 +291,8 @@
 .as-brief h3{color:#ebd6b4;font-size:18px}
 .as-brief pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.7;color:#dbe4ef}
 .as-brief p{font-size:12px;color:#b9c4d4;margin-top:16px}
-@media(max-width:1130px){.as-header-inner{flex-wrap:wrap}.as-main-nav{order:3;width:100%;justify-content:center}.as-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.as-hero{grid-template-columns:1fr;min-height:auto;padding-top:55px}.as-celestial{max-width:260px;order:-1}.as-hero h1{font-size:43px}.as-card-grid,.as-intake-columns,.as-form-row{grid-template-columns:1fr}.as-header-inner{gap:15px}.as-brand small{letter-spacing:.8px}.as-main-nav{gap:14px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-bottom:3px}.as-main-nav a{white-space:nowrap}.as-category-card{min-height:200px}.as-footer{flex-direction:column;align-items:flex-start}.as-subpage{padding-top:30px}}
+@media(max-width:1130px){.as-header-inner{flex-wrap:wrap}.as-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.as-hero{grid-template-columns:1fr;min-height:auto;padding-top:55px}.as-celestial{max-width:260px;order:-1}.as-hero h1{font-size:43px}.as-card-grid,.as-intake-columns,.as-form-row{grid-template-columns:1fr}.as-header-inner{gap:15px}.as-brand small{letter-spacing:.8px}.as-category-card{min-height:200px}.as-footer{flex-direction:column;align-items:flex-start}.as-subpage{padding-top:30px}}
 @media(prefers-reduced-motion:reduce){.as-category-card{transition:none}.as-category-card:hover{transform:none}}
 
 .as-back-link{font-size:12px;color:#dec08e;text-decoration:none;padding:14px 12px 0;display:block}.as-back-link:hover{text-decoration:underline}
@@ -348,7 +348,7 @@
 .as-payment-lock strong{font-size:14px}
 .as-payment-lock p{font-size:12px;line-height:1.7;color:#cfccbd;margin:7px 0 0}
 @media(max-width:900px){.as-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.as-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:500px){.as-benefits,.as-admin-grid{grid-template-columns:1fr}.as-header-inner{justify-content:flex-start}.as-account{margin-left:auto}.as-header-inner>.as-language{order:2}.as-main-nav{order:5}}
+@media(max-width:500px){.as-benefits,.as-admin-grid{grid-template-columns:1fr}.as-header-inner{justify-content:flex-start}.as-account{margin-left:auto}.as-header-inner>.as-language{order:2}}
 
 
 /* Tarot question -> checkout preview; no external images or live payment claims. */
@@ -465,7 +465,6 @@
 .as-main{min-width:0}
 @media(max-width:760px){
  .as-header-inner{min-width:0}
- .as-main-nav{min-width:0;max-width:100%;width:100%;overscroll-behavior-x:contain}
  .as-hero,.as-section,.as-subpage{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1198,7 +1197,7 @@
 
 /* Mobile navigation + account stability (Android Chrome, webviews, OnePlus 11R).
  * Header columns must never force the entire document wider than the viewport.
- * Horizontal scrolling is intentionally scoped ONLY to the navigation row.
+ * Narrow screens keep the sections behind one menu button.
  */
 .as-brand{min-width:0;max-width:100%}
 .as-brand-icon{flex:0 0 48px}
@@ -1207,33 +1206,49 @@
 .as-main-nav{min-width:0}
 .as-account-trigger{cursor:pointer;white-space:nowrap;min-height:44px}
 .as-account-trigger:focus-visible{outline:3px solid #f3d392;outline-offset:3px}
-@media(max-width:1130px){
+.as-main-nav a{white-space:nowrap}
+.as-menu-button{display:none}
+@media(min-width:1241px){
+ /* All sections in one row: on laptops the tagline gives way to the links. */
+ .as-main-nav{flex-wrap:nowrap;gap:clamp(10px,1vw,22px)}
+}
+@media(max-width:1500px){.as-brand small{display:none}}
+@media(max-width:1240px){
  .as-header-inner{
-  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
-  align-items:center;column-gap:12px;row-gap:12px;
-  padding:14px clamp(14px,3vw,26px)
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
+  align-items:center;gap:12px;padding:8px clamp(12px,3vw,26px)
  }
  .as-brand{grid-column:1;grid-row:1;min-width:0;overflow:hidden}
  .as-brand strong{font-size:clamp(20px,2.7vw,26px);white-space:nowrap}
- .as-brand small{overflow-wrap:anywhere;white-space:normal;line-height:1.4}
  .as-account{grid-column:2;grid-row:1;margin:0;justify-self:end}
  .as-header-inner>.as-language{grid-column:3;grid-row:1;order:initial}
- .as-main-nav{
-  grid-column:1/-1;grid-row:2;order:initial;display:flex;flex-wrap:nowrap;
-  width:100%;max-width:100%;min-width:0;justify-content:flex-start;
-  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch;gap:18px;padding:5px 0 9px;
-  scrollbar-width:thin
+ .as-menu-button{
+  grid-column:4;grid-row:1;display:grid;place-items:center;width:44px;height:44px;padding:0;
+  border:1px solid rgba(216,187,140,.4);border-radius:10px;background:none;color:#f0cd8a;cursor:pointer
  }
- .as-main-nav a{flex:0 0 auto;white-space:nowrap;min-height:35px;display:inline-flex;align-items:center}
+ .as-main-nav{
+  display:none;position:absolute;top:100%;left:0;right:0;width:auto;max-width:none;order:initial;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:12px clamp(12px,3vw,26px) 18px;
+  max-height:calc(100dvh - 62px);overflow-y:auto;overscroll-behavior:contain;
+  background:#0b1421;border-bottom:1px solid rgba(216,187,140,.3);box-shadow:0 24px 40px #040913b0
+ }
+ .as-main-nav[data-open=true]{display:grid}
+ .as-main-nav a,.as-main-nav .as-personal-link,.as-main-nav button[aria-controls=gaura-partner-menu]{
+  min-height:46px;display:flex;align-items:center;padding:0 10px;font-size:16px;white-space:normal
+ }
 }
 @media(max-width:580px){
- .as-header-inner{grid-template-columns:minmax(0,1fr) auto auto;row-gap:10px}
- .as-brand{grid-column:1/-1;grid-row:1;justify-self:start;overflow:visible}
- .as-brand strong{font-size:26px}
- .as-account{grid-column:2;grid-row:2;justify-self:end;margin:0}
- .as-header-inner>.as-language{grid-column:3;grid-row:2;justify-self:end;order:initial}
- .as-main-nav{grid-column:1/-1;grid-row:3;order:initial}
+ .as-header-inner{gap:8px}
+ .as-brand{gap:8px}
+ .as-brand-icon{flex:0 0 38px;width:38px;height:38px}
+ .as-brand-icon img{width:38px;height:38px}
+ /* The icon keeps its spoken name; only the written word leaves the phone header. */
+ .as-account-trigger{width:44px;padding:0!important;justify-content:center;position:relative}
+ .as-account-trigger>span:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .as-account-trigger>span[role=status]{position:absolute;top:-6px;right:-6px}
+ /* One tap to the other language: the current one needs no link. */
+ .as-language a[aria-current=page],.as-language span{display:none}
+ .as-language a{display:grid;place-items:center;min-width:32px;min-height:44px;font-size:14px;color:#dfe4ee}
 }
 /* A portaled dialog is not a descendant of the sticky blurred header.
  * This avoids fixed-position containing blocks and off-screen forms.

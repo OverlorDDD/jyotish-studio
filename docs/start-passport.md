@@ -10,4 +10,6 @@
 
 **Privacy.** The date goes once in a POST body to the existing passport endpoint. It is never put in a URL, browser storage or a shared link. A link holds three signs, and impossible pairs return 404.
 
+**Measuring (first-screen release).** After consent, Google Analytics gets three names without any values: `natal_date_submitted`, `natal_signs_shown`, `natal_full_form_used`. The statistics question steps aside for 20 seconds when an answer appears.
+
 **Checks.** `tools/start-passport.test.mjs`, `e2e/start-passport.spec.mjs`, Oracle profile `start-passport`.

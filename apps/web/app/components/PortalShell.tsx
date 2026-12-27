@@ -5,6 +5,7 @@ import {BRAND,moduleTitle,portalPath,type PortalLocale} from '../../lib/brand';
 import GlobalAccount from './GlobalAccount';
 import StarSky from './StarSky';
 import PartnerMenu from './aura/PartnerMenu';
+import HeaderNav from './HeaderNav';
 // The shell is also used by Client Components. Never import fs/crypto here.
 const academyNavigationEnabled=()=>process.env.NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED==='1';
 import SkipToContent from './SkipToContent';
@@ -28,13 +29,13 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
      <span className="as-brand-icon"><Image src="/galaxiora-favicon.png" alt="" width={46} height={46} unoptimized priority/></span>
      <span><strong>{BRAND.name}</strong><small>ASTROLOGY · TAROT · COSMIC WISDOM</small></span>
     </Link>
-    <nav className="as-main-nav" aria-label={locale==='uk'?'Основна навігація':'Main navigation'}>
-     {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale} academy={academyNavigationEnabled()}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
+    <HeaderNav locale={locale}>
      <Link href={portalPath(locale,'horoscope')} aria-current={active==='horoscope'?'page':undefined}>{t.horoscope}</Link>
      <Link href={portalPath(locale,'panchanga')} aria-current={active==='panchanga'?'page':undefined}>{t.panchanga}</Link>
      {SECTIONS.map(s=><Link key={s} href={portalPath(locale,s)} aria-current={active===s?'page':undefined}>{t[s]}</Link>)}
      <Link href={portalPath(locale,'personal')} className="as-personal-link" aria-current={active==='personal'?'page':undefined}>{t.personal}</Link>
-    </nav>
+     {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale} academy={academyNavigationEnabled()}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
+    </HeaderNav>
     <GlobalAccount locale={locale}/>
     <div className="as-language" aria-label={t.language}>
       <Link href={portalPath('en',languagePath??active)} aria-current={locale==='en'?'page':undefined} lang="en">EN</Link>

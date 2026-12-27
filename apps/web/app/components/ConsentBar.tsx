@@ -7,6 +7,8 @@ import {usePathname} from 'next/navigation';
 import Link from 'next/link';
 import {OWN_CHOICE,OWN_DAY,OWN_EVENT,ownerBrowser,privacySignal,publicSection} from '../../lib/first-party-analytics';
 import styles from './ConsentBar.module.css';
+/** A person who has just got an answer reads it first; the question comes back after this pause. */
+const READING_PAUSE=20000;
 const GA_CHOICE='galaxiora-analytics-choice-v1';
 export default function ConsentBar(){
  const pathname=usePathname()||'',[open,setOpen]=useState(false),uk=pathname.startsWith('/uk');
@@ -15,8 +17,12 @@ export default function ConsentBar(){
   // Robots and test browsers cannot agree to anything; a browser-wide «do not track me» is already an answer.
   if(navigator.webdriver||privacySignal()||ownerBrowser()||!publicSection(pathname,navigator.userAgent))return;
   try{if(localStorage.getItem(GA_CHOICE)||localStorage.getItem(OWN_CHOICE))return;}catch{return;}
-  const timer=setTimeout(()=>setOpen(true),2500);
-  return ()=>clearTimeout(timer);
+  let timer=setTimeout(()=>setOpen(true),2500);
+  const later=(e:Event)=>{if(!['natal_signs_shown','public_tool_completed'].includes((e as CustomEvent).detail?.name))return;
+   clearTimeout(timer);setOpen(false);
+   timer=setTimeout(()=>{try{if(localStorage.getItem(GA_CHOICE)||localStorage.getItem(OWN_CHOICE))return;}catch{return;}setOpen(true);},READING_PAUSE);};
+  window.addEventListener('galaxiora:growth',later);
+  return ()=>{clearTimeout(timer);window.removeEventListener('galaxiora:growth',later);};
  },[pathname]);
  const answer=(value:'accepted'|'rejected')=>{
   try{localStorage.setItem(GA_CHOICE,value);localStorage.setItem(OWN_CHOICE,value);if(value==='rejected')localStorage.removeItem(OWN_DAY);}catch{/* storage blocked: nothing is counted */}

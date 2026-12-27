@@ -80,3 +80,5 @@ Profile `news-full` leads to the same web tree as `auto-news`, but starts from a
 Profile `news-front` is web-only, after `auto-news` or `news-full`. It replaces the look of the news pages: covers, plain headlines, topic shelves. 76 pictures are added under `public/news/covers`.
 
 Profile `visitor-stats` is web-only, after `news-front`. Visitors are asked once about statistics, the owner's browsers are not counted, Google Analytics learns the referring site.
+
+Profile `first-screen` is web-only, after `visitor-stats`. One low header with a menu button on phones and one row on laptops, a plain first sentence and the author on the natal page, the statistics question waits while the visitor reads the result.

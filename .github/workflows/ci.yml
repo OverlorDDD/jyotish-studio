@@ -256,6 +256,7 @@ jobs:
             e2e/natal-ai-click-fallback.spec.mjs \
             e2e/natal-interactive-chart.spec.mjs \
             e2e/start-passport.spec.mjs \
+            e2e/first-screen.spec.mjs \
             e2e/account-birth.spec.mjs \
             e2e/vedic-v4.spec.mjs \
             e2e/own-news.spec.mjs \
@@ -288,6 +289,7 @@ jobs:
             e2e/horoscope-switching.spec.mjs \
             e2e/natal-interactive-chart.spec.mjs \
             e2e/start-passport.spec.mjs \
+            e2e/first-screen.spec.mjs \
             e2e/account-birth.spec.mjs \
             e2e/vedic-v4.spec.mjs \
             e2e/own-news.spec.mjs \
