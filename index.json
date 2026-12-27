@@ -252,7 +252,7 @@
     "en": "Two cards together"
    },
    "publishedAt": "2026-12-27T10:08:05.297Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Чи варто вигравати суперечку, якщо після неї залишаєшся на самоті?",
@@ -904,5 +904,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-27T12:31:59.720Z"
+ "updatedAt": "2026-12-27T12:32:35.849Z"
 }
