@@ -7,11 +7,13 @@ const BASE='https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/',QUART
 export const SUBJECT={
  astrology:/\b(astrolog\w+|zodiac|mercury retrograde|birth charts?)\b/i,
  jyotish:/\b(vedic astrolog\w+|jyotish\w*|panchang\w*|panchaang\w*|nakshatras?|shani|rahu|ketu|muhurat\w*|kundli)\b/i,
- astronomy:/\b(astronom\w+|exoplanets?|meteor showers?|comets?|asteroids?|space telescope|james webb|hubble|supermoon|(lunar|solar) eclipse|milky way|black holes?|supernova\w*|nebula\w*|auroras?|northern lights|full moon)\b/i,
- tarot:/\btarot\b/i,yoga:/\b(yoga|yogis?|pranayama|asanas?)\b/i,
+ astronomy:/\b(astronom\w+|exoplanets?|meteor showers?|comets?|asteroids?|space telescope|james webb|hubble|supermoon|(lunar|solar) eclipse|milky way|black holes?|supernova\w*|nebula\w*|auroras|aurora borealis|northern lights|full moon)\b/i,
+ tarot:/\btarot\b/i,yoga:/\b(yoga|pranayama|asanas?)\b/i,
  meditation:/\b(meditat(ion|ing|e|ors?)|mindfulness|vipassana)\b/i,
  vedic:/\b(ekadashi|bhagavad|vedas|vedic|upanishads?|makar sankranti|pongal|maha ?shivratri|kumbh|magh mela|puja|vasant panchami|diwali|navratri|holi|janmashtami|ganesh chaturthi|chhath)\b/i,
- 'self-development':/\b(personal growth|self[- ](improvement|help|development)|new habits?|habits|journaling|procrastinat\w+|resolutions?|positive psychology|digital detox|willpower)\b/i};
+ 'self-development':/\b(personal growth|self[- ](improvement|help|development)|new habits?|habits|journaling|procrastinat\w+|new year.?s resolutions?|positive psychology|digital detox|willpower)\b/i};
+/** Films, politics and namesakes that share a word with us. */
+const NOISE=/\b(films?|movies?|actors?|actress|box office|trailer|teaser|ott|netflix|song|cms?|bjp|mlas?|mps?|congress|chief minister|governor|yogi adityanath|drown\w*|husband|accident|stampede|injured|cricket|budget|council|lok sabha|tds|recipes?|wishes|whatsapp|quotes|images)\b/i;
 /** The archive holds one file: sizes are read from its directory at the end. */
 export function unzip(b){
  let e=b.length-22;while(e>=0&&b.readUInt32LE(e)!==0x06054b50)e--;if(e<0)throw Error('not a zip');
@@ -23,14 +25,14 @@ export function indexRows(tsv,want=Object.values(SUBJECT)){
  const out=[];
  for(const line of tsv.split('\n')){
   const title=/<PAGE_TITLE>([^<]{15,400})<\/PAGE_TITLE>/.exec(line)?.[1];if(!title)continue;
-  const text=plain(title);if(!want.some(re=>re.test(text)))continue;
+  const text=plain(title);if(NOISE.test(text)||!want.some(re=>re.test(text)))continue;
   const [,date,,,url]=line.split('\t');if(!/^\d{14}$/.test(date)||!/^https?:/.test(url))continue;
   out.push({url,title:text.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/,''),publishedAt:date.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1-$2-$3T$4:$5:$6Z')});
  }
  return out;
 }
 const stamp=ms=>new Date(ms).toISOString().replace(/\D/g,'').slice(0,14);
-export async function worldIndex(now,{hours=36,lanes=4,fetcher=fetch,log=console.log}={}){
+export async function worldIndex(now,{hours=72,lanes=4,fetcher=fetch,log=console.log}={}){
  const last=Math.floor(now/QUARTER)*QUARTER-QUARTER,queue=Array.from({length:hours*4},(_,i)=>last-i*QUARTER),rows=[];let ok=0,failed=0;
  await Promise.all(Array.from({length:lanes},async()=>{
   while(queue.length&&failed<20){
