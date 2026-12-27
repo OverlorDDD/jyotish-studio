@@ -1,11 +1,13 @@
 import {test,expect} from '@playwright/test';
+import {openMenu} from './open-menu.mjs';
 
-test('GP1 root opens the real EN calculator while About Me is first in navigation',async({page})=>{
+test('GP1 root opens the real EN calculator while About Me closes the navigation',async({page})=>{
  await page.goto('/');
  await expect(page).toHaveURL(/\/$/);
  await expect(page.locator('.jy-workbench')).toBeVisible();
- await expect(page.locator('.as-main-nav a').first()).toHaveText('About Me');
- await page.locator('.as-main-nav a').first().click();
+ await expect(page.locator('.as-main-nav a').last()).toHaveText('About Me');
+ await openMenu(page);
+ await page.locator('.as-main-nav a').last().click();
  await expect(page).toHaveURL(/\/en\/about-me$/);
  await expect(page.locator('h1')).toContainText('I turn ideas');
 });

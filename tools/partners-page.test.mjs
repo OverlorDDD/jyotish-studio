@@ -20,7 +20,8 @@ test('partners is EN/UK and has independent canonical and hreflang metadata',()=
 });
 
 test('partner links belong to the footer rather than the main navigation',()=>{
- const nav=footer.split('<nav className="as-main-nav"')[1]?.split('</nav>')[0]??'';
+ const nav=footer.split('<HeaderNav ')[1]?.split('</HeaderNav>')[0]??'';
+ assert.match(nav,/'panchanga'/);
  const footerSection=footer.split('<footer className="as-footer">')[1]??'';
  assert.doesNotMatch(nav,/\/partners/);
  assert.match(footerSection,/\/partners/);
