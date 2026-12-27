@@ -24,3 +24,8 @@ test('hub links only to canonical sitemap paths and is bilingual',()=>{
  assert.equal((hub.match(/uk:'/g)||[]).length,(hub.match(/en:'/g)||[]).length);
  assert.doesNotMatch(hub,/'use client'/);
 });
+
+test('the lesson strip sends Ukrainian readers to Ukrainian lessons and English readers to the course',()=>{
+ const strip=readFileSync(new URL('../apps/web/app/components/CourseStrip.tsx',import.meta.url),'utf8');
+ assert.ok(strip.includes("href={uk?'/uk/pedia':'/en/academy'}"));
+});

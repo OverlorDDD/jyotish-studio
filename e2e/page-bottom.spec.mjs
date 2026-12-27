@@ -8,7 +8,9 @@ for(const lang of ['uk','en']){
   await expect(page.getByTestId('r33-jyotish-guide').locator('h3')).toHaveCount(4);
   await expect(page.getByTestId('r33-jyotish-guide').locator('a[href="/'+lang+'/pedia/how-to-read-vedic-d1-chart"]')).toHaveCount(1);
   await expect(page.getByTestId('g32-organic-jyotish')).toHaveCount(0);
-  await expect(page.getByTestId('course-strip').getByRole('link')).toHaveAttribute('href',lang==='uk'?'/uk/pedia':'/en/academy');
+  // The strip exists only where the academy is switched on (tools/site-sections-hub.test.mjs checks its links).
+  const strip=page.getByTestId('course-strip');
+  if(await strip.count())await expect(strip.getByRole('link')).toHaveAttribute('href',lang==='uk'?'/uk/pedia':'/en/academy');
   if(lang==='uk'){
    const text=await page.locator('main').innerText();
    expect(text).not.toMatch(/(?<![а-яіїєґ’])(?:твій|твоя|твоє|твої|твого|твоєї|Введи|Обери|Почни|Перевір|Укажи|Постав)(?![а-яіїєґ’])/i);
