@@ -3,7 +3,7 @@
 import {useEffect,useState} from 'react';
 import type {HoroLocale} from '../../../lib/horoscope-signs';
 import styles from './Sky.module.css';
-export default function ShareRow({locale,text,path,title,image}:{locale:HoroLocale;text:string;path:string;title?:string;image?:string}){
+export default function ShareRow({locale,text,path,title,image,only}:{locale:HoroLocale;text:string;path:string;title?:string;image?:string;only?:string[]}){
  const uk=locale==='uk',[native,setNative]=useState(false),[done,setDone]=useState(false);
  useEffect(()=>{setNative(typeof navigator.share==='function');},[]);
  const url='https://galaxiora.com'+path,u=encodeURIComponent(url),t=encodeURIComponent(text);
@@ -27,7 +27,7 @@ export default function ShareRow({locale,text,path,title,image}:{locale:HoroLoca
   <div>
    {image&&<button type="button" className={styles.primary} disabled={picture==='busy'} onClick={()=>void story()}>{picture==='busy'?(uk?'Готуємо…':'Preparing…'):picture==='done'?(uk?'Готово':'Done'):(uk?'Картинка для сторіз':'Picture for stories')}</button>}
    {native&&<button type="button" className={image?undefined:styles.primary} onClick={()=>{void navigator.share({title:text,text,url}).catch(()=>undefined);}}>{uk?'Поділитися':'Share'}</button>}
-   {links.map(([name,href])=><a key={name} href={href} target={href.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{name}</a>)}
+   {links.filter(([name])=>!only||only.includes(name)).map(([name,href])=><a key={name} href={href} target={href.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{name}</a>)}
    <button type="button" onClick={()=>void copy()}>{done?(uk?'Скопійовано':'Copied'):(uk?'Копіювати':'Copy')}</button>
   </div>
   {picture==='error'&&<p role="alert">{uk?'Не вдалося підготувати картинку. Спробуйте ще раз.':'The picture could not be prepared. Try again.'}</p>}

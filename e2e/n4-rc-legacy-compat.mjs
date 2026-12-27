@@ -39,6 +39,15 @@ export function withN4UiFixture(source){
  return chart;
 }
 /** The page starts with one date. Open the full form; retried because a click before hydration does nothing. */
+/** Charts and tables are folded under the reading. Opens them once; safe to repeat. */
+export async function openExpertData(page){
+ const box=page.locator('#expert-data');
+ await box.waitFor({state:'visible',timeout:25000});
+ await expect(async()=>{
+  if(!await box.evaluate(d=>d.open))await box.locator(':scope > summary').click();
+  expect(await box.evaluate(d=>d.open)).toBe(true);
+ }).toPass({timeout:10000});
+}
 export async function openFullBirthForm(page){
  const toggle=page.getByTestId('natal-full-toggle'),time=page.locator('#birth-details input[type="time"]');
  await expect(async()=>{

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {withN4UiFixture,enterSyntheticBirthFields} from './n4-rc-legacy-compat.mjs';
+import {openExpertData,withN4UiFixture,enterSyntheticBirthFields} from './n4-rc-legacy-compat.mjs';
 
 const makePlanet=(name,house,sign,deg=12.3)=>({
  name,house,sign,longitude:(sign-1)*30+deg,signName:'',degreesInSign:deg,
@@ -42,7 +42,7 @@ for(const lang of ['uk','en']){
   await page.goto('/'+lang+'/astrology/jyotish');
   await enterSyntheticBirthFields(page,CHART.input);
   await page.getByRole('button',{name:lang==='uk'?'Розрахувати карту':'Calculate birth chart'}).click();
-  const mainChart=page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first();
+  await openExpertData(page);const mainChart=page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first();
   await expect(mainChart).toBeVisible();
   await expect(mainChart.locator('.jy-south-sign')).toHaveCount(12);
   const mainFrame=await mainChart.boundingBox();

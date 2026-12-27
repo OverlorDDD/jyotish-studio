@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
+import {openExpertData,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /** UI synthetic transport only; numerical D60 is checked separately using real external PyJHora. */
 const names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 const divisions=[1,2,3,4,7,9,10,12,16,20,24,27,30,40,45];
@@ -75,6 +75,7 @@ async function ready(page,lang,data=fixture()){
  const calculate=page.locator('button.jy-calc-btn');
  await expect(calculate).toBeEnabled();
  await calculate.click();
+ await openExpertData(page);
  await expect(page.getByTestId('n4-rc-explorer')).toBeVisible({timeout:15000});
 
 }

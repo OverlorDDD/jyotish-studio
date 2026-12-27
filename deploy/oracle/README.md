@@ -82,3 +82,5 @@ Profile `news-front` is web-only, after `auto-news` or `news-full`. It replaces 
 Profile `visitor-stats` is web-only, after `news-front`. Visitors are asked once about statistics, the owner's browsers are not counted, Google Analytics learns the referring site.
 
 Profile `first-screen` is web-only, after `visitor-stats`. One low header with a menu button on phones and one row on laptops, a plain first sentence and the author on the natal page, the statistics question waits while the visitor reads the result.
+
+Profile `result-first` is web-only, after `first-screen`. A calculated chart opens with three thoughts about the person and the full reading; 16 charts and tables are folded; visitors without a birth time get the signs and Moon texts.

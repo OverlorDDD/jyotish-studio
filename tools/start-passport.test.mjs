@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {passportSigns,passportCode,parsePassportCode} from '../apps/web/lib/passport-code.ts';
+import {FEELINGS as SITE_FEELINGS} from '../apps/web/lib/moon-feelings.ts';
+import {FEELINGS as READER_FEELINGS} from '../apps/api/src/reader10-plain.ts';
 import {NATAL_STEPS,safeGrowthEvent} from '../apps/web/lib/growth-metrics.ts';
 import {SIGNS} from '../apps/web/lib/horoscope-signs.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -29,4 +31,8 @@ test('the first step is measured by names only and only where the visitor acts',
   assert.equal(page.split("reportGrowthEvent('"+name+"')").length,2,name+' is sent from one place');
  }
  assert.equal(safeGrowthEvent('natal_date_1990'),false);
+});
+test('Moon texts for a visitor without a birth time are the ones the full reading uses',()=>{
+ assert.deepEqual(SITE_FEELINGS,READER_FEELINGS);
+ assert.equal(SITE_FEELINGS.length,12);
 });
