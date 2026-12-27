@@ -90,7 +90,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),target,le
     store.reject({topic,kind:brief.kind,at:new Date(now).toISOString(),problems:out.problems,marks:out.marks,uk:out.rejected||null});
     report.push(`${topic}: rejected ${brief.kind}: ${out.problems.join('; ').slice(0,700)}`);log(report.at(-1));
     // One stubborn subject must not eat the day's requests of the other seven.
-    if(++refused>=3||(brief.kind==='rubric'&&turn>=6))break;
+    if(++refused>=2||(brief.kind==='rubric'&&turn>=6))break;
    }
   }
  }

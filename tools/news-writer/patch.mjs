@@ -50,6 +50,18 @@ export function metric(text){
  for(const m of text.matchAll(/(-?\d[\d,]*)\s?(?:degrees Fahrenheit|°F)/gi)){const v=Math.round((Number(m[1].replace(/,/g,''))-32)/1.8);out.set(m[0],`${m[0]} = ${v} °C`);}
  return [...out.values()].slice(0,12).join('\n');
 }
+/** Mending tends to say the same thing twice. Of two sentences made of the same words the shorter goes. */
+const FILLER=/^(?:може|можна|якщо|коли|його|вони|воно|після|тому|цього|який|також|when|that|this|with|from|they|your|have|will|then)$/;
+export function dedupe(article){
+ const a=structuredClone(article),seen=[],stems=s=>[...new Set((s.toLowerCase().match(/\p{L}{4,}/gu)||[]).filter(w=>!FILLER.test(w)).map(w=>w.slice(0,5)))];
+ for(const s of a.sections)s.paragraphs.forEach((p,i)=>p.split(/(?<=[.!?…])\s+/).forEach(text=>seen.push({s,i,text,w:stems(text)})));
+ for(let i=0;i<seen.length;i++)for(let j=i+1;j<Math.min(seen.length,i+9);j++){
+  const [x,y]=[seen[i],seen[j]];if(x.gone||y.gone||Math.min(x.w.length,y.w.length)<3)continue;
+  if(x.w.filter(w=>y.w.includes(w)).length/Math.min(x.w.length,y.w.length)>=.75)(x.w.length>y.w.length?y:x).gone=true;
+ }
+ for(const s of a.sections){s.paragraphs=s.paragraphs.map((p,i)=>seen.filter(x=>x.s===s&&x.i===i&&!x.gone).map(x=>x.text).join(' ')).filter(p=>p.length>=30);}
+ a.sections=a.sections.filter(s=>s.paragraphs.length);return a;
+}
 /** A cut can leave «this constellation» without the constellation. Finds sentences that lean on the one
  * just removed: they follow it in the same paragraph and open with a pronoun, or have «це/цей …» inside. */
 const LEANS=/^(?:він|вона|воно|вони|його|її|їх|там|тоді|тому|так)(?!\p{L})|(?<!\p{L})(?:це|цей|ця|ці|цього|цієї|цьому|цій|цю|цим|цією|цих) \p{L}{4,}/iu;

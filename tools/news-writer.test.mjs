@@ -15,7 +15,7 @@ import {COLUMNS} from './news-writer/columns.mjs';
 import {PICTURE} from './news-writer/cards.mjs';
 import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
 import {produce,passes,FIT} from './news-writer/desk.mjs';
-import {applyPatches,metric,orphans} from './news-writer/patch.mjs';
+import {applyPatches,metric,orphans,dedupe} from './news-writer/patch.mjs';
 import {ask,prompts,verdict,grounded,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
@@ -150,6 +150,11 @@ test('desk: false claims are cut out by code, advice stays, invented quotations 
  const ghost=await desk({judge:()=>({...praise,claims:[{quote:'цього речення в тексті немає',kind:'fact',text:''}]})});assert.ok(ghost.draft);
  const low=await desk({judge:()=>({...praise,natural:4})});assert.equal(low.draft,null);assert.match(low.problems.join(),/critic 8\/8\/4\/8/);
  assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);assert.ok(passes([6,6,6,5]));assert.ok(!passes([9,9,9,4]));assert.ok(!passes([6,6,5,5]));
+});
+test('desk: the same thing said twice is said once',()=>{
+ const a={title:'t',lead:'l',sections:[{heading:'h',paragraphs:['Рука може бігти попереду голосу. Якщо рука біжить попереду голосу, сповільніть рух пальців. Коло триває десять хвилин.','У професійних справах це навчання, сертифікація та служба у великій організації. У роботі це навчання, сертифікація та робота у великій організації.']}]};
+ const b=dedupe(a).sections[0].paragraphs;assert.ok(!b[0].startsWith('Рука може'));assert.match(b[0],/десять хвилин/);assert.equal(b[1].split('. ').length,1);
+ for(const x of COLUMNS)for(const k of ['uk','en'])assert.deepEqual(dedupe(x[k]),x[k],x.id+' '+k);
 });
 test('desk: a cut leaves no orphan, true details are not called inventions, «ти» is noticed',t=>{
  const a={title:'',lead:'',sections:[{heading:'',paragraphs:['Оріон сходить на південному сході. Пояс із трьох зірок допомагає впізнати це сузір’я. Нижче сяє Сіріус.']}]},b=structuredClone(a);
