@@ -16,6 +16,7 @@ import landing from './NatalLanding.module.css';
 import {assertN4RcView,hasN4RcView,N4_RC_VIEW_DIVISIONS,type N4RcView} from '../../../lib/n4-rc-view';
 import {hasD60Provisional,type N4D60UI} from '../../../lib/n4-d60-view';
 import NatalHighlights from '../../components/NatalHighlights';
+import YourDay,{NextSteps} from '../../components/YourDay';
 import NoTimeReading from '../../components/NoTimeReading';
 import CitySearch from '../../components/CitySearch';
 import {Sparkles,ArrowUpRight} from 'lucide-react';
@@ -24,7 +25,7 @@ import {loadMySigns,removeBirth,saveBirth} from '../../../lib/my-signs';
 import {fetchPassport,passportCode,passportSigns,type PassportResult} from '../../../lib/passport-code';
 import PassportCard,{passportTitle} from '../../components/horoscope/PassportCard';
 import ShareRow from '../../components/horoscope/ShareRow';
-import {rememberSigns} from '../../components/horoscope/MySign';
+import {forgetSigns,rememberSigns,savedSign} from '../../components/horoscope/MySign';
 type Graha={name:string;longitude:number;sign:number;signName:string;degreesInSign:number;house:number;nakshatra:string;pada:number;retrograde:boolean};
 type Period={lord:string;start:string;end:string;antardashas:{lord:string;start:string;end:string}[]};
 type Chart={n4?:N4RcView;n4D60?:N4D60UI;config?:{houses?:string;nodes?:string;ayanamsa?:string;dashaYearDays:number;dashaYearMode?:string};verification?:{version:string;status:'verified_internal';digest:string;checks:string[];externalReferenceChecked:false};id?:string;input:{date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;ephemeris:string;d1:Graha[];d9:Graha[];d10:Graha[];dasha:Period[]};
@@ -96,6 +97,9 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  /** 16 charts and tables stay folded; a link to one chart opens them. */
  const [expert,setExpert]=useState(false);
  useEffect(()=>{const open=()=>{if(/^#(varga-|chart-data|timeline)/.test(location.hash))setExpert(true);};open();window.addEventListener('hashchange',open);return()=>window.removeEventListener('hashchange',open);},[]);
+ /** A sign this browser remembers from an earlier visit; read once, so today's own answer does not trigger it. */
+ const [known,setKnown]=useState<ReturnType<typeof savedSign>>(null);
+ useEffect(()=>{if(!new URLSearchParams(location.search).has('new'))setKnown(savedSign());},[]);
  const passportRequest=useRef(0);
  const announcePassport=useRef(false);
  useEffect(()=>{if(passport&&announcePassport.current){announcePassport.current=false;document.getElementById('passport-title')?.focus();}},[passport]);
@@ -257,7 +261,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   try{
    const found=await fetchPassport(input),signs=passportSigns(found);
    if(id!==passportRequest.current||!signs)return;
-   setPassport(found);rememberSigns({western:signs.west.slug,...(signs.moon?{vedic:signs.moon.slug}:{})});
+   setPassport(found);rememberSigns({western:signs.west.slug,vedic:signs.moon?.slug}); // an unknown Moon must not leave the previous person's
    if(announce){if(!noTime)reportGrowthEvent('natal_signs_shown');setStep('full');setStatus('');announcePassport.current=true;}
   }catch{
    // After a finished chart the passport is an extra; only the first step reports a failure.
@@ -374,6 +378,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     {showResult&&saved&&<div className={landing.saved} role="status" data-testid="birth-saved"><span>{saved.state==='saved'?(lang==='uk'?'Карту збережено у вашому акаунті. Гороскопи тепер знають ваші знаки.':'The chart is saved to your account. Horoscopes now know your signs.'):
       saved.state==='removed'?(lang==='uk'?'Карту прибрано з акаунта.':'The chart has been removed from your account.'):(lang==='uk'?'Карту пораховано, але зберегти її не вдалося. Спробуйте кнопку «Зберегти карту».':'The chart is ready, but it could not be saved. Try “Save a chart”.')}</span>
      {saved.state==='saved'&&saved.id&&<button type="button" onClick={()=>{void removeBirth(saved.id).then(()=>{setKept(list=>list?.slice(0,-1)??null);setSaved({id:'',state:'removed'});}).catch(()=>setSaved({id:'',state:'error'}));}}>{lang==='uk'?'Не зберігати':'Undo'}</button>}</div>}
+    {showResult&&profileChart&&moon&&<YourDay lang={lang} system="vedic" sign={moon.sign}/>}
     {showResult&&chart&&<NatalFirstResult lang={lang} chart={chart} onEdit={editResult} focusHeading={!profileChart}
      highlights={<NatalHighlights reader={report?.language===lang?report.reader10:null} lang={lang} busy={aiBusy}/>}>
      <div className={landing.moonFacts}>
@@ -386,6 +391,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
       <h1 id="natal-page-title">{lang==='uk'?'Безкоштовний калькулятор натальної карти Джйотіш':'Free Vedic Birth Chart Calculator'}</h1>
       <p>{lang==='uk'?'Джйотіш — індійська традиція астрології. Побудуйте безкоштовну ведичну карту: для початку досить дати народження.':'Jyotish is the Indian tradition of astrology. Calculate your free Kundli: your birth date is enough to start.'}</p>
      </header>}
+     {!showResult&&known&&step==='date'&&!passport&&<YourDay lang={lang} system={known.system} sign={known.sign} onForget={()=>{forgetSigns();setKnown(null);requestAnimationFrame(()=>dateField.current?.focus());}}/>}
      {!showResult&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang} explain/></div>}
      {!showResult&&noTime&&passport&&<NoTimeReading lang={lang} moons={passport.vedic.moonSigns}/>}
      <div className={landing.entry}>
@@ -459,6 +465,8 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
      {interpretation&&<div className="jy-ai-status" aria-live="polite">{interpretation}</div>}
     </section>}
     {passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
+    {!profileChart&&moon&&<YourDay lang={lang} system="vedic" sign={moon.sign}/>}
+    <NextSteps lang={lang} nakshatra={moon&&nakshatraSlugByName(moon.nakshatra)?{name:nakshatraName(moon.nakshatra,lang),slug:nakshatraSlugByName(moon.nakshatra)!}:null}/>
     <details className={landing.expert} id="expert-data" open={expert} onToggle={e=>setExpert(e.currentTarget.open)}>
      <summary>{lang==='uk'?'Для тих, хто вивчає Джйотіш: 16 карт, таблиці, періоди':'For students of Jyotish: 16 charts, tables, periods'}</summary>
     <N4RcExplorer chart={chart} lang={lang} minutesUncertain={minutesUncertain} initialDivision={requestedDivision.current}/>

@@ -1,0 +1,15 @@
+.day{margin:0 0 22px;padding:clamp(16px,3vw,30px);border-radius:18px;background:linear-gradient(140deg,#22356b,#16234a);color:var(--gx-ivory);min-height:300px;box-sizing:border-box}
+.day h2{margin:0 0 12px;font:700 clamp(24px,3.2vw,34px)/1.15 var(--gx-font);letter-spacing:-.02em;text-wrap:balance}
+.day p{margin:0 0 10px;max-width:66ch;font-size:17px;line-height:1.55}
+.day .meta{margin-bottom:8px;font-size:15px;color:var(--gx-gold-2,#F6DCA4)}
+.day .step{font-weight:600}
+.day .note{margin:6px 0 0;font-size:14px;color:#CED6E6}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px}
+.links a,.links button,.next a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--gx-gold-2,#F6DCA4);font:600 16px/1.35 var(--gx-font);text-align:start;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.links button{font-weight:500;color:#CED6E6}
+.next{margin:26px 0;color:var(--gx-ivory)}
+.next h2{margin:0 0 12px;font:700 clamp(22px,3vw,30px)/1.2 var(--gx-font)}
+.next ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 28px}
+.next li{border-top:1px solid var(--gx-line);padding:8px 0}
+.next li p{margin:0;font-size:16px;line-height:1.5;color:#CED6E6}
+.next .channel{margin:12px 0 0;font-size:16px;line-height:1.5}

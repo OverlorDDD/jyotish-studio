@@ -25,7 +25,7 @@ test('the shared page stays out of search and holds no birth data',()=>{
  assert.doesNotMatch(read('apps/web/lib/passport-code.ts'),/localStorage|sessionStorage|location\./);
 });
 test('the first step is measured by names only and only where the visitor acts',()=>{
- const page=read('apps/web/app/astrology/jyotish/page.tsx');
+ const page=read('apps/web/app/astrology/jyotish/page.tsx')+read('apps/web/app/components/YourDay.tsx');
  for(const name of NATAL_STEPS){
   assert.equal(safeGrowthEvent(name),true);
   assert.equal(page.split("reportGrowthEvent('"+name+"')").length,2,name+' is sent from one place');

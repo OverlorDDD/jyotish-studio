@@ -14,6 +14,13 @@ type Saved={western?:string;vedic?:string};
 function read():Saved{try{return JSON.parse(localStorage.getItem(KEY)||'{}') as Saved;}catch{return {};}}
 function write(v:Saved){try{localStorage.setItem(KEY,JSON.stringify(v));}catch{/* private mode */}}
 export function rememberSigns(v:Saved){write({...read(),...v});}
+export function forgetSigns(){try{localStorage.removeItem(KEY);}catch{/* private mode */}}
+/** The remembered sign for the daily reading: the Vedic Moon first, else the Western Sun. */
+export function savedSign():{system:HoroSystem;sign:number}|null{
+ const v=read();
+ for(const system of ['vedic','western'] as const){const s=SIGNS.find(x=>x.slug===v[system]);if(s)return {system,sign:s.n};}
+ return null;
+}
 
 export function MySignButton({system,slug,locale}:{system:HoroSystem;slug:string;locale:HoroLocale}){
  const [mine,setMine]=useState(false);
