@@ -11,7 +11,7 @@ export const SUBJECT={
  tarot:/\btarot\b/i,yoga:/\b(yoga|pranayama|asanas?)\b/i,
  meditation:/\b(meditat(ion|ing|e|ors?)|mindfulness|vipassana)\b/i,
  vedic:/\b(ekadashi|bhagavad|vedas|vedic|upanishads?|makar sankranti|maha ?shivratri|kumbh mela|magh mela|vasant panchami|diwali|navratri|holi|janmashtami|ganesh chaturthi|chhath|sanskrit)\b/i,
- 'self-development':/\b(personal growth|self[- ](improvement|help|development)|(?:new|better|good|daily) habits|habit formation|journaling|procrastinat\w+|new year.?s resolutions?|positive psychology|digital detox|willpower)\b/i};
+ 'self-development':/\b(personal growth|self[- ](improvement|help|development)|(?:new|better|good|daily) habits|habit formation|journaling|procrastinat\w+|positive psychology|digital detox|willpower)\b/i};
 /** Films, politics and namesakes that share a word with us. */
 const NOISE=/\b(films?|movies?|actors?|actress|box office|trailer|teaser|ott|netflix|song|cms?|bjp|mlas?|mps?|congress|chief minister|governor|yogi adityanath|drown\w*|husband|accident|stampede|injured|cricket|budget|council|lok sabha|tds|recipes?|wishes|whatsapp|quotes|images|christmas meditation|jesus|gospel|holy famil\w+|predictions?|predicts?|horoscopes?|angel number|zodiac signs?|tarot (?:card )?reading|(?:driving|shopping|spending|eating) habits)\b/i;
 /** The archive holds one file: sizes are read from its directory at the end. */
