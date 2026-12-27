@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "eadab54e",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-27T11:17:49.461Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Як заспокоїти думки за допомогою звичайної нитки з намистинами?",
+  "lead": "Мантра на вервиці повертає увагу в тіло швидше, ніж довгі спроби просидіти в тиші. Рука перебирає намистини, голос вимовляє слово, а зайві думки відступають, бо ви зайняті простою механічною справою.",
+  "sections": [
+   {
+    "heading": "Як перебирати вервицю",
+    "paragraphs": [
+     "Візьміть у руки шнурок із намистинами. На кожне повторення короткої мантри чи слова, яке ви поважаєте, посуньте вперед рівно одну намистину. Вимовляйте звук півголосом, а не мовчки про себе. Повільне перебирання намистин із вимовлянням слова тримає увагу на дотику і голосі.",
+     "Рука може бігти попереду голосу. Якщо рука біжить попереду голосу, свідомо сповільніть рух пальців і вирівняйте їхній темп із вимовлянням слова. Голос і пальці мають рухатися синхронно, створюючи єдиний рівний ритм. Якщо темп збивається, зосередьтеся на найближчій намистині та почніть знову."
+    ]
+   },
+   {
+    "heading": "Як завершити вправу і чого робити не можна",
+    "paragraphs": [
+     "Коли дійдете до останньої намистини на шнурку, залиште її затиснутою між пальцями. Посидьте в тиші хвилину. Хвилина тиші з останньою намистиною між пальцями дає тілу час адаптуватися до спокійного стану після практики. Вона закріплює ефект, який ви щойно створили.",
+     "Ніколи не беріться за цю практику за кермом автомобіля чи під час керування іншими механізмами. Дорога вимагає повної концентрації уваги, а не занурення у внутрішній ритм. Якщо намистини в руках викликають не спокій, а тривогу, негайно зупиніться. Відкрийте очі й уважно огляньте предмети в кімнаті навколо себе."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to calm your thoughts with a simple string of beads",
+  "lead": "A mantra on beads brings attention back to the body faster than trying to sit in silence. Your hand moves the beads, your voice says a word, and extra thoughts step back because you are busy with a simple mechanical task.",
+  "sections": [
+   {
+    "heading": "How to move the beads",
+    "paragraphs": [
+     "Hold a string of beads in your hands. Move one bead forward for each repetition of a short mantra or a word you respect. Say the sound half aloud, rather than silently to yourself. Slow bead-moving with speaking holds attention on touch and voice.",
+     "Your hand can run ahead of your voice. If this happens, consciously slow down your fingers and match their pace to the word. Voice and fingers must move together to create a steady rhythm. If the tempo slips, focus on the nearest bead and start again."
+    ]
+   },
+   {
+    "heading": "How to finish and what not to do",
+    "paragraphs": [
+     "When you reach the last bead on the string, keep it held between your fingers. Sit in silence for a minute. A minute of silence with the last bead gives the body time to adapt to a calm state after practice. It locks in the effect you just created.",
+     "Never do this practice behind the wheel of a car or while operating other machinery. The road requires full attention, not sinking into an inner rhythm. If beads in your hands bring anxiety instead of calm, stop immediately. Open your eyes and look at the objects around the room."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 3.5,
+   "en": 2
+  }
+ }
+}

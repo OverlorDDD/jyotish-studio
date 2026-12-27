@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "7ca0c0b4",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-27T11:17:47.461Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Правила проти випадку: що показують Ієрофант і Колесо Фортуни поруч",
+  "lead": "Священник у потрійній короні сидить між двома колонами, а поруч у хмарах обертається колесо з літерами й сфінксом. Біля його ніг лежать схрещені ключі.",
+  "sections": [
+   {
+    "heading": "Порядок проти раптових поворотів",
+    "paragraphs": [
+     "Ієрофант спирається на перевірені часом знання, духовну практику та спільноту. Перед священником уважно слухають наставника двоє ченців. Колесо Фортуни натомість приносить несподівані зміни: Анубіс піднімається вгору, змій сповзає донизу, а в кутках тримають розгорнуті книги чотири крилаті істоти. Щасливі збіги зрушують те, що застигло роками. Те, що застигло, починає рухатися.",
+     "У коханні ці дві карти зводять докупи офіційні зобов'язання та гру випадку. Ієрофант вимагає спільних цінностей, серйозних намірів і законного оформлення стосунків. Колесо Фортуни вносить різкий поворот або приносить доленосну зустріч. Звичний спільний уклад натрапляє на непередбачені обставини. Партнери спираються на давні домовленості й разом долають стрімкі зміни."
+    ]
+   },
+   {
+    "heading": "Кар'єра та практичні кроки",
+    "paragraphs": [
+     "У професійних справах цей союз означає навчання, сертифікацію та службу всередині великої організації. У роботі це навчання, сертифікація та робота у великій організації. Одночасно виникають несподівані можливості поза звичними посадовими інструкціями. Справу виграє той, хто вчасно підхоплює раптовий шанс і не ламає статуту.",
+     "Запитайте поради в людини, якій ви повністю довіряєте. Досвідчений наставник підкаже правильний крок і захистить від необачних дій. Зверніть увагу на щасливий збіг чи знак у буденних справах і підіть за ним. Зберігайте вірність принципам і сміливо приймайте початок нового циклу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Rules versus chance: The Hierophant and Wheel of Fortune",
+  "lead": "A priest in a triple crown sits between two pillars, while nearby in the clouds a wheel with letters and a sphinx spins. Crossed keys lie at his feet.",
+  "sections": [
+   {
+    "heading": "Order versus sudden turns",
+    "paragraphs": [
+     "The Hierophant relies on time-tested knowledge, spiritual practice and community. Two monks listen closely to the mentor before him. The Wheel of Fortune brings sudden changes instead: Anubis rises, a snake slips down, and four winged creatures hold open books in the corners. Lucky coincidences shift what sat frozen for years. What was frozen starts to move.",
+     "In love, these two cards bring together formal commitment and the game of chance. The Hierophant demands shared values, serious intentions and official status. The Wheel of Fortune introduces a sharp turn or brings a fateful meeting. The usual shared routine hits unexpected circumstances. Partners rely on old agreements and face swift changes together."
+    ]
+   },
+   {
+    "heading": "Career and practical steps",
+    "paragraphs": [
+     "In professional matters, this union means study, certification and work inside a large organisation. At the same time, unexpected opportunities pop up outside standard job descriptions. The person who grabs the sudden chance on time and breaks no rules wins.",
+     "Ask for advice from someone you fully trust. An experienced mentor suggests the right step and guards against rash actions. Pay attention to a lucky coincidence or sign in everyday matters and follow it. Keep faith in principles and boldly accept the start of a new cycle."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/hierophant",
+   "label": {
+    "uk": "Ієрофант",
+    "en": "The Hierophant"
+   }
+  },
+  {
+   "path": "tarot/cards/wheel-of-fortune",
+   "label": {
+    "uk": "Колесо Фортуни",
+    "en": "Wheel of Fortune"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 1
+  }
+ }
+}

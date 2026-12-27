@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "331f0bf3",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-27T11:17:45.461Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Гамак і частка щастя: чому 29 грудня варто ламати старе",
+  "lead": "Бог Бхага тримає в руках невидиму вагу, на якій він відміряє частку везіння для кожної людини.",
+  "sections": [
+   {
+    "heading": "Бог і гамак",
+    "paragraphs": [
+     "Символи цієї зорі нагадують про право на законний відпочинок. Це простір для музики, приємного товариства та любові. Після виконання суворих обов'язків приходить час Бхаги, який роздає кожному його частку радості.",
+     "Венера керує цим часом і додає йому особливого смаку. Вона наділяє людей творчим хистом і бажанням створювати щось витончене. Життя 29 грудня стає майданчиком для свята, де мистецтво народжується з простої втіхи."
+    ]
+   },
+   {
+    "heading": "Час для натиску",
+    "paragraphs": [
+     "Пурва Пхалгуні вважають зорею сили, коли старе ламається під натиском. Якщо у вас є справи, що потребують рішучого удару або демонтажу, дійте негайно. Це гарний момент, щоб позбутися речей або стосунків, які давно стали тягарем. Водночас не намагайтеся починати нічого тендітного, бо ніжні паростки зараз просто розтопчуть.",
+     "Використовуйте цей час для зустрічей і публічних виступів. Ваша чарівність діє безвідмовно, тому ви легко знайдете спільну мову навіть із незнайомцями. Не забувайте, що відпочинок стає солодшим лише після завершеної справи. Не відкладайте роботу на вечір, щоб не псувати собі час у гамаку тривожними думками."
+    ]
+   },
+   {
+    "heading": "Люди Пурва Пхалгуні",
+    "paragraphs": [
+     "Люди цієї зорі випромінюють тепло й артистизм. Вони цінують затишок і вміють створювати навколо себе атмосферу, куди хочеться повертатися. Їхня щедрість і відкритість притягують друзів, тому вони рідко залишаються на самоті. Вони мають вроджене відчуття стилю та легко опановують будь-яке мистецтво.",
+     "Головний виклик для них — не шукати легких шляхів щоразу. Любов до комфорту часто перетворюється на лінощі, якщо забути про роботу. Урок зорі полягає в тому, щоб вчасно переходити від праці до святкування результатів."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Hammocks and a share of luck: why you should break the old on 29 December",
+  "lead": "Bhaga holds invisible scales where he measures out a share of fortune for everyone.",
+  "sections": [
+   {
+    "heading": "Gods and hammocks",
+    "paragraphs": [
+     "The symbols of this star point to the right to legal rest. It is a space for music, pleasant company, and love. After strict duties come the time of Bhaga, who hands everyone their share of joy.",
+     "Venus rules this time and adds a special taste. It gives people a creative gift and the desire to build something refined. Life on 29 December turns into a celebration where art is born of simple pleasure."
+    ]
+   },
+   {
+    "heading": "A time for force",
+    "paragraphs": [
+     "Purva Phalguni is a star of force, when the old breaks under pressure. If you have tasks that need a decisive blow or demolition, act immediately. It is a good moment to drop things or relationships that have long been a burden. Do not try to start anything fragile, because tender shoots will just get trampled.",
+     "Use this time for meetings and public speaking. Your charm works unfailingly, so you find a common language even with strangers. Rest becomes sweeter only after a finished task. Do not postpone work until evening, so you do not spoil your time in the hammock with anxious thoughts."
+    ]
+   },
+   {
+    "heading": "People of Purva Phalguni",
+    "paragraphs": [
+     "People of this star radiate warmth and artistry. They value comfort and know how to create an atmosphere around them that you want to return to. Their generosity and openness attract friends, so they rarely stay alone. They possess an innate sense of style and master any art with ease.",
+     "The main challenge for them is not to look for easy paths every time. Love of comfort turns into laziness if you forget about work. The lesson of the star is to move from labor to celebrating results on time."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/purva-phalguni",
+   "label": {
+    "uk": "Усе про накшатру Пурва Пхалгуні",
+    "en": "All about Purva Phalguni"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 1
+  }
+ }
+}

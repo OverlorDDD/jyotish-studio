@@ -2,6 +2,182 @@
  "v": 1,
  "items": [
   {
+   "id": "4af9fef7",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-27T11:17:58.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Складіть список справ, які ви не зробите",
+    "lead": "Список справ є в кожного. Списку «ніколи» немає майже ні в кого, а він економить більше часу."
+   },
+   "en": {
+    "title": "Make a list of the things you are not going to do",
+    "lead": "Everyone has a to-do list. Almost nobody has a «never» list, and it saves more time."
+   },
+   "urls": [],
+   "key": "column:not-to-do"
+  },
+  {
+   "id": "a0555268",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-27T11:17:57.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Екадаші: двічі на місяць Індія не їсть рису",
+    "lead": "Одинадцятий день після молодика й одинадцятий після повні. У цей час у багатьох індійських домівках каструля з рисом стоїть порожня."
+   },
+   "en": {
+    "title": "Ekadashi: twice a month India leaves the rice alone",
+    "lead": "The eleventh day after the New Moon and the eleventh after the Full Moon. In many Indian homes the rice pot stands empty."
+   },
+   "urls": [],
+   "key": "column:ekadashi"
+  },
+  {
+   "id": "0926c4b2",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-27T11:17:56.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Ретроградний Меркурій: планета нікуди не повертає",
+    "lead": "Тричі або чотири рази на рік Меркурій ніби задкує серед зірок. Насправді це ми його обганяємо чи він нас."
+   },
+   "en": {
+    "title": "Mercury retrograde: the planet never turns back",
+    "lead": "Three or four times a year Mercury seems to walk backwards among the stars. In fact one of us is overtaking the other."
+   },
+   "urls": [],
+   "key": "column:mercury-retrograde"
+  },
+  {
+   "id": "eadab54e",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-27T11:17:49.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Як заспокоїти думки за допомогою звичайної нитки з намистинами?",
+    "lead": "Мантра на вервиці повертає увагу в тіло швидше, ніж довгі спроби просидіти в тиші. Рука перебирає намистини, голос вимовляє слово, а зайві думки відступають, бо ви зайняті простою механічною справою."
+   },
+   "en": {
+    "title": "How to calm your thoughts with a simple string of beads",
+    "lead": "A mantra on beads brings attention back to the body faster than trying to sit in silence. Your hand moves the beads, your voice says a word, and extra thoughts step back because you are busy with a simple mechanical task."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-27:1"
+  },
+  {
+   "id": "eaabab38",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-27T11:17:48.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Домашня практика: рух у позі кішки та корови",
+    "lead": "Спинні м'язи затискаються від тривалого сидіння перед монітором чи робочим столом. Допоможіть хребту повернути рухливість за допомогою простої вправи на підлозі."
+   },
+   "en": {
+    "title": "Home practice: Cat-Cow movement",
+    "lead": "Long hours at a desk leave your back muscles stiff. A simple floor movement helps your spine move again."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-27:1"
+  },
+  {
+   "id": "7ca0c0b4",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Дві карти поруч",
+    "en": "Two cards together"
+   },
+   "publishedAt": "2026-12-27T11:17:47.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Правила проти випадку: що показують Ієрофант і Колесо Фортуни поруч",
+    "lead": "Священник у потрійній короні сидить між двома колонами, а поруч у хмарах обертається колесо з літерами й сфінксом. Біля його ніг лежать схрещені ключі."
+   },
+   "en": {
+    "title": "Rules versus chance: The Hierophant and Wheel of Fortune",
+    "lead": "A priest in a triple crown sits between two pillars, while nearby in the clouds a wheel with letters and a sphinx spins. Crossed keys lie at his feet."
+   },
+   "urls": [],
+   "key": "tarot:2026-12-27:1"
+  },
+  {
+   "id": "d6d4fa3b",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Вечірнє небо",
+    "en": "The evening sky"
+   },
+   "publishedAt": "2026-12-27T11:17:46.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Путівник по вечірньому небу",
+    "lead": "28 грудня 2026 року вечірнє небо показує Сатурн і зимові сузір'я під світлом Місяця."
+   },
+   "en": {
+    "title": "A guide to the evening sky",
+    "lead": "On 28 December 2026 the evening sky shows Saturn and winter constellations under the light of the Moon."
+   },
+   "urls": [],
+   "key": "astronomy:2026-12-27:1"
+  },
+  {
+   "id": "331f0bf3",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-27T11:17:45.461Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Гамак і частка щастя: чому 29 грудня варто ламати старе",
+    "lead": "Бог Бхага тримає в руках невидиму вагу, на якій він відміряє частку везіння для кожної людини."
+   },
+   "en": {
+    "title": "Hammocks and a share of luck: why you should break the old on 29 December",
+    "lead": "Bhaga holds invisible scales where he measures out a share of fortune for everyone."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-27:1"
+  },
+  {
    "id": "bb726f87",
    "kind": "rubric",
    "topic": "vedic",
@@ -728,5 +904,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-27T10:44:32.003Z"
+ "updatedAt": "2026-12-27T11:50:39.895Z"
 }

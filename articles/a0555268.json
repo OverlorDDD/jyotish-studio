@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "a0555268",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Екадаші: двічі на місяць Індія не їсть рису",
+  "lead": "Одинадцятий день після молодика й одинадцятий після повні. У цей час у багатьох індійських домівках каструля з рисом стоїть порожня.",
+  "sections": [
+   {
+    "heading": "Гріх, що сховався в зерні",
+    "paragraphs": [
+     "Легенда розповідає, що демона Муру перемогла діва, яка вийшла з тіла сплячого Вішну. Бог назвав її Екадаші, «Одинадцята», і пообіцяв: хто постить у її день, того гріхи не наздоженуть. Гріхам не було куди тікати, і вони сховалися в зерні. Тому цього дня не їдять рису, пшениці й бобів.",
+     "Фрукти, горіхи, молоко та картопля дозволені. Найсуворіші не п’ють навіть води, і найчастіше це один день на рік, на початку літа."
+    ]
+   },
+   {
+    "heading": "Що роблять, крім посту",
+    "paragraphs": [
+     "Читають, співають, ідуть до храму, лягають пізно. Дехто просто мовчить до вечора. Наступного ранку піст треба вчасно закінчити, і календарі друкують для цього точні години."
+    ]
+   },
+   {
+    "heading": "Якщо хочете спробувати",
+    "paragraphs": [
+     "Почніть із малого: день без зерна або вечір без телефона. Вагітним, дітям, людям із діабетом і тим, хто п’є ліки за розкладом, голодувати не можна, і традиція сама їх від посту звільняє."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Ekadashi: twice a month India leaves the rice alone",
+  "lead": "The eleventh day after the New Moon and the eleventh after the Full Moon. In many Indian homes the rice pot stands empty.",
+  "sections": [
+   {
+    "heading": "The sin that hid in the grain",
+    "paragraphs": [
+     "Legend says that the demon Mura was defeated by a maiden who came out of the body of the sleeping Vishnu. The god named her Ekadashi, «the Eleventh», and promised that sins would never catch up with those who fast on her day. The sins had nowhere to run, so they hid in the grain. That is why people do not eat rice, wheat or beans.",
+     "Fruit, nuts, milk and potatoes are allowed. The strictest do not even drink water, and for most of them that is one day a year, in early summer."
+    ]
+   },
+   {
+    "heading": "What people do besides fasting",
+    "paragraphs": [
+     "They read, sing, go to the temple and stay up late. Some simply keep silent until evening. Next morning the fast has to be ended in time, and calendars print the exact hours for it."
+    ]
+   },
+   {
+    "heading": "If you want to try",
+    "paragraphs": [
+     "Start small: a day without grain, or an evening without your phone. Pregnant women, children, people with diabetes and those who take medicine by the clock must not fast, and tradition itself excuses them."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "column:ekadashi",
+ "publishedAt": "2026-12-27T11:17:57.461Z",
+ "status": "preview"
+}

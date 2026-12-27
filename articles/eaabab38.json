@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "eaabab38",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-27T11:17:48.461Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Домашня практика: рух у позі кішки та корови",
+  "lead": "Спинні м'язи затискаються від тривалого сидіння перед монітором чи робочим столом. Допоможіть хребту повернути рухливість за допомогою простої вправи на підлозі.",
+  "sections": [
+   {
+    "heading": "Що робити",
+    "paragraphs": [
+     "Опустіться на долоні та коліна, чітко встановивши зап'ястки під плечима. На видиху поступово заокруглюйте спину вгору, а на вдиху плавно розкривайте грудну клітку. Рухайтеся повільно і зосереджено, уникаючи різких ривків. Помічайте, як кожна частина спини прокидається по черзі, а ділянка між лопатками вмикається в роботу найостаннішою.",
+     "Дихайте після рухів, сидячи. Робіть рівне дихання з чотирма секундами на вдих і чотирма секундами на видих без жодних затримок повітря. Ніколи не форсуйте глибину чи темп дихання заради кращого результату. За найменшої потреби повертайтеся до свого звичного природного ритму."
+    ]
+   },
+   {
+    "heading": "Чого не робити",
+    "paragraphs": [
+     "Уникайте поширеної помилки із закиданням голови назад замість роботи всього хребта. Тримайте голову на одній лінії з хребтом під час вправи. Контролюйте кожен сантиметр амплітуди без зайвого поспіху.",
+     "Підкладіть під коліна складену ковдру. За наявності болю в зап'ястках повністю перенесіть опору на передпліччя замість долонь. Відчули біль — зупиніться. Не намагайтеся подолати дискомфорт силою чи терпінням."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Home practice: Cat-Cow movement",
+  "lead": "Long hours at a desk leave your back muscles stiff. A simple floor movement helps your spine move again.",
+  "sections": [
+   {
+    "heading": "How to do it",
+    "paragraphs": [
+     "Get on your hands and knees with your wrists right under your shoulders. Exhale to round your back upward, then inhale to open your chest. Move slowly. Notice how each part of the spine wakes up in turn, with the area between your shoulder blades joining in last.",
+     "Sit down to breathe after the movement. Breathe evenly with a 4-second inhale and a 4-second exhale, and do not hold your breath. Never force the depth or pace of your breath. Return to your natural rhythm whenever you need to."
+    ]
+   },
+   {
+    "heading": "What to avoid",
+    "paragraphs": [
+     "Avoid the common mistake of throwing your head back instead of moving your whole spine. Keep your head in line with your spine. Control every inch of the movement without rushing.",
+     "Put a folded blanket under your knees. If your wrists hurt, rest on your forearms instead of your palms. Stop if you feel pain. Do not push through discomfort."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   5,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 2
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "4af9fef7",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Складіть список справ, які ви не зробите",
+  "lead": "Список справ є в кожного. Списку «ніколи» немає майже ні в кого, а він економить більше часу.",
+  "sections": [
+   {
+    "heading": "Чоловік із десятьма палицями",
+    "paragraphs": [
+     "На Десятці Жезлів людина несе оберемок палиць і не бачить дороги, бо вони затуляють обличчя. До міста лишилося кроків сто. Ніхто ж не змушував брати всі десять.",
+     "Згадайте курс англійської, оплачений позаторік. Книжку, яку «треба» прочитати. Коробку з тканиною для штор. Кожна така палиця важить потроху, щодня."
+    ]
+   },
+   {
+    "heading": "П’ять хвилин і ручка",
+    "paragraphs": [
+     "Випишіть усе, що ви збираєтеся зробити довше ніж рік. Навпроти кожного пункту одне з трьох: «дата», «передам» або «не буду». Середини немає.",
+     "Пункти «не буду» прочитайте вголос. На якомусь пункті стане по-справжньому шкода, і це хороша новина: його переносьте до «дати». Решту закресліть товстою лінією."
+    ]
+   },
+   {
+    "heading": "Що далі",
+    "paragraphs": [
+     "Тканину віддайте тій, хто шиє. Книжку подаруйте. Знайомому, якому третій рік обіцяєте «якось зустрітися», напишіть конкретний день і місце або не обіцяйте більше нічого."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Make a list of the things you are not going to do",
+  "lead": "Everyone has a to-do list. Almost nobody has a «never» list, and it saves more time.",
+  "sections": [
+   {
+    "heading": "The man with ten sticks",
+    "paragraphs": [
+     "On the Ten of Wands a man carries a bundle of sticks and cannot see the road, because they cover his face. The town is about a hundred steps away. Nobody made him take all ten.",
+     "Think of the language course you paid for the year before last. The book you «ought» to read. The box of fabric for the curtains. Each of these sticks weighs a little, every day."
+    ]
+   },
+   {
+    "heading": "Five minutes and a pen",
+    "paragraphs": [
+     "Write down everything you have been meaning to do for more than a year. Next to each item put one of three: «a date», «hand over» or «will not». There is no middle.",
+     "Read the «will not» items aloud. One of them will make you sorry, and that is good news: move it to «a date». Cross out the rest with a thick line."
+    ]
+   },
+   {
+    "heading": "What next",
+    "paragraphs": [
+     "Give the fabric to someone who sews. Give the book away. To the friend you have been promising to meet «some time» for three years, write a day or stop promising."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/ten-of-wands",
+   "label": {
+    "uk": "Десятка Жезлів",
+    "en": "Ten of Wands"
+   }
+  }
+ ],
+ "key": "column:not-to-do",
+ "publishedAt": "2026-12-27T11:17:58.461Z",
+ "status": "preview"
+}

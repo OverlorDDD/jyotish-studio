@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "d6d4fa3b",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Вечірнє небо",
+  "en": "The evening sky"
+ },
+ "publishedAt": "2026-12-27T11:17:46.461Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Путівник по вечірньому небу",
+  "lead": "28 грудня 2026 року вечірнє небо показує Сатурн і зимові сузір'я під світлом Місяця.",
+  "sections": [
+   {
+    "heading": "Адаптація очей та Сатурн",
+    "paragraphs": [
+     "Вашим очам потрібно близько 20 хвилин у темряві, щоб повністю звикнути до нічного простору. Будь-який короткий погляд на екран телефона повністю скидає цю делікатну адаптацію зору. Відкладіть гаджет убік і дайте очам час налаштуватися на темряву без зайвих джерел світла. Нічне небо вимагає спокійного очікування без поспіху. Згодом ви почнете чітко бачити набагато більше слабких точок навколо.",
+     "Яскраві планети світяться рівним світлом, тоді як далекі зірки завжди помітно мерехтять. Сатурн розташований на відстані 91 градуса від Сонця і добре видимий саме у вечірній час. Ця далека планета виглядає на небі як спокійна жовтувата точка. Його дивовижні кільця неможливо розгледіти через звичайний бінокль. Для спостереження за ними потрібен невеликий телескоп."
+    ]
+   },
+   {
+    "heading": "Оріон та Місяць",
+    "paragraphs": [
+     "Холодні зимові вечори в Україні демонструють чітке сузір'я Оріона з його відомим поясом із трьох зірок. Нижче і ліворуч від нього яскраво сяє Сіріус, який є найяскравішою зорею нічного неба. Вище і праворуч помітне невелике скупчення Плеяд, схоже на мініатюрний зірковий ківш. Усі ці небесні орієнтири допомагають швидко знайти правильні ділянки над головою. Шукайте їх поступово після повного звикання до темряви.",
+     "Місяць зараз освітлений на 72 відсотки і поступово зменшується перед новим місяцем. Щоночі супутник сходить значно пізніше і залишає довгі вечори темнішими. Слабкі зірки стають помітнішими під час цього поступового спадання місячної фази. Знайдіть Сатурн та Оріон на вечірньому небі власними очима."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A guide to the evening sky",
+  "lead": "On 28 December 2026 the evening sky shows Saturn and winter constellations under the light of the Moon.",
+  "sections": [
+   {
+    "heading": "Eye adaptation and Saturn",
+    "paragraphs": [
+     "Your eyes need about 20 minutes in the dark to adjust to the night. A quick look at a phone screen ruins this adaptation. Put the device away and wait without extra light. Soon you will see many faint points around.",
+     "Planets shine with a steady light, while distant stars twinkle. Saturn sits 91 degrees from the Sun and shows up well in the evening. This distant planet looks like a calm yellowish point. Its rings are too small for binoculars and need a small telescope."
+    ]
+   },
+   {
+    "heading": "Orion and the Moon",
+    "paragraphs": [
+     "Winter evenings show Orion with its belt of three stars. Below and to the left shines Sirius, the brightest star in the night sky. Above and to the right is the small cluster of the Pleiades, like a tiny dipper. These landmarks help you find the right spots overhead.",
+     "The Moon is 72 percent lit and shrinks towards the new moon. It rises later every night and leaves long evenings darker. Faint stars stand out as the moon wanes. Find Saturn and Orion with your own eyes."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Календар неба",
+    "en": "Sky calendar"
+   }
+  }
+ ],
+ "key": "astronomy:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 2.5
+  }
+ }
+}

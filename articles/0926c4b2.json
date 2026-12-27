@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "0926c4b2",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Ретроградний Меркурій: планета нікуди не повертає",
+  "lead": "Тричі або чотири рази на рік Меркурій ніби задкує серед зірок. Насправді це ми його обганяємо чи він нас.",
+  "sections": [
+   {
+    "heading": "Звідки береться зворотний хід",
+    "paragraphs": [
+     "Уявіть два поїзди на сусідніх коліях. Швидший обходить вас, і якусь мить здається, що ви котитеся назад. Меркурій оббігає Сонце за 88 днів, Земля за 365. Коли він проходить між нами й Сонцем, його шлях на тлі зірок завертає петлею. Петля триває близько трьох тижнів.",
+     "Стародавні спостерігачі бачили її неозброєним оком і записували на глиняних табличках. Для них це був знак: вісник пішов назад, отже, щось забув."
+    ]
+   },
+   {
+    "heading": "Що з цим робить астрологія",
+    "paragraphs": [
+     "Меркурій відповідає за листи, розмови, угоди й дорогу. Коли він задкує, астрологи радять братися за справи з префіксом «пере»: перечитати, перевірити, передзвонити, переробити.",
+     "Підписувати документи в цей час можна. Просто прочитайте їх двічі, а копію збережіть окремо. Квитки, адреси, дати народження у бланках: саме тут ховаються дрібниці, які потім коштують нервів."
+    ]
+   },
+   {
+    "heading": "Кому відчутніше",
+    "paragraphs": [
+     "Найбільше про ретроградний Меркурій говорять Близнюки та Діви, бо він їхній управитель. Якщо Меркурій стоїть ретроградним у вашій натальній карті, ці три тижні можуть минати навіть легше: ви й так звикли думати двічі."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mercury retrograde: the planet never turns back",
+  "lead": "Three or four times a year Mercury seems to walk backwards among the stars. In fact one of us is overtaking the other.",
+  "sections": [
+   {
+    "heading": "Where the backward motion comes from",
+    "paragraphs": [
+     "Picture two trains on neighbouring tracks. The faster one passes, and for a second you seem to be rolling back. Mercury goes round the Sun in 88 days, the Earth in 365. When it passes between us and the Sun, its path against the stars bends into a loop that lasts about three weeks.",
+     "Ancient observers saw the loop with the naked eye and wrote it down on clay tablets. To them it was a sign: the messenger has gone back, so he must have forgotten something."
+    ]
+   },
+   {
+    "heading": "What astrology does with it",
+    "paragraphs": [
+     "Mercury looks after letters, talks, deals and the road. While it goes backwards, astrologers suggest anything that starts with «re»: reread, recheck, return the call, redo.",
+     "You can sign papers at this time. Just read them twice and keep a copy somewhere else. Tickets, addresses, birth dates on forms: that is where the small slips hide."
+    ]
+   },
+   {
+    "heading": "Who notices it most",
+    "paragraphs": [
+     "Gemini and Virgo talk about it more than anyone, because Mercury is their ruler. If it was retrograde when you were born, these three weeks may even feel easier. You are used to thinking twice."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп на сьогодні",
+    "en": "Today’s horoscope"
+   }
+  }
+ ],
+ "key": "column:mercury-retrograde",
+ "publishedAt": "2026-12-27T11:17:56.461Z",
+ "status": "preview"
+}
