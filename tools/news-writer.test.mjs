@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {TOPICS,cleanUrl,normalize,cluster,pick,gdeltRows,publisher,feedRows} from './news-writer/leads.mjs';
+import {TOPICS,cleanUrl,normalize,cluster,pick,theme,publisher,feedRows} from './news-writer/leads.mjs';
+import {deflateRawSync} from 'node:zlib';
+import {worldIndex,indexRows,unzip,SUBJECT} from './news-writer/world.mjs';
 import {allowed,extract} from './news-writer/facts.mjs';
 import {rubricBrief,visible} from './news-writer/rubrics.mjs';
 import {check,checkOne,numbers,longestRun} from './news-writer/gate.mjs';
@@ -13,7 +15,7 @@ import {COLUMNS} from './news-writer/columns.mjs';
 import {PICTURE} from './news-writer/cards.mjs';
 import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
 import {produce,passes,FIT} from './news-writer/desk.mjs';
-import {applyPatches,metric,orphans} from './news-writer/patch.mjs';
+import {applyPatches,metric,orphans,dedupe} from './news-writer/patch.mjs';
 import {ask,prompts,verdict,grounded,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
@@ -42,7 +44,23 @@ test('leads: closed subjects, old, foreign and unsafe addresses are dropped',()=
  for(const u of ['javascript:alert(1)','http://127.0.0.1/a','https://user:pw@a.com/','https://a.com:8443/x','file:///etc/passwd','http://localhost/'])assert.equal(cleanUrl(u),null,u);
  assert.equal(cleanUrl('http://a.com/x?utm_source=q&id=2#z'),'https://a.com/x?id=2');
  assert.equal(publisher('https://www.news.bbc.co.uk/a'),'bbc.co.uk');
- assert.equal(gdeltRows({articles:[{url:'u',title:'t',seendate:'20261225T101500Z'}]})[0].publishedAt,'2026-12-25T10:15:00Z');
+});
+test('leads: one event told in other words is one story, a covered event does not return',()=>{
+ const g=cluster(normalize([lead('First Direct Radio Signal From an Exoplanet Detected 64 Light-Years Away','a.com'),lead('Astronomers Have Detected Radio Signals Coming Directly From an Exoplanet','b.org',2)],'astronomy',now));
+ assert.equal(g.length,1);const towns=['Christmas Eve supermoon shines over Gwent in rare event','Supermoon lights up Christmas Eve skies above Texas','Rare Christmas Eve supermoon photographed by readers'].map((t,i)=>lead(t,`t${i}.com`,i+1));
+ const moon=cluster(normalize(towns,'astronomy',now));assert.ok(moon.length&&theme(moon[0]).includes('supermoon'));
+ assert.equal(pick(moon,[{title:'The Christmas Eve supermoon was the closest of 2026',urls:[]}],now).length,0);assert.equal(pick(g,[{title:'The Christmas supermoon',urls:[]}],now).length,1);
+});
+test('world index: files are unpacked, only our subjects are kept, a missing file is not a failure of the run',async()=>{
+ const row=(url,title)=>['20261227T1-1','20261227101500','1','x',url,...Array(21).fill(''),'<PAGE_TITLE>'+title+'</PAGE_TITLE>'].join('\t');
+ const tsv=[row('https://a.com/1','Hubble sees a comet break apart &amp; fade | Daily News'),row('https://b.com/2','CM Yogi Adityanath opens yoga day'),row('https://c.com/3','Local bakery wins a prize for bread'),row('https://d.com/4','Tarot horoscope reading for each zodiac sign'),'broken'].join('\n');
+ const rows=indexRows(tsv);assert.deepEqual(rows,[{url:'https://a.com/1',title:'Hubble sees a comet break apart & fade',publishedAt:'2026-12-27T10:15:00Z'}]);assert.ok(SUBJECT.astronomy.test(rows[0].title));
+ const name=Buffer.from('f.csv'),body=deflateRawSync(Buffer.from(tsv)),local=Buffer.alloc(30),dir=Buffer.alloc(46),end=Buffer.alloc(22);
+ local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(name.length,26);dir.writeUInt32LE(0x02014b50,0);dir.writeUInt32LE(body.length,20);dir.writeUInt16LE(name.length,28);
+ end.writeUInt32LE(0x06054b50,0);end.writeUInt32LE(30+name.length+body.length,16);const zip=Buffer.concat([local,name,body,dir,name,end]);
+ assert.equal(unzip(zip).toString(),tsv);assert.throws(()=>unzip(Buffer.from('x'.repeat(60))));
+ let n=0;const seen=await worldIndex(now,{hours:1,log:()=>{},fetcher:async u=>{assert.match(u,/^https:.*\/\d{14}\.gkg\.csv\.zip$/);return n++===1?{ok:false,status:404}:{ok:true,arrayBuffer:async()=>zip};}});
+ assert.equal(n,4);assert.equal(seen.length,3);
 });
 test('facts: robots.txt is obeyed and only readable paragraphs are taken',()=>{
  const r='User-agent: *\nDisallow: /private\nAllow: /private/open\n\nUser-agent: OtherBot\nDisallow: /';
@@ -132,6 +150,11 @@ test('desk: false claims are cut out by code, advice stays, invented quotations 
  const ghost=await desk({judge:()=>({...praise,claims:[{quote:'цього речення в тексті немає',kind:'fact',text:''}]})});assert.ok(ghost.draft);
  const low=await desk({judge:()=>({...praise,natural:4})});assert.equal(low.draft,null);assert.match(low.problems.join(),/critic 8\/8\/4\/8/);
  assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);assert.ok(passes([6,6,6,5]));assert.ok(!passes([9,9,9,4]));assert.ok(!passes([6,6,5,5]));
+});
+test('desk: the same thing said twice is said once',()=>{
+ const a={title:'t',lead:'l',sections:[{heading:'h',paragraphs:['Рука може бігти попереду голосу. Якщо рука біжить попереду голосу, сповільніть рух пальців. Коло триває десять хвилин.','У професійних справах це навчання, сертифікація та служба у великій організації. У роботі це навчання, сертифікація та робота у великій організації.']}]};
+ const b=dedupe(a).sections[0].paragraphs;assert.ok(!b[0].startsWith('Рука може'));assert.match(b[0],/десять хвилин/);assert.equal(b[1].split('. ').length,1);
+ for(const x of COLUMNS)for(const k of ['uk','en'])assert.deepEqual(dedupe(x[k]),x[k],x.id+' '+k);
 });
 test('desk: a cut leaves no orphan, true details are not called inventions, «ти» is noticed',t=>{
  const a={title:'',lead:'',sections:[{heading:'',paragraphs:['Оріон сходить на південному сході. Пояс із трьох зірок допомагає впізнати це сузір’я. Нижче сяє Сіріус.']}]},b=structuredClone(a);

@@ -3,14 +3,14 @@
 import {checkOne,check,shaped} from './gate.mjs';
 import {lint} from './lint.mjs';
 import {verdict} from './gemini.mjs';
-import {applyPatches,orphans} from './patch.mjs';
+import {applyPatches,orphans,dedupe} from './patch.mjs';
 export const FIT=4,DRAFTS=3;
 /** Marks: concrete, useful, natural, fresh. A small model gives 5 or 6 to good texts too, so the marks
  * only stop the plainly weak ones. Invented facts and the code's own remarks decide the rest. */
 export const passes=m=>m.length===4&&m.every(x=>x>=5)&&m.reduce((a,b)=>a+b,0)>=23;
 /** `call(role,args)` returns the model's value; it throws when the budget is spent. */
 export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''],samples=[],words}){
- const look=(a,k)=>{const hard=checkOne(a,k,{...brief,samples});if(!shaped(a))return {a,hard,notes:[],cost:99};
+ const look=(raw,k)=>{const a=shaped(raw)?dedupe(raw):raw,hard=checkOne(a,k,{...brief,samples});if(!shaped(a))return {a,hard,notes:[],cost:99};
   return {a,hard,...lint(a,k,{facts:brief.facts+'\n'+brief.sourceTexts.join('\n'),past:past[k],day:brief.day,rubric:brief.rubric,...(words?{words}:{})})};};
  const worth=x=>x.hard.length*10+x.cost,fit=x=>!x.hard.length&&x.cost<=FIT;
  /** Asks for replacements of the marked sentences; a change that makes things worse is dropped. */
@@ -24,7 +24,9 @@ export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''
  const titles=recent.slice(0,10).map(r=>r.titleUk||r.title),drafts=[],log=[];
  for(let i=0;i<DRAFTS;i++){
   const x=look(await call('write',[brief,{form:forms[i%forms.length],titles,samples}]),'uk');
-  drafts.push(x);if(!x.hard.length&&x.cost<=1)break;
+  drafts.push(x);
+  // The strong free models give some twenty drafts a day each: a good draft is not asked for twice.
+  if(!x.hard.length&&x.cost<=2.5)break;
  }
  drafts.sort((x,y)=>worth(x)-worth(y));
  let marks=null;
