@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "base": "e740882bebd3555b386e3f45127fc1684be5735a",
+  "files": [
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "0eb2ea3ada6afd6284fa84497018281fe9f2880e",
+      "after": "1b14967559481501870c0d62a34b5b15e86070e1"
+    },
+    {
+      "path": "apps/web/app/components/NatalFirstLook.module.css",
+      "before": "67c9c8ae0c38608ee19ced20bba44816f3571ffc",
+      "after": "b63bd3a89550178ccdbb79ffb480ca717cbf3116"
+    },
+    {
+      "path": "apps/web/app/components/NatalHighlights.tsx",
+      "before": "348b5426e55bd5fef7c7bb0bf33f568b94c46f50",
+      "after": "840e0517349c22b8ff554a6a58f893581bc536f0"
+    }
+  ],
+  "apiFiles": [
+    {
+      "path": "apps/api/src/reader-n6-timing.ts",
+      "before": "9f64507d485bca53884ff4cced0ede9b15115f86",
+      "after": "de1b87de8117ff856a5322c8bf65f8ca77f58a7b"
+    },
+    {
+      "path": "apps/api/src/reader10-areas.ts",
+      "before": "8befae559ad17fc1a09c6dcafed74bd06ab3b54d",
+      "after": "67e85e948455b48981578ae05ae61281635aa130"
+    },
+    {
+      "path": "apps/api/src/reader10-plain.ts",
+      "before": "260eb4aa1ac90126892d97b05b0af6534de41ca1",
+      "after": "04016a8d8d45afc16d4110328a0ee8fc18c2ae80"
+    },
+    {
+      "path": "apps/api/src/reader10-texts.ts",
+      "before": "faa08851600f62d68630e9c46a4c108bf9450bac",
+      "after": "3272aa7599074339b779dd905025b63148625411"
+    },
+    {
+      "path": "apps/api/src/reader10.ts",
+      "before": "a4fbd840efceb5f0a6846219128f18c25f8afe9f",
+      "after": "b3fe192f42adb2e885aa8ed621b19a903bf806b0"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

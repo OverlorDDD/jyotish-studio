@@ -51,7 +51,7 @@ for(const locale of ['uk','en']){
   expect(await third.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
   await expect(page.getByTestId('reader10')).toBeVisible({timeout:25000});
   // First words about the person, then the full reading; charts and tables are folded for students.
-  await expect(page.getByTestId('natal-highlights').getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByTestId('natal-highlights').getByRole('listitem')).toHaveCount(4);
   await expect(page.locator('#expert-data')).not.toHaveAttribute('open','');
   await openExpertData(page);
   const sections=['chart-result','interpretation','natal-reading-options','varga-explorer','chart-data'];

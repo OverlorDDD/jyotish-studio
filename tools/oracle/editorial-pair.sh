@@ -49,7 +49,9 @@ pair_prepare(){
  printf 'PASS staged independent API candidate; no DB migration\n'
 }
 pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
-pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_check_web "$1"; }
+# The reading release must show its own texts, calculated for an invented birth.
+pair_feature(){ if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi; }
+pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }
 pair_activate(){
  local name drop tmp current launcher next
  current=$(unit_dir_now "$api")
@@ -75,6 +77,7 @@ pair_activate(){
  for i in $(seq 1 45);do if health http://127.0.0.1:4000 2>/dev/null;then break;fi;sleep 1;done
  health http://127.0.0.1:4000 || fail 'API candidate unhealthy'
  python3 -I "$runtime/editorial_pair.py" api http://127.0.0.1:4000
+ pair_feature http://127.0.0.1:4000
 }
 pair_rollback_guard(){
  local drop active

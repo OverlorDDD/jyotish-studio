@@ -102,7 +102,7 @@ export const LAGNA_LORD_HOUSE:readonly {focus:T;text:T;short:T}[]=[
   text:t('Дев’ятий дім — дім удачі, вчителя й дхарми, найсприятливіший у карті. Вам щастить на наставників і добрий збіг обставин; шлях відкривається через знання, подорожі й віру. Ви живете за принципами і з роками самі стаєте тим, до кого йдуть по пораду.',
    'The ninth house is the house of fortune, the teacher and dharma, the most favourable in a chart. You are lucky with mentors and with timing; your road opens through knowledge, travel and faith. You live by principle and in time become the one others come to for advice.'),
   short:t('йдете за вчителями й сенсом','follow teachers and meaning')},
- {focus:t('справа життя й становище','your life’s work and standing'),
+ {focus:t('професія й становище','profession and standing'),
   text:t('Десятий дім — дім професії та становища. Ви людина справи: вас знають за тим, що ви зробили, і робота важить для вас більше, ніж затишок. Це положення дає ім’я й вплив, коли ви берете на себе відповідальність.',
    'The tenth house is the house of profession and standing. You are a person of deeds: people know you by what you have done, and work weighs more for you than comfort. This placement gives a name and influence when you take responsibility.'),
   short:t('живете справою','live for your work')},

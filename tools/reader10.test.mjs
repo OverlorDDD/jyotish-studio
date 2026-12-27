@@ -63,7 +63,7 @@ test('sample chart: plain lead and text first, the placements behind it in the d
  const work=uk.chapters.find(c=>c.id==='work'),home=uk.chapters.find(c=>c.id==='home');
  assert.equal(work.lead,'У роботі ви здатні піднятися високо.');
  assert.match(work.paragraphs[0],/^Сильна амбіція й тяга до нестандартних шляхів/);
- assert.match(work.paragraphs[0],/Ця сфера у вас добре захищена\./);
+ assert.match(work.paragraphs[0],/Своє місце ви вмієте відстояти\./);
  const wd=work.details.paragraphs.join(' ');
  assert.match(wd,/^Ваш десятий дім, що відповідає за цю сферу: Овен\. Раху в десятому домі\. Марс дивиться на власний дім і зміцнює його\./);
  assert.match(wd,/Управитель дому, Марс, стоїть у четвертому домі, у Терезах\./);
@@ -396,4 +396,31 @@ test('N64 compact presentation preserves beginner lagna definition, exact proof 
   assert.ok(accepted.chapters[0].details.compact[0].startsWith(expected));
   if(!exact)assert.doesNotMatch(accepted.chapters.flatMap(c=>c.details?.compact||[]).join(' '),/D60(?=[: (])|Шаштіамша|Shashtiamsha/i);
  }
+});
+
+test('no sentence is said twice in one reading, and stock phrases stay out',async()=>{
+ const {buildN6Reader}=await import('../apps/api/src/reader-n6.ts');
+ const stock=/в межах традиційного трактування|Тут вам допомагають обставини|Довгий життєвий цикл робить наголос|within the traditional reading|good people help you|родинні звички/u;
+ let count=0;
+ for(let seed=1;seed<=120;seed++){
+  let chart;try{chart=chartOf(seed);}catch(error){if(/N4_RC_SOURCE_OR_METHOD_MISMATCH/.test(String(error)))continue;throw error;}
+  for(const lang of ['uk','en']){
+   const text=buildN6Reader(chart,lang,'2026-12-27',true).chapters.flatMap(c=>[c.lead,...c.paragraphs]),sentences=text.join(' ').split(/(?<=[.!?]) /);
+   assert.deepEqual(sentences.filter((x,i)=>sentences.indexOf(x)!==i),[],'seed '+seed+' '+lang);
+   assert.doesNotMatch(text.join(' '),stock);count++;
+  }
+ }
+ assert.ok(count>=160);
+});
+test('the current period names both end dates and gives different words for every house',async()=>{
+ const {timingChapter}=await import('../apps/api/src/reader-n6.ts');
+ const chart=chartOf(7),leads=new Set();
+ for(const lord of GRAHAS)for(const lang of ['uk','en']){
+  const c={...chart,dasha:[{lord,start:'2015-07-20T00:00:00Z',end:'2034-07-20T00:00:00Z',antardashas:[{lord:'Moon',start:'2026-06-22T00:00:00Z',end:'2028-01-21T00:00:00Z'}]}]};
+  const t=timingChapter(c,lang,'2026-12-27');leads.add(t.lead);
+  assert.equal(t.paragraphs.length,4);
+  assert.match(t.paragraphs[0],lang==='uk'?/2015 року й триває до липня 2034 року/:/in 2015 and lasts until July 2034/);
+  assert.match(t.paragraphs[1],lang==='uk'?/До січня 2028 року/:/Until January 2028/);
+ }
+ assert.ok(leads.size>=10);
 });

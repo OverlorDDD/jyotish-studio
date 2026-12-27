@@ -166,15 +166,15 @@ export const SUPPORT:Record<number,{planet:Planet|'lagnaLord';topic:T;tier:Recor
   mixed:t('ви зважуєтеся на крок тоді, коли бачите підтримку.','you take the step when you see support.'),
   hard:t('на перший крок ви зважуєтеся важко, і ініціативу вам треба тренувати.','the first step is hard for you, and initiative is something you have to train.')}},
  7:{planet:'Jupiter',topic:t('діти й творчий спадок','children and creative legacy'),tier:{
-  strong:t('творчість і, якщо це актуально, виховання можуть бути джерелами радості та гордості.','creative work and, where relevant, raising children can be sources of joy and pride.'),
+  strong:t('те, що ви створюєте або виховуєте, дає вам радість і привід для гордості.','what you create or raise gives you joy and a reason for pride.'),
   mixed:t('творчість і виховання приносять плоди, коли ви вкладаєте в них час.','creativity and upbringing bear fruit when you put time into them.'),
-  hard:t('тема дітей і власних творінь вимагає від вас терпіння й довгого дихання.','the theme of children and of your own creations asks patience and long breath of you.')}},
+  hard:t('дітям і власним творінням ви віддаєте багато терпіння, і воно не марне.','children and your own creations take much patience from you, and it is not wasted.')}},
  12:{planet:'Sun',topic:t('батьки','parents'),tier:{
-  strong:t('звертайте увагу на форми родинної підтримки, які справді є у вашому житті.','notice the forms of family support actually present in your life.'),
-  mixed:t('можна осмислити, які родинні звички варто зберігати, а які переглядати.','consider which family habits to retain and which to reconsider.'),
-  hard:t('у стосунках з батьками корисно визначати власні межі та доступні джерела підтримки.','in relationships with parents, consider your boundaries and available support.')}},
+  strong:t('батьки дали вам більше, ніж здається на перший погляд.','your parents gave you more than it seems at first sight.'),
+  mixed:t('від батьків вам дісталося і корисне, і зайве, тож обирайте, що лишити.','you got both useful and needless things from your parents, so choose what to keep.'),
+  hard:t('з батьками вам може бути непросто, і відстань часом допомагає краще за розмову.','it may be hard for you with your parents, and distance sometimes helps more than talk.')}},
  16:{planet:'Venus',topic:t('комфорт і зручності','comfort and conveniences'),tier:{
-  strong:t('комфорт може бути важливим ресурсом, якщо співвідносити його з наявними можливостями.','comfort can be a useful resource when balanced with available means.'),
+  strong:t('ви вмієте жити зручно й не переплачувати за це.','you know how to live comfortably without overpaying for it.'),
   mixed:t('зручності ви маєте, але платите за них працею.','you have your conveniences, but you pay for them with work.'),
   hard:t('комфорт дається дорого, і задоволення від речей швидко минає.','comfort comes at a high price, and the pleasure of things passes quickly.')}},
  20:{planet:'Jupiter',topic:t('духовна практика','spiritual practice'),tier:{
@@ -182,11 +182,11 @@ export const SUPPORT:Record<number,{planet:Planet|'lagnaLord';topic:T;tier:Recor
   mixed:t('практика діє тоді, коли ви робите її регулярно, а не від нагоди до нагоди.','practice works when you do it regularly rather than now and then.'),
   hard:t('до внутрішньої дисципліни ви йдете довго, через сумніви й перерви.','you come to inner discipline slowly, through doubts and interruptions.')}},
  24:{planet:'Mercury',topic:t('навчання й майстерність','learning and mastery'),tier:{
-  strong:t('навчання може бути ресурсом, особливо коли знання переходять у практичні вміння.','learning can be a resource, especially when knowledge becomes practical skill.'),
+  strong:t('вчитеся ви швидко, особливо коли можете одразу спробувати на ділі.','you learn fast, especially when you can try it in practice at once.'),
   mixed:t('ви вчитеся найкраще на практиці, а не з книжок.','you learn best in practice rather than from books.'),
-  hard:t('у навчанні варто перевіряти, чи підходить вам спосіб здобуття знань, і за потреби змінювати його.','in learning, assess whether your method suits you and change it when needed.')}},
+  hard:t('звичайне навчання вас втомлює, тож шукайте свій спосіб, наприклад наставника або короткий курс.','ordinary study tires you, so look for your own way, such as a mentor or a short course.')}},
  27:{planet:'lagnaLord',topic:t('запас сил','reserves of strength'),tier:{
-  strong:t('ресурси витривалості варто використовувати, залишаючи час для відновлення.','resilience is a resource to use while allowing time for recovery.'),
+  strong:t('сил у вас багато, але й вони закінчуються, тож не скасовуйте вихідних.','you have much strength, but it runs out too, so do not cancel your days off.'),
   mixed:t('сил вам вистачає, якщо ви їх не розпорошуєте.','you have enough strength if you do not scatter it.'),
   hard:t('сили у вас закінчуються раніше, ніж плани: відпочинок для вас обов’язковий, а не бажаний.','your strength runs out before your plans do: rest is mandatory for you, not optional.')}},
  30:{planet:'Saturn',topic:t('випробування','trials'),tier:{
@@ -194,13 +194,13 @@ export const SUPPORT:Record<number,{planet:Planet|'lagnaLord';topic:T;tier:Recor
   mixed:t('випробування приходять хвилями, і ви вчитеся на кожній.','trials come in waves, and you learn from each.'),
   hard:t('випробування б’ють у те саме місце кілька разів, доки ви не зміните підхід.','trials strike the same place several times until you change your approach.')}},
  40:{planet:'Moon',topic:t('материнський рід','the maternal line'),tier:{
-  strong:t('теми материнської лінії пропонують осмислити джерела підтримки в родині.','maternal-line themes invite reflection on sources of family support.'),
-  mixed:t('корисно розрізняти родинні звички, які підтримують вас, і ті, які варто переглянути.','consider which family habits support you and which are worth reconsidering.'),
-  hard:t('теми материнської лінії можна розглядати як привід осмислити родинні звички й власні межі.','maternal-line themes can invite reflection on family habits and personal boundaries.')}},
+  strong:t('від маминого роду вам дісталися тепло й витривалість.','from your mother’s side you got warmth and endurance.'),
+  mixed:t('мамині звички живуть у вас дужче, ніж ви помічаєте.','your mother’s habits live in you more strongly than you notice.'),
+  hard:t('у маминому роду могли терпіти мовчки, і цю звичку можна не продовжувати.','your mother’s family may have borne things in silence, and you need not carry that on.')}},
  45:{planet:'Sun',topic:t('батьківський рід','the paternal line'),tier:{
-  strong:t('теми батьківської лінії дають привід осмислити власні цінності й опори.','paternal-line themes invite reflection on your values and sources of support.'),
-  mixed:t('варто свідомо обирати, які родинні звички зберігати.','consider consciously which family habits to retain.'),
-  hard:t('у родинних питаннях варто розрізняти власну відповідальність і чужі очікування.','in family matters, distinguish your own responsibilities from others’ expectations.')}}
+  strong:t('від батькового роду у вас відчуття честі й даного слова.','from your father’s side you have a sense of honour and of a given word.'),
+  mixed:t('батькові правила ви то приймаєте, то оскаржуєте.','you now accept your father’s rules, now dispute them.'),
+  hard:t('батькова рідня могла чекати від вас іншого, ніж обрали ви.','your father’s family may have expected something other than what you chose.')}}
 };
 export const VARGA_NAME:Record<number,T>={2:t('D2 (Хора)','D2 (Hora)'),3:t('D3 (Дреккана)','D3 (Drekkana)'),4:t('D4 (Чатуртхамша)','D4 (Chaturthamsha)'),
  7:t('D7 (Саптамша)','D7 (Saptamsha)'),9:t('D9 (Навамша)','D9 (Navamsha)'),10:t('D10 (Дашамша)','D10 (Dashamsha)'),
@@ -217,7 +217,7 @@ export const YOGA_NOTE:Partial<Record<AreaId,Partial<Record<number,T>>>>={
 /** Plain opening line of each life area, by its weighed strength. */
 export const AREA_LEAD:Record<AreaId,Record<Tier,T>>={
  money:{strong:t('З грошима у вас усе складається: дохід тримається й з роками росте.','Money works out for you: income holds and grows with the years.'),
-  mixed:t('Ваші можливості заробляти варто поєднувати з умінням зберігати ресурси.','Your earning opportunities are worth pairing with the ability to retain resources.'),
+  mixed:t('Дохід тримається на вашій праці, а не на випадку.','Your income rests on your work, not on chance.'),
   hard:t('Гроші даються вам нелегко, тому звичку рахувати варто мати змолоду.','Money does not come easily to you, so the habit of counting it is worth having early.')},
  work:{strong:t('У роботі ви здатні піднятися високо.','In work you are able to rise high.'),
   mixed:t('Кар’єра у вас росте поступово, разом із досвідом.','Your career grows gradually, together with experience.'),

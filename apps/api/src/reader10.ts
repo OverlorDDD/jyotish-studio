@@ -7,7 +7,7 @@ import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts'
 import {buildReader10Facts,dignityOf,signLord,aspectedHouses,PLANETS,
  type Planet,type PlanetFact,type Reader10Facts} from './reader10-facts.ts';
 import {AREAS,AREA_LEAD,SUPPORT,VARGA_NAME,YOGA_NOTE,type AreaId,type AreaRule,type Tier} from './reader10-areas.ts';
-import {ASPECT_PLAIN,FEELINGS,LIFE_THEME,TEMPERAMENT,TENSION} from './reader10-plain.ts';
+import {ASPECT_PLAIN,DIGNITY_PLAIN,FEELINGS,LIFE_THEME,TEMPERAMENT,TENSION} from './reader10-plain.ts';
 import {verifiedVargaSource} from './reader-varga-n4.ts';
 import {buildD60Preview} from './reader-d60-n47.ts';
 import {ASPECT_ON_LAGNA,ASPECT_ON_MOON,IN_LAGNA,LAGNA_LORD_HOUSE,MOON_NAKSHATRA,
@@ -167,11 +167,10 @@ function areaChapter(f:Reader10Facts,rule:AreaRule,vargas:Vargas|null,chart:Calc
  const rank=(p:PlanetFact)=>p.name===lord.name?0:p.name==='Jupiter'?1:p.name==='Saturn'?2:3;
  const scene=[...occupants.map(p=>meaningOf(rule.occupants[p.name][l])),
   ...[...lookers].sort((a,b)=>rank(a)-rank(b)).slice(0,2)
-   .map(p=>(p.name===lord.name?ASPECT_PLAIN.own:ASPECT_PLAIN[p.name as 'Mars'|'Jupiter'|'Saturn'])[l])];
+   .map(p=>ASPECT_PLAIN[rule.id][p.name===lord.name?'own':p.name as 'Mars'|'Jupiter'|'Saturn'][l])];
  if(scene.length)plain.push(scene.join(' '));
  plain.push(rule.lord[lord.house-1][l]+(lord.dignity==='exalted'||lord.dignity==='own'
-  ?(uk?' Це положення підсилює тему в межах традиційного трактування.':' This placement reinforces the theme within the traditional reading.')
-  :lord.dignity==='debilitated'?(uk?' Ця тема потребує уваги до можливих труднощів і способів їх подолання.':' This theme invites attention to possible difficulties and ways of addressing them.'):''));
+  ?' '+DIGNITY_PLAIN[rule.id].strong[l]:lord.dignity==='debilitated'?' '+DIGNITY_PLAIN[rule.id].weak[l]:''));
 
  astro.push((uk?'Ваш '+ORD_NOM_UK[H-1]+' дім, що відповідає за цю сферу: '+SIGN_NAME[sign-1].uk+'.':'Your '+ORD_EN[H-1]+' house, which governs this area: '+SIGN_NAME[sign-1].en+'.')+
   (occupants.length?' '+occupants.map(p=>factOf(rule.occupants[p.name][l])).join(' '):(uk?' Планет у ньому немає, тому сферу описує управитель дому.':' It holds no planets, so the lord of the house describes this area.'))+
@@ -214,9 +213,10 @@ function areaChapter(f:Reader10Facts,rule:AreaRule,vargas:Vargas|null,chart:Calc
  }
  const tier:Tier=score>=2?'strong':score<=-1?'hard':'mixed';
  tiers[rule.id]=tier;
- const extra=rule.support.map(v=>supportLine(f,vargas,v,l)).filter((x):x is Layered=>!!x);
+ const lines=rule.support.map(v=>supportLine(f,vargas,v,l)),extra=lines.filter((x):x is Layered=>!!x);
  if(rule.id==='path'){const d60=d60Line(f,chart,l);if(d60)extra.push(d60);}
- extraPlain.push(...extra.map(x=>x.plain).filter(Boolean));
+ // The paternal line stays in the evidence: three family remarks in a row said the same thing.
+ extraPlain.push(...rule.support.flatMap((v,i)=>v===45?[]:[lines[i]?.plain||'']).filter(Boolean));
  if(extraPlain.length)plain.push(extraPlain.join(' '));
  if(extra.length){astro.push(extra.map(x=>x.astro).join(' '));basis.push(...extra.map(x=>x.basis));}
  return {id:rule.id,title:rule.title[l],lead:AREA_LEAD[rule.id][tier][l],paragraphs:plain,
@@ -232,7 +232,8 @@ function closingChapter(f:Reader10Facts,tiers:Partial<Record<AreaId,Tier>>,l:R10
  const paragraphs:string[]=[];
  if(mixed.length)paragraphs.push((uk?'Що залежить від вас: ':'What depends on you: ')+list(mixed)+'.');
  if(hard.length)paragraphs.push((uk?'Де життя вимагає від вас найбільше: ':'Where life asks the most of you: ')+list(hard)+'.');
- paragraphs.push(uk?'І все це так чи інакше повертає до головної теми вашого життя: '+focus+'.':'And all of it comes back to the main theme of your life: '+focus+'.');
+ // The first chapter already names the main theme; repeat it only when there is nothing else to say.
+ if(!paragraphs.length)paragraphs.push(uk?'І все це так чи інакше повертає до головної теми вашого життя: '+focus+'.':'And all of it comes back to the main theme of your life: '+focus+'.');
  const names=(rules:readonly AreaRule[])=>rules.map(rule=>rule.title[l].toLowerCase()).join(', ');
  const lead=strong.length
   ?(uk?'Спиратися ви можете на ці сфери: '+names(strong)+'.':'You can lean on these areas: '+names(strong)+'.')

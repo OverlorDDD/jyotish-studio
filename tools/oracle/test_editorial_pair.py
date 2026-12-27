@@ -85,6 +85,16 @@ os.execve(node, args, env)""")
         href="https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic"
         self.assertNotIn(href,p.Tags(('<script>'+href+'</script>').encode()).links)
         self.assertIn(href,p.Tags(('<a href="'+href+'">ORACLASTRA</a>').encode()).links)
+    def test_reading_check_requires_new_texts_in_both_languages(self):
+        ids=["self","money","work","love","home","path","timing","summary"]
+        def reply(mark):
+            def post(origin,path,body):
+                text=mark or p.READING_MARK[body["lang"]]
+                return 201,json.dumps({"verification":{"status":"verified_internal"},"reader10":{"chapters":[{"id":i,"paragraphs":[text+" 2015"]} for i in ids]}}).encode()
+            return post
+        with patch.object(p,"post",reply(None)):p.reading_check("http://127.0.0.1:4000")
+        with patch.object(p,"post",reply("Довгий життєвий цикл")),self.assertRaisesRegex(p.PairError,"Old reading texts"):p.reading_check("http://127.0.0.1:4000")
+        with patch.object(p,"post",lambda *a:(429,b"{}")),self.assertRaisesRegex(p.PairError,"unavailable"):p.reading_check("http://127.0.0.1:4000")
     def test_web_check_requires_both_languages_and_sitemap(self):
         slug="zodiac-signs-and-constellations"
         href="https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic"

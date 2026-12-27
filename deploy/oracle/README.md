@@ -86,3 +86,7 @@ Profile `first-screen` is web-only, after `visitor-stats`. One low header with a
 Profile `result-first` is web-only, after `first-screen`. A calculated chart opens with three thoughts about the person and the full reading; 16 charts and tables are folded; visitors without a birth time get the signs and Moon texts.
 
 Profile `your-day` is web-only, after `result-first`. The natal page greets a remembered sign or an account chart with its day; a reading ends with next steps and the Telegram channel.
+
+## Reading texts
+
+Profile `reading-texts` follows `your-day` and is paired: it switches the API (five text files of the birth-chart reading) and then the web (a fourth short thought, «Your period»). It reuses the ED2 pair worker: an isolated API copy, typecheck, unchanged launcher and environment, health check, then the web switch; a failure restores both. The API check builds a reading for an invented birth and requires the new texts in both languages. No database, calculation or AI provider change.

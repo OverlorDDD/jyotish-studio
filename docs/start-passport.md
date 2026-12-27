@@ -10,7 +10,7 @@
 
 **Privacy.** The date goes once in a POST body to the existing passport endpoint. It is never put in a URL, browser storage or a shared link. A link holds three signs, and impossible pairs return 404.
 
-**Result order (result-first release).** Three thoughts from the verified reading, the D1 chart, the full reading, sharing. The 16 charts, tables and periods are folded in `#expert-data`; links such as `#varga-d9` open it.
+**Result order (result-first release).** Four thoughts from the verified reading, the D1 chart, the full reading, sharing. The 16 charts, tables and periods are folded in `#expert-data`; links such as `#varga-d9` open it.
 
 **No birth time.** «Не знаю часу народження» shows the signs and the Moon texts for that day, never an ascendant, houses or periods. If the Moon changed signs, both texts are shown. The texts live in `apps/web/lib/moon-feelings.ts` and must equal the reader's own.
 

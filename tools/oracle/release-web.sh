@@ -14,6 +14,8 @@ record='' preview_pid='' switching=0 stage=preflight pair_switching=0 pair_enabl
 fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 # Web-only profiles that reuse the listener's environment and require stable service invocations.
 web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next || "$release" == own-news || "$release" == auto-news || "$release" == news-full || "$release" == news-front || "$release" == visitor-stats || "$release" == first-screen || "$release" == result-first || "$release" == your-day ]]; }
+# Profiles that also switch the API service: reviewed API files, own receipt, guarded rollback of both.
+paired(){ [[ "$release" == ed2-editorial || "$release" == reading-texts ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1
@@ -152,8 +154,8 @@ release_main(){
  declare -g target="$target" release="$release"
  [[ "$target" =~ ^[a-f0-9]{40}$ && "$release" =~ ^[a-z0-9][a-z0-9-]{0,60}$ ]] || fail 'Invalid pinned revision or profile'
  runtime=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P);pointer="$backups/web-$release-$target.last"
- if [[ "$release" == ed2-editorial ]];then
-  [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed Editorial 2.0 pair worker'
+ if paired;then
+  [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed pair worker'
   source "$runtime/editorial-pair.sh";pair_enabled=1;live_web=1
  elif web_guarded;then
   # Reuse the web listener's environment. Never enable API preparation or activation.
