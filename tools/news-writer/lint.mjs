@@ -71,7 +71,7 @@ export function patterns(a,k,facts=''){
  }
  return out;
 }
-const KIND={unknown:'немає такого слова',nonstandard:'ненормативне слово, замініть',case:'неправильний відмінок',agreement:'слова не узгоджені'};
+const KIND={unknown:'немає такого слова',nonstandard:'ненормативне слово, замініть',case:'неправильний відмінок',agreement:'слова не узгоджені',informal:'звертання на «ти», має бути «ви»'};
 /** Spelling, case and agreement; null when Python or the dictionary is missing. */
 export function morphology(text,facts,runner=spawnSync){
  const r=runner('python3',['-E','-P',fileURLToPath(new URL('./morph.py',import.meta.url))],{input:JSON.stringify({text,facts}),encoding:'utf8',timeout:60000});
@@ -93,7 +93,7 @@ const RELATIVE={uk:/(?<!\p{L})(?:сьогодні\p{L}*|завтра\p{L}*|ць�
 export function lint(a,k,{facts='',past=[],day=null,rubric=null,words=morphology}={}){
  const text=textOf(a),out=[...patterns(a,k,facts),...rhythm(a,k),...echoes(a,k,past)];
  if(k==='uk')out.push(...grammar(words(text,facts)));
- if(day&&RELATIVE[k].test(text)&&!RELATIVE[k].test(facts))out.push({cost:2,note:`${k}: стаття лишається в архіві: замість «сьогодні» чи «завтра» напишіть «${day[k]}»`});
+ if(day&&RELATIVE[k].test(text)&&!RELATIVE[k].test(facts))out.push({cost:5,note:`${k}: стаття лишається в архіві: замість «сьогодні» чи «завтра» напишіть «${day[k]}»`});
  if(day&&text.split(day[k]).length>3)out.push({cost:1.5,note:k+': дату названо надто часто, досить одного разу'});
  if(rubric&&a.title.toLowerCase().includes(rubric[k].toLowerCase()))out.push({cost:1.5,note:k+': назва рубрики стоїть окремо, у заголовку скажіть, про що стаття'});
  return {notes:out.sort((x,y)=>y.cost-x.cost).map(x=>x.note),cost:Math.round(out.reduce((s,x)=>s+x.cost,0)*10)/10};

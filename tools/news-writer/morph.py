@@ -1,5 +1,5 @@
 """Ukrainian word check on pymorphy3 (VESUM dictionary). Reads {"text","facts"} from stdin,
-prints [{"kind","quote"}]. Kinds: unknown, nonstandard, case, agreement."""
+prints [{"kind","quote"}]. Kinds: unknown, nonstandard, case, agreement, informal."""
 import sys,json,re
 import pymorphy3
 M=pymorphy3.MorphAnalyzer(lang='uk')
@@ -29,6 +29,7 @@ def check(text,facts):
                 if w[0].islower():add('unknown',w)
                 continue
             ps=parses(w)
+            if ps and all({'impr','sing'}<=set(p.tag.grammemes) for p in ps):add('informal',w)
             if w[0].islower() and all('Dist' in str(p.tag) for p in ps):add('nonstandard',w)
         for i in range(len(found)-1):
             a,b=found[i],found[i+1]

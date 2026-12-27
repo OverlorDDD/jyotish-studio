@@ -13,8 +13,8 @@ import {COLUMNS} from './news-writer/columns.mjs';
 import {PICTURE} from './news-writer/cards.mjs';
 import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
 import {produce,passes,FIT} from './news-writer/desk.mjs';
-import {applyPatches,metric} from './news-writer/patch.mjs';
-import {ask,prompts,verdict,QuotaError} from './news-writer/gemini.mjs';
+import {applyPatches,metric,orphans} from './news-writer/patch.mjs';
+import {ask,prompts,verdict,grounded,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
 import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
@@ -132,6 +132,16 @@ test('desk: false claims are cut out by code, advice stays, invented quotations 
  const ghost=await desk({judge:()=>({...praise,claims:[{quote:'цього речення в тексті немає',kind:'fact',text:''}]})});assert.ok(ghost.draft);
  const low=await desk({judge:()=>({...praise,natural:4})});assert.equal(low.draft,null);assert.match(low.problems.join(),/critic 8\/8\/4\/8/);
  assert.equal((await desk({judge:()=>null})).draft,null);assert.equal(verdict(null,piece('uk')),null);assert.ok(passes([6,6,6,5]));assert.ok(!passes([9,9,9,4]));assert.ok(!passes([6,6,5,5]));
+});
+test('desk: a cut leaves no orphan, true details are not called inventions, «ти» is noticed',t=>{
+ const a={title:'',lead:'',sections:[{heading:'',paragraphs:['Оріон сходить на південному сході. Пояс із трьох зірок допомагає впізнати це сузір’я. Нижче сяє Сіріус.']}]},b=structuredClone(a);
+ b.sections[0].paragraphs[0]=b.sections[0].paragraphs[0].split('. ').slice(1).join('. ');
+ assert.equal(orphans(a,b).length,1);assert.match(orphans(a,b)[0].left,/це сузір/);assert.equal(orphans(a,a).length,0);
+ const facts=rubricBrief('tarot','2026-12-26').facts;assert.ok(grounded('Чотири палиці прикрашено гірляндою квітів, двоє підносять букети.',facts));
+ assert.ok(!grounded('Це сталося 1743 року, коли двоє підносять букети квітів.',facts));assert.ok(!grounded('Стародавні єгиптяни малювали таку браму на стінах гробниць.',facts));
+ for(let i=0;i<30;i++){const d=shiftDate('2026-12-26',i);assert.doesNotMatch(rubricBrief('vedic',d).facts,/Nakshatra/);}
+ const m=morphology('Якщо незручно, обери режим без пауз.','');if(!m)return process.env.REQUIRE_DICTIONARY?assert.fail('no dictionary'):t.skip();
+ assert.deepEqual(m,[{kind:'informal',quote:'обери'}]);assert.deepEqual(morphology('Оберіть режим і зробіть паузу. Мета проста, вода тепла.',''),[]);
 });
 test('model: rules, sample and forms reach the model, the key does not reach the body',async()=>{
  const brief=rubricBrief('tarot','2026-12-26'),samples=samplesFor('tarot',3);let seen;

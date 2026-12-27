@@ -50,3 +50,11 @@ export function metric(text){
  for(const m of text.matchAll(/(-?\d[\d,]*)\s?(?:degrees Fahrenheit|°F)/gi)){const v=Math.round((Number(m[1].replace(/,/g,''))-32)/1.8);out.set(m[0],`${m[0]} = ${v} °C`);}
  return [...out.values()].slice(0,12).join('\n');
 }
+/** A cut can leave «this constellation» without the constellation. Finds sentences that lean on the one
+ * just removed: they follow it in the same paragraph and open with a pronoun, or have «це/цей …» inside. */
+const LEANS=/^(?:він|вона|воно|вони|його|її|їх|там|тоді|тому|так)(?!\p{L})|(?<!\p{L})(?:це|цей|ця|ці|цього|цієї|цьому|цій|цю|цим|цією|цих) \p{L}{4,}/iu;
+export function orphans(before,after){
+ const split=t=>t.split(/(?<=[.!?…])\s+/),kept=new Set(after.sections.flatMap(s=>s.paragraphs.flatMap(split))),out=[];
+ for(const p of before.sections.flatMap(s=>s.paragraphs)){const all=split(p);for(let i=1;i<all.length;i++)if(!kept.has(all[i-1])&&kept.has(all[i])&&LEANS.test(all[i]))out.push({gone:all[i-1],left:all[i]});}
+ return out;
+}

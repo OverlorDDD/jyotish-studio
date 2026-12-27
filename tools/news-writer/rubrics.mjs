@@ -5,6 +5,7 @@ import {aspectTitle,PLANET_NAME} from '../../apps/web/lib/sky/reading.ts';
 import {EFFECT,STYLE,STAY} from '../../apps/web/lib/sky/texts.ts';
 import {POSES,SITTINGS,LOOK,seasonSky} from './library.mjs';
 import {PICTURE} from './cards.mjs';
+import {TITHI_LORE} from './tithis.mjs';
 import {STAR_WORK} from '../../apps/web/lib/sky/vedic-texts.ts';
 import {starClass,vedicDay} from '../../apps/web/lib/sky/vedic-sky.ts';
 import {TITHI_NOTE,QUESTIONS,cardOfDay,moonLight,nextLunation} from '../../apps/web/lib/today-notes.ts';
@@ -48,16 +49,16 @@ export function rubricBrief(topic,date,turn=0){
   links=[a,b].map(c=>({path:'tarot/cards/'+c.slug,label:c.name}));angle='What happens between these two cards when they fall side by side. Begin with their contrast, then love, work, advice.';
  }else if(topic==='yoga'){
   const p=POSES[(n*5)%POSES.length],b=BREATHING_PATTERNS[n%BREATHING_PATTERNS.length];
-  facts=[p.facts,'Breathing for the end: '+[b.title,b.summary,b.safety].map(both).join(' ')].join('\n');
-  links=[{path:'yoga',label:l('Практики йоги','Yoga practices')}];angle='Teach this one pose to a person at home: how to enter, what to feel, the usual mistake, how to leave it. Keep the safety note in full meaning.';
+  facts=[p.facts,'Breathing after the pose, sitting: '+[b.title,b.summary,b.safety].map(both).join(' ')].join('\n');
+  links=[{path:'yoga',label:l('Практики йоги','Yoga practices')}];angle='Teach this one pose to a person at home: how to enter, what to feel, the usual mistake, how to leave it. Breathing comes only after the pose, never inside it. Keep the safety note in full meaning.';
  }else if(topic==='meditation'){
-  const p=SITTINGS[(n*3)%SITTINGS.length],q=QUESTIONS[(n*5)%QUESTIONS.length];
-  facts=[p.facts,'Question to sit with: '+both(q)].join('\n');
+  const p=SITTINGS[(n*3)%SITTINGS.length];
+  facts=p.facts;
   links=[{path:'yoga',label:l('Йога та медитація','Yoga and meditation')}];angle='Lead the reader through these minutes from the first to the last. Say plainly what goes wrong and what to do then. Keep the safety note in full meaning.';
  }else if(topic==='vedic'){
-  const k=v.tithi===30?16:(v.tithi-1)%15+1,g=nakshatraByNumber(v.star);
-  facts=[`Date ${v.date}. Tithi ${k} (${v.tithi<=15?'waxing':'waning'} Moon). ${both(TITHI_NOTE[k-1])}`,`Nakshatra ${both(g.name)}, deity ${both(g.deity)}. ${both(STAR_WORK[starClass(v.star)])}`].join('\n');
-  links=[{path:'panchanga',label:l('Панчанга дня','Panchanga of the day')}];angle='What tradition keeps this lunar day for, shown through three small things a person can really do at home.';
+  const k=v.tithi===30?16:(v.tithi-1)%15+1;
+  facts=[`Date ${v.date}. Tithi ${k} (${v.tithi<=15?'waxing':'waning'} Moon). ${both(TITHI_NOTE[k-1])}`,TITHI_LORE[k-1]].join('\n');
+  links=[{path:'panchanga',label:l('Панчанга дня','Panchanga of the day')}];angle='Tell the story of the deity or the festival of this lunar day, then two small things a person can do at home in its spirit. The festivals named in the facts fall in other months: do not say they happen on this date. Do not mention the Moon’s star.';
  }else{
   const q=QUESTIONS[(n*4+1)%QUESTIONS.length],c=cardOfDay(shiftDate(date,11+turn*5));
   facts=['Question: '+both(q),'Card: '+both(c.name),'На малюнку: '+PICTURE[c.slug]+'.',...['k','u','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])}))].join('\n');
