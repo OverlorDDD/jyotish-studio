@@ -16,6 +16,10 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Pictures on the cards.** `cards.mjs` says what is drawn on each of the 78 cards, so the author need not guess and the critic does not call a true detail an invention.
 
+**Lunar days.** `tithis.mjs` tells the story of each tithi. The Vedic column no longer uses the Moon's star, which the Jyotish column describes the same day.
+
+**After a cut.** `orphans()` finds sentences that leaned on a removed one («this constellation») and asks the editor to make them stand alone. A claim made mostly of the facts' own words is not an invention, whatever the critic says.
+
 **The shelf** (`columns-1.mjs`, `columns-2.mjs`, `columns.mjs`). 28 finished columns without dates, four for each topic except astronomy, in both languages, written by AI in the desk's voice and passed through the same gate. When the models fail a topic, the evening run puts one there, at most one a day per topic, each once (`state.columns`). The run summary shows how many are left. In the worst case, one every evening, the shelf lasts four days.
 
 **Where the rules come from.** Google's guidance on generated content, helpful content and scaled content abuse; Wikipedia's «Signs of AI writing» and the MIT-licensed `blader/humanizer` skill (ideas, no text copied); common Ukrainian editing advice. The aim is a useful text, not deceiving detectors: each article still says that AI prepared it.
@@ -36,4 +40,5 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Fourth run, 26 December 2026.** Two articles of eight, 144 requests, 56 minutes. The desk was strict in the wrong place: the critic called ordinary advice an invention, and each rewrite of the whole text repaired one sentence and broke another. Hence sentence replacements, several drafts, claims sorted into facts and advice. The news story kept feet and miles, so `metric()` adds metric values to the facts.
 
-**Fifth run, 26 December 2026.** One article of eight, 39 drafts, one hour. The critic gave 4–6 to good drafts of the strong models and called true details of the cards inventions. Hence `cards.mjs`, the softer threshold and the shelf. This version has not run with the real model yet.
+**Fifth run, 26 December 2026.** One article of eight, 39 drafts, one hour. The critic gave 4–6 to good drafts of the strong models and called true details of the cards inventions. Hence `cards.mjs`, the softer threshold and the shelf.
+**Sixth run, 27 December 2026.** Seven articles of eight, 69 requests, about 20 minutes, 367,803 tokens. Self-development was refused three times. Reading them showed: «сьогодні» in a text dated tomorrow, one «обери» among «ви», a sentence left without its constellation after a cut, square breathing inside a lunge, a stray question at the end of a meditation, and the same star in the Jyotish and Vedic columns. Each has a rule or better facts now. These changes have not run with the real model yet.

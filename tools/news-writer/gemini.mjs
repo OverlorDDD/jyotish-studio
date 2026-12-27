@@ -46,8 +46,14 @@ export async function ask(role,args,{key,model,fetcher=fetch}){
 }
 /** Only complaints that quote the text really count; an invented quote is the critic's mistake.
  * Ordinary advice and everyday examples are the author's right, invented facts are not. */
-export function verdict(v,a){
+/** A sentence made mostly of the facts' own words, without a new number, is no invention whatever the critic says. */
+const stems=t=>[...new Set((String(t).toLowerCase().match(/\p{L}{4,}/gu)||[]).map(w=>w.slice(0,5)))];
+export function grounded(quote,facts){
+ const have=new Set(stems(facts)),mine=stems(quote),known=new Set(facts.match(/\d+/g)||[]);
+ return mine.length>3&&(String(quote).match(/\d+/g)||[]).every(n=>known.has(n))&&mine.filter(s=>have.has(s)).length/mine.length>=.5;
+}
+export function verdict(v,a,facts=''){
  const plain=s=>String(s).replace(/\s+/g,' ').replace(/[’ʼ`]/g,"'"),text=plain(textOf(a)),real=x=>typeof x?.quote==='string'&&x.quote.trim().length>7&&text.includes(plain(x.quote).trim().replace(/^[«"“]|[»"”.]$/g,''));
  if(!v||!Array.isArray(v.claims)||!Array.isArray(v.weak))return null;
- return {marks:['concrete','useful','natural','fresh'].map(k=>Number(v[k])||0),lies:v.claims.filter(x=>x?.kind==='fact'&&real(x)),weak:v.weak.filter(real).slice(0,4)};
+ return {marks:['concrete','useful','natural','fresh'].map(k=>Number(v[k])||0),lies:v.claims.filter(x=>x?.kind==='fact'&&real(x)&&!grounded(x.quote,facts)),weak:v.weak.filter(real).slice(0,4)};
 }

@@ -3,7 +3,7 @@
 import {checkOne,check,shaped} from './gate.mjs';
 import {lint} from './lint.mjs';
 import {verdict} from './gemini.mjs';
-import {applyPatches} from './patch.mjs';
+import {applyPatches,orphans} from './patch.mjs';
 export const FIT=4,DRAFTS=3;
 /** Marks: concrete, useful, natural, fresh. A small model gives 5 or 6 to good texts too, so the marks
  * only stop the plainly weak ones. Invented facts and the code's own remarks decide the rest. */
@@ -33,7 +33,7 @@ export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''
   if(!fit(x)){log.push(...x.hard,...x.notes);continue;}
   let good=false;
   for(let round=0;round<3;round++){
-   const v=verdict(await call('judge',[brief,x.a]),x.a);
+   const v=verdict(await call('judge',[brief,x.a]),x.a,brief.facts);
    if(!v){log.push('critic gave no verdict');break;}
    marks=v.marks;
    if(!v.lies.length&&passes(marks)){good=true;break;}
@@ -42,6 +42,11 @@ export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''
    // False claims go first and without discussion; then the critic's own replacements, if they help.
    const cut=look(applyPatches(x.a,v.lies).article,'uk'),better=look(applyPatches(cut.a,v.weak).article,'uk');
    let y=better.hard.length<=cut.hard.length&&better.cost<=Math.max(FIT,cut.cost)?better:cut;
+   const torn=orphans(x.a,y.a).slice(0,4);
+   if(torn.length){
+    const r=await call('patch',[brief,y.a,torn.map(o=>`перед реченням «${o.left}» вилучено інше («${o.gone.slice(0,160)}»). Перепишіть це речення так, щоб воно було зрозуміле без вилученого`)]);
+    const z=look(applyPatches(y.a,r?.changes).article,'uk');if(z.hard.length<=y.hard.length&&z.cost<=Math.max(FIT,y.cost))y=z;
+   }
    y=await mend(y,'uk','patch',1);
    if(!fit(y)){log.push(...y.hard,...y.notes);break;}
    const clean=v.lies.length>0&&passes(marks);x=y;
