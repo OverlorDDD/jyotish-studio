@@ -4,6 +4,7 @@ import {daySky,shiftDate,kyivParts,longitude,gap,kyivInstant} from '../../apps/w
 import {aspectTitle,PLANET_NAME} from '../../apps/web/lib/sky/reading.ts';
 import {EFFECT,STYLE,STAY} from '../../apps/web/lib/sky/texts.ts';
 import {POSES,SITTINGS,LOOK,seasonSky} from './library.mjs';
+import {PICTURE} from './cards.mjs';
 import {STAR_WORK} from '../../apps/web/lib/sky/vedic-texts.ts';
 import {starClass,vedicDay} from '../../apps/web/lib/sky/vedic-sky.ts';
 import {TITHI_NOTE,QUESTIONS,cardOfDay,moonLight,nextLunation} from '../../apps/web/lib/today-notes.ts';
@@ -43,7 +44,7 @@ export function rubricBrief(topic,date,turn=0){
   links=[{path:'panchanga',label:l('Календар неба','Sky calendar')}];angle='Take a beginner outside: what to find first, what next, how to be sure it is the right point of light. Skip planets that cannot be seen. No astrology in this one.';
  }else if(topic==='tarot'){
   const a=cardOfDay(shiftDate(date,30+turn)),b=cardOfDay(shiftDate(date,47+turn*3));
-  facts=[a,b].map(c=>both(c.name)+'\n'+['k','u','l','w','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])})).join('\n')).join('\n---\n');
+  facts=[a,b].map(c=>both(c.name)+'\nНа малюнку: '+PICTURE[c.slug]+'.\n'+['k','u','l','w','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])})).join('\n')).join('\n---\n');
   links=[a,b].map(c=>({path:'tarot/cards/'+c.slug,label:c.name}));angle='What happens between these two cards when they fall side by side. Begin with their contrast, then love, work, advice.';
  }else if(topic==='yoga'){
   const p=POSES[(n*5)%POSES.length],b=BREATHING_PATTERNS[n%BREATHING_PATTERNS.length];
@@ -59,7 +60,7 @@ export function rubricBrief(topic,date,turn=0){
   links=[{path:'panchanga',label:l('Панчанга дня','Panchanga of the day')}];angle='What tradition keeps this lunar day for, shown through three small things a person can really do at home.';
  }else{
   const q=QUESTIONS[(n*4+1)%QUESTIONS.length],c=cardOfDay(shiftDate(date,11+turn*5));
-  facts=['Question: '+both(q),'Card: '+both(c.name),...['k','u','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])}))].join('\n');
+  facts=['Question: '+both(q),'Card: '+both(c.name),'На малюнку: '+PICTURE[c.slug]+'.',...['k','u','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])}))].join('\n');
   links=[{path:'tarot/cards/'+c.slug,label:c.name}];angle='An essay around the question. Begin with one recognisable scene from ordinary life, let the card answer it as a picture, end with one five-minute exercise with a pen.';
  }
  return {kind:'rubric',topic,day:['jyotish','vedic'].includes(topic)?spoken(v.date):['astrology','astronomy'].includes(topic)?spoken(target):null,rubric:RUBRIC_NAME[topic],facts,links,angle,sources:[],sourceTexts:[],key:topic+':'+date+':'+turn};

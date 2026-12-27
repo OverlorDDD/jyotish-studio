@@ -12,7 +12,11 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Desk check** (`lint.mjs`, `morph.py`). Remarks with weights and quotations: stock phrases, inflated meaning, props absent from the facts, officialese and calques, sentences of one length, triads, identical sections, a moral at the end, openings and phrases already used in the last sixty articles; for Ukrainian also unknown words, cases and agreement by the pymorphy3 dictionary. More than 4 points is unfit. The six samples get 0–2, the 23 drafts of 25–26 December got 6.5 and more; six of them stay in `rejected-drafts.json` as a test. A word from the facts is always allowed.
 
-**Critic.** A separate request lists claims absent from the facts and marks concreteness, usefulness, natural language (7 or higher each) and freshness (6 or higher). A complaint counts only when its quotation really is in the text.
+**Critic.** A separate request lists claims absent from the facts and marks concreteness, usefulness, natural language and freshness. Each mark must be 5 or higher and the sum 23 or higher: a small model gives 5–6 to good texts too, so the marks only stop the plainly weak ones. Invented facts are still cut out. A complaint counts only when its quotation really is in the text.
+
+**Pictures on the cards.** `cards.mjs` says what is drawn on each of the 78 cards, so the author need not guess and the critic does not call a true detail an invention.
+
+**The shelf** (`columns-1.mjs`, `columns-2.mjs`, `columns.mjs`). 28 finished columns without dates, four for each topic except astronomy, in both languages, written by AI in the desk's voice and passed through the same gate. When the models fail a topic, the evening run puts one there, at most one a day per topic, each once (`state.columns`). The run summary shows how many are left. In the worst case, one every evening, the shelf lasts four days.
 
 **Where the rules come from.** Google's guidance on generated content, helpful content and scaled content abuse; Wikipedia's «Signs of AI writing» and the MIT-licensed `blader/humanizer` skill (ideas, no text copied); common Ukrainian editing advice. The aim is a useful text, not deceiving detectors: each article still says that AI prepared it.
 
@@ -30,4 +34,6 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **Third run, 26 December 2026.** Sixteen articles, 197,046 tokens a day in total. The owner's verdict and ours: cups of tea and kitchens everywhere, dates repeated, cases broken («у неділя»). The desk above replaces the single request with style remarks.
 
-**Fourth run, 26 December 2026.** Two articles of eight, 144 requests, 56 minutes. The desk was strict in the wrong place: the critic called ordinary advice an invention, and each rewrite of the whole text repaired one sentence and broke another. Hence sentence replacements, several drafts, claims sorted into facts and advice. The news story kept feet and miles, so `metric()` adds metric values to the facts. The new version has not run with the real model yet.
+**Fourth run, 26 December 2026.** Two articles of eight, 144 requests, 56 minutes. The desk was strict in the wrong place: the critic called ordinary advice an invention, and each rewrite of the whole text repaired one sentence and broke another. Hence sentence replacements, several drafts, claims sorted into facts and advice. The news story kept feet and miles, so `metric()` adds metric values to the facts.
+
+**Fifth run, 26 December 2026.** One article of eight, 39 drafts, one hour. The critic gave 4–6 to good drafts of the strong models and called true details of the cards inventions. Hence `cards.mjs`, the softer threshold and the shelf. This version has not run with the real model yet.
