@@ -1,9 +1,7 @@
 import type {Metadata} from 'next';
 import JyotishCalculator from './astrology/jyotish/page';
 import PortalShell from './components/PortalShell';
-import GalaxiComModuleLink from './components/GalaxiComModuleLink';
 import {JyotishSearchGuide} from './components/SearchGuides';
-import OrganicIntentBridge from './components/OrganicIntentBridge';
 import SiteSectionsHub from './components/SiteSectionsHub';
 import {indexRobots} from '../lib/site-indexing';
 
@@ -21,8 +19,6 @@ export default function Home(){
  return <PortalShell locale="en" active="astrology" languagePath="astrology/jyotish">
   <JyotishCalculator initialLang="en"/>
   <div data-natal-related><SiteSectionsHub locale="en"/>
-  <JyotishSearchGuide locale="en"/>
-  <OrganicIntentBridge kind="jyotish" locale="en"/>
-  <GalaxiComModuleLink locale="en" kind="jyotish"/></div>
+  <JyotishSearchGuide locale="en"/></div>
  </PortalShell>;
 }

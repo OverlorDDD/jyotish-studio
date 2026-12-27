@@ -10,12 +10,12 @@ const jyotish:Record<PortalLocale,Copy>={
  uk:{
   eyebrow:'GALAXIORA · ДЖЙОТІШ',
   heading:'Як побудувати й прочитати ведичну натальну карту',
-  intro:'Натальна карта Джйотіш відтворює положення грах у момент народження та розташовує їх відносно лагни — висхідного знака. Тут можна розрахувати карту безкоштовно, а потім розібрати її складові у власному темпі.',
+  intro:'Ведична карта показує, де стояли планети в мить вашого народження й у яких домах вони опинилися. Ось чотири речі, які допоможуть її зрозуміти.',
   sections:[
-   {heading:'Які дані потрібні для точного розрахунку?',body:'Укажи дату, місцевий час народження та місто. Для місця важливі широта, довгота й правильний часовий пояс з історичними переходами на літній час. Навіть невелика похибка часу здатна змістити лагну або межі дробових карт. Якщо час невідомий, не сприймай розташування домів як точно встановлене.'},
-   {heading:'Чим Джйотіш відрізняється від західної астрології?',body:'Galaxiora використовує сидеричні координати з аянамшею Лахірі для ведичної карти; західні матеріали можуть працювати з тропічним зодіаком. Тому знак Місяця в Джйотіш і звичний західний знак Сонця не повинні збігатися. Це різні точки відліку й різні астрологічні підходи.'},
-   {heading:'Чому в натальній карті є 16 дробових карт?',body:'D1 (Раші) — основа: планети, доми, Лагна та знак Місяця. D9 описує традиційні теми стосунків і дхарми, D10 — професію, D24 — освіту, D60 — тонкі кармічні мотиви. У Galaxiora всі 16 класичних карт Шодашаварги представлені разом. D60 особливо залежить від точності часу народження; її Лагну й доми не варто вважати гарантовано сталими за округленого часу.'},
-   {heading:'Як пов’язати накшатру й періоди Даша?',body:'Вімшоттарі визначає послідовність планетарних періодів від накшатри натального Місяця. Спочатку розглянь управителя періоду, його положення та управління домами в D1, а вже потім — конкретні теми поточного підперіоду. Так тлумачення залишається прив’язаним до твоєї карти, а не до загальної фрази про планету.'}
+   {heading:'Які дані потрібні для точного розрахунку?',body:'Дата, місцевий час і місто. Часовий пояс того року разом із літнім часом ми підставимо самі. Асцендент змінюється приблизно кожні дві години, тому від часу залежать доми й дробові карти. Якщо знаєте лише дату, все одно побачите свої знаки.'},
+   {heading:'Чим Джйотіш відрізняється від західної астрології?',body:'Західна астрологія відлічує знаки від весняного рівнодення, а Джйотіш від зір. За століття ці два відліки розійшлися приблизно на 24°, тож ваше Сонце у ведичній карті часто стоїть у попередньому знаку. Ми рахуємо цей зсув за аянамшею Лахірі, найпоширенішою в Індії.'},
+   {heading:'Чому в натальній карті є 16 дробових карт?',body:'Основна карта D1 говорить про життя загалом. Решта ділять кожен знак на менші частини, щоб розглянути одну тему ближче. D9 (Навамша) розповідає про стосунки, D10 (Дашамша) про професію, D24 про навчання. Найтонша з них, D60, змінюється приблизно що дві хвилини, тому її доми ми показуємо лише як попередні.'},
+   {heading:'Як пов’язати накшатру й періоди Даша?',body:'Накшатра Місяця визначає, з якого періоду почалося ваше життя, а далі вони йдуть у сталому порядку й тривають від 6 до 20 років. Подивіться, де в карті стоїть планета нинішнього періоду. Теми її дому зараз на першому плані.'}
   ],
   related:'Дослідити ведичні й західні гороскопи',
   method:'Методологія обчислень Galaxiora',
@@ -26,12 +26,12 @@ const jyotish:Record<PortalLocale,Copy>={
  en:{
   eyebrow:'GALAXIORA · JYOTISH',
   heading:'How to calculate and understand a Vedic birth chart',
-  intro:'A Jyotish birth chart places the grahas at the moment of birth and relates them to the Lagna, or rising sign. Calculate your chart for free here, then explore each part at your own pace.',
+  intro:'A Vedic chart shows where the planets stood at the moment of your birth and which houses they fell into. Here are four things that help you understand it.',
   sections:[
-   {heading:'What birth details make a calculation reliable?',body:'Enter the birth date, local clock time and birthplace. Latitude, longitude and historical time-zone and daylight-saving rules all matter. Even a small uncertainty in birth time can affect the Ascendant or divisional chart boundaries. If the time is unknown, treat house placements as uncertain rather than exact.'},
-   {heading:'Why can Jyotish and Western zodiac signs differ?',body:'Galaxiora uses sidereal positions with Lahiri ayanamsha for its Vedic chart, while Western material may use the tropical zodiac. Your Vedic Moon sign and familiar Western Sun sign therefore need not match: they represent different bodies and different frames of reference.'},
-   {heading:'Why does a Vedic birth chart have 16 divisional charts?',body:'D1 (Rashi) is the foundation for planets, signs, houses and Lagna. D9 traditionally explores partnerships and dharma, D10 career, D24 learning and D60 subtle karmic motifs. Galaxiora groups all 16 classical Shodashavarga charts together. D60 is highly birth-time-sensitive, so a rounded clock time cannot guarantee its ascendant or house placements.'},
-   {heading:'How are nakshatras and Dashas connected?',body:'Vimshottari begins from the nakshatra occupied by the natal Moon and unfolds through planetary periods. Read the period ruler in its natal sign, house and rulership context before interpreting a subperiod. That keeps the reading grounded in an individual chart rather than a generic planetary slogan.'}
+   {heading:'What birth details make a calculation reliable?',body:'The date, local time and city. We fill in the time zone of that year, daylight saving included. The ascendant changes about every two hours, so the houses and divisional charts depend on the time. If you know only the date, you will still see your signs.'},
+   {heading:'Why can Jyotish and Western zodiac signs differ?',body:'Western astrology counts the signs from the spring equinox, Jyotish from the stars. Over the centuries the two have drifted about 24° apart, so your Sun often stands one sign earlier in a Vedic chart. We measure this shift with the Lahiri ayanamsha, the most widely used in India.'},
+   {heading:'Why does a Vedic birth chart have 16 divisional charts?',body:'The main chart, D1, speaks of life as a whole. The others divide each sign into smaller parts to look at one theme more closely. D9 (Navamsa) is about relationships, D10 (Dashamsa) about career, D24 about learning. The finest, D60, changes about every two minutes, so we show its houses only as provisional.'},
+   {heading:'How are nakshatras and Dashas connected?',body:'The Moon’s nakshatra sets the period your life began with. The rest follow in a fixed order and last from 6 to 20 years. See where the planet of your current period stands in the chart. The themes of its house come first now.'}
   ],
   related:'Explore Western and Vedic horoscopes',
   method:'Our calculation methodology',
@@ -44,12 +44,12 @@ const panchanga:Record<PortalLocale,Copy>={
  uk:{
   eyebrow:'GALAXIORA · ПАНЧАНГА',
   heading:'Панчанга: як читати ведичний календар для свого міста',
-  intro:'Панчанга описує ритм традиційного ведичного дня через п’ять анг — тітхі, накшатру, вару, нітья-йогу й карану. Вибери дату та місто. Початок ведичного дня визначає місцевий схід Сонця, а час переходів показано за обраним часовим поясом.',
+  intro:'Панчанга описує ритм традиційного ведичного дня через п’ять анг — тітхі, накшатру, вару, нітья-йогу й карану. Оберіть дату та місто. Початок ведичного дня визначає місцевий схід Сонця, а час переходів показано за обраним часовим поясом.',
   sections:[
    {heading:'Тітхі — місячна доба',body:'Тітхі визначається зміною кутової відстані між Місяцем і Сонцем на кожні 12°. Вона не дорівнює 24 календарним годинам: початок і закінчення можуть припадати на будь-який момент місцевої доби. Шукла-пакша відповідає зростанню Місяця, Крішна-пакша — спаданню.'},
    {heading:'Накшатра — ділянка місячного шляху',body:'Традиційний зодіак ділять на 27 накшатр по 13°20′. Положення Місяця серед них підказує, яка накшатра діє на обраний момент. Значення її образу та управителя застосовують у традиційному тлумаченні; точний момент переходу обчислюється окремо.'},
    {heading:'Вара, нітья-йога й карана',body:'Вара — день тижня, що в Панчанзі пов’язаний із місцевим сходом Сонця. Нітья-йогу визначають за сумою сидеричних довгот Сонця і Місяця у відрізках 13°20′. Карана — половина тітхі, тобто кожен приріст кутової різниці на 6°. Ці елементи описують різні сторони одного дня.'},
-   {heading:'Чому важливі місто й часовий пояс?',body:'Один і той самий перехід має єдиний астрономічний момент, але відображається як різний місцевий час. Схід Сонця в Києві, Лондоні й Делі також відбувається в різний час, тому календарний запис дня змінюється залежно від обраних координат. Обирай місцевість, де плануєш подію чи практику.'}
+   {heading:'Чому важливі місто й часовий пояс?',body:'Один і той самий перехід має єдиний астрономічний момент, але відображається як різний місцевий час. Схід Сонця в Києві, Лондоні й Делі також відбувається в різний час, тому календарний запис дня змінюється залежно від обраних координат. Обирайте місцевість, де плануєте подію чи практику.'}
   ],
   related:'Дослідити гороскопи',
   method:'Як ми розраховуємо календар',
@@ -89,6 +89,8 @@ function Guide({locale,copy,subject}:{locale:PortalLocale;copy:Record<PortalLoca
    {subject==='jyotish'&&<p><Link href={prefix+'astrology/moon-sign-vs-sun-sign'}>{locale==='uk'?'Чому ведичний знак Місяця відрізняється від західного знака Сонця?':'Why your Vedic Moon sign differs from your Western Sun sign'}</Link></p>}
    <p><Link href={prefix+lesson}>{c.learn}</Link></p>
    <p><Link href={prefix+c.secondaryHref}>{c.secondary}</Link></p>
+   {subject==='jyotish'&&<p><Link href={prefix+'pedia/vedic-ascendant-birth-time'}>{locale==='uk'?'Чому Лагна потребує точного часу':'Why the Ascendant needs an accurate birth time'}</Link></p>}
+   {subject==='jyotish'&&<p><Link href={prefix+'pedia/how-to-read-vedic-d1-chart'}>{locale==='uk'?'Практичний посібник із карти D1':'A practical guide to the D1 chart'}</Link></p>}
    {subject==='jyotish'&&<p><Link href={prefix+'pedia/twelve-vedic-astrology-houses'}>{locale==='uk'?'Як знайти перший дім у карті D1 і відлічити решту від Лагни':'How to find your first house in D1 and count from the Lagna'}</Link></p>}
    {subject==='jyotish'&&<p><Link href={prefix+'astrology/divisional-charts'}>{locale==='uk'?'Усі 16 дробових карт Джйотіш — від D1 до D60':'All 16 Vedic divisional charts — D1 to D60'}</Link></p>}
    <p><Link href={prefix+'methodology'}>{c.method}</Link></p>

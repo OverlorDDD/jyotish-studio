@@ -550,6 +550,8 @@
 .as-academy-group{scroll-margin-top:130px}
 .as-lesson-card{min-height:245px}
 .as-academy-detail{max-width:1040px}
+.as-academy-detail h2{hyphens:manual}
+.as-academy-detail[data-testid$="-guide"] nav a{color:#e7c58d;text-decoration:underline;text-underline-offset:4px}
 .as-academy-article{min-width:0}
 .as-lesson-contents{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#1c2940;border:1px solid #404c65;padding:18px;border-radius:15px;margin-bottom:44px}
 .as-lesson-contents strong{color:#f0d1a2;font-size:13px;margin-right:6px}

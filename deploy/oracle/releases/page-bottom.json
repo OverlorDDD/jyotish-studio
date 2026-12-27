@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "base": "f514853c4aa551ddbdb5bfb23874b47eb42782b2",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/astrology/jyotish/page.tsx",
+      "before": "a3409cf2a74c9279a65dcb0499e68d69aaa2e7be",
+      "after": "99d4d7599bd8a556a23d4f218e2349f268ce1bc3"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/NatalLanding.module.css",
+      "before": "c7efbd813361bbf8c6155f6e4fd3eb8f09d93e3b",
+      "after": "ae50df5be6e46eaf52f0588d05a77e79ec0dae87"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "1b14967559481501870c0d62a34b5b15e86070e1",
+      "after": "3b6520f5522992baf04225a6297af5df84991d97"
+    },
+    {
+      "path": "apps/web/app/components/CourseStrip.tsx",
+      "before": "cbc30169a2917f4e9df0eb86f1d3c907bb4f488c",
+      "after": "fcec8c0abd574b9a7cb0f696c64905a45ce40f6e"
+    },
+    {
+      "path": "apps/web/app/components/GalaxiComModuleLink.tsx",
+      "before": "d86a2ec3b51e4e6cb1a08b4d1b2916df0b6d959b",
+      "after": "a83b47a91a52dde6063629f9fc50543ca07cac3c"
+    },
+    {
+      "path": "apps/web/app/components/N4RcExplorer.tsx",
+      "before": "c4642785124b32261155dde0e172c778e31e8027",
+      "after": "67a2e4e1dd6082be393827950bfbad92722490f4"
+    },
+    {
+      "path": "apps/web/app/components/NatalFirstLook.module.css",
+      "before": "b63bd3a89550178ccdbb79ffb480ca717cbf3116",
+      "after": "8e681e2c0643ea2a5fe4533142ef7da579074c7c"
+    },
+    {
+      "path": "apps/web/app/components/SearchGuides.tsx",
+      "before": "7e497f0fd8cbd5e184a1cb8254b6942fc9a6f4cc",
+      "after": "e60fc166c5bea8115903d38897d58468d7002b91"
+    },
+    {
+      "path": "apps/web/app/components/SiteSectionsHub.module.css",
+      "before": "3bfc7f52e9196479a23f32073cbb80d01fbbf9a6",
+      "after": "96c1726d69cfcfa7f0da00a629501181af2845f7"
+    },
+    {
+      "path": "apps/web/app/components/SiteSectionsHub.tsx",
+      "before": "04a6d5803337e8b925bbe0665d56dafd26dfbff2",
+      "after": "3cb0835eff5fe7ffdcc7b9d298da17beca8beef7"
+    },
+    {
+      "path": "apps/web/app/globals.css",
+      "before": "02364a6fbcc19385e38f0fd37bdc136227a4c762",
+      "after": "e2ea52e98550f20ad4c12d541f305648b71cc769"
+    },
+    {
+      "path": "apps/web/app/page.tsx",
+      "before": "e365cf0cf121f58a8128b74a2b29140848d0c2ed",
+      "after": "6293396c2a9807d08608dceb8a96cdc5fc7dc14b"
+    },
+    {
+      "path": "apps/web/lib/organic-intents.ts",
+      "before": "a3e3db08873d15bc74a10fbd5abf9e7b62c21eeb",
+      "after": "6425ce799302d917593aaf88c2f306011a6f55d4"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології.",
+        "Чи зберігаєте ви мої дані?",
+        "Ось чотири речі, які допоможуть її зрозуміти.",
+        "Безкоштовні уроки українською"
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology.",
+        "Do you keep my details?",
+        "Here are four things that help you understand it."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

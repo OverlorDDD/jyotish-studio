@@ -26,8 +26,8 @@
 .faqHeader{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:14px}
 .faqHeader a{font-size:13px;color:#e7c58d;text-decoration:underline;text-underline-offset:3px}
 .faq details{border-top:1px solid rgba(172,193,226,.18);padding:16px 0}
-.faq summary{font-size:15px;font-weight:650;color:#edf2fb;cursor:pointer}
-.faq details p{line-height:1.7;font-size:14px;color:#bccbdd;max-width:780px;margin:10px 0 2px}
+.faq summary{font-size:17px;font-weight:600;min-height:28px;color:#edf2fb;cursor:pointer}
+.faq details p{line-height:1.6;font-size:16px;color:#ced6e6;max-width:780px;margin:10px 0 2px}
 
 @media(max-width:720px){.entry{grid-template-columns:minmax(0,1fr)}.faqHeader{display:block}}
 @media(max-width:450px){.canvas{padding:8px 10px 38px!important}.birthForm :global(.jy-input-grid){grid-template-columns:minmax(0,1fr)}}

@@ -28,7 +28,10 @@ test('tool landing pages use visible crawlable links to existing guides',()=>{
  const p=read('apps/web/app/[locale]/panchanga/page.tsx');
  const t=read('apps/web/app/components/PortalSection.tsx');
  const c=read('apps/web/app/components/OrganicIntentBridge.tsx');
- assert.match(a,/OrganicIntentBridge kind="jyotish"/);
+ // The natal page answers in one guide; its two lessons are linked from there.
+ const guide=read('apps/web/app/components/SearchGuides.tsx');
+ assert.match(a,/<JyotishSearchGuide locale=/);
+ for(const lesson of ORGANIC_INTENTS.find(x=>x.id==='jyotish').guides)assert.ok(guide.includes("'"+lesson.path+"'"),lesson.path);
  assert.match(p,/OrganicIntentBridge kind="panchanga"/);
  assert.match(t,/OrganicIntentBridge kind="tarot"/);
  assert.match(c,/<Link key={guide.path}/);
@@ -47,7 +50,7 @@ test('content engine cannot publish or invent a new indexable page',()=>{
 test('Tarot help offers a guest spread and reserves sign-in for saved history in both locales',()=>{
  const tarot=ORGANIC_INTENTS.find(x=>x.id==='tarot');
  assert.match(tarot.intro.en,/free spread as a guest.*account saves.*history/);
- assert.match(tarot.intro.uk,/розклади без реєстрації.*Увійди, щоб зберігати історію/);
+ assert.match(tarot.intro.uk,/розклади без реєстрації.*Увійдіть, щоб зберігати історію/);
  assert.match(tarot.steps[2].en,/^Start as a guest/);
- assert.match(tarot.steps[2].uk,/^Почни без реєстрації/);
+ assert.match(tarot.steps[2].uk,/^Почніть без реєстрації/);
 });
