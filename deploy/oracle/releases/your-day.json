@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "base": "95b0f8d74badef06fba79b68645f8bcaf36360cb",
+  "files": [
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "17283f3740301a2657071ee286071294eeb7bfb7",
+      "after": "0eb2ea3ada6afd6284fa84497018281fe9f2880e"
+    },
+    {
+      "path": "apps/web/app/components/YourDay.module.css",
+      "before": null,
+      "after": "c38891559acc03bcb8f3c035c69203c9c724bb2c"
+    },
+    {
+      "path": "apps/web/app/components/YourDay.tsx",
+      "before": null,
+      "after": "62bc3505984eb0392315682bff404e6a09edf428"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/MySign.tsx",
+      "before": "07200b0f16749a26c67042ae33fac6c06d7f358f",
+      "after": "0b23b1ae4b16adbb3bcf25f1ad723f67e576a9e1"
+    },
+    {
+      "path": "apps/web/lib/growth-metrics.ts",
+      "before": "83bca7a3efc847fda5fe9899b8ae3ec471a020f4",
+      "after": "d534c360554cfb2b609ae78d2944973efc77b881"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

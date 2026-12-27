@@ -14,6 +14,8 @@
 
 **No birth time.** «Не знаю часу народження» shows the signs and the Moon texts for that day, never an ascendant, houses or periods. If the Moon changed signs, both texts are shown. The texts live in `apps/web/lib/moon-feelings.ts` and must equal the reader's own.
 
-**Measuring (first-screen release).** After consent, Google Analytics gets names without any values: `natal_date_submitted`, `natal_signs_shown`, `natal_full_form_used`, `natal_no_time`. The statistics question steps aside for 20 seconds when an answer appears.
+**Your day (your-day release).** A browser that remembers a sign (`gx-horo-sign`, no date) opens the page with that sign's day above the form and a «forget» button. A saved account chart shows its Moon's day first; a new chart shows it after the reading, with the next steps and the Telegram channel. The text comes from `lib/sky`, in the browser, in a separately loaded chunk.
+
+**Measuring (first-screen release).** After consent, Google Analytics gets names without any values: `natal_date_submitted`, `natal_signs_shown`, `natal_full_form_used`, `natal_no_time`, `natal_day_shown`, `natal_next_clicked`. The statistics question steps aside for 20 seconds when an answer appears.
 
 **Checks.** `tools/start-passport.test.mjs`, `e2e/start-passport.spec.mjs`, Oracle profile `start-passport`.

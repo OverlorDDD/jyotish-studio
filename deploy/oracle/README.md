@@ -84,3 +84,5 @@ Profile `visitor-stats` is web-only, after `news-front`. Visitors are asked once
 Profile `first-screen` is web-only, after `visitor-stats`. One low header with a menu button on phones and one row on laptops, a plain first sentence and the author on the natal page, the statistics question waits while the visitor reads the result.
 
 Profile `result-first` is web-only, after `first-screen`. A calculated chart opens with three thoughts about the person and the full reading; 16 charts and tables are folded; visitors without a birth time get the signs and Moon texts.
+
+Profile `your-day` is web-only, after `result-first`. The natal page greets a remembered sign or an account chart with its day; a reading ends with next steps and the Telegram channel.

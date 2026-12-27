@@ -10,7 +10,7 @@ export type PublicTool='jyotish'|'panchanga'|'tarot';
 export type PublicToolEvent='public_tool_started'|'public_tool_completed'|'public_tool_failed'|'public_tool_auth_required';
 export type GrowthEvent=typeof NATAL_STEPS[number]|'jyotish_chart_completed'|'article_to_tool_click'|'public_resource_share'|'tarot_spread_started'|'tarot_spread_completed'|'panchanga_calculation_completed'|PublicToolEvent;
 /** The way from one date to the full chart. Names only: the date and the signs stay in the page. */
-export const NATAL_STEPS=['natal_date_submitted','natal_signs_shown','natal_full_form_used','natal_no_time'] as const;
+export const NATAL_STEPS=['natal_date_submitted','natal_signs_shown','natal_full_form_used','natal_no_time','natal_day_shown','natal_next_clicked'] as const;
 const PUBLIC_TOOL_EVENTS=new Set<PublicToolEvent>(['public_tool_started','public_tool_completed','public_tool_failed','public_tool_auth_required']);
 export function safePublicTool(tool:string):tool is PublicTool{
  return tool==='jyotish'||tool==='panchanga'||tool==='tarot';
