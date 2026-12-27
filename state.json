@@ -1,8 +1,7 @@
 {
- "date": "2026-12-26",
- "calls": 374,
- "tokens": 1651421,
- "failures": {
-  "astronomy": 0
- }
+ "date": "2026-12-27",
+ "calls": 69,
+ "tokens": 367803,
+ "failures": {},
+ "columns": []
 }

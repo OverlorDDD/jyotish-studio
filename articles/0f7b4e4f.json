@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "0f7b4e4f",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-27T10:08:05.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Чи варто вигравати суперечку, якщо після неї залишаєшся на самоті?",
+  "lead": "Коли поруч лягають П’ятірка Мечів та Маг, вибір стоїть між хвилинною гордістю та результатом. Виграти бій за кошт стосунків легко, але майстерність полягає в тому, щоб перетворити конфлікт на дію.",
+  "sections": [
+   {
+    "heading": "Хто винен чи що робити",
+    "paragraphs": [
+     "П’ятірка Мечів показує чоловіка, який тримає три мечі й усміхається, ще два на землі, двоє йдуть геть, небо в рваних хмарах. Поруч стоїть Маг і вказує паличкою вгору, демонструючи готовність до праці. Припиніть доводити свою вищість і використовуйте те, що маєте. Образи забирають час для власних справ.",
+     "У коханні це поєднання застерігає від бажання бути правим за будь-яку ціну. Гірка перемога вдома залишає вас із купою зброї, але без близької людини поруч. Маг радить набратися сміливості й першим вийти на чесну та ясну розмову. Один впевнений крок назустріч спрацює краще за десяток дошкульних аргументів."
+    ]
+   },
+   {
+    "heading": "Як припинити інтриги",
+    "paragraphs": [
+     "У роботі П’ятірка Мечів часто вказує на нечесну конкуренцію або офісні інтриги. Ви можете побачити, як колеги намагаються підставити один одного заради дрібних вигод. Маг каже, що на вашому столі вже лежать жезл, кубок, меч і монета. Не опускайтеся до рівня суперечок, а зосередьтеся на презентації своїх навичок.",
+     "Головна порада карт — спрямувати волю на одну конкретну ціль замість тертя з тими, хто поруч. Оберіть справу, яка принесе результат, і вкладіть у неї всі свої знання. Відпустіть одну суперечку сьогодні, навіть якщо ви впевнені у власній правоті. Це збереже сили для кроку, який змінить хід переговорів."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Is it worth winning an argument if you end up alone?",
+  "lead": "When the Five of Swords and The Magician appear together, the choice lies between fleeting pride and a real result. Winning a fight at the cost of a relationship is easy, but skill means turning a conflict into action.",
+  "sections": [
+   {
+    "heading": "Who is to blame or what to do",
+    "paragraphs": [
+     "The Five of Swords shows a man holding three swords and smiling, two more on the ground, two people walking away, and a sky full of torn clouds. Next to him stands The Magician, pointing a wand upward to show readiness for work. Stop proving your superiority and use what you have. Resentment wastes time you need for your own affairs.",
+     "In love, this combination warns against wanting to be right at any cost. A bitter victory at home leaves you with a pile of weapons but no close person nearby. The Magician advises gathering the courage to make the first move toward a clear and honest talk. One confident step forward works better than a dozen stinging arguments."
+    ]
+   },
+   {
+    "heading": "How to stop the intrigue",
+    "paragraphs": [
+     "At work, the Five of Swords often points to unfair competition or office intrigue. You might see colleagues trying to frame each other for small gains. The Magician says a wand, a cup, a sword and a coin already lie on your table. Do not stoop to arguments, but focus on presenting your skills.",
+     "The main advice of the cards is to direct your willpower toward one specific goal instead of arguing with those around you. Choose a task that brings a result and put all your knowledge into it. Let go of one argument today, even if you are sure you are right. This saves strength for the step that changes the course of negotiations."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/five-of-swords",
+   "label": {
+    "uk": "П’ятірка Мечів",
+    "en": "Five of Swords"
+   }
+  },
+  {
+   "path": "tarot/cards/magician",
+   "label": {
+    "uk": "Маг",
+    "en": "The Magician"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 2.5
+  }
+ }
+}

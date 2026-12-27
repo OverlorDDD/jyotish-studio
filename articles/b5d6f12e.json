@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "b5d6f12e",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-27T10:08:02.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Пряма мова: як завершити довге очікування",
+  "lead": "28 грудня Меркурій у Козорозі робить мову короткою та влучною. Цього дня Місяць у Діві утворює тригон із планетою зв’язку, що допомагає пояснити складні теми без зайвих слів. Використовуйте ці години, щоб закінчити розмову, яку ви відкладали тижнями.",
+  "sections": [
+   {
+    "heading": "Чому слова знайдуться",
+    "paragraphs": [
+     "Люди перестають прикрашати факти й починають говорити по суті. Це допомагає домовитися про конкретні умови, ціну або терміни виконання роботи без тривалих вступів.",
+     "Ті, хто має Сонце у Стрільці, нарешті з’ясують питання про доходи й вартість послуг. Близнюки зможуть докопатися до правди, про яку інші воліли мовчати. Люди із Сонцем у Рибах отримають корисні новини від друзів, а для Дів слова стануть інструментом для жартів чи флірту."
+    ]
+   },
+   {
+    "heading": "Як побудувати діалог",
+    "paragraphs": [
+     "До 11:28 ранку співрозмовники розуміють одне одного з першого речення. Не потрібно готувати довгі промови чи презентації на десятки сторінок. Опишіть суть справи максимально просто й чекайте на таку ж чітку відповідь. Складне вдається пояснити словами, які зрозуміє будь-хто.",
+     "Ближче до 16:13 Місяць зближується з Марсом. Терпець може увірватися швидше, але натомість з’явиться рішучість розірвати коло непевності. Коли обговорення заходить у глухий кут, переходьте до дій."
+    ]
+   },
+   {
+    "heading": "Один крок",
+    "paragraphs": [
+     "Наберіть номер або напишіть повідомлення людині, контакт із якою викликав тривогу. Почніть із головного факту, не чекаючи на зручну нагоду чи довгий вступ. Меркурій у прямому русі сприяє тому, щоб інформація дійшла до адресата без викривлень.",
+     "Відкладіть сумніви щодо того, як саме вас сприймуть у цю хвилину. Результат принесе не довга підготовка, а пряме запитання та готовність почути відповідь. Дійте впевнено, поки планети підтримують чіткість рішень."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Direct speech: how to end a long wait",
+  "lead": "On 28 December 2026 Mercury in Capricorn makes speech short and to the point. The Moon in Virgo forms a trine with Mercury, helping explain complex topics without extra words. Use these hours to finish a conversation you put off for weeks.",
+  "sections": [
+   {
+    "heading": "Why the words will be there",
+    "paragraphs": [
+     "People stop decorating facts and start speaking to the point. This helps agree on specific terms, prices, or deadlines without long introductions.",
+     "People with the Sun in Sagittarius finally figure out income and service costs. Gemini can dig out the truth others preferred to keep quiet about. People with the Sun in Pisces get useful news from friends, and for Virgos, words become tools for jokes or flirting."
+    ]
+   },
+   {
+    "heading": "How to build a dialogue",
+    "paragraphs": [
+     "Until 11:28 people understand each other from the first sentence. You do not need to prepare long speeches or presentations. Describe the core of the matter simply and wait for a clear answer. Complex things are easy to explain in words anyone can grasp.",
+     "Around 16:13 the Moon meets Mars. Patience runs out faster, but resolve appears to break the circle of uncertainty. When discussions hit a dead end, move to actions."
+    ]
+   },
+   {
+    "heading": "One step",
+    "paragraphs": [
+     "Dial the number or write a message to the person whose contact caused anxiety. Start with the main fact without waiting for a convenient moment or a long introduction. Mercury in direct motion helps information reach the addressee without distortion.",
+     "Put aside doubts about how you will be perceived at this moment. The result comes not from long preparation, but from a direct question and readiness to hear the answer. Act with confidence while the planets support clear decisions."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-27:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   5,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 1
+  }
+ }
+}

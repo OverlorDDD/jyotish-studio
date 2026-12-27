@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "fcae308e",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Вечірнє небо",
+  "en": "The evening sky"
+ },
+ "publishedAt": "2026-12-27T10:08:04.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Яка з цих яскравих точок — справжня планета?",
+  "lead": "Погляньте ввечері 27 грудня 2026 року: якщо крапка жовтувата й не мерехтить, перед вами Сатурн. Зорі мерехтять, а планети світять рівно.",
+  "sections": [
+   {
+    "heading": "Як побачити Сатурн",
+    "paragraphs": [
+     "Шукайте Сатурн на вечірньому небі. Він виглядає як спокійна жовта цятка серед мерехтливих білих точок. Кільця планети видно лише у телескоп. Звичайний бінокль покаже яскраву кульку без деталей. У цей же час на пізньому нічному небі шукайте Юпітер: цей крем-білий об'єкт сяє так яскраво, що в бінокль видно чотири його великі супутники в одну лінію.",
+     "Дайте очам 20 хвилин, щоб звикнути до темряви. Екран телефону збиває нічний зір. Місяць освітлений на 82% і поступово спадає до 7 січня. Місячне світло затінює тьмяні об'єкти, проте Сатурн залишиться помітним."
+    ]
+   },
+   {
+    "heading": "Орієнтири зимового неба",
+    "paragraphs": [
+     "Пояс із трьох зірок у рівну лінію допомагає впізнати це сузір'я. Нижче від пояса сяє Сіріус — найяскравіша зоря ночі. Вона мерехтить.",
+     "Праворуч і вище від Оріона лежать Плеяди. Це скупчення молодих зірок нагадує крихітний ковшик."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Which of these bright dots is a real planet?",
+  "lead": "Look on the evening of 27 December 2026: if the dot is yellowish and steady, you are looking at Saturn. Stars twinkle, but planets shine steadily.",
+  "sections": [
+   {
+    "heading": "How to spot Saturn",
+    "paragraphs": [
+     "Look for Saturn in the evening sky. It appears as a calm yellow dot among twinkling white points. The rings require a telescope, as regular binoculars only show a bright disk without details. Later in the night, look for Jupiter: this cream-white object shines so brightly that binoculars reveal four of its large moons in a single line.",
+     "Give your eyes 20 minutes to adjust to the dark. A phone screen ruins night vision. The Moon is 82% lit and shrinks toward 7 January. Moonlight washes out faint objects, yet Saturn stays visible."
+    ]
+   },
+   {
+    "heading": "Winter sky landmarks",
+    "paragraphs": [
+     "A belt of three stars in a straight line helps you spot Orion. Below the belt shines Sirius, the brightest star of the night. It twinkles.",
+     "Above and to the right of Orion lie the Pleiades. This cluster of young stars resembles a tiny dipper."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Календар неба",
+    "en": "Sky calendar"
+   }
+  }
+ ],
+ "key": "astronomy:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 1.5,
+   "en": 0
+  }
+ }
+}

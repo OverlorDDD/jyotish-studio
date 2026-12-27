@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "e5fcf3be",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-27T10:08:07.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Як навчитися не відволікатися на кожне сповіщення?",
+  "lead": "Увага часто розсіюється між екраном телефону та списком справ. Споглядання полум'я свічки допомагає зібрати думки докупи за 5 хвилин.",
+  "sections": [
+   {
+    "heading": "Як почати спостереження",
+    "paragraphs": [
+     "Поставте запалену свічку на рівні очей на відстані витягнутої руки від себе. Дивіться на самий кінчик вогню м’яко, не напружуючи м'язи обличчя. Моргайте щоразу, коли відчуваєте сухість або потребу зволожити око. Якщо очі починають пекти, заплющте їх одразу, не намагаючись терпіти біль.",
+     "Мета цієї вправи — спокійне спостереження, а не виснажливе вдивляння через силу. Коли ви нарешті заплющите очі, на темному тлі виникне світлий відбиток полум'я. Спробуйте затримати цю яскраву пляму в центрі свого внутрішнього зору якнайдовше. Якщо образ зникає або рухається, просто продовжуйте дивитися у темряву перед собою."
+    ]
+   },
+   {
+    "heading": "Коли варто зупинитися",
+    "paragraphs": [
+     "Ніколи не робіть цю вправу за кермом або під час руху. Якщо ви раптово відчули зростання тривоги, одразу розплющте очі й припиніть практику. Погляньте на великі знайомі речі в кімнаті або міцно торкніться руками краю столу.",
+     "Подумайте, чого ви навчилися від людини, яка вас дратує. Її вчинки часто показують ваші власні обмеження або зони, де бракує свободи. Коли відчуєте завершеність, загасіть свічку самостійно. Залишіться на хвилину в повній темряві, щоб очі звикли до зміни світла."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to stop getting distracted by every notification",
+  "lead": "Attention scatters between screens and to-do lists. Staring at a candle flame brings thoughts back in 5 minutes.",
+  "sections": [
+   {
+    "heading": "How to start",
+    "paragraphs": [
+     "Place a lit candle at arm's length and eye level. Look softly at the tip of the flame without tensing your face. Blink whenever your eyes feel dry. If they start to burn, close them right away instead of pushing through the pain.",
+     "This practice requires calm observation, not forced staring. Once you close your eyes, a bright afterimage appears on the dark background. Try to hold this spot in the center of your vision for as long as possible. If the image fades or moves, just keep looking into the darkness ahead."
+    ]
+   },
+   {
+    "heading": "When to stop",
+    "paragraphs": [
+     "Never do this exercise while driving. If you suddenly feel anxiety grow, open your eyes at once and stop the practice. Look at large, familiar objects in the room or firmly touch the edge of the table.",
+     "Think about what you have learned from someone who annoys you. Their actions often show your own limits. When you feel finished, blow out the candle yourself. Stay in complete darkness for a minute so your eyes adjust to the light change."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 0
+  }
+ }
+}

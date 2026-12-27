@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "bb726f87",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-27T10:08:08.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Захист власних меж і зламування старого: 28 грудня",
+  "lead": "28 грудня спадний Місяць проходить 6 тітхі, присвячений Картікеї, та потрапляє в накшатру Магха. День вимагає рішучого захисту меж і пам'яті про предків.",
+  "sections": [
+   {
+    "heading": "Що варто зробити вдома",
+    "paragraphs": [
+     "Викиньте з шафи, балкона чи гаража зламані речі, які роками чекали ремонту й лише займали простір. Накшатра Магха вважається зорею сили, тому вона допомагає остаточно розірвати зв'язок зі старим мотлохом. Після прибирання дістаньте сімейний альбом або згадайте покійних родичів добром. Покровителями цієї зори є Пітри, предки роду, тому спокійна згадка про них повертає відчуття опори.",
+     "Позначте чіткі кордони у спілкуванні з тими, хто звик користуватися вашим часом. Цей 6 тітхі належить божеству Картікеї, який протегує твердості й захисту власних рубежів. Відкрийте записник і чітко сформулюйте свої вимоги до партнерів чи колег. Скажіть просте й тверде «ні» тим завданням, які вам нав'язують проти вашої волі."
+    ]
+   },
+   {
+    "heading": "Чого слід уникати",
+    "paragraphs": [
+     "Не починайте справ, які вимагають м’якості, гнучкості або довгих компромісів. Магха виступає як зоря натиску, тому будь-яка спроба діяти надто делікатно сприйметься як слабкість. Відкладіть перші романтичні побачення, вибачення та розмови про чутливі теми. Спроба домовитися через ніжність у цей день призведе лише до роздратування.",
+     "Не купуйте тендітний декор, крихкий скляний посуд або м'які дрібниці для затишку. Також утримайтеся від підписання мирових угод чи раптових поступок у суперечках. День вимагає зібраності й прямого тиску, а не поступового розмивання позицій."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Protecting your boundaries and breaking the old: 28 December 2026",
+  "lead": "On 28 December 2026, the waning Moon reaches the 6th tithi. The day demands firm borders and a nod to the ancestors.",
+  "sections": [
+   {
+    "heading": "What to do at home",
+    "paragraphs": [
+     "Throw away broken items from the garage. Magha acts as a star of force, so it helps cut ties with old junk. After cleaning, look through a family album or remember deceased relatives. The patrons of this star are the Pitris, the ancestors, and recalling them brings back a sense of footing.",
+     "Draw strict lines with people used to taking your time. The 6th tithi belongs to Kartikeya, a deity who backs firmness and the defense of your turf. Write down your demands for colleagues or partners on a sheet of paper. Say a plain \"no\" to tasks forced on you against your will."
+    ]
+   },
+   {
+    "heading": "What to avoid",
+    "paragraphs": [
+     "Skip tasks that need softness, flexibility, or long compromises. Magha is a star of push, so acting too delicately reads as weakness. Put off first dates, apologies, and talks on sensitive topics. Trying to negotiate through tenderness today leads only to irritation.",
+     "Do not buy fragile glass decor or soft items for comfort. Hold off on peace agreements and sudden concessions in disputes. The day requires focus and direct pressure, not a slow blurring of your position."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 3
+  }
+ }
+}

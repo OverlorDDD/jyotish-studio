@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "a000e8e6",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-27T10:08:06.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Як розвантажити стегна після восьми годин у кріслі",
+  "lead": "Коли ви годинами сидите за комп'ютером, м’язи передньої поверхні таза залишаються стиснутими. Низький випад допомагає повернути їм природну довжину та зняти напругу з попереку.",
+  "sections": [
+   {
+    "heading": "Як правильно увійти в позу",
+    "paragraphs": [
+     "Крокніть правою ногою вперед, а ліве коліно опустіть на підлогу позаду себе. Підкладіть під коліно товсту ковдру. Покладіть долоні на праве стегно й дозвольте тазу повільно зміщуватися вниз і вперед. Спину при цьому тримайте рівно, не дозволяючи хребту надмірно прогинатися у зоні нирок.",
+     "Сфокусуйтеся на відчутті розтягування у передній частині лівого стегна, де м’язи зазвичай коротшають через сидячу роботу. Використайте метод дихання по квадрату на 4 рахунки. Робіть вдих, затримку, видих та фінальну паузу, рахуючи про себе в одному ритмі. Якщо затримувати дихання неприємно, обери режим без пауз."
+    ]
+   },
+   {
+    "heading": "Помилки та правила безпеки",
+    "paragraphs": [
+     "Не допускайте, щоб переднє коліно нахилялося до центру, воно має бути спрямоване точно туди ж, куди й пальці стопи. Якщо відчуваєте хиткість, поставте поруч стілець і тримайтеся за його спинку однією рукою.",
+     "Гострий або колючий біль є сигналом негайно припинити рух, тому не намагайтеся подолати його силою. Виходьте з пози максимально повільно, допомагаючи собі руками й поступово випрямляючи передню ногу. Не робіть різких кроків чи стрибків відразу після завершення, дайте тканинам час адаптуватися до звичного стану."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Unwinding your hips after eight hours in a chair",
+  "lead": "When you sit at a desk for hours, the muscles at the front of your pelvis stay tight. A low lunge helps restore their length and relieves pressure on the lower back.",
+  "sections": [
+   {
+    "heading": "Setting up the low lunge",
+    "paragraphs": [
+     "Step your right foot forward and lower your left knee to the floor behind you. Put a thick blanket under the knee. Rest your palms on your right thigh and let your hips sink down and forward. Keep your spine straight and avoid arching your lower back too much.",
+     "Notice the stretch at the front of your left hip, which shortens during a day of sitting. Use box breathing: a 4-second inhale, a 4-second hold, a 4-second exhale, and a 4-second hold. If holding your breath feels uncomfortable, choose a pattern without pauses."
+    ]
+   },
+   {
+    "heading": "Mistakes and safety rules",
+    "paragraphs": [
+     "Do not let your front knee fall inward; it must point in the same direction as your toes. If you feel unsteady, place a chair nearby and hold the back of it with one hand.",
+     "Sharp pain is a signal to stop immediately, so do not try to push through it. Exit the pose slowly, using your hands to help straighten the front leg. Do not make sharp movements right after finishing, and give your tissues time to adapt."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 3
+  }
+ }
+}

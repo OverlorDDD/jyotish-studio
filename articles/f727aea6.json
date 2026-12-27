@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "f727aea6",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-27T10:08:03.297Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Чому сьогодні хочеться всім керувати?",
+  "lead": "28 грудня Місяць у накшатрі Магха спонукає згадати про власну гідність і борги перед родом. Це час успадкованого впливу, коли авторитет потрібно підтверджувати не криком, а вірністю традиції.",
+  "sections": [
+   {
+    "heading": "Трон і спадок",
+    "paragraphs": [
+     "Зоря Регул у серці Лева задає царський тон. Магха означає «велика»: це трон, який успадковують, а не захоплюють. Божества цього знака — Пітри, предки. Ви посідаєте своє місце тому, що маєте на нього право за народженням.",
+     "Сьогодні добре брати на себе відповідальність за родину або робочий колектив. Зоря вимагає ламати старе. Не плануйте на цей час ніжних розмов або занять, що потребують м’якості. Це день твердих рішень і зміцнення власного статусу через конкретні вчинки."
+    ]
+   },
+   {
+    "heading": "Служіння замість пихи",
+    "paragraphs": [
+     "Управитель Кету нагадує, що будь-яка влада — це тимчасове служіння, а не особиста власність. Справжній трон тримається доти, доки ви поважаєте тих, хто стоїть за вашою спиною або підтримує вас знизу. Якщо вимагати поваги лише силою, можна швидко втратити підтримку оточення. Залиште егоїзм і зосередьтеся на тому, що ви заборгували своїм корінням.",
+     "Люди із Місяцем у Магсі зазвичай щедрі та природно стають лідерами в будь-якій компанії. Вони гостро відчувають зв’язок із минулим і високо цінують свою репутацію серед знайомих. Урок накшатри — відрізняти шляхетність від пихи. Вивчайте свій родовід, щоб знайти в ньому опору для майбутніх досягнень."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why everyone wants to take charge",
+  "lead": "On 28 December 2026 the Moon in the nakshatra Magha brings up personal dignity and ancestral debt. This is a time of inherited influence where authority rests on tradition, not volume.",
+  "sections": [
+   {
+    "heading": "The throne and the heritage",
+    "paragraphs": [
+     "Regulus sets a royal tone. Magha means \"the great\": a throne you inherit rather than seize. Its deities are the Pitris, the ancestors. You hold your place because you have a birthright to it.",
+     "Take charge of your family on 28 December. The star demands breaking the old. Do not plan tender talks or tasks that need softness. This is a day for firm choices and solid status through concrete actions."
+    ]
+   },
+   {
+    "heading": "Service instead of pride",
+    "paragraphs": [
+     "Ruler Ketu reminds us that any power is temporary service, not personal property. A real throne stands as long as you respect the people behind you. If you demand respect by force, you lose support quickly. Drop your ego and focus on what you owe your roots.",
+     "People with the Moon in Magha are usually generous and lead naturally in any company. They feel the link to the past and value their reputation. Tell nobility from arrogance. Study your lineage to find support for future achievements."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/magha",
+   "label": {
+    "uk": "Усе про накшатру Магха",
+    "en": "All about Magha"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-27:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   5,
+   6
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 0
+  }
+ }
+}
