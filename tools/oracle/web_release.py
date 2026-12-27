@@ -220,12 +220,15 @@ def read_plan(path):
                     and SHA.fullmatch(other["blob"]), "Invalid alternate removal " + f["path"])
     api_files = plan.get("apiFiles", [])
     allowed_api = {"apps/api/package.json", "apps/api/src/editorial-policy.ts", "apps/api/src/editorial-application.ts",
-                   "apps/api/src/editorial-prisma.ts", "apps/api/src/editorial.ts", "apps/api/src/editorial-media.ts"}
+                   "apps/api/src/editorial-prisma.ts", "apps/api/src/editorial.ts", "apps/api/src/editorial-media.ts",
+                   # Texts of the birth-chart reading; no calculation, database or AI provider file.
+                   "apps/api/src/reader10.ts", "apps/api/src/reader10-plain.ts", "apps/api/src/reader10-areas.ts",
+                   "apps/api/src/reader10-texts.ts", "apps/api/src/reader-n6-timing.ts"}
     require(isinstance(api_files, list) and len({f["path"] for f in api_files}) == len(api_files), "Invalid API overlay")
     for f in api_files:
         require(f["path"] in allowed_api and f["before"] != f["after"]
                 and f["after"] is not None and all(x is None or SHA.fullmatch(x) for x in (f["before"], f["after"])),
-                "Invalid editorial API source entry " + f["path"])
+                "Invalid API source entry " + f["path"])
     require(plan["checks"], "At least one release-specific public check is required")
     for c in plan["checks"]:
         require(

@@ -95,9 +95,41 @@ export const TENSION:Record<'saturn'|'rahu'|'ketu'|'mars'|'hard6'|'hard8'|'hard1
  hard8:t('Життя рідко веде вас прямою дорогою: ви йдете через кризи й оновлення.','Life rarely takes you by a straight road: you go through crises and renewal.'),
  hard12:t('Життя рідко веде вас прямою дорогою: ви йдете через відпускання й віддаленість.','Life rarely takes you by a straight road: you go through letting go and distance.')
 };
-export const ASPECT_PLAIN={
- own:t('Ця сфера у вас добре захищена.','This area is well protected for you.'),
- Jupiter:t('Тут вам допомагають обставини й добрі люди.','Here circumstances and good people help you.'),
- Saturn:t('Тут усе приходить пізніше, ніж хочеться, і вимагає терпіння.','Here everything comes later than you would like and asks for patience.'),
- Mars:t('Тут не бракує поспіху й суперечок.','There is no shortage of haste and disputes here.')
-} as const;
+type Area='money'|'work'|'love'|'home'|'path';
+/** What an outside influence means in this very area of life. A shared phrase such as «here people help you»
+ * used to appear in several chapters of one reading and explained nothing. */
+export const ASPECT_PLAIN:Record<Area,Record<'own'|'Jupiter'|'Saturn'|'Mars',T>>={
+ money:{own:t('Те, що заробили, ви вмієте втримати.','You know how to hold on to what you earn.'),
+  Jupiter:t('Коли грошей обмаль, зазвичай знаходиться людина або нагода, яка виручає.','When money runs short, a person or a chance usually turns up to help.'),
+  Saturn:t('Більші суми приходять пізніше, ніж хочеться, зате не випадково.','Larger sums come later than you would like, but not by accident.'),
+  Mars:t('Купуєте ви швидко, тож перед великою витратою почекайте до завтра.','You buy fast, so wait until tomorrow before a large expense.')},
+ work:{own:t('Своє місце ви вмієте відстояти.','You know how to stand up for your place.'),
+  Jupiter:t('На роботі вам трапляються люди, які підказують і рекомендують.','At work you meet people who advise and recommend you.'),
+  Saturn:t('Підвищення доводиться чекати, зате потім ваше становище важко похитнути.','Promotion makes you wait, but afterwards your standing is hard to shake.'),
+  Mars:t('Ви беретеся до справи рішуче й сперечаєтеся з керівництвом частіше, ніж хотіли б.','You take on tasks with force and argue with your superiors more often than you would like.')},
+ love:{own:t('Вашу пару важко розхитати ззовні.','Your couple is hard to shake from outside.'),
+  Jupiter:t('Після сварок вам допомагають помиритися доброта й чиясь мудра порада.','After quarrels, kindness and someone’s wise advice help you make peace.'),
+  Saturn:t('Серйозні стосунки приходять не рано, і поспішати вам не варто.','Serious relationships do not come early, and there is no need for you to hurry.'),
+  Mars:t('У парі легко спалахують суперечки, тож важливі розмови краще відкладати до ранку.','Arguments flare up easily in the couple, so important talks are better left until morning.')},
+ home:{own:t('Свій дім ви бережете, і він береже вас.','You look after your home, and it looks after you.'),
+  Jupiter:t('Двері у вас відчинені для гостей, а рідні радо допомагають.','Your door is open to guests, and relatives are glad to help.'),
+  Saturn:t('Власний куток з’являється пізніше, ніж мріялося, або забирає багато праці.','A place of your own comes later than you dreamed or takes a lot of work.'),
+  Mars:t('Удома рідко буває тихо, бо завжди є ремонт, гучна розмова чи якась зміна.','Home is rarely quiet, because there is always a repair, a loud conversation or some change.')},
+ path:{own:t('Вашу віру у власний шлях важко похитнути.','Your faith in your own road is hard to shake.'),
+  Jupiter:t('Добрі вчителі часто знаходять вас самі.','Good teachers often find you themselves.'),
+  Saturn:t('Удача приходить після тривалої праці, а не з першої спроби.','Luck comes after long work, not at the first attempt.'),
+  Mars:t('За свої переконання ви сперечаєтеся гаряче.','You argue hotly for what you believe.')}
+};
+/** One more sentence when the area's ruler is especially strong or weak by sign. */
+export const DIGNITY_PLAIN:Record<Area,{strong:T;weak:T}>={
+ money:{strong:t('І з цим ви справляєтеся добре.','And you handle this well.'),
+  weak:t('Це ваше слабке місце, тож про великі суми радьтеся з тим, кому довіряєте.','This is your weak spot, so talk large sums over with someone you trust.')},
+ work:{strong:t('І в цьому ви почуваєтеся впевнено.','And you feel sure of yourself in this.'),
+  weak:t('Упевненість приходить не одразу, тож перші помилки не привід усе кидати.','Confidence does not come at once, so early mistakes are no reason to quit.')},
+ love:{strong:t('І саме це тримає вас разом.','And this is what holds you together.'),
+  weak:t('Тут ви вразливіші, ніж здаєтеся.','Here you are more vulnerable than you seem.')},
+ home:{strong:t('І в цьому ваша опора.','And this is what supports you.'),
+  weak:t('Через це вдома ви не завжди відпочиваєте.','Because of this you do not always rest at home.')},
+ path:{strong:t('І на це ви можете покластися.','And you can rely on it.'),
+  weak:t('Буває, що ви перестаєте в це вірити, і тоді вам потрібна пауза.','At times you stop believing in it, and then you need a pause.')}
+};

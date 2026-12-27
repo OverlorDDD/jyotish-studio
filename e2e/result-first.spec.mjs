@@ -10,7 +10,7 @@ for(const locale of ['uk','en']){
   await page.setViewportSize({width:390,height:844});await page.goto(path);
   await enterSyntheticBirthFields(page,birth);await page.locator('.jy-calc-btn').click();
   const words=page.getByTestId('natal-highlights');await expect(words).toBeVisible({timeout:25000});
-  const items=words.getByRole('listitem');await expect(items).toHaveCount(3);
+  const items=words.getByRole('listitem');await expect(items).toHaveCount(4);
   // The same verified reading, not a second set of claims.
   const reading=await page.getByTestId('reader10').innerText();
   expect(reading).toContain((await items.first().locator('p').innerText()).trim());

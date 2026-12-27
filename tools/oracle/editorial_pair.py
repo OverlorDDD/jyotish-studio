@@ -143,6 +143,27 @@ def api_check(origin):
     require(get(origin,"/api/v1/content/media/"+"0"*64)[0]==404,"Missing cover should return 404")
     print("PASS Editorial 2.0 API summary and authorization",origin)
 
+INVENTED_BIRTH={"date":"1995-09-04","time":"17:53","timeZone":"Europe/Kyiv","latitude":50.45,"longitude":30.523}
+READING_MARK={"uk":"Цей довгий період почався","en":"This long period began in"}
+
+def post(origin, path, body):
+    req=Request(origin+path,data=json.dumps(body).encode(),method="POST",
+                headers={"User-Agent":"Galaxiora-Oracle-Release","Content-Type":"application/json"})
+    try:
+        with urlopen(req,timeout=60) as res:return res.status,res.read()
+    except HTTPError as err:return err.code,err.read()
+
+def reading_check(origin):
+    for lang,mark in READING_MARK.items():
+        status,raw=post(origin,"/api/v1/reports",{**INVENTED_BIRTH,"lang":lang,"preferred":"local","minutesUncertain":False,"asOf":"2026-12-27"})
+        require(status in (200,201),"Reading unavailable "+lang)
+        report=json.loads(raw)
+        chapters=(report.get("reader10") or {}).get("chapters") or []
+        require([c.get("id") for c in chapters]==["self","money","work","love","home","path","timing","summary"],"Reading chapters missing "+lang)
+        require(mark in chapters[6]["paragraphs"][0],"Old reading texts are active "+lang)
+        require((report.get("verification") or {}).get("status")=="verified_internal","Reading is not bound to a verified chart "+lang)
+    print("PASS new reading texts in both languages",origin)
+
 if __name__=="__main__":
     try:
         mode=sys.argv[1]
@@ -150,6 +171,7 @@ if __name__=="__main__":
         elif mode=="runtime":runtime_probe(sys.argv[2],sys.argv[3],sys.argv[4],sys.stdin.buffer.read())
         elif mode=="web":web_check(sys.argv[2])
         elif mode=="api":api_check(sys.argv[2])
+        elif mode=="reading":reading_check(sys.argv[2])
         else:raise ValueError("Unknown editorial pair operation")
     except Exception as exc:
         # Never display arbitrary exceptions from parsed configuration.
