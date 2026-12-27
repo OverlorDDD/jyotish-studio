@@ -15,6 +15,8 @@ import {NatalSample,NatalFirstResult} from '../../components/NatalFirstLook';
 import landing from './NatalLanding.module.css';
 import {assertN4RcView,hasN4RcView,N4_RC_VIEW_DIVISIONS,type N4RcView} from '../../../lib/n4-rc-view';
 import {hasD60Provisional,type N4D60UI} from '../../../lib/n4-d60-view';
+import NatalHighlights from '../../components/NatalHighlights';
+import NoTimeReading from '../../components/NoTimeReading';
 import CitySearch from '../../components/CitySearch';
 import {Sparkles,ArrowUpRight} from 'lucide-react';
 import {nakshatraSlugByName} from '../../../lib/nakshatra-slugs';
@@ -89,6 +91,11 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  const [kept,setKept]=useState<{date:string;place:string}[]|null>(null);
  const [keep,setKeep]=useState(false);
  const [saved,setSaved]=useState<{id:string;state:'saved'|'removed'|'error'}|null>(null);
+ /** The visitor has no birth time at all: show what the date gives and claim nothing else. */
+ const [noTime,setNoTime]=useState(false);
+ /** 16 charts and tables stay folded; a link to one chart opens them. */
+ const [expert,setExpert]=useState(false);
+ useEffect(()=>{const open=()=>{if(/^#(varga-|chart-data|timeline)/.test(location.hash))setExpert(true);};open();window.addEventListener('hashchange',open);return()=>window.removeEventListener('hashchange',open);},[]);
  const passportRequest=useRef(0);
  const announcePassport=useRef(false);
  useEffect(()=>{if(passport&&announcePassport.current){announcePassport.current=false;document.getElementById('passport-title')?.focus();}},[passport]);
@@ -172,7 +179,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   if(!verified(ready)||!hasN4RcView(ready)){
    setError(true);setStatus(lang==='uk'?'Перевірка натальної карти не пройдена.':'Natal chart integrity verification failed.');return;
   }
-  setStep('full');setPassport(null);setPositions('d1');setPeriodIndex(null);setEditing(false);setChart(ready);
+  setNoTime(false);setStep('full');setPassport(null);setPositions('d1');setPeriodIndex(null);setEditing(false);setChart(ready);
   const compatibleSaved=saved?.language===lang&&saved?.readerVersion==='6.0.0'&&
    saved?.verification?.digest===ready.verification?.digest&&
     saved?.readerFormat==='n6-reader-v1'&&saved.readerQuality==='n6-quality-5'&&saved.minutesUncertain===minutesUncertain&&saved?.reader10?.chapters.some(c=>c.id==='timing')&&saved.asOf===new Date().toISOString().slice(0,10)&&
@@ -222,7 +229,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  const startNewChart=()=>{
   readingRequestId.current++;setProfileChart(null);setPassport(null);setSaved(null);setChart(null);setReport(null);setInterpretation('');setStatus('');setError(false);
   setBirthRevision(n=>n+1);setForm(EMPTY_FORM);setManualMode(false);setCityReset(c=>c+1);
-  setMinutesUncertain(false);setAiBusy(false);startedEditing.current=true;
+  setMinutesUncertain(false);setNoTime(false);setAiBusy(false);startedEditing.current=true;
   history.replaceState({...history.state,natalChartResult:false,natalChartEntry:false},'',location.pathname+location.search);openForm();
  };
  const i=t[lang];const api=''; // Same-origin /api proxy protects remote demo visitors
@@ -251,7 +258,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
    const found=await fetchPassport(input),signs=passportSigns(found);
    if(id!==passportRequest.current||!signs)return;
    setPassport(found);rememberSigns({western:signs.west.slug,...(signs.moon?{vedic:signs.moon.slug}:{})});
-   if(announce){reportGrowthEvent('natal_signs_shown');setStep('full');setStatus('');announcePassport.current=true;}
+   if(announce){if(!noTime)reportGrowthEvent('natal_signs_shown');setStep('full');setStatus('');announcePassport.current=true;}
   }catch{
    // After a finished chart the passport is an extra; only the first step reports a failure.
    if(announce&&id===passportRequest.current){setError(true);setStatus(lang==='uk'?'Не вдалося порахувати знаки. Перевірте дату й спробуйте ще раз.':'Your signs could not be calculated. Check the date and try again.');}
@@ -268,9 +275,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
  }
  async function calculate(e:React.FormEvent){e.preventDefault();
   if(calculating.current)return;
-  if(step==='date'){
+  if(step==='date'||noTime){
    if(!form.date)return;
-   calculating.current=true;setBusy(true);setError(false);setStatus('');reportGrowthEvent('natal_date_submitted');
+   calculating.current=true;setBusy(true);setError(false);setStatus('');
+   if(!noTime)reportGrowthEvent('natal_date_submitted');
    try{await showPassport({date:form.date},true);}finally{calculating.current=false;setBusy(false);}
    return;
   }
@@ -340,9 +348,11 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   }finally{if(requestId===readingRequestId.current)setAiBusy(false);}
  }
 
+ const missing=[!form.date&&(lang==='uk'?'дата':'date'),!form.time&&(lang==='uk'?'час':'time'),
+  (!(form.place||manualMode)||!form.latitude||!form.longitude||!form.timeZone)&&(lang==='uk'?'місто зі списку':'a city from the list')].filter(Boolean);
  const moon=chart?.d1.find(x=>x.name==='Moon');
  const signs=passportSigns(passport);
- const passportShare=signs&&<ShareRow locale={lang} title={lang==='uk'?'Покажіть друзям':'Show your friends'} text={(lang==='uk'?'Мій зоряний паспорт: ':'My Star Passport: ')+passportTitle(signs,lang)+(lang==='uk'?'. А ви?':'. And you?')} path={'/'+lang+'/passport/'+passportCode(signs)} image={'/'+lang+'/passport/'+passportCode(signs)+'/story'}/>;
+ const passportShare=signs&&<ShareRow locale={lang} title={lang==='uk'?'Покажіть друзям':'Show your friends'} text={(lang==='uk'?'Мій зоряний паспорт: ':'My Star Passport: ')+passportTitle(signs,lang)+(lang==='uk'?'. А ви?':'. And you?')} path={'/'+lang+'/passport/'+passportCode(signs)} image={'/'+lang+'/passport/'+passportCode(signs)+'/story'} only={lang==='uk'?['Telegram','Viber']:['WhatsApp','Telegram']}/>;
  const now=Date.now();
  const activeDasha=chart?.dasha.find(d=>Date.parse(d.start)<=now&&Date.parse(d.end)>now);
  const period=chart?.dasha[periodIndex??Math.max(0,chart.dasha.indexOf(activeDasha!))];
@@ -364,28 +374,29 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     {showResult&&saved&&<div className={landing.saved} role="status" data-testid="birth-saved"><span>{saved.state==='saved'?(lang==='uk'?'Карту збережено у вашому акаунті. Гороскопи тепер знають ваші знаки.':'The chart is saved to your account. Horoscopes now know your signs.'):
       saved.state==='removed'?(lang==='uk'?'Карту прибрано з акаунта.':'The chart has been removed from your account.'):(lang==='uk'?'Карту пораховано, але зберегти її не вдалося. Спробуйте кнопку «Зберегти карту».':'The chart is ready, but it could not be saved. Try “Save a chart”.')}</span>
      {saved.state==='saved'&&saved.id&&<button type="button" onClick={()=>{void removeBirth(saved.id).then(()=>{setKept(list=>list?.slice(0,-1)??null);setSaved({id:'',state:'removed'});}).catch(()=>setSaved({id:'',state:'error'}));}}>{lang==='uk'?'Не зберігати':'Undo'}</button>}</div>}
-    {showResult&&chart&&<NatalFirstResult lang={lang} chart={chart} onEdit={editResult} focusHeading={!profileChart}>
+    {showResult&&chart&&<NatalFirstResult lang={lang} chart={chart} onEdit={editResult} focusHeading={!profileChart}
+     highlights={<NatalHighlights reader={report?.language===lang?report.reader10:null} lang={lang} busy={aiBusy}/>}>
      <div className={landing.moonFacts}>
       {chart.ascendant.nakshatra&&<span>{lang==='uk'?'Накшатра Лагни':'Lagna nakshatra'} · {nakshatraGuideLink(chart.ascendant.nakshatra,lang,nakshatraName(chart.ascendant.nakshatra,lang))}</span>}
       {moon&&<span>{lang==='uk'?'Місяць':'Moon'} · {signFull(moon.sign,lang)} · {nakshatraGuideLink(moon.nakshatra,lang,nakshatraName(moon.nakshatra,lang))}</span>}
      </div>
     </NatalFirstResult>}
-    {showResult&&chart&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
     <div hidden={showResult}>
      {!showResult&&<header className={landing.pageHeading}>
       <h1 id="natal-page-title">{lang==='uk'?'Безкоштовний калькулятор натальної карти Джйотіш':'Free Vedic Birth Chart Calculator'}</h1>
       <p>{lang==='uk'?'Джйотіш — індійська традиція астрології. Побудуйте безкоштовну ведичну карту: для початку досить дати народження.':'Jyotish is the Indian tradition of astrology. Calculate your free Kundli: your birth date is enough to start.'}</p>
      </header>}
-     {!showResult&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
+     {!showResult&&passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang} explain/></div>}
+     {!showResult&&noTime&&passport&&<NoTimeReading lang={lang} moons={passport.vedic.moonSigns}/>}
      <div className={landing.entry}>
      <section id="birth-details" aria-labelledby="birth-form-title" className={'panel '+landing.birthForm}>
-      <h2 id="birth-form-title" className={step==='date'?landing.question:undefined}>{step==='date'?(lang==='uk'?'Ви точно знаєте свій знак?':'Are you sure you know your sign?'):passport?(lang==='uk'?'Відкрийте повну карту':'Open your full chart'):i.details}</h2>
+      <h2 id="birth-form-title" className={step==='date'?landing.question:undefined}>{noTime?(lang==='uk'?'Карта без часу народження':'A chart without a birth time'):step==='date'?(lang==='uk'?'Ви точно знаєте свій знак?':'Are you sure you know your sign?'):passport?(lang==='uk'?'Відкрийте повну карту':'Open your full chart'):i.details}</h2>
       <p className={landing.lead}>{step==='date'?(lang==='uk'?'На Заході й у ведичній астрології він часто різний. Почніть з однієї дати.':'It often differs between Western and Vedic astrology. Start with one date.'):
-       passport?(lang==='uk'?'Дату вже маємо. Час і місто додадуть асцендент, доми та ваші періоди.':'We have the date. Time and city add your ascendant, houses and periods.'):''}</p>
+       noTime?(lang==='uk'?'Згадаєте час — повернетеся до повної карти.':'If you find out the time, come back to the full chart.'):passport?(lang==='uk'?'Дату вже маємо. Час і місто додадуть асцендент, доми та ваші періоди.':'We have the date. Time and city add your ascendant, houses and periods.'):''}</p>
       <form onSubmit={calculate} onChangeCapture={e=>{startedEditing.current=true;if(step==='full'&&(e.target as HTMLElement).id!=='natal-birth-date')countFullForm();}} className="jy-input-grid">
       <label>{i.date}<input id="natal-birth-date" key={birthRevision} ref={dateField} type="date" defaultValue={form.date} onChange={e=>edit('date',e.target.value)} required/></label>
-      <div className={landing.timeField} hidden={step==='date'}>
-       <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required={step==='full'}/></label>
+      <div className={landing.timeField} hidden={step==='date'||noTime}>
+       <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required={step==='full'&&!noTime}/></label>
        <label className={landing.minuteOption}>
         <input type="checkbox" checked={minutesUncertain} onChange={e=>{const uncertain=e.target.checked;readingRequestId.current++;setAiBusy(false);setReport(null);setInterpretation('');setMinutesUncertain(uncertain);if(chart)void interpret('local',chart,uncertain);}}/>
         {lang==='uk'?'Не знаю точних хвилин':'I don’t know the exact minutes'}
@@ -395,17 +406,17 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
          'Without exact minutes, some placements may be inaccurate, especially D60. If you only know the hour, enter an approximate time (for example 14:00) and mark it above.'}
        </p>}
       </div>
-      <div className="jy-city-search-field" hidden={step==='date'}>
+      <div className="jy-city-search-field" hidden={step==='date'||noTime}>
        <CitySearch locale={lang} onChoose={chooseCity} resetToken={cityReset} selectedPlace={form.place||''}
          onClear={()=>setForm(old=>({...old,place:undefined,latitude:'',longitude:'',timeZone:''}))}/>
        {form.place&&<small className="jy-selected-city" role="status">{lang==='uk'?'Обрано місце народження: ':'Birthplace selected: '}{form.place}</small>}
       </div>
-      <details className="jy-n4-advanced" hidden={step==='date'} onToggle={e=>{if(e.currentTarget.open)setManualMode(true)}}>
+      <details className="jy-n4-advanced" hidden={step==='date'||noTime} onToggle={e=>{if(e.currentTarget.open)setManualMode(true)}}>
        <summary>{lang==='uk'?'Ручні координати та часовий пояс (додатково)':'Manual coordinates and time zone (advanced)'}</summary>
        <p>{lang==='uk'?'Вказуйте координати й IANA-часовий пояс лише за перевіреними даними. Невизначений перехід літнього часу відхиляється.':'Only use verified coordinates and IANA timezone. Ambiguous daylight saving transitions are rejected.'}</p>
-       <label>{lang==='uk'?'Широта':'Latitude'}<input type="number" step="any" min="-90" max="90" value={form.latitude} onChange={e=>edit('latitude',e.target.value)} required={manualMode}/></label>
-       <label>{lang==='uk'?'Довгота':'Longitude'}<input type="number" step="any" min="-180" max="180" value={form.longitude} onChange={e=>edit('longitude',e.target.value)} required={manualMode}/></label>
-       <label>{lang==='uk'?'Часовий пояс (Europe/Kyiv)':'IANA time zone (Europe/Kyiv)'}<input value={form.timeZone} onChange={e=>edit('timeZone',e.target.value)} required={manualMode}/></label>
+       <label>{lang==='uk'?'Широта':'Latitude'}<input type="number" step="any" min="-90" max="90" value={form.latitude} onChange={e=>edit('latitude',e.target.value)} required={manualMode&&!noTime}/></label>
+       <label>{lang==='uk'?'Довгота':'Longitude'}<input type="number" step="any" min="-180" max="180" value={form.longitude} onChange={e=>edit('longitude',e.target.value)} required={manualMode&&!noTime}/></label>
+       <label>{lang==='uk'?'Часовий пояс (Europe/Kyiv)':'IANA time zone (Europe/Kyiv)'}<input value={form.timeZone} onChange={e=>edit('timeZone',e.target.value)} required={manualMode&&!noTime}/></label>
       </details>
       {form.date&&form.date<'1970-01-01'&&
        <p role="status" style={{fontSize:12,color:'#d5ba8c',lineHeight:1.5,gridColumn:'1/-1'}}>
@@ -417,20 +428,27 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
        <p className={landing.privacy}>{lang==='uk'?'Без реєстрації. Дату не зберігаємо.':'No sign-up. We do not keep the date.'}</p>
        <p className={landing.trust} data-testid="natal-trust">{lang==='uk'?<>Сайт робить <a href="/uk/about-me">Денис Авраменко</a>. Положення планет рахуємо за Swiss Ephemeris: <a href="/uk/methodology">як ми це перевіряємо</a>.</>:
         <>Made by <a href="/en/about-me">Denys Avramenko</a>. Planet positions come from Swiss Ephemeris: <a href="/en/methodology">how we check them</a>.</>}</p></>}
-      {kept&&<label className={landing.keep} hidden={step==='date'}><input type="checkbox" data-testid="keep-birth" checked={keep} onChange={e=>setKeep(e.target.checked)}/>
+      {kept&&<label className={landing.keep} hidden={step==='date'||noTime}><input type="checkbox" data-testid="keep-birth" checked={keep} onChange={e=>setKeep(e.target.checked)}/>
        <span>{kept.length?(lang==='uk'?'Зберегти й цю карту в моєму акаунті':'Save this chart to my account too'):(lang==='uk'?'Це моя карта: зберегти в акаунті, щоб не вводити дані знову':'This is my chart: save it to my account so I need not enter it again')}</span></label>}
-      <button className="primary-btn jy-calc-btn" hidden={step==='date'} disabled={busy||!form.date||!form.time||
+      {step==='full'&&(noTime?<>
+       {!passport&&<button className={'primary-btn '+landing.firstButton} disabled={busy||!form.date} data-testid="no-time-show">{busy?i.working:(lang==='uk'?'Показати, що видно без часу':'Show what the date tells')}</button>}
+       <button type="button" className={landing.skip} data-testid="time-known" onClick={()=>{setNoTime(false);requestAnimationFrame(()=>timeField.current?.focus());}}>{lang==='uk'?'Я знаю час, хоча б приблизно':'I know the time, at least roughly'}</button></>:
+       <button type="button" className={landing.skip} data-testid="time-unknown" onClick={()=>{reportGrowthEvent('natal_no_time');setNoTime(true);setError(false);setStatus('');requestAnimationFrame(()=>(passport?document.getElementById('no-time-title'):dateField.current)?.focus());}}>{lang==='uk'?'Не знаю часу народження':'I don’t know my birth time'}</button>)}
+      {step==='full'&&!noTime&&!busy&&missing.length>0&&<p className={landing.privacy} data-testid="form-missing">{lang==='uk'?'Для повної карти ще потрібні: ':'The full chart still needs: '}{missing.join(', ')}.</p>}
+      <button className="primary-btn jy-calc-btn" hidden={step==='date'||noTime} disabled={busy||!form.date||!form.time||
         (!form.place&&!manualMode)||!form.latitude||!form.longitude||!form.timeZone}>{busy?i.working:i.calculate}<ArrowUpRight size={16}/></button>
      </form>
      <p className={`status ${error?'error':''}`} role="status">{status}</p>
      </section>
      {!showResult&&<NatalSample lang={lang}/>}
      </div>
+     {!showResult&&passportShare&&<div className={landing.shareAfter}>{passportShare}</div>}
     </div>
 
     {showResult&&chart&&<>
-    <N4RcExplorer chart={chart} lang={lang} minutesUncertain={minutesUncertain} initialDivision={requestedDivision.current}/>
-
+    <div id="interpretation" className="jy-reading-result-anchor">
+     {report&&report.language===lang?<DetailedReport report={report} lang={lang} minutesUncertain={minutesUncertain}/>:null}
+    </div>
     {chart&&<section className="jy-ai-launch" id="natal-reading-options" tabIndex={-1}>
      <button className="jy-ai-launch-btn" disabled={!chart||aiBusy||Boolean(runtimeMismatch)} onClick={()=>{scrollToReading.current=true;void interpret('auto');}}><span className="jy-ai-orbit"><Sparkles size={22}/></span><span><strong>{aiBusy?(lang==='uk'?'Готуємо персональне трактування…':'Preparing your consultation…'):(lang==='uk'?'Створити AI-трактування':'Generate AI consultation')}</strong><small>{lang==='uk'?'AI пояснює перевірені факти твоєї карти простою мовою.':'AI explains the verified facts of your chart in plain language.'}</small></span><ArrowUpRight size={20}/></button>
      <button className="jy-reader-launch-btn" data-testid="reader-auto-launch-btn"
@@ -440,11 +458,10 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
      {runtimeMismatch&&<p role="alert" className="jy-version-warning">{runtimeMismatch}</p>}
      {interpretation&&<div className="jy-ai-status" aria-live="polite">{interpretation}</div>}
     </section>}
-
-    <div id="interpretation" className="jy-reading-result-anchor">
-     {report&&report.language===lang?<DetailedReport report={report} lang={lang} minutesUncertain={minutesUncertain}/>:null}
-    </div>
-
+    {passport&&signs&&<div className={landing.passport}><PassportCard signs={signs} moonOptions={passport.vedic.moonSigns} locale={lang}/>{passportShare}</div>}
+    <details className={landing.expert} id="expert-data" open={expert} onToggle={e=>setExpert(e.currentTarget.open)}>
+     <summary>{lang==='uk'?'Для тих, хто вивчає Джйотіш: 16 карт, таблиці, періоди':'For students of Jyotish: 16 charts, tables, periods'}</summary>
+    <N4RcExplorer chart={chart} lang={lang} minutesUncertain={minutesUncertain} initialDivision={requestedDivision.current}/>
     {chart&&<section className="panel jy-data-workspace" id="chart-data" data-feature={natalExactData.id} data-access={natalExactData.access}>
      <h2>{lang==='uk'?'Точні дані розрахунку':'Calculation details'}</h2>
      <label className={landing.choice}>{lang==='uk'?'Положення планет':'Planetary positions'}
@@ -509,6 +526,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
       </>}
      </details>
     </section>}
+    </details>
     </>}
     {!showResult&&<section className={landing.faq} aria-labelledby="natal-faq-title">
      <div className={landing.faqHeader}>

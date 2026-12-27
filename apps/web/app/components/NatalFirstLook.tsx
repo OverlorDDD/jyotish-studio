@@ -81,8 +81,8 @@ export function NatalSample({lang}:{lang:Locale}){
  </figure>;
 }
 
-export function NatalFirstResult({chart,lang,onEdit,focusHeading,children}:{
- chart:Chart;lang:Locale;onEdit:()=>void;focusHeading:boolean;children:React.ReactNode
+export function NatalFirstResult({chart,lang,onEdit,focusHeading,highlights,children}:{
+ chart:Chart;lang:Locale;onEdit:()=>void;focusHeading:boolean;highlights?:React.ReactNode;children:React.ReactNode
 }){
  const uk=lang==='uk', title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{if(focusHeading)title.current?.focus();},[focusHeading]);
@@ -91,6 +91,7 @@ export function NatalFirstResult({chart,lang,onEdit,focusHeading,children}:{
    <h1 id="natal-result-title" ref={title} tabIndex={-1}>{uk?'Натальна карта · Раші':'Birth chart · Rashi'}</h1>
    <a href="#natal-birth-date" onClick={event=>{event.preventDefault();onEdit();}}>{uk?'Змінити дані народження':'Edit birth details'}</a>
   </header>
+  {highlights}
   <p className={styles.instruction}>{uk?'Наведіть курсор або торкніться дому, щоб побачити його значення й планети.':'Hover over or tap a house to explore its meaning and planets.'}</p>
   <HouseMap chart={chart} lang={lang}/>
   {children}

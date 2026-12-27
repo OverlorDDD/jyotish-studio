@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {enterSyntheticBirthFields,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
+import {enterSyntheticBirthFields,openExpertData,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 
 const birth={date:'2000-03-20',time:'12:00',latitude:51.5074,longitude:-0.1278,timeZone:'Europe/London'};
 for(const locale of ['uk','en']){
@@ -50,7 +50,11 @@ for(const locale of ['uk','en']){
   await expect(third).toHaveAttribute('aria-pressed','true');
   expect(await third.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
   await expect(page.getByTestId('reader10')).toBeVisible({timeout:25000});
-  const sections=['chart-result','varga-explorer','natal-reading-options','interpretation','chart-data'];
+  // First words about the person, then the full reading; charts and tables are folded for students.
+  await expect(page.getByTestId('natal-highlights').getByRole('listitem')).toHaveCount(3);
+  await expect(page.locator('#expert-data')).not.toHaveAttribute('open','');
+  await openExpertData(page);
+  const sections=['chart-result','interpretation','natal-reading-options','varga-explorer','chart-data'];
   expect(await page.evaluate(ids=>ids.every((id,i)=>i===0||!!(document.getElementById(ids[i-1]).compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING)),sections)).toBe(true);
   const table=page.getByTestId('natal-positions');
   await expect(table.getByRole('row')).toHaveCount(11);

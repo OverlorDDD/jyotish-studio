@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "base": "820802736646a3ea068e5f872019ce064b814026",
+  "files": [
+    {
+      "path": "apps/web/app/astrology/jyotish/NatalLanding.module.css",
+      "before": "315da97599b263ce359333a733709f880bb32d2f",
+      "after": "c7efbd813361bbf8c6155f6e4fd3eb8f09d93e3b"
+    },
+    {
+      "path": "apps/web/app/astrology/jyotish/page.tsx",
+      "before": "31b2051fcacd2fefa06693d99969f42b313dacee",
+      "after": "17283f3740301a2657071ee286071294eeb7bfb7"
+    },
+    {
+      "path": "apps/web/app/components/NatalFirstLook.module.css",
+      "before": "70ebbc7d119074f7748d5cbe614e77de9ccdd2dc",
+      "after": "67c9c8ae0c38608ee19ced20bba44816f3571ffc"
+    },
+    {
+      "path": "apps/web/app/components/NatalFirstLook.tsx",
+      "before": "7f98647667547885b52837f4ae979e2362ab8ec4",
+      "after": "6fa194ce8adf773046942ab3f5a327be364ef280"
+    },
+    {
+      "path": "apps/web/app/components/NatalHighlights.tsx",
+      "before": null,
+      "after": "348b5426e55bd5fef7c7bb0bf33f568b94c46f50"
+    },
+    {
+      "path": "apps/web/app/components/NoTimeReading.tsx",
+      "before": null,
+      "after": "76732c48fe29b1f12fcddb3aadf111f4b419729f"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/PassportCard.module.css",
+      "before": "a60c7369bb634cc47a574f88ca3fbe0a7e239590",
+      "after": "6abe34793fa073cccc2216ac73131559d75ad39e"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/PassportCard.tsx",
+      "before": "40be3542f23c52efe3bdf91bb51c0af08df505d1",
+      "after": "334f3c0aa75f52f3b6bb8fa7848f17f7a660523c"
+    },
+    {
+      "path": "apps/web/app/components/horoscope/ShareRow.tsx",
+      "before": "c47a5745f9b1ec59a71217f41e896986d2da4b60",
+      "after": "338a0564adad045bf1a644d0bb505430d84c7826"
+    },
+    {
+      "path": "apps/web/lib/growth-metrics.ts",
+      "before": "5fecd421df04d43347c1322d15d53d3e2b3630b5",
+      "after": "83bca7a3efc847fda5fe9899b8ae3ec471a020f4"
+    },
+    {
+      "path": "apps/web/lib/moon-feelings.ts",
+      "before": null,
+      "after": "c2081e06ce8a95b12f6618634a975f316a6fea20"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data"
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

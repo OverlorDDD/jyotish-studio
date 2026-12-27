@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
+import {openExpertData,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /**
  * E2E with REAL native Swiss → loopback no-DB report API → built Next UI.
  * No mocked Reader, no external AI, no user birth records.
@@ -82,6 +82,7 @@ for(const lang of ['uk','en']){
   for(const div of [2,3,4,7,9,10,12,16,20,24,27,30,40,45])expect(text,'D'+div+' is used').toContain('D'+div+' (');
   expect(text).not.toMatch(/undefined|NaN|D1\.ascendant|house-lord\.\d/);
   await expect(reader.locator('code')).toHaveCount(0);
+  await openExpertData(page);
   for(const width of [320,360,390,430,768,1024,1440]){
    await page.setViewportSize({width,height:850});
    if(width>=768){

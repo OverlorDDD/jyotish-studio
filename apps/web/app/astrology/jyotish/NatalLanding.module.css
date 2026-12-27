@@ -53,3 +53,8 @@
 .birthForm .keep input{flex:0 0 auto;width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--gx-gold-2)}
 .saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 16px;padding:12px 18px;border-radius:14px;background:#1A2850;color:var(--gx-ivory);font-size:15px;line-height:1.45}
 .saved button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--gx-gold);font:600 15px var(--gx-font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* Result: the reading first, the workbench of charts and tables folded below */
+.shareAfter{margin:26px 0 0}
+.expert{margin:26px 0 0;border-top:1px solid var(--gx-line)}
+.expert>summary{padding:18px 0;min-height:44px;font:600 18px/1.35 var(--gx-font);color:var(--gx-gold);cursor:pointer}

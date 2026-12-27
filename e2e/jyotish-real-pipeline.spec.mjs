@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {enterSyntheticBirthFields} from './n4-rc-legacy-compat.mjs';
+import {openExpertData,enterSyntheticBirthFields} from './n4-rc-legacy-compat.mjs';
 
 // Deliberately NO page.route('/api/v1/reports') and NO chart JSON fixtures.
 // CI runs the full Next.js reverse proxy, NestJS, Swiss Ephemeris, and Reader.
@@ -21,7 +21,7 @@ test('real frontend → NestJS report: runtime v6, calculation, Reader, and offl
  expect(liveHandshake.ok()).toBe(true);
  await enterSyntheticBirthFields(page);
  await page.getByRole('button',{name:'Розрахувати карту'}).click();
- await expect(page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first()).toBeVisible();
+ await openExpertData(page);await expect(page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first()).toBeVisible();
  await expect(page.getByTestId('n503-birthplace-coordinates')).toContainText('28.61390° N');
  await expect(page.getByTestId('n503-birthplace-coordinates')).toContainText('77.20900° E');
  // Without this assertion, the old direct-v2 / direct-v3 mismatch could be
@@ -72,7 +72,7 @@ test('real EN route → full Reader English and matching runtime handshake',asyn
  await expect(page.locator('.jy-version-warning')).toHaveCount(0);
  await enterSyntheticBirthFields(page);
  await page.getByRole('button',{name:'Calculate birth chart'}).click();
- await expect(page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first()).toBeVisible();
+ await openExpertData(page);await expect(page.getByTestId('n4-rc-explorer').locator('.jy-south-chart').first()).toBeVisible();
  const reading=page.getByTestId('reader10');
  await expect(reading).toBeVisible({timeout:30000});
  await expect(reading.locator(':scope > h2')).toHaveText('Your chart reading');

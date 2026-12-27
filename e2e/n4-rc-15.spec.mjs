@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openFullBirthForm} from './n4-rc-legacy-compat.mjs';
+import {openExpertData,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /** Synthetic UI/transport fixture, NOT a JHora astronomical oracle. */
 const names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 const divisions=[1,2,3,4,7,9,10,12,16,20,24,27,30,40,45];
@@ -63,7 +63,7 @@ async function load(page,lang='uk',data=sample()){
 }
 test('UA unified 16 tab charts, D1 not duplicated, D9 and D24 navigation',async({page})=>{
  await load(page);
- const section=page.getByTestId('n4-rc-explorer');
+ await openExpertData(page);const section=page.getByTestId('n4-rc-explorer');
  await expect(section).toBeVisible();
  await page.getByTestId('n4-rc-explorer').getByRole('button',{name:/^D1\b/}).click();
  await expect(section.locator('.jy-south-chart')).toHaveCount(1);
@@ -79,7 +79,7 @@ test('UA unified 16 tab charts, D1 not duplicated, D9 and D24 navigation',async(
  for(const difference of sizes)expect(difference,'chart must be square').toBeLessThanOrEqual(3);
 });
 test('EN mobile 320-1440px no horizontal overflow',async({page})=>{
- await load(page,'en');
+ await load(page,'en');await openExpertData(page);
  await expect(page.getByTestId('n4-rc-explorer').locator('.jy-south-chart')).toHaveCount(2);
  for(const width of [320,360,390,430,768,1024,1440]){
   await page.setViewportSize({width,height:840});
@@ -98,7 +98,7 @@ test('N4 RC warns when a newly added varga placement is <=1 arcsecond from a sec
  const edge=sample();
  const chart=edge.n4.charts.find(v=>v.division===24);
  chart.planets[0].boundaryDistanceArcseconds=0.4;
- await load(page,'en',edge);
+ await load(page,'en',edge);await openExpertData(page);
  await page.getByTestId('n4-rc-explorer').getByRole('button',{name:/D24/}).click();
  await expect(page.getByTestId('n4-near-boundary-warning')).toContainText('within 1 arcsecond');
 });
