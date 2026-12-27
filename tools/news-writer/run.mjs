@@ -4,8 +4,9 @@
 import {createHash} from 'node:crypto';
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {TOPICS,gdeltUrl,gdeltRows,FEEDS,feedRows,siteRows,normalize,cluster,pick} from './leads.mjs';
+import {TOPICS,FEEDS,feedRows,siteRows,normalize,cluster,pick} from './leads.mjs';
 import {getText,readSource} from './facts.mjs';
+import {worldIndex,SUBJECT} from './world.mjs';
 import {rubricBrief} from './rubrics.mjs';
 import {ask,QuotaError,FORMS} from './gemini.mjs';
 import {produce} from './desk.mjs';
@@ -17,12 +18,13 @@ import {openStore} from './store.mjs';
 export const MAX_CALLS=400,SPARE_MODEL='gemini-3.1-flash-lite',STRONG_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3-flash-preview'],PER_DAY=2;
 class Stop extends Error{}
 const kyiv=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
-export async function findLeads(topic,now,{wait=6000}={}){
- const rows=[];
- try{rows.push(...gdeltRows(JSON.parse(await getText(gdeltUrl(topic),{accept:'application/json',timeout:25000}))));}catch(e){console.log(topic+': world index unavailable ('+e.message.slice(0,60)+')');}
+/** The world index is read once a run and shared by all topics. */
+let world=null;
+export async function findLeads(topic,now,{index=worldIndex}={}){
+ world??=index(now).catch(e=>(console.log('world index unavailable ('+e.message.slice(0,60)+')'),[]));
+ const rows=(await world).filter(r=>SUBJECT[topic].test(r.title));
  try{rows.push(...siteRows(JSON.parse(await getText('https://galaxiora.com/api/v1/news/feed?'+new URLSearchParams({scope:'all',sort:'latest',lang:'en',limit:'48',topic}),{accept:'application/json'}))));}catch(e){console.log(topic+': own source list unavailable ('+e.message.slice(0,60)+')');}
  for(const feed of FEEDS[topic]||[]){try{rows.push(...feedRows(await getText(feed,{accept:'application/rss+xml, application/atom+xml, application/xml'})));}catch(e){console.log(topic+': '+new URL(feed).hostname+' unavailable ('+e.message.slice(0,60)+')');}}
- if(wait)await new Promise(r=>setTimeout(r,wait));
  return cluster(normalize(rows,topic,now));
 }
 export async function newsBrief(topic,group,read=readSource){

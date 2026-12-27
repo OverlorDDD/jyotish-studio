@@ -2,17 +2,12 @@
  * Titles and dates only; page text is read later and only for the chosen stories. */
 import {plain} from './facts.mjs';
 export const TOPICS=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
-/** GDELT DOC 2.0: an open index of world news, no key. One request in six seconds at most. */
-export const QUERIES={
- astrology:'(astrology OR astrologer OR "mercury retrograde")',jyotish:'("vedic astrology" OR jyotish OR panchang OR nakshatra)',
- astronomy:'(astronomy OR "meteor shower" OR exoplanet OR "space telescope" OR "lunar eclipse")',tarot:'(tarot OR "tarot cards")',
- yoga:'(yoga OR pranayama)',meditation:'(meditation OR mindfulness)',vedic:'(ekadashi OR "hindu festival" OR bhagavad OR vedas OR "temple festival")',
- 'self-development':'("personal growth" OR "habit formation" OR "positive psychology" OR journaling)'};
-export const gdeltUrl=topic=>'https://api.gdeltproject.org/api/v2/doc/doc?'+new URLSearchParams({query:QUERIES[topic]+' sourcelang:english',mode:'artlist',format:'json',maxrecords:'100',timespan:'2d',sort:'datedesc'});
 /** Not our subject, or a subject we never automate: health, politics, war, crime, deaths, money, promotion. */
 const BLOCK=/\b(kill\w*|murder\w*|dead|dies|died|death|obituar\w*|war|attack\w*|terror\w*|missile\w*|election\w*|president|minister|parliament|trump|modi|putin|lawsuit|arrest\w*|police|court|rape|assault|scam|fraud|suicide|cancer|diabetes|disease|cure[sd]?|vaccine|covid|depression|anxiety|adhd|weight loss|stocks?|shares|crypto|bitcoin|casino|lottery|lucky numbers?|betting|coupon|deal of|discount|sale|sponsored|horoscope(s)? (for|today)|daily horoscope|weekly horoscope|horoscope today|celebrity|kardashian|sex\w*|nude)\b/i;
 const STOP=new Set('the a an of to in on for and or with from at by is are was were be how why what when who this that your you our its it as new after over into about more than will can has have not all one two first best top'.split(' '));
-export const tokens=title=>new Set(title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>2&&!STOP.has(w)));
+/** «signals» and «signal» are one word when two headlines are compared. */
+const stem=w=>w.length>4?w.replace(/ies$/,'y').replace(/(?<![su])s$/,''):w;
+export const tokens=title=>new Set(title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>2&&!STOP.has(w)).map(stem));
 export function overlap(a,b){let n=0;for(const x of a)if(b.has(x))n++;return n/Math.max(1,Math.min(a.size,b.size));}
 export const publisher=url=>new URL(url).hostname.replace(/^www\./,'').split('.').slice(-(/\.(co|com|org|net|gov|ac)\.[a-z]{2}$/.test(new URL(url).hostname)?3:2)).join('.');
 export function cleanUrl(raw){
@@ -43,9 +38,11 @@ export function cluster(items){
  }).filter(g=>g.items.length>=2);
 }
 /** Freshest and most widely covered first; a subject already written about is skipped. */
+/** Words most headlines of a group share: «supermoon» from thirty towns is one event, not thirty. */
+export function theme(group){const n=new Map();for(const i of group.items)for(const w of i.words)n.set(w,(n.get(w)||0)+1);return [...n].filter(([,c])=>c>=Math.max(2,group.items.length*.6)).map(([w])=>w);}
 export function pick(groups,recent,now){
  const known=recent.map(r=>({urls:new Set(r.urls),words:tokens(r.title)}));
- return groups.filter(g=>!known.some(k=>g.items.some(i=>k.urls.has(i.url))||overlap(k.words,tokens(g.title))>=.6))
+ return groups.filter(g=>{const core=theme(g);return !known.some(k=>core.length&&core.every(w=>k.words.has(w)));}).filter(g=>!known.some(k=>g.items.some(i=>k.urls.has(i.url))||overlap(k.words,tokens(g.title))>=.6))
   .map(g=>({...g,score:Math.log2(1+g.items.length)*2-(now-g.at)/864e5})).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
 }
 /** Direct feeds, used when the world index is closed. A story still needs two publishers. */
@@ -56,5 +53,4 @@ export function feedRows(xml){
  const tag=(b,n)=>text(new RegExp('<'+n+'\\b[^>]*>([\\s\\S]*?)</'+n+'>','i').exec(b)?.[1]);
  return [...xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)].slice(0,40).map(([b])=>({title:tag(b,'title'),url:tag(b,'link')||/<link\b[^>]*href=["']([^"']+)/i.exec(b)?.[1]||'',publishedAt:tag(b,'pubDate')||tag(b,'published')||tag(b,'updated')})).filter(r=>SKY.test(r.title)&&!/^APOD\b/.test(r.title));
 }
-export const gdeltRows=data=>(Array.isArray(data?.articles)?data.articles:[]).map(a=>({url:a.url,title:a.title,publishedAt:String(a.seendate||'').replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/,'$1-$2-$3T$4:$5:$6Z')}));
 export const siteRows=data=>(Array.isArray(data?.items)?data.items:[]).filter(i=>i.sourceKind!=='own'&&i.language==='en').map(i=>({url:i.url,title:i.title,publishedAt:i.publishedAt}));
