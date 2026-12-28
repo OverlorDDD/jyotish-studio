@@ -15,6 +15,10 @@ $Commit='c934591ee2f68a3bf45211932c933c7d68a99ad0'
 $Sha='18cbfc7df589a062e40727a095866fc36b8491ed716129faa1542ead91cf2618'
 $SourceSha='a18b0c38599efcdc9396028ff9ce749206eb97037728e9d010d7d64f78d8c5d0'
 $Bytes=91212587
+# The packaged worker did not expect systemd to restart the web together with the API. Only that script is replaced.
+$WorkerOldSha='7d9acb2f04bb093e4c1e14f1b6c306127af23dc72d55fdb45358f36f4ba83b81'
+$WorkerSha='718e137e3560bfda16067c15bb08b479d3a03f282548f99a27bdd29cefb15b92'
+$Worker=Join-Path $PSScriptRoot 'academy-launch.sh'
 $OracleHost=''
 $Stamp=Get-Date -Format 'yyyyMMdd_HHmmss_fff'
 $Report=Join-Path $PSScriptRoot "Galaxiora_GA9_R2_$($Mode)_$Stamp.txt"
@@ -137,6 +141,28 @@ print('PASS GA9_BASES web=panchanga-day@1d68c526 api=reading-texts@f514853c')
  return 'printf %s '+$encoded+' | base64 -d | python3 -I -'
 }
 
+function Get-AcademyBytesSha([byte[]]$Data) {
+ $algorithm=[Security.Cryptography.SHA256]::Create()
+ try{return ([BitConverter]::ToString($algorithm.ComputeHash($Data)) -replace '-','').ToLowerInvariant()}finally{$algorithm.Dispose()}
+}
+function Update-AcademyWorker([string]$Archive,[string]$Source,[string]$OldSha,[string]$NewSha) {
+ $fresh=[Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($Source).Replace("`r",''))
+ if((Get-AcademyBytesSha $fresh) -cne $NewSha){throw 'The corrected release script changed after review.'}
+ Add-Type -AssemblyName System.IO.Compression
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ $zip=[IO.Compression.ZipFile]::Open($Archive,[IO.Compression.ZipArchiveMode]::Update)
+ try {
+   $entry=$zip.GetEntry('launch.sh')
+   if(!$entry){throw 'Release script missing from the package.'}
+   $memory=New-Object IO.MemoryStream
+   $stream=$entry.Open()
+   try{$stream.CopyTo($memory)}finally{$stream.Dispose()}
+   if((Get-AcademyBytesSha $memory.ToArray()) -cne $OldSha){throw 'Unexpected release script in the package.'}
+   $entry.Delete()
+   $stream=$zip.CreateEntry('launch.sh').Open()
+   try{$stream.Write($fresh,0,$fresh.Length)}finally{$stream.Dispose()}
+ } finally { $zip.Dispose() }
+}
 function Expand-AcademyPayload {
  $data=[IO.File]::Open($Blob,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
  try {
@@ -169,6 +195,11 @@ function Expand-AcademyPayload {
    if($gate.commit -ne $Commit -or @($gate.main).Count -ne 4 -or @($gate.pr).Count -ne 8 -or @($runs | Where-Object {$_.conclusion -ne 'success'}).Count -ne 0){throw 'Release CI receipt failed.'}
  } finally { $zip.Dispose() }
  Write-AcademyEvent "PASS GA9_PRIVATE_PACKAGE 35 assets, PR 331 and main $Commit"
+ Update-AcademyWorker $Blob $Worker $WorkerOldSha $WorkerSha
+ # The upload is checked against the archive that is actually sent.
+ $script:Bytes=(Get-Item -LiteralPath $Blob).Length
+ $script:Sha=(Get-FileHash -LiteralPath $Blob -Algorithm SHA256).Hash.ToLowerInvariant()
+ Write-AcademyEvent "PASS GA9_WORKER_UPDATED $WorkerSha"
 }
 try {
  Write-AcademyEvent ("GA9 R2 MODE="+$Mode+" ACCESS="+$Access+" COMMIT="+$Commit)
