@@ -69,3 +69,6 @@ $definition = $script.Find({ param($node) $node -is [Management.Automation.Langu
 . ([ScriptBlock]::Create($definition.Extent.Text)); Disable-ConsoleSelection
 if (-not ('Galaxiora.ConsoleMode' -as [type])) { throw 'Console selection guard does not compile' }
 Write-Host 'PASS GitHub hourly limit is waited out and other refusals stop'
+
+# Private Academy recovery has a separate archive and transfer gate.
+& (Join-Path $PSScriptRoot "test-academy-launcher.ps1")
