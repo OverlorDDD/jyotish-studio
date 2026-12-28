@@ -2,6 +2,138 @@
  "v": 1,
  "items": [
   {
+   "id": "84a7b23c",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Місячний день",
+    "en": "The lunar day"
+   },
+   "publishedAt": "2026-12-28T22:43:34.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Кошик над бурхливою водою",
+    "lead": "30 грудня 2026 року Крішна народився опівночі у в’язниці серед зачинених дверей і сонної варти. Батько поклав його в плетений кошик і виніс у ніч, де чекала річка."
+   },
+   "en": {
+    "title": "A basket over the water",
+    "lead": "On 30 December 2026 Krishna was born at midnight in a prison among locked doors and sleeping guards. His father put him in a woven basket and carried him out into the night, where a river waited."
+   },
+   "urls": [],
+   "key": "vedic:2026-12-29:0"
+  },
+  {
+   "id": "59896e43",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-28T22:43:33.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Три адресати для одного побажання",
+    "lead": "Слова в практиці метта часом звучать порожньо. Це звична річ, адже палкі почуття тут узагалі не є обов'язковими. Досить узяти одну просту фразу, згадати знайоме обличчя й спокійно провести з ними визначений час."
+   },
+   "en": {
+    "title": "Three people, one wish",
+    "lead": "Words in loving-kindness practice sound empty sometimes. Strong feelings are not required here. Take a simple phrase, picture a familiar face, and spend a quiet moment with them."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-29:1"
+  },
+  {
+   "id": "b271dde3",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-28T22:43:31.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Вага на середині стопи: як знайти опору за хвилину",
+    "lead": "Більшість часу ми проводимо в русі або сидячи, забуваючи про природну стійкість власного тіла. Тадасана або поза гори повертає відчуття ґрунту під ногами без складних вправ і додаткового обладнання."
+   },
+   "en": {
+    "title": "Weight on the midfoot: how to find your footing in a minute",
+    "lead": "Most of the day goes into moving or sitting, leaving the body's natural stability behind. Mountain pose (tadasana) brings back the feel of the ground without complex drills or extra gear."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-29:0"
+  },
+  {
+   "id": "95f38446",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-28T22:43:28.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Спалахи астероїдного пилу в січневому небі",
+    "lead": "Видання Manchester Evening News та AOL з посиланням на фахівців NASA повідомили про початок щорічного метеорного потоку Квадрантиди над Північною півкулею. Астрономічне явище розпочалося 28 грудня 2026 року й триватиме до 12 січня 2027 року."
+   },
+   "en": {
+    "title": "Asteroid dust flashes in the January sky",
+    "lead": "Manchester Evening News and AOL report, citing NASA experts, that the annual Quadrantid meteor shower has started over the Northern Hemisphere. The astronomical event runs from December 28, 2026, until January 12, 2027."
+   },
+   "urls": [
+    "https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245",
+    "https://www.aol.com/articles/first-major-meteor-shower-2027-020000000.html"
+   ],
+   "key": "https://www.aol.com/articles/first-major-meteor-shower-2027-020000000.html https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245"
+  },
+  {
+   "id": "f537e041",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-28T22:43:26.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Задні ніжки ложа тримають усю вагу",
+    "lead": "Знак цієї зоряної стоянки зображують як задні ніжки ложа. На відміну від передніх, де просто відпочивають, на них спирається вся вага конструкції. Ар’яман, бог союзів і гостинності, переводить легкість у тверді зобов’язання. 30 грудня 2026 року Місяць заходить в Уттара Пхалгуні, тож час перевірити власні опори."
+   },
+   "en": {
+    "title": "The back legs of a bed carry all the weight",
+    "lead": "The symbol of this lunar mansion is the back legs of a bed. Unlike the front ones, which are for resting, these bear the full weight of the frame. Aryaman, the god of alliances and hospitality, turns leisure into solid commitments. On 30 December 2026 the Moon enters Uttara Phalguni, so it is time to check your own supports."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-29:0"
+  },
+  {
+   "id": "3d953bb2",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-28T22:43:25.350Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Сварка через чужу недбалість",
+    "lead": "Марс у Діві вимагає бездоганної точності й дратується через чужу недбалість. Через це звичайна побутова розмова за хвилину переростає у сварку."
+   },
+   "en": {
+    "title": "Arguments over someone else's mess",
+    "lead": "Mars in Virgo demands flawlessness and gets irritated by carelessness. That is why a simple household chat turns into a fight within a minute."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-29:1"
+  },
+  {
    "id": "9030e97d",
    "kind": "rubric",
    "topic": "self-development",
@@ -1168,5 +1300,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-28T12:48:35.030Z"
+ "updatedAt": "2026-12-28T23:35:32.633Z"
 }

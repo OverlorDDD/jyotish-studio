@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "3d953bb2",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-28T22:43:25.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Сварка через чужу недбалість",
+  "lead": "Марс у Діві вимагає бездоганної точності й дратується через чужу недбалість. Через це звичайна побутова розмова за хвилину переростає у сварку.",
+  "sections": [
+   {
+    "heading": "Звідки береться претензія",
+    "paragraphs": [
+     "Марс рухається прямо через знак Діви за західним тропічним зодіаком до 21 лютого 2027 року. Він працює точно, але різко реагує на будь-яку помилку в деталях. Опівдні 30 грудня Місяць переходить у Терези, де відкритий конфлікт перетворюється на приховане невдоволення. Люди із Сонцем у Терезах ховають роздратування всередині, хоча його корисніше випустити через простий фізичний рух. Люди із Сонцем у Раку під час суперечки говорять різкіше, ніж самі хотіли, проте саме так зрушують застиглі справи.",
+     "Людям із Сонцем у Козорозі кортить кудись вирватися й обов'язково щось довести іншим. Люди із Сонцем в Овні намагаються розібрати гори справ, але їм краще вчасно зупинитися й берегти спину та сон."
+    ]
+   },
+   {
+    "heading": "Як вийти до згоди",
+    "paragraphs": [
+     "О 18:39 за київським часом Місяць утворює квадрат із Меркурієм, і в розмові губляться важливі подробиці. Перш ніж звинувачувати когось у недбалості, перевірте дату, адресу та адресата у своїх повідомленнях. О 19:31 Місяць утворює опозицію з Сатурном. Не беріть чужу похмурість на свій рахунок і не намагайтеся розворушити того, хто закрився.",
+     "О 20:59 настає квадрат Місяця із Сонцем, коли настрій сперечається з наміченими планами. Зробіть один розумний крок для примирення: зупиніться і дайте розмові охолонути. У цей момент допоможе пауза, а не перемога."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Arguments over someone else's mess",
+  "lead": "Mars in Virgo demands flawlessness and gets irritated by carelessness. That is why a simple household chat turns into a fight within a minute.",
+  "sections": [
+   {
+    "heading": "Where the grievance starts",
+    "paragraphs": [
+     "Mars moves directly through Virgo until 21 February 2027. It works precisely but reacts sharply to any slip in the details. At noon on 30 December, the Moon enters Libra, turning open conflict into hidden resentment. People with the Sun in Libra bury their annoyance inside, though physical movement helps to release it. People with the Sun in Cancer speak sharper than they mean to during an argument, yet that exact sharpness pushes stuck tasks forward.",
+     "People with the Sun in Capricorn feel like breaking away somewhere and proving something to others. People with the Sun in Aries try to clear mountains of tasks, but they should stop in time and protect their back and sleep."
+    ]
+   },
+   {
+    "heading": "How to reach an agreement",
+    "paragraphs": [
+     "At 18:39 Kyiv time, the Moon squares Mercury, and important details get lost in conversation. Before you accuse anyone of carelessness, check the date, the address, and the recipient in your messages. At 19:31, the Moon opposes Saturn. Do not take someone else's gloom personally and do not try to shake up someone who has shut down.",
+     "At 20:59, the Moon squares the Sun, and mood argues with set plans. Take one smart step toward reconciliation: stop and let the conversation cool down. A pause helps at this moment, not winning."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-29:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   5,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 3
+  }
+ }
+}

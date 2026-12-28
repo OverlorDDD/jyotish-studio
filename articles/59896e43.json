@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "59896e43",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-28T22:43:33.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Три адресати для одного побажання",
+  "lead": "Слова в практиці метта часом звучать порожньо. Це звична річ, адже палкі почуття тут узагалі не є обов'язковими. Досить узяти одну просту фразу, згадати знайоме обличчя й спокійно провести з ними визначений час.",
+  "sections": [
+   {
+    "heading": "Послідовність трьох образів",
+    "paragraphs": [
+     "Згадайте її обличчя та подумки зверніться до неї з однією короткою фразою побажання добра. Повторюйте ці прості слова розмірено. Штучно розпалювати в грудях ніжність чи радість не потрібно.",
+     "Другу частину часу спрямуйте на себе самого. Повторіть ту саму фразу власному образу в пам'яті, не змінюючи жодного слова. Потім згадайте незнайомця, якого ви зустріли сьогодні на вулиці. Побажайте добра цій людині так само спокійно, утримуючи перед очима випадкове обличчя."
+    ]
+   },
+   {
+    "heading": "Що робити з порожнечею",
+    "paragraphs": [
+     "У певний момент вимовлені слова можуть здатися мертвими. Не зупиняйтеся й не намагайтеся викликати емоції силою. Зберігайте обрану коротку фразу та продовжуйте тримати перед очима потрібне обличчя. Працювати механічно тут цілком природно, адже почуття залишаються необов'язковими.",
+     "Інколи замість спокою виникає тривога. Якщо ви помітили такий стан, негайно зупиніть виконання практики. Не змушуйте себе сидіти далі й терпіти внутрішнє напруження. Розплющте очі та уважно огляньте кімнату."
+    ]
+   },
+   {
+    "heading": "Повернення на початок",
+    "paragraphs": [
+     "Останню хвилину відведіть для повернення туди, звідки ви починали. Знову згадайте людину, яку вам легко любити. Повторіть їй обране побажання добра востаннє й відпустіть образ.",
+     "Ніколи не повторюйте цієї практики за кермом, бо водіння вимагає іншої уваги."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Three people, one wish",
+  "lead": "Words in loving-kindness practice sound empty sometimes. Strong feelings are not required here. Take a simple phrase, picture a familiar face, and spend a quiet moment with them.",
+  "sections": [
+   {
+    "heading": "Three faces",
+    "paragraphs": [
+     "Picture her face and send a short phrase of goodwill. Repeat the words at a steady pace. There is no need to force artificial warmth or joy into your chest.",
+     "Direct the next part toward yourself. Repeat the exact same phrase to your own image in memory. Then recall a stranger you met on the street today. Wish them well just as calmly while holding the random face in mind."
+    ]
+   },
+   {
+    "heading": "Dealing with blanks",
+    "paragraphs": [
+     "The words might sound dead at some point. Do not stop or try to manufacture emotions by force. Keep the short phrase and keep looking at the face. Working mechanically is entirely normal here since feelings remain optional.",
+     "Anxiety sometimes replaces calm. If you notice this state, stop the practice immediately. Do not force yourself to sit there and endure the tension. Open your eyes and look around the room."
+    ]
+   },
+   {
+    "heading": "Back to the start",
+    "paragraphs": [
+     "Dedicate the final minute to returning where you started. Recall the person you love with ease. Repeat the goodwill phrase one last time and let the image go.",
+     "Never practise while driving, because operating a car requires a different kind of attention."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-29:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 3
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "84a7b23c",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-28T22:43:34.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Кошик над бурхливою водою",
+  "lead": "30 грудня 2026 року Крішна народився опівночі у в’язниці серед зачинених дверей і сонної варти. Батько поклав його в плетений кошик і виніс у ніч, де чекала річка.",
+  "sections": [
+   {
+    "heading": "Народження за ґратами",
+    "paragraphs": [
+     "Крішна народився у в’язниці. Батько взяв кошик із дитиною, підняв його високо над головою і ступив через річку.",
+     "Восьмий день спадного Місяця присвячують Дурзі та Шиві, захисникам і руйнівникам перешкод."
+    ]
+   },
+   {
+    "heading": "Захист замість підписів",
+    "paragraphs": [
+     "У такий період краще не укладати нових угод і не ставити підписи під фінансовими документами. Зосередьтеся на тому, що вже маєте, і захистіть власні кордони від чужого втручання. Відмовтеся від розмов, які виснажують або змушують вас почуватися слабкими перед іншими людьми. Справжня сила виявляється у вмінні вчасно сказати тверде «ні» сумнівним зовнішнім пропозиціям.",
+     "Витратьте ці години на зміцнення свого тилу та перевірку внутрішніх психологічних опор. Захищайте особисті довгострокові наміри. Залиште важливі ідеї всередині себе, поки вони не зміцніють і не стануть готовими до втілення. Захист власних планів зараз значно важливіший за їхнє обговорення з тими, хто не бере участі у вашій справі."
+    ]
+   },
+   {
+    "heading": "Світло і тиша",
+    "paragraphs": [
+     "Приберіть з очей речі, які нагадують про старі поразки чи невиконані іншими обіцянки. Залиште біля себе лише предмети, які підтверджують вашу здатність долати важкі обставини. Ви ставите крапку там, де раніше був лише заплутаний вузол сумнівів.",
+     "Опівночі посидьте кілька хвилин у повній темряві та тиші без будь-яких гаджетів."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A basket over the water",
+  "lead": "On 30 December 2026 Krishna was born at midnight in a prison among locked doors and sleeping guards. His father put him in a woven basket and carried him out into the night, where a river waited.",
+  "sections": [
+   {
+    "heading": "Birth behind bars",
+    "paragraphs": [
+     "Krishna was born in prison. His father took the basket with the child, held it high above his head, and stepped across the river.",
+     "The eighth day of the waning Moon belongs to Durga and Shiva, protectors and destroyers of obstacles."
+    ]
+   },
+   {
+    "heading": "Protection instead of signatures",
+    "paragraphs": [
+     "Do not sign new deals or put your name on financial documents on 30 December. Focus on what you already have and guard your boundaries against outside interference. Drop conversations that drain you or make you feel weak. True strength shows in a firm no to doubtful offers.",
+     "Secure your base. Keep your long-term plans to yourself until they grow strong enough for action. Protecting your own plans matters more than discussing them with outsiders."
+    ]
+   },
+   {
+    "heading": "Light and silence",
+    "paragraphs": [
+     "Clear away items that remind you of old defeats or unfulfilled promises. Keep only objects that prove your ability to overcome hard times. Put a full stop where a tangled knot of doubts used to be.",
+     "Sit in total darkness and silence for a few minutes at midnight without any gadgets."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-29:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 0
+  }
+ }
+}

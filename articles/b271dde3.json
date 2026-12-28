@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "b271dde3",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-28T22:43:31.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Вага на середині стопи: як знайти опору за хвилину",
+  "lead": "Більшість часу ми проводимо в русі або сидячи, забуваючи про природну стійкість власного тіла. Тадасана або поза гори повертає відчуття ґрунту під ногами без складних вправ і додаткового обладнання.",
+  "sections": [
+   {
+    "heading": "Як стати горою",
+    "paragraphs": [
+     "Почніть із того, що встанете рівно і поставите стопи точно під стегнами. Розправте пальці ніг так, щоб вони займали якомога більше площі на підлозі. Нехай руки вільно звисають уздовж тулуба, а задня частина шиї плавно витягується вгору.",
+     "Стежте, як вага переходить від п'ят до пальців ніг, доки не зупиниться посередині стопи. Дозвольте вазі повільно зміщуватися від п'ят до пальців, доки тіло не зупиниться точно посередині стопи. Для виходу з пози просто опустіть плечі та зробіть крок у будь-який бік."
+    ]
+   },
+   {
+    "heading": "Чого варто уникати",
+    "paragraphs": [
+     "Під час виконання вправи не затискайте коліна і не піднімайте підборіддя надто високо. Якщо ви відчуваєте, що втрачаєте рівновагу або паморочиться в голові, використовуйте стіну як надійну опору. Біль — сигнал зупинитися.",
+     "Сядьте для дихальних вправ. Вдихайте носом упродовж 4 секунд і стільки ж часу витрачайте на спокійний видих без жодних затримок. Не намагайтеся штучно збільшити глибину вдиху або прискорити процес заради швидкого результату. Якщо такий темп стає важким, повертайтеся до свого звичайного природного ритму."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Weight on the midfoot: how to find your footing in a minute",
+  "lead": "Most of the day goes into moving or sitting, leaving the body's natural stability behind. Mountain pose (tadasana) brings back the feel of the ground without complex drills or extra gear.",
+  "sections": [
+   {
+    "heading": "How to do mountain pose",
+    "paragraphs": [
+     "Stand tall with your feet placed directly under your hips. Spread your toes to cover as much floor space as possible. Let your arms hang loose by your sides and lengthen the back of your neck upward.",
+     "Notice your weight shift between your heels and toes until it settles right in the middle of the foot. To step out of the pose, simply drop your shoulders and move in any direction."
+    ]
+   },
+   {
+    "heading": "What to avoid",
+    "paragraphs": [
+     "Do not lock your knees or lift your chin too high. If you feel dizzy or lose balance, use a wall for support. Pain is a clear signal to stop.",
+     "Sit down for breathing. Inhale through your nose for 4 seconds and exhale for 4 seconds with no holds. Never force the depth or pace of your breath. If this pace feels hard, return to your natural rhythm."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-29:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 2
+  }
+ }
+}

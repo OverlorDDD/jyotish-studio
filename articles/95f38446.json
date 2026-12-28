@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "95f38446",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-28T22:43:28.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Спалахи астероїдного пилу в січневому небі",
+  "lead": "Видання Manchester Evening News та AOL з посиланням на фахівців NASA повідомили про початок щорічного метеорного потоку Квадрантиди над Північною півкулею. Астрономічне явище розпочалося 28 грудня 2026 року й триватиме до 12 січня 2027 року.",
+  "sections": [
+   {
+    "heading": "Звідки беруться яскраві боліди",
+    "paragraphs": [
+     "За сприятливих умов нічного неба ви зможете побачити від 100 до 120 метеорів на годину під час найвищої активності. Більшість подібних явищ утворюють залишки комет, однак Квадрантиди виникли завдяки астероїду 2003 EH1. Дослідники припускають, що раніше цей об'єкт був кометою, яка з часом втратила всі свої льодяні запаси.",
+     "Земля проходить крізь пиловий шлейф. Квадрантиди відомі потужними вибухами світла та кольору — болідами, які тривають довше за звичайні метеорні смуги. Вони мають блакитний або жовто-білий відтінок і залишають у небі тонкі сліди."
+    ]
+   },
+   {
+    "heading": "Вузьке вікно для спостережень",
+    "paragraphs": [
+     "На відміну від багатьох метеорних дощів, які наростають повільно й тривають кілька днів, Квадрантиди мають дуже короткий сплеск. Найінтенсивніша фаза триває лише від чотирьох до шести годин. Науковці прогнозують максимум активності приблизно на 3:30 за часом UTC вночі з 3 на 4 січня.",
+     "Точка неба, з якої візуально вилітають метеори, розташована поруч із сузір'ям Волопаса та Великим Возом. Для глядачів у Північній Америці цей час припадає на вечір 3 січня, коли радіант перебуває низько над горизонтом або під ним, тому розгледіти спалахи буде важче.",
+     "Темряві неба сприятиме Місяць у фазі серпа, що спадає. Його тьмяне світло практично не заважатиме огляду напередодні нового Місяця, який очікують 7 січня."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Asteroid dust flashes in the January sky",
+  "lead": "Manchester Evening News and AOL report, citing NASA experts, that the annual Quadrantid meteor shower has started over the Northern Hemisphere. The astronomical event runs from December 28, 2026, until January 12, 2027.",
+  "sections": [
+   {
+    "heading": "Where bright fireballs come from",
+    "paragraphs": [
+     "Under clear night skies, you can spot 100 to 120 meteors an hour during peak activity. Most similar events come from comet debris, but the Quadrantids originate from the asteroid 2003 EH1. Researchers suggest this object was once a comet that lost all its icy material over time.",
+     "Earth passes through the dust trail. The Quadrantids are known for powerful bursts of light and colour—fireballs that last longer than average meteor streaks. They feature a blue or yellow-white tinge and leave fine trails in the sky."
+    ]
+   },
+   {
+    "heading": "A narrow window for viewing",
+    "paragraphs": [
+     "Unlike many meteor showers that build slowly and linger for days, the Quadrantids have a very short peak. The most intense phase lasts just four to six hours. Scientists forecast peak activity around 3:30 UTC overnight on January 3-4.",
+     "The point in the sky where meteors visually appear to fly out from is located near the constellation Boötes and the Big Dipper. For viewers in North America, this time falls on the evening of January 3, when the radiant sits low over the horizon or below it, making the flashes harder to spot.",
+     "A waning crescent moon will help keep the skies dark. Its dim light will barely interfere with viewing ahead of the new moon expected on January 7."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "How to spot'fireball shooting stars' in UK skies as major meteor shower begins",
+   "url": "https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245",
+   "publisher": "manchestereveningnews.co.uk"
+  },
+  {
+   "title": "The First Major Meteor Shower of 2027 Is Coming, and It Could Bring Up to 100 Shooting Stars an Hour",
+   "url": "https://www.aol.com/articles/first-major-meteor-shower-2027-020000000.html",
+   "publisher": "aol.com"
+  }
+ ],
+ "links": [],
+ "key": "https://www.aol.com/articles/first-major-meteor-shower-2027-020000000.html https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   7
+  ],
+  "cost": {
+   "uk": 1.5,
+   "en": 0
+  }
+ }
+}

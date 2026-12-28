@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "f537e041",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-28T22:43:26.350Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Задні ніжки ложа тримають усю вагу",
+  "lead": "Знак цієї зоряної стоянки зображують як задні ніжки ложа. На відміну від передніх, де просто відпочивають, на них спирається вся вага конструкції. Ар’яман, бог союзів і гостинності, переводить легкість у тверді зобов’язання. 30 грудня 2026 року Місяць заходить в Уттара Пхалгуні, тож час перевірити власні опори.",
+  "sections": [
+   {
+    "heading": "Для чого підходить ця зоря",
+    "paragraphs": [
+     "Уттара Пхалгуні підходить для справ, які мають стояти довго. Перша чверть стоянки лежить у знаку Лева, а решта переходить у Діву. Тут великодушність стає практичною допомогою й точною дією. Управитель накшатри Сонце додає сталості будь-якому починанню. Укладайте шлюбні угоди й підписуйте довгострокові контракти.",
+     "Спільна праця у парі чи в команді зараз дає надійний результат. Сонце спонукає бути корисними одне одному на ділі. Союзи міцніють через дотримане слово, а не гучні обіцянки. Почніть справу, розраховану на довгі місяці вперед. Закладайте фундамент там, де плануєте залишатися довго."
+    ]
+   },
+   {
+    "heading": "Що краще відкласти",
+    "paragraphs": [
+     "Не беріть на себе обов’язки інших людей. Відкладіть розмови, де хтось намагається перекласти на вас свою частку роботи. Відмовляйтеся від угод, де межі відповідальності розмиті або замовчуються.",
+     "Залиште на інший день безтурботні розваги без зобов’язань. Не давайте слів, яких не плануєте дотриматися найближчими днями. Уникайте показної щедрості, за якою немає готовності реально діяти. Дозвольте іншим подбати про вас, замість усе вирішувати самотужки."
+    ]
+   },
+   {
+    "heading": "Люди цієї зорі",
+    "paragraphs": [
+     "Люди з Місяцем в Уттара Пхалгуні вирізняються приязністю та надійністю. Вони завжди тримають дане слово й підставляють плече тим, хто поруч. Їм важливо відчувати власну користь для спільної справи. Такі партнери добре працюють у парі та згуртовують навколо себе команду.",
+     "Урок цієї накшатри вимагає вчасно зупинятися й ділити навантаження. Не беріть на себе чужі обов’язки лише через бажання бути корисними. Приймайте турботу від інших людей у відповідь. Дозвольте партнерам зробити їхню частину спільної роботи."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The back legs of a bed carry all the weight",
+  "lead": "The symbol of this lunar mansion is the back legs of a bed. Unlike the front ones, which are for resting, these bear the full weight of the frame. Aryaman, the god of alliances and hospitality, turns leisure into solid commitments. On 30 December 2026 the Moon enters Uttara Phalguni, so it is time to check your own supports.",
+  "sections": [
+   {
+    "heading": "What this star is for",
+    "paragraphs": [
+     "Uttara Phalguni suits matters meant to last. Its first quarter lies in Leo, while the rest shifts to Virgo. Here, generosity turns into practical help and precise action. The ruler, the Sun, adds steadiness to any start. Sign marriage agreements and long-term contracts.",
+     "Working in a pair or a team brings reliable results now. The Sun prompts people to be useful to each other in practice. Alliances grow strong through kept words rather than loud promises. Start a project designed for the months ahead. Lay foundations where you plan to stay long."
+    ]
+   },
+   {
+    "heading": "What to put off",
+    "paragraphs": [
+     "Do not take on other people's duties. Postpone talks where someone tries to shift their share of work onto you. Decline deals where the limits of responsibility are blurred or left unsaid.",
+     "Leave carefree fun without commitments for another day. Do not give words you do not plan to keep in the coming days. Avoid showy generosity that lacks the readiness to act. Let others care for you instead of handling everything alone."
+    ]
+   },
+   {
+    "heading": "People of this star",
+    "paragraphs": [
+     "People with the Moon in Uttara Phalguni are friendly and dependable. They always keep their word and lend a shoulder to those close by. Feeling useful to the common cause matters to them. Such partners work well in pairs and rally a team around them.",
+     "The lesson of this nakshatra asks you to stop in time and share the load. Do not take on other people's duties just to feel useful. Accept care from other people in return. Let partners do their part of the joint work."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/uttara-phalguni",
+   "label": {
+    "uk": "Усе про накшатру Уттара Пхалгуні",
+    "en": "All about Uttara Phalguni"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-29:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 3
+  }
+ }
+}
