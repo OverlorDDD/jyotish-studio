@@ -2,15 +2,15 @@
 import {chromium,expect} from '@playwright/test';
 import {PrismaClient} from '@prisma/client';
 import {sessionToken} from '../apps/api/src/auth.ts';
-import {LEVEL_III,LEVEL_IV} from '../apps/api/src/academy-courses.ts';
+import {LEVEL_III,LEVEL_IV,LEVEL_V} from '../apps/api/src/academy-courses.ts';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {installAcademyRoute,finalizeAcademyBrowser} from './academy-browser-route.mjs';
 // Keep the original Level III command intact. IV runs the same full journey.
-const fourth=process.argv.includes('--level-iv'),course=fourth?LEVEL_IV:LEVEL_III;
-const level=fourth?'IV':'III',kind=fourth?'diploma':'certificate',prefix='ACADEMY_LEVEL_'+level;
+const fifth=process.argv.includes('--level-v'),fourth=process.argv.includes('--level-iv'),course=fifth?LEVEL_V:fourth?LEVEL_IV:LEVEL_III;
+const level=fifth?'V':fourth?'IV':'III',kind='diploma',prefix='ACADEMY_LEVEL_'+level;
 const dir=process.env[prefix+'_DIR'];
 const dbUrl=new URL(process.env.DATABASE_URL||'invalid:');
 if(process.env.GALAXIORA_INTEGRATION_TEST!=='1'||dbUrl.hostname!=='127.0.0.1'||dbUrl.port!=='55435'||dbUrl.pathname!=='/galaxiora_a1_test'||process.env.RESEND_API_KEY!=='ga45-mock-not-real'||process.env.GA45_WEB_PORT!=='3114'||!dir||process.env[prefix+'_ENABLED']!=='1')throw Error('ISOLATION_REQUIRED');
@@ -62,17 +62,17 @@ try{
  const admin=await user('ADMIN'),member=await user('MEMBER'),other=await user('ADMIN');
  const c=await context(1440,900),page=await c.newPage();page.setDefaultTimeout(30000);
  step='guest_member';await go(page,'/en/academy'+q);
- await expect(page.getByText('This course is not yet available.')).toBeVisible();await expect(page.locator('iframe')).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Sign in to the Academy',exact:true})).toBeVisible();await expect(page.locator('iframe')).toHaveCount(0);
  for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0]])assert.equal(await status(page,api+path+q),401);
  await signIn(c,member);await page.reload();await expect(page.getByText('This course is not yet available.')).toBeVisible();
  for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0]])assert.equal(await status(page,api+path+q),403);
  await go(page,'/en/academy');await expect(page.getByRole('link',{name:new RegExp('Level '+level+':')})).toHaveCount(0);pass('GUEST_MEMBER_PRIVATE_DENIAL');
  step='admin_catalog';await signIn(c,admin);await page.reload();await page.getByRole('link',{name:new RegExp('Level '+level+':')}).click();
- await expect(page.getByRole('heading',{level:1})).toContainText(course.title);await expect(page.getByText('5 English lessons · Private admin preview · Free',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1})).toContainText(course.title);await expect(page.getByText('5 English lessons · Exam and diploma',{exact:true})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
  const oldII=await page.evaluate(async url=>{const r=await fetch(url);if(!r.ok)throw Error('II state unavailable');return r.json();},api+'/state?course=beginner-ii');assert.equal(oldII.enrollment,null);
  const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
- const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level '+level+' Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
+ const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:fifth?'Download Level V Reference Guide (EN + UK, PDF)':'Download Level '+level+' Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
  pass('ADMIN_CATALOG_ENROLL_AND_PRIVATE_GUIDE');
  step='native_quizzes';for(let i=0;i<ids.length;i++){
   const native=await lesson(page,i);await expect(page.getByText('Read the full lesson transcript')).toBeVisible();
@@ -100,7 +100,12 @@ try{
  step='exam';const panel=page.locator('#academy-assessment');
  async function exam(n){
   await panel.getByRole('button',{name:'Start final exam'}).click();await expect(panel.locator('fieldset')).toHaveCount(25);await expect(panel.getByRole('radio')).toHaveCount(100);
-  if(fourth){
+  if(fifth){
+   const drafts=panel.getByRole('textbox');await expect(drafts).toHaveCount(3);
+   await drafts.first().fill('V_LOCAL_DRAFT_CHECK');
+   await expect(drafts.first()).toHaveValue('V_LOCAL_DRAFT_CHECK');
+  }
+  if(fourth||fifth){
    const nav=panel.getByRole('navigation',{name:'Jump to a case'});
    await expect(nav.getByRole('link')).toHaveCount(5);
    await expect(panel.getByRole('button',{name:'Submit final assessment'})).toBeDisabled();
@@ -109,6 +114,7 @@ try{
   }
   const groups=panel.locator('[data-exam-case]');await expect(groups).toHaveCount(5);await expect(panel.locator('details')).toHaveCount(0);for(let i=0;i<5;i++){const group=groups.nth(i),caseId=await group.getAttribute('data-exam-case'),entry=bank.cases.find(c=>c.id===caseId);assert.ok(entry);await expect(group.getByText(entry.context,{exact:true})).toBeVisible();await expect(group.locator('fieldset')).toHaveCount(5);}
    const ordering=await panel.locator('fieldset').evaluateAll(rows=>rows.map(r=>({id:r.getAttribute('data-case-id'),step:Number(r.getAttribute('data-case-step')),question:r.querySelector('input')?.name})));
+  if(fifth)assert.deepEqual(ordering.filter((_,idx)=>idx%5===0).map(item=>item.id),bank.cases.map(c=>c.id));
   assert.equal(new Set(ordering.map(r=>r.id)).size,5);
   for(let i=0;i<25;i+=5){const group=ordering.slice(i,i+5),c=bank.cases.find(c=>c.id===group[0].id);assert.ok(c);assert.deepEqual(group.map(x=>x.step),[1,2,3,4,5]);assert.deepEqual(group.map(x=>x.question),c.questionIds);}
 
@@ -122,8 +128,15 @@ try{
   for(let i=0;i<bank.questions.length;i++){const item=bank.questions[i],o=i<n?item.answer:item.options.find(x=>x.id!==item.answer).id;
    const radio=panel.getByRole('radio').filter({visible:true});const index=await radio.evaluateAll((all,x)=>all.findIndex(v=>v.name===x.id&&v.value===x.option),{id:item.id,option:o});assert.ok(index>=0);await radio.nth(index).check();
   }
-  if(fourth)await expect(panel.locator('nav a[data-complete=true]')).toHaveCount(5);
-  await panel.getByRole('button',{name:'Submit final assessment'}).click();await expect(panel.getByRole('status').filter({hasText:n+'/25 ('+(n*4)+'%)'})).toBeVisible();
+  if(fourth||fifth)await expect(panel.locator('nav a[data-complete=true]')).toHaveCount(5);
+  const posted=fifth?page.waitForRequest(req=>req.url().includes('/exam/submit')&&req.method()==='POST'):null;
+  await panel.getByRole('button',{name:'Submit final assessment'}).click();
+  if(posted){
+   const body=(await posted).postDataJSON();
+   assert.deepEqual(Object.keys(body).sort(),['answers','attemptId']);
+   assert.equal(JSON.stringify(body).includes('V_LOCAL_DRAFT_CHECK'),false);
+  }
+  await expect(panel.getByRole('status').filter({hasText:n+'/25 ('+(n*4)+'%)'})).toBeVisible();
  }
  await exam(19);await exam(20);pass('EXACT_BANK_19_FAIL_20_PASS_REAL_GLOBAL_CSS');
  step='certificate';await panel.getByLabel('Full name as it should appear on your '+kind).fill('Level '+level+' Browser Fixture');await panel.getByLabel('Email address',{exact:true}).fill(admin.email);await panel.getByRole('button',{name:'Send verification code'}).click();await expect(panel.getByLabel('Email verification code')).toBeVisible();
@@ -133,12 +146,12 @@ try{
  const cert=await db.academyCertificate.findFirst({where:{enrollment:{userId:admin.id,revision:course.revision}}});assert.ok(cert);assert.match(cert.id,new RegExp('^GA-JY-'+level+'-[0-9A-F]{32}$'));
  await expect.poll(()=>!!messages().find(x=>x.pdf)).toBe(true);assert.equal(hash(Buffer.from(messages().find(x=>x.pdf).pdf,'base64')),hash(Buffer.from(cert.pdf)));
  const certPromise=page.waitForEvent('download');await panel.getByRole('link',{name:'Download '+kind+' (PDF)'}).click();const certDownload=await certPromise;assert.equal(hash(readFileSync(await certDownload.path())),hash(Buffer.from(cert.pdf)));await certDownload.delete();
- if(fourth){
+ if(fourth||fifth){
   step='account';await go(page,'/en/account');
   await expect(page.getByRole('link',{name:'Download diploma',exact:true})).toHaveAttribute('href',api+'/certificate/pdf'+q);
   await expect(page.getByRole('link',{name:'Exam and diploma',exact:true})).toHaveAttribute('href',lessonPath(4)+'#academy-assessment');
  }
- await c.clearCookies();await go(page,'/en/academy/verify?number='+cert.id);await expect(page.getByRole('heading',{name:'Valid '+kind})).toBeVisible();await expect(page.getByText(course.title+' · '+course.level)).toBeVisible();await expect(page.getByText('The holder’s name is private.')).toBeVisible();pass(fourth?'LEVEL_IV_DIPLOMA_PUBLIC_VERIFICATION_AND_MOCK_MAIL':'LEVEL_III_CERTIFICATE_PUBLIC_VERIFICATION_AND_MOCK_MAIL');
+ await c.clearCookies();await go(page,'/en/academy/verify?number='+cert.id);await expect(page.getByRole('heading',{name:'Valid '+kind})).toBeVisible();await expect(page.getByText(course.title+' · '+course.level)).toBeVisible();await expect(page.getByText('The holder’s name is private.')).toBeVisible();pass(fifth?'LEVEL_V_DIPLOMA_PUBLIC_VERIFICATION_AND_MOCK_MAIL':fourth?'LEVEL_IV_DIPLOMA_PUBLIC_VERIFICATION_AND_MOCK_MAIL':'LEVEL_III_DIPLOMA_PUBLIC_VERIFICATION_AND_MOCK_MAIL');
  step='mobile_isolation';const m=await context(390,844),phone=await m.newPage();await signIn(m,other);
  for(let i=0;i<ids.length;i++)await lesson(phone,i,'uk');
  assert.equal((await state(phone)).enrollment,null);assert.equal(await status(phone,api+'/certificate/pdf'+q),404);
@@ -148,4 +161,4 @@ try{
 }catch(e){primaryError=e;console.error('STOP: BROWSER_STEP='+step+'; '+String(e?.name||'Error'));}
 try{await finalizeAcademyBrowser({contexts,browser,db,users,primaryError});}
 catch(e){console.error('STOP: BROWSER_STEP=finalize; '+String(e?.name||'Error'));throw e;}
-pass(fourth?'GA7_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE':'GA62_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE');
+pass(fifth?'GA8_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE':fourth?'GA7_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE':'GA62_PRIVATE_BROWSER_ACCEPTANCE_COMPLETE');

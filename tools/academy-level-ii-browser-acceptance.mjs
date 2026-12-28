@@ -58,13 +58,13 @@ try{
  const admin=await user('ADMIN'),member=await user('MEMBER'),other=await user('ADMIN');
  const c=await context(1440,900),page=await c.newPage();page.setDefaultTimeout(30000);
  step='guest_member';await go(page,'/en/academy?course=beginner-ii');
- await expect(page.getByText('This course is not yet available.')).toBeVisible();await expect(page.locator('iframe')).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Sign in to the Academy',exact:true})).toBeVisible();await expect(page.locator('iframe')).toHaveCount(0);
  for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0]])assert.equal(await status(page,api+path+q),401);
  await signIn(c,member);await page.reload();await expect(page.getByText('This course is not yet available.')).toBeVisible();
  for(const path of ['/state','/private/guide','/private/lesson/'+ids[0],'/private/transcript/'+ids[0]])assert.equal(await status(page,api+path+q),403);
  await go(page,'/en/academy');await expect(page.getByRole('link',{name:/Level II:/})).toHaveCount(0);pass('GUEST_MEMBER_PRIVATE_DENIAL');
  step='admin_catalog';await signIn(c,admin);await page.reload();await page.getByRole('link',{name:/Level II:/}).click();
- await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('5 English lessons · Private admin preview · Free',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1})).toContainText('Planetary Strength & Chart Interpretation');await expect(page.getByText('5 English lessons · Exam and diploma',{exact:true})).toBeVisible();
  const old=await state(page,false);assert.equal(old.enrollment,null);
  const progress=page.getByRole('region',{name:'Course progress'});await expect(progress.getByRole('button')).toHaveCount(1);await progress.getByRole('button',{name:'Start learning',exact:true}).click();await expect(page).toHaveURL(origin+lessonPath(0));await expect(progress).toContainText('0 / 5');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download Level II Reference Guide (EN, PDF)'}).click();const download=await downloadPromise;assert.equal(hash(readFileSync(await download.path())),hash(guide));await download.delete();
@@ -108,14 +108,14 @@ try{
   await panel.getByRole('button',{name:'Submit final assessment'}).click();await expect(panel.getByRole('status').filter({hasText:n+'/25 ('+(n*4)+'%)'})).toBeVisible();
  }
  await exam(19);await exam(20);pass('EXACT_BANK_19_FAIL_20_PASS_REAL_GLOBAL_CSS');
- step='certificate';await panel.getByLabel('Full name as it should appear on your certificate').fill('Level Two Browser Fixture');await panel.getByLabel('Email address',{exact:true}).fill(admin.email);await panel.getByRole('button',{name:'Send verification code'}).click();await expect(panel.getByLabel('Email verification code')).toBeVisible();
+ step='certificate';await panel.getByLabel('Full name as it should appear on your diploma').fill('Level Two Browser Fixture');await panel.getByLabel('Email address',{exact:true}).fill(admin.email);await panel.getByRole('button',{name:'Send verification code'}).click();await expect(panel.getByLabel('Email verification code')).toBeVisible();
  const messages=()=>{try{return readFileSync(process.env.GA45_MAIL_CAPTURE,'utf8').trim().split('\n').map(x=>JSON.parse(x)).filter(x=>x.to[0]===admin.email);}catch{return [];}};
  await expect.poll(()=>!!messages().find(x=>x.code)).toBe(true);
- await panel.getByLabel('Email verification code').fill(messages().find(x=>x.code).code);await panel.getByRole('button',{name:'Verify email & issue certificate'}).click();await expect(panel.getByRole('link',{name:'Download certificate (PDF)'})).toBeVisible();
+ await panel.getByLabel('Email verification code').fill(messages().find(x=>x.code).code);await panel.getByRole('button',{name:'Verify email & issue diploma'}).click();await expect(panel.getByRole('link',{name:'Download diploma (PDF)'})).toBeVisible();
  const cert=await db.academyCertificate.findFirst({where:{enrollment:{userId:admin.id,revision:LEVEL_II.revision}}});assert.ok(cert);assert.match(cert.id,/^GA-JY-II-[0-9A-F]{32}$/);
  await expect.poll(()=>!!messages().find(x=>x.pdf)).toBe(true);assert.equal(hash(Buffer.from(messages().find(x=>x.pdf).pdf,'base64')),hash(Buffer.from(cert.pdf)));
- const certPromise=page.waitForEvent('download');await panel.getByRole('link',{name:'Download certificate (PDF)'}).click();const certDownload=await certPromise;assert.equal(hash(readFileSync(await certDownload.path())),hash(Buffer.from(cert.pdf)));await certDownload.delete();
- await c.clearCookies();await go(page,'/en/academy/verify?number='+cert.id);await expect(page.getByRole('heading',{name:'Valid certificate'})).toBeVisible();await expect(page.getByText('Planetary Strength & Chart Interpretation · Beginner II')).toBeVisible();await expect(page.getByText('The holder’s name is private.')).toBeVisible();pass('LEVEL_II_CERTIFICATE_PUBLIC_VERIFICATION_AND_MOCK_MAIL');
+ const certPromise=page.waitForEvent('download');await panel.getByRole('link',{name:'Download diploma (PDF)'}).click();const certDownload=await certPromise;assert.equal(hash(readFileSync(await certDownload.path())),hash(Buffer.from(cert.pdf)));await certDownload.delete();
+ await c.clearCookies();await go(page,'/en/academy/verify?number='+cert.id);await expect(page.getByRole('heading',{name:'Valid diploma'})).toBeVisible();await expect(page.getByText('Planetary Strength & Chart Interpretation · Beginner II')).toBeVisible();await expect(page.getByText('The holder’s name is private.')).toBeVisible();pass('LEVEL_II_DIPLOMA_PUBLIC_VERIFICATION_AND_MOCK_MAIL');
  step='mobile_isolation';const m=await context(390,844),phone=await m.newPage();await signIn(m,other);
  for(let i=0;i<ids.length;i++)await lesson(phone,i,'uk');
  assert.equal((await state(phone)).enrollment,null);assert.equal(await status(phone,api+'/certificate/pdf'+q),404);

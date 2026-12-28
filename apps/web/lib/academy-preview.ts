@@ -3,11 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 
 export const ACADEMY_LESSONS_EN = [
-  {id:'your-first-birth-chart',title:'Your First Birth Chart',status:'review',file:'lesson-01.html',hash:'3879c9f7b7026fc92a8648cf06e5585d3363e03fa0ac53075b9547a92315f36b',speech:43},
-  {id:'signs-and-grahas',title:'The Language of Jyotish: Signs and Grahas',status:'review',file:'lesson-02.html',hash:'0ff8ccf7af4a17c6ea59a34fa44647e8dea75d92d31f577aa81f080078a699e9',speech:38},
-  {id:'lagna-and-houses',title:'Lagna and the Twelve Houses',status:'review',file:'lesson-03.html',hash:'c52eb73423eef1387d354ff0c058d0aaaec598e687b25f48ac23a046c6c6fe0b',speech:31},
-  {id:'moon-and-nakshatras',title:'The Moon and Nakshatras',status:'review',file:'lesson-04.html',hash:'e5787b7f7c11b38a1088c0463d48d050abc6c94d414aa28fe5531661c7896aef',speech:32},
-  {id:'first-chart-reading',title:'Reading Your First Chart',status:'review',file:'lesson-05.html',hash:'fd5b1b9961557de2d3ca7a3c3ee37c70ccf3a65a2910f5aa1bc45b90368b6ab4',speech:32},
+  {id:'your-first-birth-chart',title:'Your First Birth Chart',status:'review',file:'lesson-01.html',hash:'93c477468fb0558a19c0567f504b20208c21c98f5bf21012aac0224648c0321a',speech:43},
+  {id:'signs-and-grahas',title:'The Language of Jyotish: Signs and Grahas',status:'review',file:'lesson-02.html',hash:'eceee3f259cbbe1788a950b71725a90994a273b815d0b8bd8f652afdd58e8736',speech:38},
+  {id:'lagna-and-houses',title:'Lagna and the Twelve Houses',status:'review',file:'lesson-03.html',hash:'d221ce6dc05586c031f112050a9925c6007e0df7c69c4ded46dc2ca0f4a4df37',speech:31},
+  {id:'moon-and-nakshatras',title:'The Moon and Nakshatras',status:'review',file:'lesson-04.html',hash:'d90273c11b2fa0be333fc0eb23bda5be0a7c92b6822be1b10bfc3e23c98bf8a4',speech:32},
+  {id:'first-chart-reading',title:'Reading Your First Chart',status:'review',file:'lesson-05.html',hash:'e33aa1d5c37fe7fab188282b4f75b70bce40a3cc644ba72c5cae60830d82d127',speech:32},
 ] as const;
 
 export const ACADEMY_MEDIA_ORIGIN='https://academy-media.galaxiora.com';
@@ -20,13 +20,12 @@ export function academyProductionEnabled(env:NodeJS.ProcessEnv=process.env){
 // Only edited lessons change URLs. Keep old public media available for rollback and cached pages.
 export function academyMediaFilename(file:string,progress=false){
  if(!ACADEMY_LESSONS_EN.some(l=>l.file===file))throw new Error('ACADEMY_UNKNOWN_LESSON');
- const editorial=file==='lesson-01.html'||file==='lesson-05.html';
- return file.replace('.html',progress?(editorial?'-progress-v2.html':'-progress-v1.html'):(editorial?'-editorial-v2.html':'.html'));
+ return file.replace('.html',progress?'-progress-v3.html':'-editorial-v3.html');
 }
 export function academyMediaUrl(file:string,progress=false){return ACADEMY_MEDIA_ORIGIN+'/beginner-i/en/'+academyMediaFilename(file,progress);}
 
 export const ACADEMY_PREVIEW_SANDBOX='allow-scripts';
-export const ACADEMY_NOTES_HASH='24488713f76b539a1eaa5efd1240bffdfe13607f67b43c70990a8ff68ef48697';
+export const ACADEMY_NOTES_HASH='d1bd2e697b938d19fbabe9e917128c4fed629cebf0a9a9e84ae9212963191f06';
 export function academyPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
   return (env.NODE_ENV==='development' && env.ACADEMY_PREVIEW_ENABLED==='1')||academyProductionEnabled(env);
 }

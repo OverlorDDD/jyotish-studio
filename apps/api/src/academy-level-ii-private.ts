@@ -1,18 +1,20 @@
 import {createHash} from 'node:crypto';
 import {readFile,realpath,stat} from 'node:fs/promises';
 import {isAbsolute,join,resolve,sep} from 'node:path';
-import {LEVEL_II,LEVEL_II_MEDIA,LEVEL_III,LEVEL_III_MEDIA,LEVEL_IV,LEVEL_IV_MEDIA,type AcademyCourse} from './academy-courses.ts';
+import {LEVEL_II,LEVEL_II_MEDIA,LEVEL_III,LEVEL_III_MEDIA,LEVEL_IV,LEVEL_IV_MEDIA,LEVEL_V,LEVEL_V_MEDIA,type AcademyCourse} from './academy-courses.ts';
 import {readExamBank} from './academy-certification-policy.ts';
 import {bridgeSource} from './academy-player-bridge.ts';
 
-export const LEVEL_II_GUIDE_SHA256='efc9f47af6e0b178519bcd38b0118ed0b580fc74433dce02493b17f1b5fc8601';
+export const LEVEL_II_GUIDE_SHA256='a3b54353b728d52ebd4cb0bf6bfc2e131ccf1abaebe02b9d0ac03367b13fb3ae';
 export const PRIVATE_PLAYER_CSP="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; frame-src data: blob:; worker-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts; frame-ancestors 'self'";
-export const LEVEL_III_GUIDE_SHA256='4b3b8e2b39dceecb656bd3a8681fdc5cbccba526d8d41c9817cf3a2392e58952';
-export const LEVEL_IV_GUIDE_SHA256='7efe04c8103005b457dbe360b7407f3d1794f06ec2fdfd12bfc077d46f58251a';
+export const LEVEL_III_GUIDE_SHA256='d635bcbb734145fd5f62c02fb12760e1549fd4f407d7ad8606e66587d7a26c26';
+export const LEVEL_V_GUIDE_SHA256='217a538470d63afd29446d47ba2d3421678606fbcd74e1b4e598f2bb88dc9e40';
+export const LEVEL_IV_GUIDE_SHA256='4334cf74fd980c2d0b762a695393575255010974246ec2ceff55073d7a295275';
 function profile(course:AcademyCourse){
  if(course.revision===LEVEL_II.revision)return {flag:'ACADEMY_LEVEL_II_ENABLED',dir:'ACADEMY_LEVEL_II_DIR',bank:'beginner-ii-exam-private.json',guide:'beginner-ii-reference-guide.pdf',guideHash:LEVEL_II_GUIDE_SHA256,media:LEVEL_II_MEDIA};
  if(course.revision===LEVEL_III.revision)return {flag:'ACADEMY_LEVEL_III_ENABLED',dir:'ACADEMY_LEVEL_III_DIR',bank:'practitioner-iii-exam-private.json',guide:'reference-guide.pdf',guideHash:LEVEL_III_GUIDE_SHA256,media:LEVEL_III_MEDIA};
  if(course.revision===LEVEL_IV.revision)return {flag:'ACADEMY_LEVEL_IV_ENABLED',dir:'ACADEMY_LEVEL_IV_DIR',bank:'timing-iv-exam-private.json',guide:'reference-guide.pdf',guideHash:LEVEL_IV_GUIDE_SHA256,media:LEVEL_IV_MEDIA};
+ if(course.revision===LEVEL_V.revision)return {flag:'ACADEMY_LEVEL_V_ENABLED',dir:'ACADEMY_LEVEL_V_DIR',bank:'integrated-v-exam-private.json',guide:'reference-guide.pdf',guideHash:LEVEL_V_GUIDE_SHA256,media:LEVEL_V_MEDIA};
  throw Error('COURSE_UNKNOWN');
 }
 export function privateCourseFlag(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){return env[profile(course).flag]==='1';}
@@ -54,7 +56,7 @@ export async function readPrivateLesson(course:AcademyCourse,id:string,env:NodeJ
  return {html,transcript};
 }
 export function readLevelIILesson(id:string,env:NodeJS.ProcessEnv=process.env){return readPrivateLesson(LEVEL_II,id,env);}
-export async function loadPrivateExam(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){return readExamBank(await privateFile(await directory(course,env),profile(course).bank,course.bankHash),course);}
+export async function loadPrivateExam(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){const bank=profile(course).bank;if(!bank)throw Error('LESSONS_ONLY');return readExamBank(await privateFile(await directory(course,env),bank,course.bankHash),course);}
 export function loadLevelIIExam(env:NodeJS.ProcessEnv=process.env){return loadPrivateExam(LEVEL_II,env);}
 export async function readPrivateGuide(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){
  const p=profile(course),bytes=await privateFile(await directory(course,env),p.guide,p.guideHash);
@@ -64,10 +66,11 @@ export async function readPrivateGuide(course:AcademyCourse,env:NodeJS.ProcessEn
 export function readLevelIIGuide(env:NodeJS.ProcessEnv=process.env){return readPrivateGuide(LEVEL_II,env);}
 const readySignatures=new Map<string,string>();
 export async function requirePrivateAssets(course:AcademyCourse,env:NodeJS.ProcessEnv=process.env){
- const root=await directory(course,env),p=profile(course),names=[...p.media.map(l=>l.file),p.bank,p.guide];
+ const root=await directory(course,env),p=profile(course),names=[...p.media.map(l=>l.file),...(p.bank?[p.bank]:[]),p.guide];
  const identities=await Promise.all(names.map(async file=>{const path=join(root,file);if(await realpath(path)!==resolve(path))throw Error('PRIVATE_FILE_SYMLINK');const s=await stat(path);if(!s.isFile())throw Error('PRIVATE_FILE_INVALID');return [s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs];}));
  const sig=JSON.stringify([root,identities]);if(sig===readySignatures.get(course.revision))return;
- await loadPrivateExam(course,env);await readPrivateGuide(course,env);
+ if(p.bank)await loadPrivateExam(course,env);
+ await readPrivateGuide(course,env);
  for(const lesson of p.media)await readPrivateLesson(course,lesson.id,env);
  readySignatures.set(course.revision,sig);
 }

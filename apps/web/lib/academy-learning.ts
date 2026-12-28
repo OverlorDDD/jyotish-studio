@@ -7,9 +7,11 @@ export const LEVEL_III_IDS=['house-roles-yogakaraka','planetary-yogas','navamsa-
 export const LEVEL_III_TOTALS=[10,10,10,10,10] as const;
 export const LEVEL_IV_IDS=['vimshottari-foundations','mahadasha-antardasha','period-rulers','gochar-natal-references','timing-synthesis'] as const;
 export const LEVEL_IV_TOTALS=[10,10,10,10,10] as const;
-export type CourseSlug='beginner-i'|'beginner-ii'|'practitioner-iii'|'timing-iv';
-export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='timing-iv'?LEVEL_IV_IDS:course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
-export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='timing-iv'?LEVEL_IV_TOTALS:course==='practitioner-iii'?LEVEL_III_TOTALS:course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
+export const LEVEL_V_IDS=["exhibition-credit","final-decision","planning-the-session","jupiter-returns","final-frame"] as const;
+export const LEVEL_V_TOTALS=[10,10,10,10,10] as const;
+export type CourseSlug='beginner-i'|'beginner-ii'|'practitioner-iii'|'timing-iv'|'integrated-v';
+export function courseLessonIds(course:CourseSlug):readonly string[]{return course==='integrated-v'?LEVEL_V_IDS:course==='timing-iv'?LEVEL_IV_IDS:course==='practitioner-iii'?LEVEL_III_IDS:course==='beginner-ii'?LEVEL_II_IDS:LESSON_IDS;}
+export function coursePracticeTotals(course:CourseSlug):readonly number[]{return course==='integrated-v'?LEVEL_V_TOTALS:course==='timing-iv'?LEVEL_IV_TOTALS:course==='practitioner-iii'?LEVEL_III_TOTALS:course==='beginner-ii'?LEVEL_II_TOTALS:PRACTICE_TOTALS;}
 export type Practice={correct:number;total:number};
 export type LearningState=Record<string,{scene?:number;practice?:Practice}>;
 export type ProgressEvent={scene:number;practice?:Practice;action?:'continue'};
