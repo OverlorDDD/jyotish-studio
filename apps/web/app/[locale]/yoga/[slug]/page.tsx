@@ -11,6 +11,7 @@ import {YOGA_PRACTICES,yogaBySlug,say} from '../../../../lib/yoga-content';
 import {BREATHING_PATTERNS,sessionMs} from '../../../../lib/breathing-patterns';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots} from '../../../../lib/site-indexing';
+import {canonicalSuffix} from '../../../../lib/index-policy';
 import {publishedDetail,coverPath} from '../../../../lib/editorial-public';
 import EditorialArticle from '../../../components/EditorialArticle';
 import GalaxiComBridge from '../../../components/GalaxiComBridge';
@@ -25,9 +26,10 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   if(!cms)return {robots:{index:false,follow:false}};
   return {title:cms.document.title[locale]+' | Galaxiora Yoga',description:cms.document.summary[locale],robots:indexRobots(),...(cms.document.cover?{openGraph:{title:cms.document.title[locale],description:cms.document.summary[locale],images:[{url:coverPath(cms.document.cover.id),alt:cms.document.cover.alt[locale]}]}}:{}),alternates:{canonical:'/'+locale+'/yoga/'+slug,languages:{uk:'/uk/yoga/'+slug,en:'/en/yoga/'+slug,'x-default':'/en/yoga/'+slug}}};
  }
+ const main=canonicalSuffix('yoga/'+slug);
  return {title:say(practice.title,locale)+' | Galaxiora Yoga',
   description:say(practice.purpose,locale),robots:indexRobots(),
-  alternates:{canonical:'/'+locale+'/yoga/'+slug,languages:{uk:'/uk/yoga/'+slug,en:'/en/yoga/'+slug,'x-default':'/en/yoga/'+slug}}};
+  alternates:{canonical:'/'+locale+'/'+main,languages:{uk:'/uk/'+main,en:'/en/'+main,'x-default':'/en/'+main}}};
 }
 export default async function YogaPracticePage({params}:Params){
  const {locale,slug}=await params,practice=yogaBySlug(slug);

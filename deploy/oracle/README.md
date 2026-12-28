@@ -94,3 +94,7 @@ Profile `reading-texts` follows `your-day` and is paired: it switches the API (f
 ## Page bottom
 
 Profile `page-bottom` is web-only, after `reading-texts`. The lower part of the natal page keeps one guide, five main sections and a short list of links; its Ukrainian text says «ви», and Ukrainian readers are invited to the Ukrainian lessons. The API stays as `reading-texts` left it.
+
+## Index focus
+
+Profile `index-focus` is web-only, after `page-bottom`. Generated yearly sign pages and five city Panchanga pages become `noindex, follow` and leave the sitemap; `yoga/gentle-breath` names `/yoga` as canonical. Every page keeps working for visitors.
