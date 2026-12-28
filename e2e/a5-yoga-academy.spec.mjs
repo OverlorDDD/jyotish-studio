@@ -87,10 +87,14 @@ test('Academy knowledge check: wrong answer, retry and correct explanation',asyn
 });
 test('A5 SEO and 360px layout: hubs and all lesson/practice details indexed without overflow',async({page,request})=>{
  const xml=await (await request.get('/sitemap.xml')).text();
- for(const path of ['/uk/yoga/gentle-breath','/en/yoga/evening-unwind',
+ for(const path of ['/uk/yoga/five-senses','/en/yoga/evening-unwind',
   '/uk/pedia/sidereal-and-tropical','/en/pedia/yoga-roots-and-safety']){
   expect(xml).toContain('https://galaxiora.example'+path);
  }
+ // The breathing page repeats the Yoga hub: it works, but names the hub as canonical and stays out of the sitemap.
+ expect(xml).not.toContain('/yoga/gentle-breath<');
+ const breath=await (await request.get('/uk/yoga/gentle-breath')).text();
+ expect(breath).toContain('rel="canonical" href="https://galaxiora.example/uk/yoga"');
  await page.setViewportSize({width:360,height:780});
  for(const path of ['/uk/yoga','/uk/learn','/uk/yoga/desk-mobility','/en/pedia/tarot-questions']){
   await page.goto(path);
