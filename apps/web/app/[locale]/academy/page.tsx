@@ -7,6 +7,7 @@ import {indexRobots,publicSiteOrigin} from '../../../lib/site-indexing';
 import styles from './Academy.module.css';
 import {AcademyStudentPanel} from './AcademyStudentPanel';
 import {AcademyPrivateLevel,AcademyLevelIIEntry,AcademyPrivateEntry} from './AcademyPrivateLevel';
+import {readShopCatalog} from '../../../lib/billing-server';
 import {courseLessonIds} from '../../../lib/academy-learning';
 export const dynamic='force-dynamic';
 const ukTitles=['Твоя перша натальна карта','Мова Джйотіш: знаки та грахи','Лагна та дванадцять будинків','Місяць та накшатри','Читаємо свою першу карту'];
@@ -18,9 +19,9 @@ export default async function AcademyPage({params,searchParams}:{params:Promise<
  const {locale}=await params;if(!academyPreviewEnabled()||(locale!=='en'&&locale!=='uk'))notFound();
  const uk=locale==='uk',production=academyProductionEnabled(),query=await searchParams,language=academyCourseLanguage(query.language);
  if(query.course==='beginner-ii'||query.course==='practitioner-iii'||query.course==='timing-iv'||query.course==='integrated-v'){
-  const ids=courseLessonIds(query.course);
+  const ids=courseLessonIds(query.course),shop=await readShopCatalog();
   if(query.lesson&&(!language||!ids.some(id=>id===query.lesson)))notFound();
-  return <PortalShell locale={locale} languagePath="academy"><AcademyPrivateLevel key={query.course+'-'+(query.lesson||'catalog')} locale={locale} lessonId={query.lesson} course={query.course}/></PortalShell>;
+  return <PortalShell locale={locale} languagePath="academy"><AcademyPrivateLevel key={query.course+'-'+(query.lesson||'catalog')} locale={locale} lessonId={query.lesson} course={query.course} shop={!!shop}/></PortalShell>;
  }
  if(query.course!==undefined&&query.course!=='beginner-i')notFound();
  const current=ACADEMY_LESSONS_EN.find(x=>x.id===query.lesson)||(!query.lesson?ACADEMY_LESSONS_EN[0]:null);
@@ -28,10 +29,10 @@ export default async function AcademyPage({params,searchParams}:{params:Promise<
  const index=current?ACADEMY_LESSONS_EN.indexOf(current):0;
  let lesson:Awaited<ReturnType<typeof readAcademyPreview>>|null=null;
  if(language&&current)try{lesson=await readAcademyPreview(current.id)}catch{/* Do not display or mark a corrupt/missing lesson. */}
- const path='/'+locale+'/academy';
+ const path='/'+locale+'/academy',shop=!!await readShopCatalog();
  const title=uk?'Основи ведичної астрології':'Foundations of Vedic Astrology';
  return <PortalShell locale={locale} languagePath="academy"><article className={styles.page}>
- <div className={styles.actionRow}><Link href={'/'+locale+'/partners'}>{uk?'← Партнери':'← Partnerships'}</Link><Link href={path+'/verify'}>{uk?'Перевірити диплом':'Verify diploma'}</Link></div>
+ <div className={styles.actionRow}><Link href={'/'+locale+'/partners'}>{uk?'← Партнери':'← Partnerships'}</Link>{shop&&<Link href={'/'+locale+'/courses'}>{uk?'Усі рівні й ціни':'All levels and prices'}</Link>}<Link href={path+'/verify'}>{uk?'Перевірити диплом':'Verify diploma'}</Link></div>
  <header className={styles.hero}><p className={styles.eyebrow}>GALAXIORA ACADEMY · BEGINNER I</p><h1>{title}</h1><p>{uk?'5 уроків · безкоштовний курс і диплом':'5 lessons · Free course and diploma'}</p><p>{uk?'Навчіться перевіряти й читати натальну карту перед її інтерпретацією.':'Learn to locate, verify and read a birth chart before interpreting it.'}</p>{!production&&<p className={styles.notice}>Development preview · Not published</p>}
  <h2>{uk?'Мова навчання':'Course language'}</h2><div className={styles.languageGrid}>{ACADEMY_LANGUAGES.map(l=>l.available?<Link key={l.id} href={academyLessonHref(locale,ACADEMY_LESSONS_EN[0].id)} aria-current={language===l.id?'true':undefined} className={styles.languageOption}>{l.label}<small>{uk?'Доступно':'Available'}</small></Link>:<div key={l.id} aria-disabled="true" className={styles.languageOption}><span>{l.label} · 🔒</span><small>{uk?'Незабаром':'Coming soon'}</small></div>)}</div><p>{uk?'Мова сайту не змінює мову уроків. Наразі презентації, озвучення, довідник та іспит англійською.':'The site language is separate from the course language. Lessons, narration, guide and exam are currently in English.'}</p>
  </header>

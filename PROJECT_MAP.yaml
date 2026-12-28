@@ -139,6 +139,11 @@ modules:
     timing_domain: "apps/web/lib/breathing-patterns.ts (pure phases and cycle math)"
     detail: "apps/web/app/[locale]/yoga/[slug]/page.tsx"
     privacy: "session progress in React memory, no personal data or persistence"
+  billing:
+    status: "Course sales, disabled by default (BILLING_MODE unset). No live payment yet"
+    api: "apps/api/src/billing.ts; billing-domain.ts (prices, rules); billing-mono.ts (plata by mono)"
+    web: "apps/web/app/[locale]/courses; /offer; components/BillingAdmin.tsx"
+    guide: "docs/billing.md"
   academy:
     status: "A5: seven original bilingual lessons in three topic hubs with quiz"
     content: "apps/web/lib/academy-content.ts"

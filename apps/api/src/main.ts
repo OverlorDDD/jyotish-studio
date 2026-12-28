@@ -19,7 +19,8 @@ import {cookieUser} from './auth.ts';
 import {forumBudget,forumWriteLimit} from './com-budget.ts';
 import {countVisitorAggregate,toolMetric} from './visitor-aggregate.ts';
 async function bootstrap(){
- const app=await NestFactory.create<NestExpressApplication>(AppModule,{cors:{origin:[`http://localhost:${process.env.WEB_PORT||3000}`]}});
+ const app=await NestFactory.create<NestExpressApplication>(AppModule,{rawBody:true,cors:{origin:[`http://localhost:${process.env.WEB_PORT||3000}`]}});
+ // rawBody: the bank signs the exact bytes of its payment notification.
  // Editorial articles can be much longer than Express's default 100 kB JSON body limit.
  // Keep an explicit 2 MB ceiling to prevent unlimited request-body allocations.
  app.useBodyParser('json',{limit:'2mb'});

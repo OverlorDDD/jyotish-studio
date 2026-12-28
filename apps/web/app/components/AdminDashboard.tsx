@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
+import BillingAdmin from './BillingAdmin';
 import RoleManagement from './RoleManagement';
 import Link from 'next/link';
 import AdminExpertRequests from './AdminExpertRequests';
@@ -100,6 +101,7 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
      <p>{uk?'Редакційні записи ще не створені.':'No editorial entries yet.'}</p>}
    </div>
    <AdminExpertRequests locale={locale}/>
+   <BillingAdmin locale={locale}/>
    <RoleManagement locale={locale}/>
    </details>
   </>}
