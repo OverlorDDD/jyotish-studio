@@ -1,0 +1,19 @@
+.page{max-width:1120px;margin:0 auto;padding:clamp(14px,3vw,36px);color:#f4efe3;line-height:1.6}
+.page a:not(.buy):not(.secondary){color:#e8c47e;text-decoration:underline;text-underline-offset:3px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#e8c47e;font-weight:700;margin:0}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:12px 0}.hero p{max-width:720px}
+.note{color:#b6c5db}.preview,.status{padding:14px 18px;border:1px solid #e8c47e;border-radius:12px;background:#1b2a44;overflow-wrap:anywhere}
+.currency{display:flex;gap:8px;margin:14px 0}.currency button{min-height:44px;min-width:64px;border:1px solid #62718a;border-radius:8px;background:#1b2a44;color:#f4efe3;font:inherit;cursor:pointer}.currency button[aria-pressed=true]{border-color:#e8c47e;color:#e8c47e;font-weight:700}
+.free,.bundle,.card,.faq{background:#101a30;border:1px solid #43536b;border-radius:16px;padding:clamp(16px,3vw,26px);min-width:0}
+.free,.bundle{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:18px 0}.free>div,.bundle>div{flex:1 1 320px}
+.bundle{border-color:#e8c47e}.free h2,.bundle h2,.card h2,.faq h2{margin:6px 0;font-size:clamp(20px,2.6vw,26px);line-height:1.25}.free p,.bundle p{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin:18px 0}
+.card{display:flex;flex-direction:column}.card ol{padding-left:22px;margin:6px 0 18px;color:#d6e0ee}.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.price{margin:0;font-size:18px}.price strong{font-size:26px}.price s{color:#b6c5db}
+.buy,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:9px;border:1px solid #e8c47e;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.page .buy{background:#e8c47e;color:#101a30}.buy:disabled{opacity:.55;cursor:not-allowed}.page .secondary{color:#e8c47e}
+.buy:focus-visible,.secondary:focus-visible,.currency button:focus-visible,.page a:focus-visible,.terms input:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
+.page .terms{font-size:16px;letter-spacing:normal;font-weight:400;color:#f4efe3;display:flex;gap:12px;align-items:center;min-height:44px}.terms input{width:22px;height:22px;flex:none;accent-color:#e8c47e}
+.error{background:#472835;border:1px solid #df9e9e;padding:12px;border-radius:8px}
+.faq{margin:18px 0}.faq h3{margin:18px 0 4px;font-size:17px}.faq p{margin:0}
+@media(max-width:520px){.buy,.secondary{width:100%}}

@@ -11,6 +11,7 @@ import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
 import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail,documentKind} from './academy-certification-policy.ts';
 import {courseFromRequestUrl,permitsCourse,LEVEL_IV,type AcademyCourse} from './academy-courses.ts';
+import {courseEntitlement} from './billing-domain.ts';
 import {privateCourseFlag,requirePrivateAssets,loadPrivateExam,readPrivateLesson,readPrivateGuide,privateMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
 import {academyMailReady,sendAcademyMail} from './academy-mail.ts';
@@ -55,7 +56,7 @@ export class AcademyController{
  }
  private async courseActor(req:IncomingMessage,write=false){
   const id=actor(req,write),course=courseFromRequestUrl(req.url);if(!course)throw new NotFoundException();
-  if(course.adminOnly){if(!privateCourseFlag(course))throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role,process.env.ACADEMY_STUDENT_ACCESS))throw new ForbiddenException('Course access denied');try{await requirePrivateAssets(course);}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
+  if(course.adminOnly){if(!privateCourseFlag(course))throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role,process.env.ACADEMY_STUDENT_ACCESS)&&!await this.prisma.billingEntitlement.findFirst({where:{userId:id,key:courseEntitlement(course.slug),revokedAt:null},select:{id:true}}))throw new ForbiddenException('Course access denied');try{await requirePrivateAssets(course);}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
   return {id,course};
  }
  private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadPrivateExam(course);}catch{throw new ServiceUnavailableException('Exam is unavailable');}}

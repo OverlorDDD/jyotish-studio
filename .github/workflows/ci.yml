@@ -159,6 +159,8 @@ jobs:
         run: |
           export ACADEMY_PDF_PYTHON="$(command -v python)"
           node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/academy-ga43-integration.test.mjs
+      - name: Shop HTTP end-to-end with disposable PostgreSQL and a simulated bank
+        run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/billing-integration.test.mjs
 
 
   browser:

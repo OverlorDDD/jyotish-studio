@@ -80,6 +80,8 @@ model User {
  practiceSessions PersonalPracticeSession[]
  readingOrders ReadingOrder[] @relation("OrderCustomer")
  expertOrders ReadingOrder[] @relation("OrderExpert")
+  billingOrders       BillingOrder[]
+  billingEntitlements BillingEntitlement[]
 }
 
 /** Provider subject is authoritative; never infer account ownership from email alone. */
@@ -813,4 +815,67 @@ model NewsDailyMetric {
  socialCurrent Int
  status String @db.VarChar(40)
  @@id([day,topic])
+}
+
+/// Money records. Kept after account deletion (userId becomes null) because the seller must account for them.
+enum BillingOrderStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model BillingPartner {
+  id                String         @id @default(uuid())
+  createdAt         DateTime       @default(now())
+  code              String         @unique
+  label             String
+  commissionPercent Int
+  active            Boolean        @default(true)
+  orders            BillingOrder[]
+}
+
+model BillingOrder {
+  id                     String               @id @default(uuid())
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  userId                 String?
+  user                   User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  productCode            String
+  currency               String
+  amountMinor            Int
+  creditMinor            Int                  @default(0)
+  status                 BillingOrderStatus   @default(CREATED)
+  provider               String
+  providerPaymentId      String?              @unique
+  providerModifiedAt     DateTime?
+  payUrl                 String?
+  termsVersion           String
+  termsAcceptedAt        DateTime
+  paidAt                 DateTime?
+  refundedAt             DateTime?
+  partnerId              String?
+  partner                BillingPartner?      @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  partnerCommissionMinor Int                  @default(0)
+  entitlements           BillingEntitlement[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// What an account may open. Paid orders and administrator gifts create rows; refunds revoke them.
+model BillingEntitlement {
+  id        String        @id @default(uuid())
+  createdAt DateTime      @default(now())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  source    String
+  orderId   String?
+  order     BillingOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  grantedBy String?
+  revokedAt DateTime?
+
+  @@unique([orderId, key])
+  @@index([userId, key])
 }
