@@ -102,3 +102,7 @@ Profile `index-focus` is web-only, after `page-bottom`. Generated yearly sign pa
 ## Panchanga day
 
 Profile `panchanga-day` is web-only, after `index-focus`. The first HTML of `/panchanga` already carries the day of the default city (Kyiv, New Delhi) with its tithi, nakshatra and Rahu Kalam; without the API the page calculates in the browser as before. The lower part is shorter.
+
+## Disk space
+
+Each release leaves a full copy of about 1.1 GB. `Clean-Releases.ps1` shows which old copies nothing uses and, after the owner types yes, removes only their `node_modules` and `.next`. The active web and API, the latest four web and two API copies, and every folder referenced by a service, a running program, Caddy, a schedule or a link stay whole. A check that does not finish stops the cleanup.
