@@ -301,3 +301,16 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Symptom: in a new PowerShell window the `news-full` command stopped with `UnauthorizedAccess` before the launcher started. GitHub and Oracle were not contacted by it.
 - Cause: scripts are disabled on the owner's computer by default, and the command block did not allow them for its own window.
 - Prevention: the block in `deploy/oracle/README.md` sets the policy for the current process only. It ends when the window closes; the permanent policy stays as it was.
+
+## GA9 private Academy transfer stopped without an exit number (2026-12-28)
+
+- The owner passed package and SSH identity checks for #331. The last stage was PRIVATE_UPLOAD, followed by two progress messages, an empty exit-code field, and GA9_LOCAL_EXIT=1. No Oracle release command ran. The report cannot establish whether SCP finished transferring the archive.
+- The private launcher used Start-Process -PassThru, waited and compared its process object's ExitCode with zero. Supplying a null ExitCode reproduces both the failure branch and the blank diagnostic. The reason that property was unavailable on the owner's machine remains unconfirmed. The ordinary Release-Web.ps1 already reads native status separately.
+- Release-Academy.ps1 reads only the hash-pinned original package as data. It holds the started process handle, drains both streams, reports a numeric error and its diagnostic, rejects missing status, and requires independent remote size and SHA-256 proof before worker entry. Windows tests use real child processes with success and error exits, spaced paths, missing status and invalid receipts.
+- The source overlay is still c934591ee2f68a3bf45211932c933c7d68a99ad0. Applying the actual worker separately to panchanga-day (web 1d68c526) and reading-texts (API f514853c) reproduced all 18 Academy files while preserving the 11 web and 5 API profile files. The launcher verifies those independent profiles on the live system before upload. Oracle recovery requires a subsequent owner receipt.
+
+## GA9 rolled back at SWITCH_WEB (2026-12-28)
+
+- Symptom: the API switched and passed its checks, then `Web changed during API activation` stopped the release. The guarded rollback restored both services; enrollments, attempts and documents were unchanged (4/7/3).
+- Cause: `galaxiora-web.service` has `Requires=galaxiora-api.service`, so systemd restarts the web together with the API. The packaged worker demanded the old web invocation. The versioned `release-web.sh` has no such check after `pair_activate`, which is why paired releases pass.
+- Prevention: `academy-launch.sh` accepts a restart only when the unit depends on the API, started after it, and keeps the same folder, files and settings. `Release-Academy.ps1` replaces that one script in the verified private package and checks the upload against the resulting archive.
