@@ -1,0 +1,11 @@
+.page{max-width:1040px;margin:0 auto;padding:clamp(14px,3vw,36px);color:#f4efe3;line-height:1.6;overflow-wrap:anywhere}
+.page a{color:#e8c47e;text-decoration:underline;text-underline-offset:3px}.page a:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
+.page h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:8px 0}.page h2{font-size:clamp(20px,2.6vw,26px);margin:0 0 6px}.page h3{font-size:18px;margin:0}
+.preview{padding:14px 18px;border:1px solid #e8c47e;border-radius:12px;background:#1b2a44}
+.quiet{color:#b6c5db}.price{font-size:20px;font-weight:700;margin:6px 0 0;white-space:nowrap}
+.grid{list-style:none;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.card,.block{background:#101a30;border:1px solid #43536b;border-radius:16px;padding:clamp(16px,3vw,26px);min-width:0}.card{display:flex;gap:18px}.card p{margin:4px 0}.block{margin:18px 0}
+.photo{width:96px;height:96px;border-radius:50%;object-fit:cover;flex:none}.portrait{width:clamp(130px,24vw,200px);height:auto;aspect-ratio:1;border-radius:18px;object-fit:cover}
+.head{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.head>div{flex:1 1 280px}
+.offers{list-style:none;padding:0;margin:0}.offers li{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;padding:14px 0;border-bottom:1px solid #43536b}.offers li>div{flex:1 1 260px}.offers p{margin:4px 0}
+.badge{color:#9de4b7;font-size:14px}

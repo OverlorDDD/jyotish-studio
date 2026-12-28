@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
+import ExpertAdmin from './ExpertAdmin';
 import BillingAdmin from './BillingAdmin';
 import RoleManagement from './RoleManagement';
 import Link from 'next/link';
@@ -102,6 +103,7 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
    </div>
    <AdminExpertRequests locale={locale}/>
    <BillingAdmin locale={locale}/>
+   <ExpertAdmin locale={locale}/>
    <RoleManagement locale={locale}/>
    </details>
   </>}
