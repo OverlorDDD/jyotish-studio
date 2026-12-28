@@ -15,8 +15,9 @@ test('G5: primary indexable tool matches actual Vedic chart calculator intent in
  assert.match(hero,/Calculate your free Kundli/);
  assert.match(hero,/<section id="birth-details"/);
  assert.match(hero,/<form onSubmit=\{calculate\}/);
- assert.match(hero,/D9 \(Navamsa\), D10 \(career\)/);
- assert.match(hero,/D60 has special birth-time sensitivity limits/);
+ const guide=read('apps/web/app/components/SearchGuides.tsx');
+ assert.match(guide,/D9 \(Navamsa\) is about relationships, D10 \(Dashamsa\) about career/);
+ assert.match(guide,/D60, changes about every two minutes, so we show its houses only as provisional/);
 });
 
 test('G5: structured application data is public-only, factual, bilingual and private-data-free',()=>{

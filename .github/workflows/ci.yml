@@ -259,6 +259,7 @@ jobs:
             e2e/first-screen.spec.mjs \
             e2e/result-first.spec.mjs \
             e2e/your-day.spec.mjs \
+            e2e/page-bottom.spec.mjs \
             e2e/account-birth.spec.mjs \
             e2e/vedic-v4.spec.mjs \
             e2e/own-news.spec.mjs \
@@ -294,6 +295,7 @@ jobs:
             e2e/first-screen.spec.mjs \
             e2e/result-first.spec.mjs \
             e2e/your-day.spec.mjs \
+            e2e/page-bottom.spec.mjs \
             e2e/account-birth.spec.mjs \
             e2e/vedic-v4.spec.mjs \
             e2e/own-news.spec.mjs \

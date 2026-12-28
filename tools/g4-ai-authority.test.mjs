@@ -33,7 +33,8 @@ test('G4 public hub has two localized static canonicals, server-readable evidenc
  assert.doesNotMatch(page,/aggregateRating|reviewCount|datePublished/);
  assert.match(page,/\.replace\(\/<\/g/);
  assert.ok((page.match(/<h1(?:\s|>)/g)||[]).length===1);
- for(const source of [guide,natal,academy,method])assert.ok(source.includes('astrology/divisional-charts'));
+ assert.match(natal,/<JyotishSearchGuide locale=/);
+ for(const source of [guide,academy,method])assert.ok(source.includes('astrology/divisional-charts'));
  assert.match(method,/D60.*попередн/);
  assert.match(method,/D60.*provisional/);
 });

@@ -10,7 +10,7 @@ export default function GalaxiComModuleLink({locale,kind}:{
   <MessageCircle size={22} aria-hidden="true"/>
   <div>
    <h2>{uk?'Обговорити у спільноті':'Discuss with the community'}</h2>
-   <p>{uk?'Постав тематичне запитання без автоматичної публікації натальної карти, розкладу чи приватного журналу.':
+   <p>{uk?'Поставте запитання. Вашу карту, розклад і приватний журнал ми самі ніколи не публікуємо.':
     'Ask a general question. Your chart, reading and private journal are never shared automatically.'}</p>
    <Link href={'/'+locale+'/community?category='+kind}>
     {uk?'Перейти до GalaxiCom':'Open GalaxiCom'} <ArrowUpRight size={17}/>

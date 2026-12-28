@@ -89,7 +89,7 @@ export default function N4RcExplorer({chart,lang,minutesUncertain=false,initialD
   <div className={styles.mainTabs} role="group" aria-label={uk?'Усі 16 карт життя':'All 16 life charts'} data-testid="n41-all-charts">
    {INFO.map(pick)}
   </div>
-  {!chart?<p className={styles.empty} role="status">{uk?'Введи свої дані народження вище, щоб побачити карти.':'Enter your birth details above to see your charts.'}</p>:
+  {!chart?<p className={styles.empty} role="status">{uk?'Введіть свої дані народження вище, щоб побачити карти.':'Enter your birth details above to see your charts.'}</p>:
     !passed?<p role="alert" className={styles.warning}>{uk?'Сервер не підтвердив метод і зв’язок додаткових карт із D1. Нові карти приховано.':'Server proof is missing or mismatched. Additional charts are hidden.'}</p>:null}
   <div className={styles.grid}>
    <article className={styles.chart}>
@@ -102,7 +102,7 @@ export default function N4RcExplorer({chart,lang,minutesUncertain=false,initialD
       <div className={styles.placeholder}>{uk?'Очікуємо розрахунок':'Awaiting chart'}</div>}
    </article>
    {selected===1?<article className={styles.comparePrompt}>
-      <strong>{uk?'Обери будь-яку з решти 15 карт вище':'Choose one of the other 15 charts above'}</strong>
+      <strong>{uk?'Оберіть будь-яку з решти 15 карт вище':'Choose one of the other 15 charts above'}</strong>
       <p>{uk?'Основна D1 залишиться зліва, а обрана карта з’явиться справа в тому самому квадратному форматі.':'D1 stays left and the selected divisional chart appears right in the same square format.'}</p>
      </article>:<article className={styles.chart}>
     <div className={styles.chartHeading}>

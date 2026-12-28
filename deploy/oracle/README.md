@@ -90,3 +90,7 @@ Profile `your-day` is web-only, after `result-first`. The natal page greets a re
 ## Reading texts
 
 Profile `reading-texts` follows `your-day` and is paired: it switches the API (five text files of the birth-chart reading) and then the web (a fourth short thought, «Your period»). It reuses the ED2 pair worker: an isolated API copy, typecheck, unchanged launcher and environment, health check, then the web switch; a failure restores both. The API check builds a reading for an invented birth and requires the new texts in both languages. No database, calculation or AI provider change.
+
+## Page bottom
+
+Profile `page-bottom` is web-only, after `reading-texts`. The lower part of the natal page keeps one guide, five main sections and a short list of links; its Ukrainian text says «ви», and Ukrainian readers are invited to the Ukrainian lessons. The API stays as `reading-texts` left it.

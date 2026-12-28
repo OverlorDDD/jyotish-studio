@@ -78,8 +78,6 @@ test('GalaxiCom C3: published sources, editorial approvals, hidden posts and pri
   expect(await db.comModerationAction.count({where:{targetId:linkId,action:'UNLINK'}})).toBe(1);
   await page.goto('/uk/tarot');
   await expect(page.getByTestId('community-module-link').getByRole('link',{name:/Перейти до GalaxiCom/})).toHaveAttribute('href','/uk/community?category=tarot');
-  await page.goto('/uk/astrology/jyotish');
-  await expect(page.getByTestId('community-module-link').getByRole('link',{name:/Перейти до GalaxiCom/})).toHaveAttribute('href','/uk/community?category=jyotish');
  }finally{
   if(linkId)await db.comContextLink.deleteMany({where:{id:linkId}});
   if(threadId)await db.comThread.deleteMany({where:{id:threadId}});
