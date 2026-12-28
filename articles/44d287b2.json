@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "44d287b2",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-28T11:51:33.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Передні ніжки ложа: чому 29 грудня ламають старе",
+  "lead": "Бог Бхага роздає кожному його частку щастя, а символом цієї зорі є передні ніжки ложа або гамак. Після обов'язків Магхи тут дозволено насолоджуватися музикою, коханням та товариством.",
+  "sections": [
+   {
+    "heading": "Руйнувати й відпочивати",
+    "paragraphs": [
+     "29 грудня Місяць проходить накшатру Пурва Пхалгуні. Це зоря натиску, яка допомагає без жалю ламати старе й непотрібне. Спрямуйте зусилля на те, що давно вимагало рішучих змін. Рішучі дії даються легко, коли ви звільняєте місце для нового.",
+     "Управитель Венера дає цьому дню смак, чарівність і творчий хист. З радості й святкування життя тут народжується мистецтво. Після зробленої роботи дозволено відпочити з друзями. Спочатку закрийте обов'язки, а вже потім лягайте в гамак."
+    ]
+   },
+   {
+    "heading": "Що залишити на інший день",
+    "paragraphs": [
+     "Ніжні справи й чутливі почини краще відкласти. Здатність ламати старе не підходить для перших побачень чи тендітних домовленостей. Натиск цієї зорі може випадково зашкодити тому, що лише починає рости. Залиште ніжність для інших днів.",
+     "Головний урок дня — не відкладати справи на потім. Відпочинок стає солодшим лише після зробленого. Якщо просто уникати обов’язків, відчуття свята швидко зникне. Спершу доробіть заплановане."
+    ]
+   },
+   {
+    "heading": "Люди з Місяцем у Пурва Пхалгуні",
+    "paragraphs": [
+     "Люди, які народилися під цією зорею, мають артистизм і любов до комфорту. Вони цінують стосунки, щедрі до друзів і не люблять самотності. Їхня теплота допомагає легко зачаровувати людей і творити.",
+     "Основний урок для них — пам'ятати про роботу перед паузою. Вони вміють отримувати від життя радість і перетворювати її на мистецтво. Відпочинок приносить їм відновлення лише після завершених справ."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Front legs of a bed: why December 29 is for clearing the old",
+  "lead": "On December 29, the Moon moves into Purva Phalguni. Its symbol is the front legs of a bed or a hammock, and its deity Bhaga distributes a share of good fortune to everyone.",
+  "sections": [
+   {
+    "heading": "Breaking and resting",
+    "paragraphs": [
+     "Purva Phalguni follows the duties of Magha. It allows for music, romance, and company. Ruler Venus provides taste and charm. This is a day to break old habits and discard what is useless. Use the decisive nature of this star to clear space for something new.",
+     "Complete your obligations before you rest. The celebration and art that arise on 29 December follow the work you have finished."
+    ]
+   },
+   {
+    "heading": "What to postpone",
+    "paragraphs": [
+     "Hold off on delicate projects or first dates on 29 December. The force of this star does not suit fragile arrangements. Rapid action can damage things that are just beginning to grow. Save these tasks for another time.",
+     "If you avoid your duties, the sense of celebration fades. Finish your planned work first."
+    ]
+   },
+   {
+    "heading": "People with the Moon in Purva Phalguni",
+    "paragraphs": [
+     "Those born with the Moon in this nakshatra value comfort and relationships. They have artistic ability and show generosity to friends. They dislike solitude and prefer to have people nearby.",
+     "These people create easily. They keep their focus on completing tasks before they pause. Rest restores them only after their work is done."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/purva-phalguni",
+   "label": {
+    "uk": "Усе про накшатру Пурва Пхалгуні",
+    "en": "All about Purva Phalguni"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-28:0",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 0
+  }
+ }
+}

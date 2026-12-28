@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "1edf17e8",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Дівалі: найтемніша ніч року, яку вирішили освітити",
+  "lead": "Свято вогнів припадає на молодик. Місяця немає зовсім, і саме тому горять мільйони глиняних ламп.",
+  "sections": [
+   {
+    "heading": "Дорога додому",
+    "paragraphs": [
+     "Царевич Рама провів чотирнадцять років у вигнанні, переміг демона Равану й повертався до Айодг’ї. Стояла безмісячна осіння ніч. Мешканці виставили лампи вздовж дороги, щоб він не заблукав.",
+     "На півдні Індії розповідають про Крішну, який убив демона Наракасуру. У Бенгалії тієї самої ночі вшановують Калі. Лампи горять усюди."
+    ]
+   },
+   {
+    "heading": "П’ять днів",
+    "paragraphs": [
+     "Першого купують щось металеве, хоча б ложку. Другого миються з олією до світанку. Третій день головний: двері відчинені, на порозі візерунок із кольорового порошку, бо Лакшмі, богиня достатку, заходить лише в прибраний і освітлений дім. Четвертого роблять подарунки, а п’ятого сестри благословляють братів."
+    ]
+   },
+   {
+    "heading": "Що взяти собі",
+    "paragraphs": [
+     "Перед святом в Індії викидають розбитий посуд і повертають борги. Це можна зробити будь-якої осені. А потім увімкніть світло в коридорі, доки ваші ще в дорозі. Найпростіша лампа для Лакшмі робиться з олії, ґнотика й глиняного блюдця."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Diwali: the darkest night of the year, and people decided to light it",
+  "lead": "The festival of lights falls on the New Moon. There is no moonlight at all, and that is exactly why millions of clay lamps are burning.",
+  "sections": [
+   {
+    "heading": "The way home",
+    "paragraphs": [
+     "Prince Rama had spent fourteen years in exile, defeated the demon Ravana and was on his way back to Ayodhya. It was a moonless night in the month of Kartika. The people of the city put lamps along the road so that he would not lose his way.",
+     "In the south of India they tell of Krishna, who killed the demon Narakasura. In Bengal the same night belongs to Kali. The lamps burn everywhere."
+    ]
+   },
+   {
+    "heading": "Five days",
+    "paragraphs": [
+     "On the first day people buy something made of metal, if only a spoon. On the second they bathe with oil before dawn. The third is the main one: the doors stand open and there is a pattern of coloured powder on the threshold, because Lakshmi, the goddess of plenty, enters only a clean and lighted house. On the fourth they give presents, and on the fifth sisters bless their brothers."
+    ]
+   },
+   {
+    "heading": "What to borrow",
+    "paragraphs": [
+     "Before the festival Indians throw out broken dishes and pay back what they owe. You can do that any autumn. And then leave the hall light on while your people are still on the road. The simplest lamp for Lakshmi takes some oil, a wick and a clay saucer."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Календар неба",
+    "en": "Sky calendar"
+   }
+  }
+ ],
+ "key": "column:diwali",
+ "publishedAt": "2026-12-28T11:51:50.354Z",
+ "status": "preview"
+}

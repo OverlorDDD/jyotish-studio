@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "c386ef76",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Смерть у розкладі: чому таролог не лякається",
+  "lead": "Коли випадає тринадцятий аркан, гість замовкає. Таролог тим часом дивиться повз вершника, на обрій за його спиною.",
+  "sections": [
+   {
+    "heading": "Роздивіться картину",
+    "paragraphs": [
+     "Скелет у чорних обладунках їде на білому коні. Король уже лежить, єпископ просить, дівчина відвернулася. Лише дитина дивиться просто на вершника, без страху. На чорному прапорі біла троянда. Удалині між двома вежами видно сонце.",
+     "Памела Колман Сміт намалювала все, що треба знати. Статус не допоможе, вмовляння теж. А за вежами буде ранок."
+    ]
+   },
+   {
+    "heading": "Про що ця карта",
+    "paragraphs": [
+     "Про кінець, який уже стався, а ви ще ходите навколо нього. Робота, з якої ви подумки пішли навесні. Стосунки, де давно обговорюють лише рахунки. Смерть ставить крапку там, де ви малюєте коми.",
+     "Про фізичну смерть карти не говорять, і добрий таролог цього не робить. Якщо хтось лякає вас тринадцятим арканом і пропонує «зняти» його за гроші, вставайте й ідіть."
+    ]
+   },
+   {
+    "heading": "Що спитати в себе",
+    "paragraphs": [
+     "Що в моєму житті вже закінчилося, а я досі плачу за оренду? Назвіть це вголос. Сусідня карта розкладу покаже, хто або що стоїть за тими вежами."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Death in a spread: why the reader is not alarmed",
+  "lead": "When the thirteenth card turns up, the guest goes silent. The reader, meanwhile, is looking past the skeleton, at the horizon behind him.",
+  "sections": [
+   {
+    "heading": "Look at the picture",
+    "paragraphs": [
+     "A skeleton in black armour rides a white horse. The king is already down, the bishop pleads, the maiden has turned away. Only the child looks straight at the rider, without fear. There is a white rose on the black banner. Far off, between two towers, you can see the Sun.",
+     "Pamela Colman Smith painted all you need to know. Rank will not help, nor will pleading. And behind the towers there is a morning."
+    ]
+   },
+   {
+    "heading": "What the card is about",
+    "paragraphs": [
+     "An ending that has already happened while you still walk around it. The job you left in your mind last spring. A couple who have talked only about bills for a long time. Death puts a full stop where you keep drawing commas.",
+     "The cards do not speak of physical death, and a decent reader never does. If someone frightens you with the thirteenth card and offers to «lift» it for money, get up and leave."
+    ]
+   },
+   {
+    "heading": "What to ask yourself",
+    "paragraphs": [
+     "What in my life is over, although I still pay the rent on it? Say it aloud. The next card in the spread will show who or what stands behind those towers."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/death",
+   "label": {
+    "uk": "Карта Смерть",
+    "en": "The Death card"
+   }
+  }
+ ],
+ "key": "column:death-card",
+ "publishedAt": "2026-12-28T11:51:49.354Z",
+ "status": "preview"
+}

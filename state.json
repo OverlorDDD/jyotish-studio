@@ -1,11 +1,16 @@
 {
- "date": "2026-12-27",
- "calls": 227,
- "tokens": 1280341,
- "failures": {},
+ "date": "2026-12-28",
+ "calls": 146,
+ "tokens": 667500,
+ "failures": {
+  "astronomy": 2
+ },
  "columns": [
   "mercury-retrograde",
   "ekadashi",
-  "not-to-do"
+  "not-to-do",
+  "death-card",
+  "diwali",
+  "unsent-letter"
  ]
 }

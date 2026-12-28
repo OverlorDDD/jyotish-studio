@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "022bba49",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-28T11:51:43.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "П’ять тихих хвилин: як вийти з потоку думок через ходу",
+  "lead": "Повільна хода допомагає відчути опору під ногами. Ви не сидите на килимку з розслабленими плечима, а рухаєтеся кімнатою. Повільна хода перемикає увагу зі сторонніх думок на стопи й підлогу. Спробуйте цей спосіб, коли голова перегрілася від інформації.",
+  "sections": [
+   {
+    "heading": "Як правильно ходити",
+    "paragraphs": [
+     "Оберіть у вільному кутку кімнати відрізок на десять кроків. Повільно йдіть від одного кінця до іншого, свідомо переносячи вагу з п’яти на підошву, а потім на пальці. Відчуйте кожен міліметр контакту зі статтю, зосередьтеся виключно на цьому тиску та механіці руху.",
+     "Щойно пройдете дистанцію, зупиніться на одному краї та розверніться. Завершуйте вправу не в русі, а стоячи: на кілька секунд завмріть, спираючись на обидві стопи, і відчуйте вагу власного тіла. Якщо темп здається вам надто безглуздим, трохи прискортеся, але не ставайте неуважними."
+    ]
+   },
+   {
+    "heading": "Чого варто уникати",
+    "paragraphs": [
+     "Не перетворюйте практику на автоматичний процес, поки думки літають деінде. Повільна хода вимагає повної присутності, тому щойно помічаєте, що відволіклися на плани чи розмови, повертайте увагу до пальців ніг.",
+     "Не практикуйте це за кермом, на вулиці чи під час будь-якої іншої справи, що вимагає концентрації на зовнішньому середовищі. Якщо під час ходи тривога не стихає, а навпаки наростає, негайно припиніть рух. Відкрийте очі, якщо вони були заплющені, і просто подивіться навколо кімнати, щоб знову повернутися в реальність."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Five minutes of quiet: walking to clear your head",
+  "lead": "Slow walking helps you feel the ground. You are not sitting on a mat but moving across the room to shift your attention from intrusive thoughts to your feet and the floor.",
+  "sections": [
+   {
+    "heading": "How to walk",
+    "paragraphs": [
+     "Pick a ten-step stretch of floor. Walk slowly, rolling your weight from heel to sole and onto your toes. Focus on the pressure and the mechanics of each step.",
+     "Stop at the end of the line. Instead of moving, stand still for a few seconds and feel your body weight pressed into both feet. If the pace feels odd, speed up slightly but stay alert."
+    ]
+   },
+   {
+    "heading": "When to stop",
+    "paragraphs": [
+     "Do not practice while driving or performing tasks that require external focus. Walking meditation works only if you stay present.",
+     "If anxiety grows during the walk, stop immediately. Open your eyes and look around the room to re-anchor yourself."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-28:2",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   8,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 4,
+   "en": 3.5
+  }
+ }
+}

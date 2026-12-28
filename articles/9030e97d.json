@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "9030e97d",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Лист, який не треба надсилати",
+  "lead": "Напишіть людині, з якою так і не договорили. Адреса не знадобиться.",
+  "sections": [
+   {
+    "heading": "Кому",
+    "paragraphs": [
+     "Першій начальниці, яка сказала «з вас нічого не вийде». Подрузі, що зникла без пояснень. Батькові, якого вже немає. Собі, якій дев’ятнадцять.",
+     "Шістка Кубків у Таро показує дітей у старому дворі: хлопчик простягає дівчинці келих із квітами. Карта про минуле, до якого можна зайти в гості. Жити там не виходить, але й двері ніхто не забивав."
+    ]
+   },
+   {
+    "heading": "Як писати",
+    "paragraphs": [
+     "Рукою, на папері, без чернетки. Почніть з імені. Далі одне речення про те, що сталося, одне про те, чого ви тоді не сказали, і одне про те, як воно тепер. Якщо пишеться довше, пишіть.",
+     "Не редагуйте. Цей лист ніхто не оцінить, тож можна бути несправедливою, смішною, сентиментальною."
+    ]
+   },
+   {
+    "heading": "Що з ним робити",
+    "paragraphs": [
+     "Порвіть, спаліть у раковині або сховайте в книжку, яку рідко відкриваєте. Надсилати не поспішайте: якщо за тиждень ви досі хочете, щоб людина це прочитала, напишіть їй інший лист, коротший."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The letter you do not have to send",
+  "lead": "Write to a person you never finished talking to. You will not need the address.",
+  "sections": [
+   {
+    "heading": "To whom",
+    "paragraphs": [
+     "To your first boss, who said nothing would come of you. To the friend who vanished without a word. To your father, who is gone. To yourself at nineteen.",
+     "The Six of Cups in the Tarot shows children in an old yard: a boy holds out a cup of flowers to a girl. It is a card about a past you can call on. You cannot live there, but nobody has nailed up the door."
+    ]
+   },
+   {
+    "heading": "How to write it",
+    "paragraphs": [
+     "By hand, on paper, without a draft. Begin with the name. Then one sentence about what happened, one about what you did not say, and one about how things are now. If it wants to be longer, let it.",
+     "Do not edit. Nobody is going to mark this letter, so you may be unfair, funny or sentimental."
+    ]
+   },
+   {
+    "heading": "What to do with it",
+    "paragraphs": [
+     "Tear it up, burn it in the sink, or hide it in a book you seldom open. Do not hurry to send it. If in a week you still want the person to read it, write another one, shorter."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/six-of-cups",
+   "label": {
+    "uk": "Шістка Кубків",
+    "en": "Six of Cups"
+   }
+  }
+ ],
+ "key": "column:unsent-letter",
+ "publishedAt": "2026-12-28T11:51:51.354Z",
+ "status": "preview"
+}

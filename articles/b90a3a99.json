@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "b90a3a99",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-28T11:51:34.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Уттара Пхалгуні: час для угод і практичної допомоги",
+  "lead": "Ар’яман опікується шлюбними угодами, давньою дружбою та дотриманим словом. Символ його зірки — задні ніжки ложа, які тримають усю конструкцію.",
+  "sections": [
+   {
+    "heading": "Що варто починати",
+    "paragraphs": [
+     "Задні ніжки ложа означають опору, яка залишається непомітною, але тримає вагу. 30 грудня Місяць проходить через зірку Уттара Пхалгуні. Сонце дає бажання діяти відкрито й дотримуватися взятих зобов’язань. Перша чверть знака лежить у Леві, а решта переходить у Діву, тож великодушність перетворюється на діла.",
+     "Це зоря стійкості, тому розраховуйте на довгий термін. Закладайте справи, які мають стояти роками й не розсипатися від перших труднощів. Підписуйте договори, домовляйтеся про спільну роботу та підтверджуйте давні угоди. Будь-який союз тримається на діях, а не на порожніх обіцянках."
+    ]
+   },
+   {
+    "heading": "Що відкласти",
+    "paragraphs": [
+     "Уттара Пхалгуні переводить увагу від особистих радощів до спільних обов’язків. Залиште легковажні зустрічі та порожні розваги для іншого дня. Якщо даєте обіцянку, готуйтеся виконувати її без затримок. Також не варто починати важливі справи самотужки, коли поруч є надійні партнери.",
+     "Головна помилка цього дня полягає в бажанні звалити на себе чужу роботу. Прагнення бути потрібним легко перетворюється на зайвий контроль. Не вирішуйте чужих завдань і не робіть усе самостійно. Дайте колегам і близьким можливість зробити свій внесок."
+    ]
+   },
+   {
+    "heading": "Люди цього дня",
+    "paragraphs": [
+     "Люди з Місяцем в Уттара Пхалгуні надійні, приязні й добре працюють у команді. Вони тримають слово та вміють вчасно підтримати інших. Їм важливо відчувати власну користь у спільній справі.",
+     "Головний урок для них полягає у вмінні приймати турботу у відповідь. Вони часто беруть на себе чужу відповідальність і швидко виснажуються. Навчіться віддавати частину завдань партнерам і своєчасно відпочивати."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Uttara Phalguni: Time for contracts and practical help",
+  "lead": "On 30 December 2026 the Moon moves through Uttara Phalguni. Its symbol is the back legs of a bed that support the entire structure.",
+  "sections": [
+   {
+    "heading": "What to start",
+    "paragraphs": [
+     "Aryaman oversees marriage contracts, friendship, and the kept word. The first quarter of this star lies in Leo, while the rest shifts into Virgo, turning generosity into practical action.",
+     "This is a star of stability for projects intended to last for years. Sign agreements and confirm existing partnerships on 30 December 2026. A solid union relies on deeds rather than promises."
+    ]
+   },
+   {
+    "heading": "What to delay",
+    "paragraphs": [
+     "Uttara Phalguni shifts focus from personal interests to shared duties. Skip casual meetings and entertainment.",
+     "If you give your word, deliver without delay. Do not start major tasks alone when reliable partners are available. Avoid taking control of others' tasks and let colleagues contribute their part."
+    ]
+   },
+   {
+    "heading": "People of this day",
+    "paragraphs": [
+     "Individuals with the Moon in Uttara Phalguni are dependable, friendly, and effective in teams. They keep their word and provide support to others.",
+     "Feeling useful in a group is central to them. Their main lesson is to accept care in return. They often take on excess responsibility and need to learn to share tasks and rest."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/uttara-phalguni",
+   "label": {
+    "uk": "Усе про накшатру Уттара Пхалгуні",
+    "en": "All about Uttara Phalguni"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-28:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 1.5
+  }
+ }
+}

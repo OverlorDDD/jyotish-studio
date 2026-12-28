@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "55a33790",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-28T11:51:32.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Короткі звіти замість вечері: як Меркурій у Козорозі змінює дім",
+  "lead": "30 грудня Меркурій у Козорозі змушує відкидати зайві слова, що триватиме до 13 січня. 30 грудня Меркурій у знаку Козорога змушує мешканців відкидати зайві слова, що за правилами тропічного зодіаку триватиме до 13 січня.",
+  "sections": [
+   {
+    "heading": "Комунікація в стінах",
+    "paragraphs": [
+     "Вдома кожен предмет вимагає уваги до своєї прямої функції. Люди із Сонцем у Стрільці зосереджені на доходах та вартості., а Риби отримують корисні новини про побут від друзів. Замість довгих описів атмосфери ви обираєте цифри й конкретні терміни виконання завдань.",
+     "Близнюки в такий час помічають деталі, про які інші члени родини зазвичай воліють мовчати. Це допомагає розібратися з давніми господарськими заборгованостями чи несправностями. Для людей із Сонцем у Діві розмови про домашні справи несподівано стають грою або приводом для флірту."
+    ]
+   },
+   {
+    "heading": "Вечірні аспекти",
+    "paragraphs": [
+     "О 18:39 Місяць утворює квадрат із Меркурієм, що часто веде до помилок у листуванні з близькими. Ви можете прочитати в повідомленні роздратування або докір там, де його немає. Краще перепитайте людину вголос, ніж будуйте припущення на основі неправильно сприйнятого тону.",
+     "О 19:31 опозиція Місяця до Сатурна приносить затримки або відмови у звичних побутових проханнях. Хтось із рідних може не виконати обіцянку вчасно або спізнитися до вечері. Це дратує, але така пауза вберігає від поспішних кроків, які могли б спричинити сварку чи технічну помилку."
+    ]
+   },
+   {
+    "heading": "Час для записки",
+    "paragraphs": [
+     "Ближче до 20:59 виникає суперечка між бажаним і необхідним через квадрат Місяця із Сонцем. Хочеться витратити час на задоволення, а дім потребує зовсім іншого. Не ухвалюйте жодних рішень щодо спільного майна чи планів на піку емоцій.",
+     "Напишіть на папері одне коротке прохання до тих, з ким ви живете. Чітка вказівка без довгих пояснень зараз працює краще за вмовляння. Козоріг вимагає коротких і суттєвих розмов."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Short reports instead of dinner: how Mercury in Capricorn changes the home",
+  "lead": "From December 30, 2026, to January 13, 2027, Mercury in Capricorn forces everyone to discard extra words.",
+  "sections": [
+   {
+    "heading": "Communication at home",
+    "paragraphs": [
+     "At home, every object demands attention to its function. If your Sun is in Sagittarius, your thoughts turn toward income and the cost of things. People with the Sun in Pisces receive useful news about household chores from friends.",
+     "If your Sun is in Gemini, you can get to the bottom of issues other family members keep quiet about. For those with the Sun in Virgo, talk about housework turns into a game of jokes and flirting."
+    ]
+   },
+   {
+    "heading": "Evening aspects",
+    "paragraphs": [
+     "At 18:39 the Moon squares Mercury. It is easy to misread the tone of a message. If you suspect annoyance in a text, ask the person for clarification instead of guessing.",
+     "At 19:31 the Moon opposes Saturn. You may face a refusal or a delay when asking for a favor. While this feels frustrating, it prevents you from making a mistake.",
+     "At 20:59 the Moon squares the Sun. You want one thing, but you need another. Do not make decisions about shared property or future plans while your emotions peak."
+    ]
+   },
+   {
+    "heading": "Time for a note",
+    "paragraphs": [
+     "Write a single short request to those you live with. A clear instruction works better than a long explanation. Capricorn demands short, essential conversations."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-28:2",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 3
+  }
+ }
+}

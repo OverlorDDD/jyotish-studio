@@ -2,6 +2,270 @@
  "v": 1,
  "items": [
   {
+   "id": "9030e97d",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-28T11:51:51.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Лист, який не треба надсилати",
+    "lead": "Напишіть людині, з якою так і не договорили. Адреса не знадобиться."
+   },
+   "en": {
+    "title": "The letter you do not have to send",
+    "lead": "Write to a person you never finished talking to. You will not need the address."
+   },
+   "urls": [],
+   "key": "column:unsent-letter"
+  },
+  {
+   "id": "1edf17e8",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-28T11:51:50.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Дівалі: найтемніша ніч року, яку вирішили освітити",
+    "lead": "Свято вогнів припадає на молодик. Місяця немає зовсім, і саме тому горять мільйони глиняних ламп."
+   },
+   "en": {
+    "title": "Diwali: the darkest night of the year, and people decided to light it",
+    "lead": "The festival of lights falls on the New Moon. There is no moonlight at all, and that is exactly why millions of clay lamps are burning."
+   },
+   "urls": [],
+   "key": "column:diwali"
+  },
+  {
+   "id": "c386ef76",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-28T11:51:49.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Смерть у розкладі: чому таролог не лякається",
+    "lead": "Коли випадає тринадцятий аркан, гість замовкає. Таролог тим часом дивиться повз вершника, на обрій за його спиною."
+   },
+   "en": {
+    "title": "Death in a spread: why the reader is not alarmed",
+    "lead": "When the thirteenth card turns up, the guest goes silent. The reader, meanwhile, is looking past the skeleton, at the horizon behind him."
+   },
+   "urls": [],
+   "key": "column:death-card"
+  },
+  {
+   "id": "485db520",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Питання й карта",
+    "en": "A question and a card"
+   },
+   "publishedAt": "2026-12-28T11:51:47.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Четвірка Пентаклів: коли правила перетворюються на в'язницю",
+    "lead": "На мапі чоловік у короні вчепився в монети: одну притис до грудей, інша на голові, дві — під ногами. Він стоїть нерухомо, ніби боїться, що будь-який рух коштуватиме йому статків. Четвірка Пентаклів показує надмірну обережність, яка зупиняє рух."
+   },
+   "en": {
+    "title": "The Four of Pentacles: when rules become a cage",
+    "lead": "On the card, a crowned figure clutches a coin against his chest. One coin sits on his head, and two are under his feet. He stands before a city, rigid and still. The Four of Pentacles depicts a state where extreme caution halts movement."
+   },
+   "urls": [],
+   "key": "self-development:2026-12-28:1"
+  },
+  {
+   "id": "022bba49",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-28T11:51:43.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "П’ять тихих хвилин: як вийти з потоку думок через ходу",
+    "lead": "Повільна хода допомагає відчути опору під ногами. Ви не сидите на килимку з розслабленими плечима, а рухаєтеся кімнатою. Повільна хода перемикає увагу зі сторонніх думок на стопи й підлогу. Спробуйте цей спосіб, коли голова перегрілася від інформації."
+   },
+   "en": {
+    "title": "Five minutes of quiet: walking to clear your head",
+    "lead": "Slow walking helps you feel the ground. You are not sitting on a mat but moving across the room to shift your attention from intrusive thoughts to your feet and the floor."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-28:2"
+  },
+  {
+   "id": "ea8c2dd9",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-28T11:51:42.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Як заснути, якщо в голові продовжується робочий день?",
+    "lead": "Мозок часто відмовляється вимикатися, бо намагається розв’язати задачі, які вже в минулому. Спробуйте вечірній перегляд дня."
+   },
+   "en": {
+    "title": "How to fall asleep when your brain won't shut off",
+    "lead": "Your brain often refuses to stop because it insists on solving yesterday’s problems. Try an evening review."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-28:1"
+  },
+  {
+   "id": "e284850f",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-28T11:51:40.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Ноги на стіну: як скинути напругу за десять хвилин",
+    "lead": "Поза віпаріта карані знімає напругу. Це найпростіший спосіб відпочити, коли на повноцінне тренування немає сил."
+   },
+   "en": {
+    "title": "Legs up the wall: ten minutes to reset",
+    "lead": "The Viparita Karani pose relieves tension. It is a simple way to rest when you lack time for a full workout."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-28:1"
+  },
+  {
+   "id": "ddbfd1f8",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-28T11:51:39.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Трикутник: чому не варто тягнутися до підлоги",
+    "lead": "Розставте ноги широко та розгорніть праву ногу праворуч. Позу називають триконасаною. Це положення тренує стійкість ніг і вчить тіло рухатися в одній площині."
+   },
+   "en": {
+    "title": "Trikonasana: ignore the floor",
+    "lead": "Stand with your feet wide and turn your right foot to the side to enter the triangle pose, or trikonasana. This stance trains leg stability and trains your body to move within a single plane."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-28:0"
+  },
+  {
+   "id": "b90a3a99",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-28T11:51:34.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Уттара Пхалгуні: час для угод і практичної допомоги",
+    "lead": "Ар’яман опікується шлюбними угодами, давньою дружбою та дотриманим словом. Символ його зірки — задні ніжки ложа, які тримають усю конструкцію."
+   },
+   "en": {
+    "title": "Uttara Phalguni: Time for contracts and practical help",
+    "lead": "On 30 December 2026 the Moon moves through Uttara Phalguni. Its symbol is the back legs of a bed that support the entire structure."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-28:1"
+  },
+  {
+   "id": "44d287b2",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-28T11:51:33.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Передні ніжки ложа: чому 29 грудня ламають старе",
+    "lead": "Бог Бхага роздає кожному його частку щастя, а символом цієї зорі є передні ніжки ложа або гамак. Після обов'язків Магхи тут дозволено насолоджуватися музикою, коханням та товариством."
+   },
+   "en": {
+    "title": "Front legs of a bed: why December 29 is for clearing the old",
+    "lead": "On December 29, the Moon moves into Purva Phalguni. Its symbol is the front legs of a bed or a hammock, and its deity Bhaga distributes a share of good fortune to everyone."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-28:0"
+  },
+  {
+   "id": "55a33790",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-28T11:51:32.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Короткі звіти замість вечері: як Меркурій у Козорозі змінює дім",
+    "lead": "30 грудня Меркурій у Козорозі змушує відкидати зайві слова, що триватиме до 13 січня. 30 грудня Меркурій у знаку Козорога змушує мешканців відкидати зайві слова, що за правилами тропічного зодіаку триватиме до 13 січня."
+   },
+   "en": {
+    "title": "Short reports instead of dinner: how Mercury in Capricorn changes the home",
+    "lead": "From December 30, 2026, to January 13, 2027, Mercury in Capricorn forces everyone to discard extra words."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-28:2"
+  },
+  {
+   "id": "a5488c77",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-28T11:51:30.354Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Точний розрахунок і дедлайни: Марс у Діві",
+    "lead": "Марс рухається прямо й залишається в Діві до 21 лютого 2027 року за західним тропічним зодіаком. 28 грудня 2026 року полудневий Місяць долучається до цього знака й задає жорсткий темп для будь-якої роботи з дедлайнами."
+   },
+   "en": {
+    "title": "Mars in Virgo: Precision and deadlines",
+    "lead": "Mars moves in direct motion and remains in Virgo until February 21, 2027. On December 28, 2026, the Moon joins this sign, setting a strict pace for any work with deadlines."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-28:0"
+  },
+  {
    "id": "4af9fef7",
    "kind": "rubric",
    "topic": "self-development",
@@ -904,5 +1168,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-27T18:13:37.287Z"
+ "updatedAt": "2026-12-28T12:48:35.030Z"
 }

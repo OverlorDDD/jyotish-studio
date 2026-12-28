@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "485db520",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Питання й карта",
+  "en": "A question and a card"
+ },
+ "publishedAt": "2026-12-28T11:51:47.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Четвірка Пентаклів: коли правила перетворюються на в'язницю",
+  "lead": "На мапі чоловік у короні вчепився в монети: одну притис до грудей, інша на голові, дві — під ногами. Він стоїть нерухомо, ніби боїться, що будь-який рух коштуватиме йому статків. Четвірка Пентаклів показує надмірну обережність, яка зупиняє рух.",
+  "sections": [
+   {
+    "heading": "Застигла стабільність",
+    "paragraphs": [
+     "Ви тримаєтеся за звички, бо вони колись допомогли вижити або вберегли від помилок. Але тепер він просто стоїть, боїться поворухнутися, аби нічого не впустити. Надмірна обережність заважає діяти.",
+     "Озирніться на свій день: ви дієте за протоколом, бо так «правильно» чи тому, що це приносить результат сьогодні? Якщо ви робите щось через страх втратити контроль, ви вже втратили гнучкість. Те, що вчора було фундаментом, сьогодні стає стіною, яка заважає вийти з міста у вас за спиною."
+    ]
+   },
+   {
+    "heading": "Чому правила застарівають",
+    "paragraphs": [
+     "Правило — це інструмент, а не закон природи. Коли умови навколо змінюються, старі методи стають тягарем, який ви несете за інерцією. Ви перевіряєте кожен крок, бо боїтеся невдачі, але саме цей контроль не дає вам побачити можливості навколо. Надмірне бажання зберегти нажите заважає руху.",
+     "Запитайте себе прямо зараз: що я бережу зі страху, а не з потреби? Можливо, це застарілий спосіб планування справ, який виснажує, або звичка відмовляти собі в чомусь, хоча ресурси вже є. Перестаньте тримати те, що не приносить користі сьогодні."
+    ]
+   },
+   {
+    "heading": "П’ять хвилин на папері",
+    "paragraphs": [
+     "Візьміть блокнот і ручку, щоб виписати два списки. В першому стовпчику запишіть справи чи рішення, які ви повторюєте щодня лише тому, що так робили минулого року. У другому — вкажіть, що станеться, якщо ви завтра не зробите цього жодного разу.",
+     "Проаналізуйте свої записи. Якщо світ не зупиниться від відмови від застарілої дії, відпустіть її. Відпустіть те, що тримаєте зі страху, а не з потреби."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Four of Pentacles: when rules become a cage",
+  "lead": "On the card, a crowned figure clutches a coin against his chest. One coin sits on his head, and two are under his feet. He stands before a city, rigid and still. The Four of Pentacles depicts a state where extreme caution halts movement.",
+  "sections": [
+   {
+    "heading": "Frozen stability",
+    "paragraphs": [
+     "You cling to habits that once helped you survive or avoid errors. Now, the figure stands frozen, afraid to move and lose his grip. Caution blocks your path.",
+     "Examine your daily routine. Do you follow a protocol because it brings results now or simply because it feels familiar? If you act out of a fear of losing control, you lose your flexibility. The foundation of yesterday becomes a wall today, blocking you from leaving the city at your back."
+    ]
+   },
+   {
+    "heading": "Outdated rules",
+    "paragraphs": [
+     "A rule is a tool, not a natural law. When conditions change, old methods turn into a burden carried by inertia. You check every step to avoid failure, but this control hides new options from you. A desire to preserve what you have often stops progress.",
+     "Ask yourself now: what do you keep out of fear rather than need? It might be a rigid planning system that drains you or a habit of self-denial even when you possess the resources. Release what offers no utility today."
+    ]
+   },
+   {
+    "heading": "Five minutes of writing",
+    "paragraphs": [
+     "Use a pen and paper to make two lists. In the first column, write down the tasks or decisions you repeat every day because you did them last year. In the second, note what happens if you skip them tomorrow.",
+     "Review your list. If the world continues without that action, stop doing it. Release what you hold onto out of fear instead of need."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/four-of-pentacles",
+   "label": {
+    "uk": "Четвірка Пентаклів",
+    "en": "Four of Pentacles"
+   }
+  }
+ ],
+ "key": "self-development:2026-12-28:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   5,
+   7,
+   5
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 0
+  }
+ }
+}

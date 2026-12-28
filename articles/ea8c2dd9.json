@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "ea8c2dd9",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-28T11:51:42.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Як заснути, якщо в голові продовжується робочий день?",
+  "lead": "Мозок часто відмовляється вимикатися, бо намагається розв’язати задачі, які вже в минулому. Спробуйте вечірній перегляд дня.",
+  "sections": [
+   {
+    "heading": "Кінострічка у зворотному напрямку",
+    "paragraphs": [
+     "Сядьте на край ліжка перед сном і заплющте очі на кілька хвилин. Почніть переглядати свій день як німу кінострічку, але у зворотному порядку: від теперішнього моменту до самого ранку. Згадайте, як ви щойно розстеляли постіль, як знімали взуття після роботи чи зачиняли ноутбук. Зосередьтеся на фізичних діях, а не на їхньому значенні.",
+     "Поступово відкручуйте події далі через обід, ранкові зустрічі та дорогу до офісу. Не зупиняйтеся на деталях, просто фіксуйте факти: де ви були й що саме робили ваші руки. Дійдіть до самого моменту пробудження, коли ви вперше почули будильник."
+    ]
+   },
+   {
+    "heading": "Що робити з невдачами",
+    "paragraphs": [
+     "Найважче під час такої вправи — не почати сперечатися з людьми на екрані або виправляти свої помилки. Якщо захочете змінити сцену, дозвольте їй пропливти далі. Якщо ж ви відчуваєте, що тривога від спогадів зростає, негайно розплющте очі й уважно огляньте предмети в кімнаті. Не виконуйте цю практику за кермом чи під час роботи з механізмами.",
+     "Коли перегляд завершиться, оберіть одну подію за весь день, за яку ви відчуваєте вдячність. Після цього знайдіть іншу ситуацію, яку ви готові відпустити й більше не згадувати сьогодні. Назвіть обидва моменти подумки й зафіксуйте цей короткий вибір. Тепер можна лягати спати, бо день нарешті отримав свою логічну крапку."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to fall asleep when your brain won't shut off",
+  "lead": "Your brain often refuses to stop because it insists on solving yesterday’s problems. Try an evening review.",
+  "sections": [
+   {
+    "heading": "The film in reverse",
+    "paragraphs": [
+     "Sit on the edge of your bed before sleep and close your eyes. Play your day back as a silent film, starting from the current moment and moving to the morning.",
+     "Focus on physical actions rather than their significance. Recall unfolding your sheets, taking off your shoes, or closing your laptop.",
+     "Continue the playback through lunch, morning meetings, and your commute. Identify only the facts: where you were and what your hands did. Move backward until you reach the moment you first heard your alarm."
+    ]
+   },
+   {
+    "heading": "Handling the scenes",
+    "paragraphs": [
+     "The challenge is to avoid arguing with the people in your memory or trying to fix your mistakes. If you want to change a scene, let it pass instead. If you feel anxiety rising, open your eyes immediately and look at objects in your room. Do not do this while driving or operating machinery.",
+     "Once the review finishes, choose one event from the day to acknowledge and another to let go. State both choices mentally. Your day now has a logical end point."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-28:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   8,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 4,
+   "en": 0
+  }
+ }
+}

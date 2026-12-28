@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "e284850f",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-28T11:51:40.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Ноги на стіну: як скинути напругу за десять хвилин",
+  "lead": "Поза віпаріта карані знімає напругу. Це найпростіший спосіб відпочити, коли на повноцінне тренування немає сил.",
+  "sections": [
+   {
+    "heading": "Як правильно лягти",
+    "paragraphs": [
+     "Сядьте боком до порожньої стіни, щільно торкаючись її стегном. Одним рухом перекиньте ноги вгору і розгорніть корпус так, щоб лягти на спину. Розслабте руки, поклавши їх вздовж тіла або трохи в боки долонями до стелі. Вже за хвилину ви відчуєте, як стопи стають легкими, а пульс у тілі затихає. Подих почне сповільнюватися сам собою.",
+     "Не намагайтеся притиснути таз до стіни впритул, якщо відчуваєте біль у задній частині стегон. Залиште між сідницями та стіною кілька сантиметрів, щоб спина могла повністю розслабитися на підлозі. Виходьте з пози максимально обережно: зігніть коліна до грудей, перекотіться на бік і затримайтеся в цьому положенні. Різкий підйом після тривалого відпочинку може викликати запаморочення. Пам'ятайте, що будь-який гострий біль є сигналом негайно зупинити практику."
+    ]
+   },
+   {
+    "heading": "Дихання після практики",
+    "paragraphs": [
+     "Після того як ви спокійно сіли на підлогу, перейдіть до дихання по квадрату. Вдихайте повітря протягом 4 секунд, затримайте подих на 4 секунди, видихайте за 4 секунди й знову зробіть паузу. Рахуйте подумки: один, два, три, чотири на кожному етапі вправи.",
+     "Паузи після вдиху та видиху мають бути комфортними та природними. Якщо виникає задишка або неприємне відчуття в горлі, дихайте просто рівномірно без жодних затримок. Не практикуйте підняття ніг, якщо маєте діагностовану глаукому. Виконання цієї пози при такому стані може бути небезпечним через перепад внутрішньоочного тиску."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Legs up the wall: ten minutes to reset",
+  "lead": "The Viparita Karani pose relieves tension. It is a simple way to rest when you lack time for a full workout.",
+  "sections": [
+   {
+    "heading": "How to set up",
+    "paragraphs": [
+     "Sit sideways with one hip against the wall. Swing your legs up and lie back, resting your arms along your sides.",
+     "Within a minute, your feet feel lighter and your pulse slows. Your breath slows naturally.",
+     "Leave a gap between your glutes and the wall if the back of your legs feels tight. This allows your back to relax fully on the floor.",
+     "Move out of the pose by bending your knees to your chest and rolling onto your side. Stop if you feel sharp pain. Do not perform this pose if you have glaucoma."
+    ]
+   },
+   {
+    "heading": "Box breathing",
+    "paragraphs": [
+     "Sit on the floor and inhale for 4 seconds. Hold for 4 seconds, exhale for 4 seconds, and hold for 4 seconds.",
+     "Keep the pauses natural. If you feel uncomfortable or short of breath, skip the holds and breathe at a steady, even pace."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-28:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 2
+  }
+ }
+}

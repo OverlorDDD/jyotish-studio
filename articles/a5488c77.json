@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "a5488c77",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-28T11:51:30.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Точний розрахунок і дедлайни: Марс у Діві",
+  "lead": "Марс рухається прямо й залишається в Діві до 21 лютого 2027 року за західним тропічним зодіаком. 28 грудня 2026 року полудневий Місяць долучається до цього знака й задає жорсткий темп для будь-якої роботи з дедлайнами.",
+  "sections": [
+   {
+    "heading": "Час для точної роботи",
+    "paragraphs": [
+     "Марс у Діві вимагає робити справи без чернеток та перероблювань. О 06:42 за київським часом Місяць створює тригон із Меркурієм, тому плануйте важливі дзвінки та переговори на ранок. Об 11:28 тригон Місяця й Сонця прибере внутрішні сумніви та прискорить виконання завдань. О 16:13 з’єднання Місяця з Марсом принесе потужний сплеск сил. Спрямуйте цей імпульс у найскладніший проект, поки робочий азарт не переріс у суперечку.",
+     "Недбалість та помилки в документах 28 грудня 2026 року дратуватимуть дужче за звичайне. Усі домовленості фіксуйте письмово одразу після розмови. Якщо ви відкладали складний масив даних чи впорядкування файлів, закрийте це питання до вечора."
+    ]
+   },
+   {
+    "heading": "Як реагують знаки",
+    "paragraphs": [
+     "Люди із Сонцем у Раку говоритимуть гостріше за звичне, але їхні справи нарешті зрушать із місця. Люди із Сонцем в Овні розгребуть гори давніх завдань, проте їм варто берегти сон і спину. Тих, у кого Сонце в Козорозі, тягнутиме вирватися з рутини й щось довести довколишнім. У людей із Сонцем у Терезах роздратування ховатиметься всередині, тож краще скинути напругу через фізичний рух.",
+     "Зробіть один практичний крок для закриття дедлайну. Відкладіть телефон і розберіть найгостріше завдання без перерв на сповіщення. Сфокусована робота протягом двох годин дасть більший результат, ніж розтягнутий на день хаос."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mars in Virgo: Precision and deadlines",
+  "lead": "Mars moves in direct motion and remains in Virgo until February 21, 2027. On December 28, 2026, the Moon joins this sign, setting a strict pace for any work with deadlines.",
+  "sections": [
+   {
+    "heading": "Time for precise work",
+    "paragraphs": [
+     "Mars in Virgo demands work without drafts or revisions. At 06:42 Kyiv time, the Moon trines Mercury, making this a functional hour for calls and arrangements. At 11:28, the Moon trines the Sun to remove doubt and speed up task completion. At 16:13, the Moon meets Mars, providing a burst of force. Direct this impulse into a difficult project before the work drive turns into a quarrel.",
+     "Errors and sloppy paperwork cause more frustration than usual on this date. Record all agreements in writing immediately after a conversation. If you have delayed organizing files or data, finish that task by the evening."
+    ]
+   },
+   {
+    "heading": "How the signs react",
+    "paragraphs": [
+     "People with the Sun in Cancer sound sharper than they intend, though their affairs finally move forward. People with the Sun in Aries face mountains of tasks, but they must monitor their sleep and back health. Those with the Sun in Capricorn feel the urge to escape routine and prove a point to those around them. People with the Sun in Libra harbor irritation inside, so use physical movement to release it.",
+     "Take one practical step to close a deadline. Put the phone away and finish the most urgent task without interruptions. Two hours of focused work yield a better result than a day of chaos."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-28:0",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 4,
+   "en": 3
+  }
+ }
+}

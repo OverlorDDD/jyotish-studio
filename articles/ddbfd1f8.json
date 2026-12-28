@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "ddbfd1f8",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-28T11:51:39.354Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Трикутник: чому не варто тягнутися до підлоги",
+  "lead": "Розставте ноги широко та розгорніть праву ногу праворуч. Позу називають триконасаною. Це положення тренує стійкість ніг і вчить тіло рухатися в одній площині.",
+  "sections": [
+   {
+    "heading": "Рівна лінія боків",
+    "paragraphs": [
+     "Відведіть таз ліворуч, а корпус нахиліть у правий бік вздовж однієї площини. Покладіть праву долоню на гомілку або на стійку опору, наприклад на сидіння стільця.",
+     "Не тягніться до підлоги, щоб не стискати нижній бік тулуба. Стежте, щоб обидва боки залишалися однаково довгими протягом усього часу виконання пози. Якщо шия втомлюється, не дивіться на підняту руку, а спрямуйте погляд прямо перед собою."
+    ]
+   },
+   {
+    "heading": "Спокійний видих сидячи",
+    "paragraphs": [
+     "Після виконання пози в обидва боки сядьте на стілець або на килимок. Почніть рахувати тривалість вдиху та видиху без використання сторонніх приладів. Робіть вдих протягом 3 секунд, а видих розтягуйте до 5 секунд.",
+     "Виконуйте цю дихальну вправу без затримок повітря між вдихом і видихом. Якщо відчуваєте брак кисню або інший дискомфорт, негайно припиніть підрахунок і дихайте звичайно. Гострий біль у будь-якій частині тіла під час практики означає вимогу припинити рух."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Trikonasana: ignore the floor",
+  "lead": "Stand with your feet wide and turn your right foot to the side to enter the triangle pose, or trikonasana. This stance trains leg stability and trains your body to move within a single plane.",
+  "sections": [
+   {
+    "heading": "Aligning your sides",
+    "paragraphs": [
+     "Shift your hips to the left and tilt your torso to the right while keeping your body in one line. Rest your right hand on your shin or a firm support like a chair.",
+     "Don't reach for the floor if it makes your upper side collapse. Keep both sides of your torso equally long throughout the movement. If your neck feels strained, look straight ahead rather than at your raised hand. Stop immediately if you feel sharp pain."
+    ]
+   },
+   {
+    "heading": "Seated breathing",
+    "paragraphs": [
+     "Sit on a chair or the floor after you finish the pose on both sides. Inhale for 3 seconds and exhale for 5 seconds.",
+     "Avoid holding your breath between cycles. If the longer exhale feels uncomfortable or you feel short of oxygen, return to your usual breathing pattern."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-28:0",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 0
+  }
+ }
+}
