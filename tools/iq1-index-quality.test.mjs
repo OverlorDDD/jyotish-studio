@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {isIndexable,INDEXED_CITIES} from '../apps/web/lib/index-policy.ts';
+import {canonicalSuffix,isIndexable,INDEXED_CITIES,WRITTEN_YEARS} from '../apps/web/lib/index-policy.ts';
 import {SIGNS} from '../apps/web/lib/horoscope-signs.ts';
 import {ALL_PAIRS} from '../apps/web/lib/compatibility.ts';
 import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
@@ -16,8 +16,9 @@ const kept=list=>list.filter(isIndexable).length;
 
 test('IQ1: templated sets are closed, the substantial pages stay open',()=>{
  const signs=SIGNS.flatMap(s=>['','/tomorrow','/week','/month','/2027'].flatMap(p=>['horoscope/'+s.slug+p,'horoscope/vedic/'+s.slug+p]));
- assert.equal(signs.length,120);assert.equal(kept(signs),48);
- assert.ok(isIndexable('horoscope/leo')&&isIndexable('horoscope/vedic/leo/2027'));
+ assert.equal(signs.length,120);assert.equal(kept(signs),24+WRITTEN_YEARS.length);
+ assert.ok(isIndexable('horoscope/leo')&&isIndexable('horoscope/vedic/leo'));
+ for(const s of SIGNS)for(const k of [s.slug,'vedic/'+s.slug])assert.equal(isIndexable('horoscope/'+k+'/2027'),WRITTEN_YEARS.includes(k),k);
  assert.ok(!isIndexable('horoscope/leo/week')&&!isIndexable('horoscope/vedic/leo/tomorrow'));
  assert.equal(kept(ALL_PAIRS.map(p=>'horoscope/compatibility/'+p.slug)),0);
  assert.equal(kept(TAROT_LIBRARY.map(c=>'tarot/cards/'+c.slug)),TAROT_GUIDES.length);
@@ -49,4 +50,10 @@ test('IQ1: daily comparison names only real leaders and refuses incomplete data'
  assert.deepEqual(dayHighlights(day('western',()=>({love:5}))).best,[]);
  assert.equal(dayHighlights(null),null);assert.equal(dayHighlights(day('western').slice(1)),null);
  assert.equal(dayHighlights(day('western').reverse()),null);
+});
+test('IQ2: a page merged into another names it as canonical and leaves the sitemap; it is never noindex',()=>{
+ assert.equal(canonicalSuffix('yoga/gentle-breath'),'yoga');assert.equal(canonicalSuffix('yoga/five-senses'),'yoga/five-senses');
+ assert.ok(isIndexable('yoga/gentle-breath'));
+ assert.match(read('apps/web/app/[locale]/yoga/[slug]/page.tsx'),/canonicalSuffix\('yoga\/'\+slug\)/);
+ assert.match(read('apps/web/app/sitemap.ts'),/canonicalSuffix\(suffix\)===suffix/);
 });

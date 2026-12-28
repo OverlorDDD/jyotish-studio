@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "base": "4c2a49b73455ab7a1b3e1df7af643e7556172abb",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/yoga/[slug]/page.tsx",
+      "before": "6ed2214f74841c608be0fcc6c553ba0131dacb70",
+      "after": "cee958da061af56b4633c1ca961194894c26deaa"
+    },
+    {
+      "path": "apps/web/app/sitemap.ts",
+      "before": "22d3eb414824157704f3e3b84b748706ff77424b",
+      "after": "0c798613e61fe1deda26f3a694bd5218fe29571a"
+    },
+    {
+      "path": "apps/web/lib/index-policy.ts",
+      "before": "d45a08c3b863c89c9cd490adff2e644a310ff78c",
+      "after": "826d27db7e398f284ad6adc78003a05921c18e2a"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<",
+        "/uk/panchanga/kyiv<",
+        "/uk/eclipses/2027<",
+        "/uk/yoga<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/",
+        "/horoscope/leo/2027<",
+        "/vedic/leo/2027<",
+        "/panchanga/lviv<",
+        "/yoga/gentle-breath<"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології.",
+        "Чи зберігаєте ви мої дані?",
+        "Ось чотири речі, які допоможуть її зрозуміти.",
+        "Безкоштовні уроки українською"
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology.",
+        "Do you keep my details?",
+        "Here are four things that help you understand it."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}
