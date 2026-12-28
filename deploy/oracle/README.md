@@ -98,3 +98,7 @@ Profile `page-bottom` is web-only, after `reading-texts`. The lower part of the 
 ## Index focus
 
 Profile `index-focus` is web-only, after `page-bottom`. Generated yearly sign pages and five city Panchanga pages become `noindex, follow` and leave the sitemap; `yoga/gentle-breath` names `/yoga` as canonical. Every page keeps working for visitors.
+
+## Panchanga day
+
+Profile `panchanga-day` is web-only, after `index-focus`. The first HTML of `/panchanga` already carries the day of the default city (Kyiv, New Delhi) with its tithi, nakshatra and Rahu Kalam; without the API the page calculates in the browser as before. The lower part is shorter.

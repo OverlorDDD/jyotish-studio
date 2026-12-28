@@ -31,8 +31,8 @@ test('tool landing pages use visible crawlable links to existing guides',()=>{
  // The natal page answers in one guide; its two lessons are linked from there.
  const guide=read('apps/web/app/components/SearchGuides.tsx');
  assert.match(a,/<JyotishSearchGuide locale=/);
- for(const lesson of ORGANIC_INTENTS.find(x=>x.id==='jyotish').guides)assert.ok(guide.includes("'"+lesson.path+"'"),lesson.path);
- assert.match(p,/OrganicIntentBridge kind="panchanga"/);
+ for(const lesson of ['jyotish','panchanga'].flatMap(id=>ORGANIC_INTENTS.find(x=>x.id===id).guides))assert.ok(guide.includes("'"+lesson.path+"'"),lesson.path);
+ assert.match(p,/<PanchangaSearchGuide locale=/);
  assert.match(t,/OrganicIntentBridge kind="tarot"/);
  assert.match(c,/<Link key={guide.path}/);
  assert.match(c,/topic\.intro\[locale\]/);

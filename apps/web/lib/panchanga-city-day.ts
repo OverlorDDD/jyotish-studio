@@ -122,6 +122,16 @@ export function citySunriseRows(day:CityDay,locale:CityLocale):CityRow[]{
   {kind:'vara',name:names.vara,value:varaLabel(day.sunrise.vara,locale),until:null},
   row('yoga'),row('karana')];
 }
+/** The tithi or nakshatra at a moment of this Vedic day. Before sunrise and after the day ends the nearest edge is used;
+ * neighbouring padas are one nakshatra. */
+export function cityLimbAt(day:CityDay,kind:'tithi'|'nakshatra',at:number,locale:CityLocale):{number:number;value:string;until:string|null;next:string|null}{
+ const {visible,end}=inDay(day,kind) as {visible:Period<Tithi|Nakshatra>[];end:number};
+ const name=(p:Period<Tithi|Nakshatra>)=>kind==='tithi'?tithiLabel(p.value as Tithi,locale):nakshatraLabel(p.value as Nakshatra,locale,false);
+ let i=Math.max(0,visible.findLastIndex(p=>Date.parse(p.startUtc)<=at));
+ while(visible[i+1]?.value.number===visible[i].value.number)i++;
+ const p=visible[i],until=Date.parse(p.endUtc)<end;
+ return {number:p.value.number,value:name(p),until:until?cityMoment(p.endUtc,day,locale):null,next:until&&visible[i+1]?name(visible[i+1]):null};
+}
 /** Chronological list of every limb that begins after sunrise and before the next sunrise. */
 export function cityChanges(day:CityDay,locale:CityLocale):CityChange[]{
  const names=CITY_ANGA_NAMES[locale];

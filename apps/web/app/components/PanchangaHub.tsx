@@ -10,6 +10,9 @@ import {dailyActivityPlans,dayObservances,dayTier,haircutFriendly,hourPlan,isNew
  type ActivityPlan,type DayTier,type HourPeriod,type SunriseAngas} from '../../lib/panchanga-today';
 import CitySearch from './CitySearch';
 import PanchangaLiveDay from './PanchangaLiveDay';
+import PanchangaSkyToday from './PanchangaSkyToday';
+import {DEFAULT_PANCHANGA_CITY} from '../../lib/panchanga-default-day';
+import type {CityDay} from '../../lib/panchanga-city-day';
 import PanchangaInfoTip from './PanchangaInfoTip';
 import GlossaryText from './GlossaryText';
 import {ActivityCards,addDays,clock,dayLabel,HoursOfDay,MonthCalendar,observanceShort,Upcoming,Verdict,
@@ -33,8 +36,6 @@ type OverviewDay=UpcomingDay&{sunriseUtc:string;sunsetUtc:string;nextSunriseUtc:
 type Overview={days:OverviewDay[];phaseEvents:{kind:MonthCell['phase'];atUtc:string;localDate:string}[];
  observer:{timeZone:string;latitude:number;longitude:number}};
 
-const CITY={uk:{place:'Київ',latitude:'50.4501',longitude:'30.5234',timeZone:'Europe/Kyiv'},
- en:{place:'New Delhi',latitude:'28.6139',longitude:'77.2090',timeZone:'Asia/Kolkata'}} as const;
 const MONTHS:Record<string,[string,string]>={
  Chaitra:['Чайтра','Chaitra'],Vaishakha:['Вайшакха','Vaishakha'],Jyeshtha:['Джʼєштха','Jyeshtha'],
  Ashadha:['Ашадха','Ashadha'],Shravana:['Шравана','Shravana'],Bhadrapada:['Бхадрапада','Bhadrapada'],
@@ -63,17 +64,17 @@ const overviewUrl=(f:Form,start:string,days:number)=>'/api/v1/vedic-calendar/ove
  zone:f.timeZone,latitude:f.latitude,longitude:f.longitude,monthSystem:'amanta'});
 function safe<T>(fn:()=>T,fallback:T){try{return fn()}catch{return fallback}}
 
-export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;initialTime:number}){
+export default function PanchangaHub({locale,initialTime,initialDay=null}:{locale:PortalLocale;initialTime:number;initialDay?:CityDay|null}){
  const uk=locale==='uk';
- const defaultCity=CITY[locale];
+ const defaultCity=DEFAULT_PANCHANGA_CITY[locale];
  const [form,setForm]=useState<Form>(()=>({date:chooseInitialDay(null,defaultCity.timeZone,new Date(initialTime)),...defaultCity}));
  const [requested,setRequested]=useState<Form|null>(null);
- const [day,setDay]=useState<Day|null>(null),[nextDay,setNextDay]=useState<Day|null>(null);
+ const [day,setDay]=useState<Day|null>(initialDay as unknown as Day|null),[nextDay,setNextDay]=useState<Day|null>(null);
  const [loading,setLoading]=useState(false),[error,setError]=useState(false);
  const [upcoming,setUpcoming]=useState<Overview|null>(null);
  const [month,setMonth]=useState<string>(form.date.slice(0,7));
  const [monthData,setMonthData]=useState<Overview|null>(null);
- const [now,setNow]=useState<number|null>(null);
+ const [now,setNow]=useState<number|null>(initialDay?initialTime:null);
  const [source,setSource]=useState<'checking'|'guest'|'none'|'natal'|'saved'>('checking');
  const [autoSave,setAutoSave]=useState(true);
  const [saveState,setSaveState]=useState<'idle'|'saving'|'saved'|'error'>('idle');
@@ -156,7 +157,9 @@ export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;i
   const explicit=manualDayRequest.current;
   manualDayRequest.current=false;
   if(explicit)reportPublicToolEvent('public_tool_started','panchanga');
-  let live=true;const ctl=new AbortController();setLoading(true);setError(false);setDay(null);setNextDay(null);
+  let live=true;const ctl=new AbortController();setLoading(true);setError(false);setNextDay(null);
+  // The server already sent the default day: keep it on screen while the same day is confirmed.
+  setDay(d=>d&&d.date===requested.date&&sameObserver(d.location,requested)?d:null);
   const tomorrow=addDays(requested.date,1);
   getJson<Day>(dayUrl(requested,requested.date),ctl.signal)
    .then(result=>{
@@ -250,6 +253,8 @@ export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;i
       :'Muhurta is the traditional practice of choosing a time for an activity. We use local sunrise and sunset to find the Choghadiya periods and check them against the Panchanga calendar. During Vishti Karana, for example, we suggest finishing work already under way. Everyone in the selected city sees the same guidance.'}/>
     </div>
     <h1>{uk?'Панчанга на сьогодні':'Panchang today'}</h1>
+    <p className={styles.intro}>{uk?'Панчанга — індійський місячний календар. Він показує, який сьогодні місячний день і коли, за традицією, краще братися до нового.'
+     :'Panchang is the Indian lunar calendar. It shows today’s lunar day and when, by tradition, it is better to start something new.'}</p>
    </div>
    <Link className={styles.eclipseShortcut} href={'/'+locale+'/eclipses/2027'}>
     {uk?'Календар затемнень 2027':'2027 eclipse calendar'} <ArrowUpRight size={14} aria-hidden="true"/>
@@ -277,7 +282,7 @@ export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;i
     {today&&form.date!==today&&<button type="button" className={styles.chip} onClick={resetToToday}>{uk?'Сьогодні':'Today'}</button>}
    </div>
   </div>
-  {(source==='checking'||(loading&&!day))&&<p role="status" className={styles.muted}>
+  {!day&&(source==='checking'||loading)&&<p role="status" className={styles.muted}>
    {source==='checking'?(uk?'Визначаємо місто…':'Finding your city…'):(uk?'Рахуємо день для вашого міста…':'Calculating the day for your city…')}</p>}
   {error&&<div role="alert" className={styles.error}>
    {uk?'Не вдалося розрахувати Панчангу для цього міста і дати.':'Could not calculate Panchanga for this city and date.'}
@@ -286,6 +291,7 @@ export default function PanchangaHub({locale,initialTime}:{locale:PortalLocale;i
    <Verdict locale={locale} zone={zone} plan={plan} nextPlan={nextPlan} now={isToday?now:null} tier={tier}
     elongation={day.sunrise.elongationDegrees??0} sunriseMs={Date.parse(day.sunriseUtc)} sunsetMs={Date.parse(day.sunsetUtc)}
     tithi={day.sunrise.tithi.number} tithiEndMs={tithiEnd} lunarMonth={lunarMonth}/>
+   <PanchangaSkyToday locale={locale} day={day as unknown as CityDay} place={form.place} now={isToday?now:null}/>
    <HoursOfDay locale={locale} zone={zone} now={now}
     days={[{date:day.date,plan,isToday},...(nextDay&&nextPlan?[{date:nextDay.date,plan:nextPlan,isToday:false}]:[])]}/>
    {activities&&<ActivityCards locale={locale} zone={zone} plans={activities} nextPlans={nextActivities} isToday={isToday}

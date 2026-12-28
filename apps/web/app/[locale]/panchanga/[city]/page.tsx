@@ -117,7 +117,7 @@ export default async function PanchangaCityPage({params}:Params){
       :'Sunrise at '+cityClock(next.sunriseUtc,zone,locale)+'. At dawn: tithi '+tithiLabel(next.sunrise.tithi,locale)+', nakshatra '+nakshatraLabel(next.sunrise.nakshatra,locale,false)+'. '+varaLabel(next.sunrise.vara,locale)+'.'}</p>
     </section>}
    </>:<p className={styles.lead} role="status" data-testid="panchanga-city-unavailable">{uk
-    ?'Розрахунок на сьогодні тимчасово недоступний. Відкрий інтерактивний календар нижче — він порахує день для цього міста.'
+    ?'Розрахунок на сьогодні тимчасово недоступний. Відкрийте інтерактивний календар нижче, він порахує день для цього міста.'
     :'Today’s calculation is temporarily unavailable. Open the interactive calendar below to compute the day for this city.'}</p>}
    <p className={styles.cta}><Link href={tool} data-testid="panchanga-city-tool">{uk
     ?'Обрати дату й переглянути сприятливі години'
