@@ -1,8 +1,10 @@
 .section{width:min(100% - 32px,1024px);margin:clamp(30px,5vw,56px) auto;padding:clamp(20px,4vw,40px);border:1px solid var(--gx-line);border-radius:24px;background:var(--gx-panel);color:#e4eaf4}
 .title{margin:0 0 8px;font-family:var(--gx-font);font-size:clamp(22px,3.2vw,32px);color:#fff;letter-spacing:-.02em}
 .lead{margin:0 0 18px;color:#c9d3e3}
-.region{margin-top:18px}
-.region h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#d6b97f}
+.region{border-top:1px solid var(--gx-line)}
+.region[open]{padding-bottom:16px}
+.region summary{padding:12px 0;color:#d6b97f;cursor:pointer}
+.region h3{display:inline;margin:0;font-size:16px;color:#f1dfb6}
 .region ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .region a,.region span{display:inline-block;padding:7px 12px;border:1px solid rgba(214,185,127,.24);border-radius:999px;font-size:14px;color:#e4eaf4;text-decoration:none}
 .region a:hover,.region a:focus-visible{border-color:rgba(214,185,127,.75);background:rgba(255,255,255,.06)}

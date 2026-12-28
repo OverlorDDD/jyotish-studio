@@ -311,10 +311,19 @@ const OBS:Record<ObservanceKind,{icon:LucideIcon;t:[string,string];d:[string,str
  govardhan:{icon:Sparkles,t:['Говардхан-пуджа','Govardhan Puja'],d:['Четвертий день Дівалі: пам’ять про Крішну, що підняв пагорб Говардхан; щедре частування.','The fourth day of Diwali: Krishna lifting Govardhan hill; a generous food offering.']},
  bhai_dooj:{icon:Heart,t:['Бхай Дудж','Bhai Dooj'],d:['Останній день Дівалі: свято братів і сестер, тілак і молитва одне за одного.','The last day of Diwali: brothers and sisters, a tilak and prayers for each other.']}};
 export const observanceShort=(k:ObservanceKind,l:L)=>pick(l,OBS[k].t[0],OBS[k].t[1]).split(',')[0];
+/** Trayodashi can touch two evenings in a row. It is one Pradosha: name both evenings in one entry. */
+export function joinRepeats<T extends {date:string;kind:string}>(items:T[]):(T&{last?:string})[]{
+ const out:(T&{last?:string})[]=[];
+ for(const e of items){
+  const same=out.find(p=>p.kind===e.kind&&addDays(p.last??p.date,1)===e.date);
+  if(same)same.last=e.date;else out.push({...e});
+ }
+ return out;
+}
 export type UpcomingDay={date:string;observances:{id:string;metadata?:Record<string,unknown>}[]};
 export function Upcoming({locale,from,days,today}:{locale:L;from:string;today:string|null;days:UpcomingDay[]|null}){
  const l=locale;
- const items=(days??[]).filter(d=>d.date>=from).flatMap(d=>dayObservances(d.observances).map(o=>({date:d.date,...o}))).slice(0,5);
+ const items=joinRepeats((days??[]).filter(d=>d.date>=from).flatMap(d=>dayObservances(d.observances).map(o=>({date:d.date,...o})))).slice(0,5);
  return <section className={styles.card} aria-labelledby="pt-fest" data-testid="panchanga-upcoming">
   <div className={styles.secHead}><h2 id="pt-fest">{pick(l,'Найближчі свята й пости','Upcoming festivals & fasts')}</h2></div>
   {days===null?<p className={styles.muted} role="status">{pick(l,'Рахуємо календар…','Calculating the calendar…')}</p>
@@ -324,7 +333,7 @@ export function Upcoming({locale,from,days,today}:{locale:L;from:string;today:st
    const desc=e.kind==='sankranti'&&e.toSign?pick(l,'Сонце переходить у знак '+SIGNS_UK[e.toSign-1]+'. День подяки, пожертви й підсумків.',
     'The Sun enters '+SIGNS_EN[e.toSign-1]+'. A day of thanks, giving and taking stock.'):pick(l,o.d[0],o.d[1]);
    return <li key={e.date+e.kind}><span className={styles.glyph} aria-hidden="true"><I size={20} strokeWidth={1.6}/></span><div>
-    <p className={styles.evWhen}>{dayLabel(e.date,l)}{n!==null&&n>=0?' · '+inDays(n,l):''}</p>
+    <p className={styles.evWhen}>{dayLabel(e.date,l)}{e.last?pick(l,' або ',' or ')+dayLabel(e.last,l):''}{n!==null&&n>=0?' · '+inDays(n,l):''}</p>
     <h3>{pick(l,o.t[0],o.t[1])}</h3><p>{desc}</p></div></li>;
   })}</ul>}
   <p className={styles.small}>{pick(l,'Дати свят залежать від місцевості й традиції. Для постів дотримуйтесь календаря своєї школи.',

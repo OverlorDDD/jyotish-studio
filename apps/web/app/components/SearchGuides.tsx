@@ -87,6 +87,8 @@ function Guide({locale,copy,subject}:{locale:PortalLocale;copy:Record<PortalLoca
   </section>)}</div>
   <nav aria-label={locale==='uk'?'Корисні матеріали':'Further reading'}>
    {subject==='jyotish'&&<p><Link href={prefix+'astrology/moon-sign-vs-sun-sign'}>{locale==='uk'?'Чому ведичний знак Місяця відрізняється від західного знака Сонця?':'Why your Vedic Moon sign differs from your Western Sun sign'}</Link></p>}
+   {subject==='panchanga'&&<p><Link href={prefix+'pedia/panchanga-time-by-city'}>{locale==='uk'?'Чому час Панчанги відрізняється між містами':'Why Panchanga times differ between cities'}</Link></p>}
+   {subject==='panchanga'&&<p><Link href={prefix+'pedia/what-is-tithi-lunar-day'}>{locale==='uk'?'Як обчислюють тітхі':'How a tithi is calculated'}</Link></p>}
    <p><Link href={prefix+lesson}>{c.learn}</Link></p>
    <p><Link href={prefix+c.secondaryHref}>{c.secondary}</Link></p>
    {subject==='jyotish'&&<p><Link href={prefix+'pedia/vedic-ascendant-birth-time'}>{locale==='uk'?'Чому Лагна потребує точного часу':'Why the Ascendant needs an accurate birth time'}</Link></p>}

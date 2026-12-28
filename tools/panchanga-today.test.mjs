@@ -94,7 +94,7 @@ test('Panchanga page: day plan first, details later, no calendar-file download, 
  assert.ok(order.every(i=>i>0));
  assert.deepEqual([...order].sort((a,b)=>a-b),order);
  assert.doesNotMatch(hub,/\.ics|text\/calendar|PanchangaDailyOpportunities/);
- assert.match(page,/<OrganicIntentBridge kind="panchanga"[^>]*\/>\s*<PanchangaFaq/);
+ assert.match(page,/<PanchangaHub [^>]*initialDay=\{initialDay\}\/>\s*<PanchangaFaq/);
  assert.match(page,/<PanchangaCityIndex locale=/);
  const parts=read('apps/web/app/components/PanchangaTodayParts.tsx');
  assert.doesNotMatch(parts+hub,/[\u{1F300}-\u{1FAFF}]/u,'site line icons, not emoji');
@@ -154,4 +154,23 @@ test('an unverified open interval has a neutral state, independent activity card
    assert.equal(card.goodFromMs,null);
   }
  }
+});
+
+test('the sky summary names the tithi and nakshatra of the moment, not only of sunrise',async()=>{
+ const {cityLimbAt}=await import('../apps/web/lib/panchanga-city-day.ts');
+ for(const day of [F.today,F.tomorrow,november29])for(const kind of ['tithi','nakshatra']){
+  const end=Date.parse(day.nextSunriseUtc);
+  const list=day.periods[kind].filter(p=>Date.parse(p.endUtc)>Date.parse(day.sunriseUtc)&&Date.parse(p.startUtc)<end);
+  assert.equal(cityLimbAt(day,kind,Date.parse(day.sunriseUtc),'uk').number,day.sunrise[kind].number);
+  for(const p of list){
+   const at=Math.max(Date.parse(p.startUtc),Date.parse(day.sunriseUtc))+1000;
+   if(at>=Date.parse(p.endUtc))continue;
+   const seen=cityLimbAt(day,kind,at,'uk');
+   assert.equal(seen.number,p.value.number,day.date+kind);assert.notEqual(seen.value,seen.next);
+  }
+ }
+});
+test('one Pradosha on two evenings is one entry',()=>{
+ const src=read('apps/web/app/components/PanchangaTodayParts.tsx');
+ assert.match(src,/joinRepeats\(\(days\?\?\[\]\)/);assert.match(src,/' або ',' or '/);
 });

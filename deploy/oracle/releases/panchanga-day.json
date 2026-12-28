@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "base": "1606b355c5b5ab657400e96d91d06e5a7c0c14d5",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/panchanga/[city]/page.tsx",
+      "before": "465fa5101adfee992c7cf01ae63e572efa41ee58",
+      "after": "e3f46d371749bb8575357dacc90fd7dd1bc3beaa"
+    },
+    {
+      "path": "apps/web/app/[locale]/panchanga/page.tsx",
+      "before": "61eb092da99d56c16c0b333b62e26552899d5b24",
+      "after": "68b6fef723fc9babc648bb4aa19ec6378720f018"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaCityIndex.module.css",
+      "before": "7d04e99188301eacd8656f46b487f97525263ee8",
+      "after": "ec2ec5dd7817abf634fbd45f424b60b563218c4d"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaCityIndex.tsx",
+      "before": "b27fa2f0e8c8aacf11def289e1fa042b312bfd55",
+      "after": "a41314496f7376623d07d8a1b1d48982e261e5cc"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaHub.tsx",
+      "before": "5f62745cd78396e668e87028be84d7ce04820689",
+      "after": "101f2e3ceaa0ed0417fced6a4e550cc7dd7a8d40"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaSkyToday.tsx",
+      "before": null,
+      "after": "7f6982b02f3c65a0d91ecf36e6fd53006fbeb290"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaToday.module.css",
+      "before": "3e84bb888bc6e4fda97ba785e8e043b156c7cfdc",
+      "after": "925ddee546befa3222e8bf63da9e99bfcf63f94e"
+    },
+    {
+      "path": "apps/web/app/components/PanchangaTodayParts.tsx",
+      "before": "1f39684cd7c28bedd45f05c736368543bdf5e022",
+      "after": "a84e41800568349cdde41993138b5dbc833b465a"
+    },
+    {
+      "path": "apps/web/app/components/SearchGuides.tsx",
+      "before": "e60fc166c5bea8115903d38897d58468d7002b91",
+      "after": "508346bc9dbc58d05a192b30d2a2234f4504a8cf"
+    },
+    {
+      "path": "apps/web/lib/panchanga-city-day.ts",
+      "before": "6b2d4df3831e87b62b74bfb45b36a93d88b7d16f",
+      "after": "8f87660ad81883e83bc07f55f77a2d983f217e63"
+    },
+    {
+      "path": "apps/web/lib/panchanga-default-day.ts",
+      "before": null,
+      "after": "f7359678f61093e5ce6eeea75f8e32859892f795"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<",
+        "/uk/panchanga/kyiv<",
+        "/uk/eclipses/2027<",
+        "/uk/yoga<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/",
+        "/horoscope/leo/2027<",
+        "/vedic/leo/2027<",
+        "/panchanga/lviv<",
+        "/yoga/gentle-breath<"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології.",
+        "Чи зберігаєте ви мої дані?",
+        "Ось чотири речі, які допоможуть її зрозуміти.",
+        "Безкоштовні уроки українською"
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology.",
+        "Do you keep my details?",
+        "Here are four things that help you understand it."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+      ]
+    },
+    {
+      "path": "/uk/panchanga",
+      "html": [
+        "data-testid=\"panchanga-sky-today\"",
+        "data-testid=\"panchanga-faq\"",
+        "/uk/pedia/panchanga-time-by-city\""
+      ],
+      "text": [
+        "Тітхі й накшатра сьогодні",
+        "Панчанга — індійський місячний календар."
+      ],
+      "absent": [
+        "Визначаємо місто"
+      ]
+    },
+    {
+      "path": "/en/panchanga",
+      "html": [
+        "data-testid=\"panchanga-sky-today\"",
+        "data-testid=\"panchanga-faq\"",
+        "/en/pedia/panchanga-time-by-city\""
+      ],
+      "text": [
+        "Tithi and nakshatra today",
+        "Panchang is the Indian lunar calendar."
+      ],
+      "absent": [
+        "Finding your city"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

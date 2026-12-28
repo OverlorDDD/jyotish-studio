@@ -1,7 +1,6 @@
 import {test,expect} from '@playwright/test';
 
 for(const [kind,path,heading] of [
- ['panchanga','/en/panchanga','Find today’s Panchanga'],
  ['tarot','/en/tarot','Understand the cards']
 ]){
  test('G3.2 '+kind+' is centered, bilingual-ready, accessible and has real links',async({page})=>{
@@ -32,10 +31,3 @@ for(const [kind,path,heading] of [
   expect(narrow.align).toBe('center');
  });
 }
-test('G3.2 Ukrainian guidance preserves localized content and public Pedia links',async({page})=>{
- await page.goto('/uk/panchanga');
- const section=page.getByTestId('g32-organic-panchanga');
- await expect(section.getByRole('heading',{name:/Дізнайтеся Панчангу/})).toBeVisible();
- await expect(section.locator('a[href="/uk/pedia/panchanga-time-by-city"]')).toBeVisible();
- await expect(section.locator('a[href="/uk/pedia/what-is-tithi-lunar-day"]')).toBeVisible();
-});
