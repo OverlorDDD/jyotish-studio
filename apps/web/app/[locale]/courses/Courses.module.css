@@ -11,9 +11,9 @@
 .card{display:flex;flex-direction:column}.card ol{padding-left:22px;margin:6px 0 18px;color:#d6e0ee}.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .price{margin:0;font-size:18px}.price strong{font-size:26px}.price s{color:#b6c5db}
 .buy,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:9px;border:1px solid #e8c47e;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
-.buy{background:#e8c47e;color:#101a30}.buy:disabled{opacity:.55;cursor:not-allowed}.secondary{color:#e8c47e}
+.page .buy{background:#e8c47e;color:#101a30}.buy:disabled{opacity:.55;cursor:not-allowed}.page .secondary{color:#e8c47e}
 .buy:focus-visible,.secondary:focus-visible,.currency button:focus-visible,.page a:focus-visible,.terms input:focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
-.terms{display:flex;gap:12px;align-items:center;min-height:44px}.terms input{width:22px;height:22px;flex:none;accent-color:#e8c47e}
+.page .terms{font-size:16px;letter-spacing:normal;font-weight:400;color:#f4efe3;display:flex;gap:12px;align-items:center;min-height:44px}.terms input{width:22px;height:22px;flex:none;accent-color:#e8c47e}
 .error{background:#472835;border:1px solid #df9e9e;padding:12px;border-radius:8px}
 .faq{margin:18px 0}.faq h3{margin:18px 0 4px;font-size:17px}.faq p{margin:0}
 @media(max-width:520px){.buy,.secondary{width:100%}}

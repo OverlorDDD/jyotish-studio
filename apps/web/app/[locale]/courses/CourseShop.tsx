@@ -36,7 +36,7 @@ export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'
   return <button type="button" className={styles.buy} disabled={!catalog.checkout||!offer||(catalog.signedIn&&!terms)||busy!==''} onClick={()=>catalog.signedIn?void buy(code):location.assign(root+'/account')}>
    {busy===code?(uk?'Відкриваємо оплату…':'Opening payment…'):!catalog.signedIn?(uk?'Увійти й купити':'Sign in to buy'):(uk?'Купити: ':'Buy: ')+productTitle(code,uk)}</button>;};
  const bundle=find(BUNDLE_CODE),bundleOffer=bundle?.offer[currency];
- const separately=LEVELS.reduce((n,l)=>n+(find(l.code)?.price[currency]??0),0);
+ const separately=LEVELS.reduce((n,l)=>{const p=find(l.code);return n+(p&&!p.owned?p.price[currency]:0);},0);
  const paidLevel=order?.status==='PAID'?LEVELS.find(l=>l.code===order.productCode)??LEVELS[0]:null;
  return <article className={styles.page}>
   {catalog.mode==='preview'&&<p className={styles.preview} role="note">{uk?'Перегляд адміністратора. Відвідувачі цієї сторінки не бачать.':'Administrator preview. Visitors cannot see this page.'}{catalog.missing?.length?(uk?' Для прийому оплати бракує: ':' Missing for payments: ')+catalog.missing.join(', '):''}</p>}
@@ -55,10 +55,11 @@ export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'
    <Link className={styles.secondary} href={root+'/academy'}>{uk?'Почати безкоштовно':'Start free'}</Link></section>
   {bundle&&<section className={styles.bundle}><div><h2>{uk?'Рівні II–V разом':'Levels II–V together'}</h2>
    {bundle.owned?<p>{uk?'Усі рівні вже відкриті у вашому акаунті.':'You already have every level.'}</p>:<>
-    <p className={styles.price}><strong>{money(bundleOffer?.amountMinor??bundle.price[currency],currency,uk)}</strong> <s>{money(separately,currency,uk)}</s></p>
+    <p className={styles.price}><strong>{money(bundleOffer?.amountMinor??bundle.price[currency],currency,uk)}</strong> {separately>(bundleOffer?.amountMinor??bundle.price[currency])&&<s>{money(separately,currency,uk)}</s>}</p>
     <p>{bundleOffer?.creditMinor?(uk?'Уже оплачені рівні враховано: мінус ':'Levels you already paid for are deducted: minus ')+money(bundleOffer.creditMinor,currency,uk)+'.':(uk?'Один платіж, доступ без обмеження в часі.':'One payment, no expiry date.')}</p></>}</div>
    {!bundle.owned&&label(BUNDLE_CODE)}</section>}
   {catalog.signedIn&&<label className={styles.terms}><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)}/><span>{uk?<>Я приймаю <Link href={root+'/offer'}>умови купівлі та повернення</Link>.</>:<>I accept the <Link href={root+'/offer'}>purchase and refund terms</Link>.</>}</span></label>}
+  {catalog.checkout&&catalog.signedIn&&!terms&&<p className={styles.note}>{uk?'Поставте позначку, щоб кнопки купівлі стали активними.':'Tick the box to enable the buy buttons.'}</p>}
   {!catalog.checkout&&<p className={styles.note}>{uk?'Оплату ще не підключено.':'Payments are not open yet.'}</p>}
   {error&&<p className={styles.error} role="alert">{error}</p>}
   <div className={styles.grid}>{LEVELS.map(l=>{const p=find(l.code);if(!p)return null;return <section key={l.code} className={styles.card}>
