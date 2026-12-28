@@ -114,3 +114,19 @@
 @media(max-width:580px){
  .timingExam{--header-offset:210px}
 }
+
+.studyLink{color:var(--gx-gold-2,#efc883);text-decoration:underline;text-underline-offset:4px;padding:7px 0;max-width:100%;overflow-wrap:anywhere}
+.certPanel .certificatePreview{isolation:isolate;position:relative;overflow:hidden;width:min(100%,700px);background:#fbf7ec;color:#122039;border:1px solid #bc985e;box-shadow:inset 0 0 0 6px #fbf7ec,inset 0 0 0 7px #dbc598;margin:16px auto;padding:clamp(24px,5vw,44px);text-align:center;border-radius:5px}
+.certPanel .certificatePreview small{display:block;font:700 11px/1.6 var(--gx-font,Arial,sans-serif);letter-spacing:1.6px;color:#435872}
+.certPanel .certificatePreview h4,.certPanel .certificatePreview strong{font:400 clamp(24px,4vw,36px)/1.2 Georgia,serif;color:#122039;margin:16px 0 4px}
+.certPanel .certificatePreview em{font:italic clamp(17px,3vw,24px)/1.5 Georgia,serif;color:#805e23}
+.certPanel .certificatePreview strong{display:block;overflow-wrap:anywhere;border-bottom:1px solid #b68a49;margin:1em auto .5em;padding-bottom:10px}
+.certPanel .certificatePreview p{color:#122039;line-height:1.45;margin:10px 0}
+.certPanel .certificatePreview p+p{font:400 19px/1.45 Georgia,serif;margin-bottom:24px}
+
+.timingExam .consultationNote{max-width:100%;padding:clamp(14px,2vw,26px);border:1px solid #435971;border-radius:14px;background:#12233d;color:#f7f6ef}
+.timingExam .consultationNote h4{font:400 clamp(23px,2.5vw,31px)/1.25 Georgia,serif;color:#f1cf93;margin:0 0 8px}
+.timingExam .consultationNote p{color:#cedbf0;line-height:1.5}
+.timingExam .consultationNote label{display:block;margin-top:14px;color:#ecf3fc;line-height:1.45}
+.timingExam .consultationNote textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;resize:vertical;margin:6px 0;padding:10px;min-height:72px;background:#fdfaf4;color:#14233d;border:1px solid #a2b9cc;border-radius:7px;font:400 16px/1.5 var(--gx-font,Arial,sans-serif)}
+.timingExam .consultationNote textarea:focus-visible{outline:3px solid #8de0c9;outline-offset:3px}

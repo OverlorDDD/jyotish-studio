@@ -20,7 +20,7 @@ test('certificate email requires matching live proof and actor',()=>{for(const p
 test('normalize international names, reject controls and markup',()=>{assert.equal(a.certificateName('  Марія  О’Браєн  '),'Марія О’Браєн');assert.equal(a.certificateName('José García'),'José García');for(const n of ['<script>','A\nB','123','A'.repeat(101)])assert.throws(()=>a.certificateName(n),/NAME_INVALID/);});
 test('ID is random and format checked',()=>{const ids=Array.from({length:1000},()=>a.newCertificateId());assert.equal(new Set(ids).size,1000);assert.ok(ids.every(a.validCertificateId));assert.equal(a.validCertificateId('GA-JY-I-DEMO'),false);});
 test('public lookup discloses only consented fields; revoked and absent distinct',()=>{let p=a.publicCertificate(cert);assert.equal(p.status,'valid');assert.equal('displayName'in p,false);assert.equal('deliveryEmail'in p,false);assert.equal('userId'in p,false);assert.equal(a.publicCertificate({...cert,publicName:true}).displayName,cert.displayName);assert.equal(a.publicCertificate({...cert,revokedAt:now}).status,'revoked');assert.equal(a.publicCertificate(null).status,'not_found');});
-test('mail includes private attachment and verification link, free/paid notice',()=>{const pdf=Buffer.from('%PDF-test fixture');const m=a.certificateMail(cert,proof.email,pdf);assert.equal(m.to[0],proof.email);assert.ok(m.text.includes(cert.id)&&m.text.includes(a.NEXT_LEVEL_NOTICE));assert.equal(m.attachments[0].content,pdf.toString('base64'));assert.throws(()=>a.certificateMail({...cert,revokedAt:now},proof.email,pdf),/MAIL_INVALID/);});
+test('mail includes private attachment and verification link, return link instructions',()=>{const pdf=Buffer.from('%PDF-test fixture');const m=a.certificateMail(cert,proof.email,pdf);assert.equal(m.to[0],proof.email);assert.ok(m.text.includes(cert.id)&&m.text.includes(a.NEXT_LEVEL_NOTICE));assert.equal(m.attachments[0].content,pdf.toString('base64'));assert.throws(()=>a.certificateMail({...cert,revokedAt:now},proof.email,pdf),/MAIL_INVALID/);});
 
 import {LEVEL_I,LEVEL_II,academyCourse,courseFromRequestUrl,permitsCourse} from '../apps/api/src/academy-courses.ts';
 test('GA5.1 explicit course allowlist and ADMIN-only entitlement',()=>{
@@ -62,10 +62,12 @@ test('GA5.1 course-specific certificate cannot use Level I progress or identity'
 import {LEVEL_III,LEVEL_IV,courseByRevision} from '../apps/api/src/academy-courses.ts';
 const syntheticIII={version:LEVEL_III.revision,mode:'case-sequence-v1',cases:[],questions:[]};
 for(let l=1;l<=5;l++){const cid='case-'+l,questionIds=[];for(let step=1;step<=5;step++){const id=cid+'-q'+step;questionIds.push(id);syntheticIII.questions.push({id,lesson:l,scene:step,caseId:cid,step,prompt:'Synthetic '+id,options:['A','B','C','D'].map(id=>({id,text:'Synthetic option '+id})),answer:'B',explanation:'Synthetic private key'});}syntheticIII.cases.push({id:cid,title:'Synthetic '+cid,context:'Synthetic context '+cid,questionIds});}
-function checkCaseBank(bank){
+function checkCaseBank(bank,ordered=false){
  const permutations=new Set(),options=new Set(),answers=bank.questions.map(q=>({id:q.id,option:q.answer}));
  for(let i=0;i<128;i++){const seed='case-attempt-'+i,p=a.publicExam(bank,seed);assert.deepEqual(p,a.publicExam(bank,seed));assert.equal(p.questions.length,25);const caseIds=[];for(let j=0;j<25;j+=5){const group=p.questions.slice(j,j+5),c=bank.cases.find(c=>c.id===group[0].case.id);assert.ok(c);caseIds.push(c.id);assert.deepEqual(group.map(q=>q.id),c.questionIds);assert.deepEqual(group.map(q=>q.case.step),[1,2,3,4,5]);for(const q of group){assert.deepEqual(Object.keys(q).sort(),['case','id','options','prompt']);assert.deepEqual(Object.keys(q.case).sort(),['context','id','step','title']);assert.ok(q.options.every(o=>Object.keys(o).sort().join()==='id,text'));}}permutations.add(caseIds.join());options.add(p.questions.find(q=>q.id===bank.questions[0].id).options.map(o=>o.id).join());}
- assert.ok(permutations.size>1&&options.size>1);
+ assert.ok(options.size>1);
+ if(ordered)assert.deepEqual([...permutations],[bank.cases.map(c=>c.id).join()]);
+ else assert.ok(permutations.size>1);
  for(let n=0;n<=25;n++)assert.deepEqual(a.gradeExam(bank,answers.map((x,i)=>i<n?x:{id:x.id,option:bank.questions[i].options.find(o=>o.id!==x.option).id})),{correct:n,total:25,percent:n*4,passed:n>=20});
  for(let i=0;i<25;i++){const x=structuredClone(answers);x[i].option=bank.questions[i].options.find(o=>o.id!==x[i].option).id;assert.equal(a.gradeExam(bank,x).correct,24);}
  assert.throws(()=>a.gradeExam(bank,answers.map((x,i)=>i===0?{...x,score:100}:x)),/ANSWERS_INVALID/);
@@ -109,4 +111,51 @@ test('GA7 exact IV case bank', {skip:!process.env.ACADEMY_LEVEL_IV_DIR?'Private 
  checkCaseBank(a.readExamBank(bytes,LEVEL_IV));
  assert.throws(()=>a.readExamBank(bytes,LEVEL_III),/BANK_INTEGRITY/);
  assert.throws(()=>a.readExamBank(Buffer.concat([bytes,Buffer.from(' ')]),LEVEL_IV),/BANK_INTEGRITY/);
+});
+
+import {LEVEL_V} from '../apps/api/src/academy-courses.ts';
+test('education edition respects legacy certificate PDFs and verifies V consent and completion',()=>{
+ const legacy=Buffer.from('%PDF-1.4 archival asset');
+ for(const course of [LEVEL_I,LEVEL_II,LEVEL_III]){
+  const id=a.newCertificateId(course);
+  assert.equal(a.documentKind(id,legacy),'certificate');
+  assert.equal(a.documentKind(id,Buffer.from('%PDF-1.4 /Subject (Galaxiora-Academy-Diploma-v1)')),'diploma');
+ }
+ assert.equal(a.documentKind(a.newCertificateId(LEVEL_IV),legacy),'diploma');
+ const fifth={...enrollment,revision:LEVEL_V.revision,completed:[...LEVEL_V.lessonIds]};
+ const claim=e=>a.authorizeCertificate(e,actor,'Student Example',proof.email,false,proof,now,LEVEL_V);
+ assert.equal(claim(fifth).displayName,'Student Example');
+ for(const other of [{...fifth,passedAt:null},{...fifth,completed:fifth.completed.slice(1)},{...fifth,revision:LEVEL_IV.revision}])assert.throws(()=>claim(other),/NOT_ELIGIBLE/);
+ const v={...cert,id:a.newCertificateId(LEVEL_V),revision:LEVEL_V.revision,publicName:false};
+ assert.match(v.id,/^GA-JY-V-[A-F0-9]{32}$/);
+ assert.equal(a.validCertificateId('GA-JY-VI-'+'F'.repeat(32)),false);
+ assert.equal(a.publicCertificate(v).displayName,undefined);
+ assert.equal(a.publicCertificate({...v,revision:LEVEL_IV.revision}).status,'not_found');
+ for(const role of ['MEMBER','SUPPORT','EXPERT',undefined])assert.equal(permitsCourse(LEVEL_V,role),false);
+});
+test('V preserves all five stages, varies options, rejects swapped stages',()=>{
+ const sample={...structuredClone(syntheticIII),version:LEVEL_V.revision};
+ checkCaseBank(sample,true);sample.cases.reverse();assert.throws(()=>a.publicExam(sample,'fixture'),/CASE_BANK_INVALID/);
+});
+test('V actual private bank integrity and grading', {skip:!process.env.ACADEMY_LEVEL_V_DIR},()=>{
+ const bytes=readFileSync(process.env.ACADEMY_LEVEL_V_DIR+'/integrated-v-exam-private.json');
+ checkCaseBank(a.readExamBank(bytes,LEVEL_V),true);
+ assert.throws(()=>a.readExamBank(bytes,LEVEL_IV),/BANK_INTEGRITY/);
+ assert.throws(()=>a.readExamBank(Buffer.concat([bytes,Buffer.from(' ')]),LEVEL_V),/BANK_INTEGRITY/);
+});
+test('first two exams keep topic order and use per-attempt option order',()=>{
+ const published=a.publicExam(bank,'draft-one').questions,again=a.publicExam(bank,'draft-two').questions;
+ assert.deepEqual(published.map(x=>x.id),again.map(x=>x.id));
+ assert.notDeepEqual(published,again);
+ assert.deepEqual(published.map(q=>bank.questions.find(x=>x.id===q.id).lesson),Array.from({length:25},(_,i)=>1+Math.floor(i/5)));
+});
+
+test('student access explicitly enabled only for current account roles, preview by default',()=>{
+ for(const course of [LEVEL_II,LEVEL_III,LEVEL_IV,LEVEL_V]){
+  for(const role of ['MEMBER','EXPERT','SUPPORT']){
+   assert.equal(permitsCourse(course,role,'students'),true);
+   assert.equal(permitsCourse(course,role,'1'),false);
+  }
+  for(const role of [undefined,'','guest','member','ROOT'])assert.equal(permitsCourse(course,role,'students'),false);
+ }
 });

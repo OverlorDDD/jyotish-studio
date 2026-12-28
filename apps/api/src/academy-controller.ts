@@ -9,7 +9,7 @@ import {spawn} from 'node:child_process';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {createHourlyLimiter,createKeyedHourlyLimiter} from './ai.ts';
-import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail} from './academy-certification-policy.ts';
+import {readExamBank,publicExam,gradeExam,completeCourse,certificateName,certificateEmail,authorizeCertificate,newCertificateId,validCertificateId,publicCertificate,certificateMail,documentKind} from './academy-certification-policy.ts';
 import {courseFromRequestUrl,permitsCourse,LEVEL_IV,type AcademyCourse} from './academy-courses.ts';
 import {privateCourseFlag,requirePrivateAssets,loadPrivateExam,readPrivateLesson,readPrivateGuide,privateMediaLesson,PRIVATE_PLAYER_CSP} from './academy-level-ii-private.ts';
 import {updateLearningProgress} from './academy-learning-progress.ts';
@@ -55,7 +55,7 @@ export class AcademyController{
  }
  private async courseActor(req:IncomingMessage,write=false){
   const id=actor(req,write),course=courseFromRequestUrl(req.url);if(!course)throw new NotFoundException();
-  if(course.adminOnly){if(!privateCourseFlag(course))throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role))throw new ForbiddenException('Course access denied');try{await requirePrivateAssets(course);}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
+  if(course.adminOnly){if(!privateCourseFlag(course))throw new NotFoundException();const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException();if(!permitsCourse(course,user.role,process.env.ACADEMY_STUDENT_ACCESS))throw new ForbiddenException('Course access denied');try{await requirePrivateAssets(course);}catch{throw new ServiceUnavailableException('Course preview is unavailable');}}
   return {id,course};
  }
  private async bank(course:AcademyCourse){if(!course.adminOnly)return this.examSource();try{return await loadPrivateExam(course);}catch{throw new ServiceUnavailableException('Exam is unavailable');}}
@@ -79,12 +79,16 @@ export class AcademyController{
  async privateGuide(@Req()req:IncomingMessage,@Res()res:ServerResponse){
   const {course}=await this.courseActor(req);if(!course.adminOnly)throw new NotFoundException();
   let bytes:Buffer;try{bytes=await readPrivateGuide(course);}catch{throw new ServiceUnavailableException('Guide unavailable');}
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-'+(course===LEVEL_IV?'Level-IV':course.slug==='practitioner-iii'?'Level-III':'Level-II')+'-Reference-Guide.pdf"');res.end(bytes);
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="Galaxiora-'+(course.slug==='integrated-v'?'Level-V':course===LEVEL_IV?'Level-IV':course.slug==='practitioner-iii'?'Level-III':'Level-II')+'-Reference-Guide.pdf"');res.end(bytes);
  }
  @Get('state') @Header('Cache-Control','private, no-store')
  async state(@Req()req:IncomingMessage){
   const {id,course}=await this.courseActor(req);const user=await this.prisma.user.findUnique({where:{id},select:{email:true}});if(!user)throw new UnauthorizedException();
-  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:course.revision}},select:{completed:true,lastLesson:true,learningState:true,passedAt:true,certificate:{select:certSelect}}});
+  const e=await this.prisma.academyEnrollment.findUnique({where:{userId_revision:{userId:id,revision:course.revision}},select:{completed:true,lastLesson:true,learningState:true,passedAt:true,certificate:{select:{...certSelect,pdf:true}}}});
+  if(e?.certificate){
+   const {pdf,...record}=e.certificate;
+   return {email:user.email,enrollment:{...e,certificate:{...record,kind:documentKind(record.id,pdf)}}};
+  }
   return {email:user.email,enrollment:e};
  }
  @Post('enroll') @Header('Cache-Control','private, no-store')
@@ -97,18 +101,23 @@ export class AcademyController{
   const {id,course}=await this.courseActor(req,true),b=body(req);if(!course.lessonIds.some(x=>x===lesson)||typeof b.complete!=='boolean')throw new BadRequestException();
   return this.serial(async tx=>{const e=await this.enrolled(tx,id,course);const update=validated(()=>updateLearningProgress(e.learningState,lesson,b,course));const completed=update.complete?[...new Set([...e.completed,lesson])]:e.completed;return tx.academyEnrollment.update({where:{id:e.id},data:{completed,lastLesson:lesson,learningState:update.progress},select:{completed:true,lastLesson:true,learningState:true}});});
  }
+ private async assessmentActor(req:IncomingMessage,write=false){
+  const context=await this.courseActor(req,write);
+  if(context.course.lessonsOnly)throw new NotFoundException();
+  return context;
+ }
  @Post('exam/start') @Header('Cache-Control','private, no-store')
  async start(@Req()req:ReqBody){
-  const {id,course}=await this.courseActor(req,true),exam=await this.bank(course);
+  const {id,course}=await this.assessmentActor(req,true),exam=await this.bank(course);
   const attempt=await this.serial(async tx=>{const e=await this.enrolled(tx,id,course);if(!completeCourse(e.completed,course)||e.passedAt)throw new ConflictException('Complete all lessons before an unfinished exam');
    const prior=await tx.academyExamAttempt.findFirst({where:{enrollmentId:e.id,submittedAt:null,createdAt:{gte:new Date(Date.now()-3600000)}},orderBy:{createdAt:'desc'}});if(prior)return prior;
    if(await tx.academyExamAttempt.count({where:{enrollmentId:e.id,createdAt:{gte:utcDay()}}})>=5)throw new HttpException('Five free attempts per UTC day',429);
    return tx.academyExamAttempt.create({data:{enrollmentId:e.id}});
-  });return {attemptId:attempt.id,...publicExam(exam,course.adminOnly?attempt.id:undefined)};
+  });return {attemptId:attempt.id,...publicExam(exam,attempt.id)};
  }
  @Post('exam/submit') @Header('Cache-Control','private, no-store')
  async submit(@Req()req:ReqBody){
-  const {id,course}=await this.courseActor(req,true),b=body(req);if(typeof b.attemptId!=='string'||b.attemptId.length>60)throw new BadRequestException();
+  const {id,course}=await this.assessmentActor(req,true),b=body(req);if(typeof b.attemptId!=='string'||b.attemptId.length>60)throw new BadRequestException();
   const attemptId=b.attemptId,exam=await this.bank(course),score=validated(()=>gradeExam(exam,b.answers));
   return this.serial(async tx=>{
    const e=await this.enrolled(tx,id,course);if(!completeCourse(e.completed,course))throw new ForbiddenException();
@@ -122,7 +131,7 @@ export class AcademyController{
  }
  @Post('certificate/code') @Header('Cache-Control','private, no-store')
  async code(@Req()req:ReqBody){
-  const {id:userId,course}=await this.courseActor(req,true),email=validated(()=>certificateEmail(body(req).email));if(!academyMailReady()||!process.env.ACADEMY_PDF_PYTHON)throw new ServiceUnavailableException('Certificate service not enabled');
+  const {id:userId,course}=await this.assessmentActor(req,true),email=validated(()=>certificateEmail(body(req).email));if(!academyMailReady()||!process.env.ACADEMY_PDF_PYTHON)throw new ServiceUnavailableException('Certificate service not enabled');
   const id=randomUUID(),code=String(randomInt(0,1000000)).padStart(6,'0'),now=new Date();
   await this.serial(async tx=>{const e=await this.qualified(tx,userId,course);if(await tx.academyCertificate.findUnique({where:{enrollmentId:e.id},select:{id:true}}))throw new ConflictException('Certificate already issued');
    const prior=await tx.academyEmailChallenge.findFirst({where:{enrollmentId:e.id},orderBy:{createdAt:'desc'}});if(prior&&now.getTime()-prior.createdAt.getTime()<60000)throw new HttpException('Wait before requesting another code',429);
@@ -130,13 +139,13 @@ export class AcademyController{
    await tx.academyEmailChallenge.updateMany({where:{enrollmentId:e.id,expiresAt:{gt:now}},data:{expiresAt:now}});
    await tx.academyEmailChallenge.create({data:{id,enrollmentId:e.id,email,digest:digest(id,email,code),expiresAt:new Date(now.getTime()+900000)}});
   });
-  try{await sendAcademyMail({to:[email],subject:course===LEVEL_IV?'Galaxiora Academy — verify diploma email':'Galaxiora Academy — verify certificate email',text:(course===LEVEL_IV?'Your diploma verification code: ':'Your certificate verification code: ')+code+'\nValid for 15 minutes. Ignore this email if you did not request it.'},'academy-code-'+id);}
+  try{await sendAcademyMail({to:[email],subject:'Galaxiora Academy — verify diploma email',text:'Your diploma verification code: '+code+'\nValid for 15 minutes. Ignore this email if you did not request it.'},'academy-code-'+id);}
   catch{await this.prisma.academyEmailChallenge.update({where:{id},data:{expiresAt:new Date()}});throw new ServiceUnavailableException('Verification email could not be sent');}
   return {challengeId:id};
  }
  @Post('certificate/claim') @Header('Cache-Control','private, no-store')
  async claim(@Req()req:ReqBody){
-  const {id:userId,course}=await this.courseActor(req,true),b=body(req);
+  const {id:userId,course}=await this.assessmentActor(req,true),b=body(req);
   const displayName=validated(()=>certificateName(b.displayName)),email=validated(()=>certificateEmail(b.email));
   if(typeof b.challengeId!=='string'||b.challengeId.length>60||typeof b.code!=='string'||!/^[0-9]{6}$/.test(b.code)||typeof b.publicName!=='boolean')throw new BadRequestException();
   const challengeId=b.challengeId,code=b.code,publicName=b.publicName;
@@ -175,10 +184,10 @@ export class AcademyController{
   }catch{await this.prisma.academyCertificate.update({where:{id:cert.id},data:{deliveryState:'failed'}});return {deliveryState:'failed'};}
  }
  @Post('certificate/send') @Header('Cache-Control','private, no-store')
- async resend(@Req()req:ReqBody){const {id,course}=await this.courseActor(req,true);return this.deliver(id,course);}
+ async resend(@Req()req:ReqBody){const {id,course}=await this.assessmentActor(req,true);return this.deliver(id,course);}
  @Get('certificate/pdf')
  async download(@Req()req:IncomingMessage,@Res()res:ServerResponse){
-  const {id:userId,course}=await this.courseActor(req);const c=await this.prisma.academyCertificate.findFirst({where:{enrollment:{userId,revision:course.revision},revokedAt:null},select:{id:true,pdf:true}});if(!c)throw new NotFoundException();
+  const {id:userId,course}=await this.assessmentActor(req);const c=await this.prisma.academyCertificate.findFirst({where:{enrollment:{userId,revision:course.revision},revokedAt:null},select:{id:true,pdf:true}});if(!c)throw new NotFoundException();
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Type','application/pdf');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Disposition','attachment; filename="'+c.id+'.pdf"');res.end(Buffer.from(c.pdf));
  }
  private async requireAdmin(req:IncomingMessage){const id=actor(req,true);const user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(user?.role!=='ADMIN')throw new ForbiddenException();return id;}
@@ -196,7 +205,8 @@ export class AcademyController{
  @Get('verify') @Header('Cache-Control','no-store') @Header('X-Robots-Tag','noindex, nofollow')
  async verify(@Query('number')number:unknown){
   gate();if(!allowVerify())throw new HttpException('Too many requests',429);const id=typeof number==='string'?number.trim().toUpperCase():null;if(!validCertificateId(id))return publicCertificate(null);
-  const c=await this.prisma.academyCertificate.findUnique({where:{id},select:{id:true,displayName:true,publicName:true,issuedAt:true,revokedAt:true,enrollment:{select:{revision:true}}}});
-  return publicCertificate(c?{...c,revision:c.enrollment.revision}:null);
+  const c=await this.prisma.academyCertificate.findUnique({where:{id},select:{id:true,displayName:true,publicName:true,issuedAt:true,revokedAt:true,pdf:true,enrollment:{select:{revision:true}}}});
+  const result=publicCertificate(c?{...c,revision:c.enrollment.revision}:null);
+  return c&&result.status!=='not_found'?{...result,kind:documentKind(c.id,c.pdf)}:result;
  }
 }
