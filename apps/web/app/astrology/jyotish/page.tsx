@@ -475,7 +475,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
      <h2>{lang==='uk'?'Точні дані розрахунку':'Calculation details'}</h2>
      <label className={landing.choice}>{lang==='uk'?'Положення планет':'Planetary positions'}
       <select value={positions} onChange={e=>setPositions(e.target.value)}>
-       {[...N4_RC_VIEW_DIVISIONS,60].map(n=><option key={n} value={'d'+n} disabled={n===60?!d60:!hasN4RcView(chart)}>{'D'+n+' · '+divisionNames[n][lang==='uk'?0:1]+(n===60?(lang==='uk'?' · умовна':' · provisional'):'')}</option>)}
+       {[...N4_RC_VIEW_DIVISIONS,60].map(n=><option key={n} value={'d'+n} disabled={n===60?!d60:!hasN4RcView(chart)}>{'D'+n+' · '+divisionNames[n][lang==='uk'?0:1]}</option>)}
       </select>
      </label>
      <div className="table-scroll jy-planet-table" tabIndex={0} role="region" aria-label={lang==='uk'?'Таблиця положень':'Position table'}>
@@ -490,9 +490,9 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
         <td>{p.name==='Ascendant'?'—':p.retrograde?(lang==='uk'?'ретроградний':'retrograde'):(lang==='uk'?'прямий':'direct')}</td>
        </tr>)}</tbody>
       </table>:<>
-       <p data-testid="natal-varga-data-note">{division===60?(lang==='uk'?'D60 — умовні положення; точність часу не підтверджена, доми й лагна не придатні для певних персональних висновків.':'D60 placements are provisional; birth-time accuracy is unconfirmed and houses and ascendant are not eligible for definitive personal interpretation.'):(lang==='uk'?'Показано перевірені знаки й цілознакові доми. Довготи та накшатри цієї варги API не надає; відстань до межі частки обчислена за вихідною довготою D1.':'Verified signs and whole-sign houses. The API does not supply divisional longitudes or nakshatras; distance to a division boundary is based on the source D1 longitude.')}</p>
+       <p data-testid="natal-varga-data-note">{division===60&&minutesUncertain?(lang==='uk'?'Ви позначили, що не знаєте точного часу народження. Лагна й доми D60 можуть бути іншими.':'You marked that you do not know your exact birth time. The D60 ascendant and houses may differ.'):(lang==='uk'?'Показано перевірені знаки й цілознакові доми. Довготи та накшатри цієї варги API не надає; відстань до межі частки обчислена за вихідною довготою D1.':'Verified signs and whole-sign houses. The API does not supply divisional longitudes or nakshatras; distance to a division boundary is based on the source D1 longitude.')}</p>
        <table data-testid="natal-positions">
-        <caption>{positions.toUpperCase()} · {lang==='uk'?'знаки й доми':'signs and houses'}{division===60?(lang==='uk'?' · умовно':' · provisional'):''}</caption>
+        <caption>{positions.toUpperCase()} · {lang==='uk'?'знаки й доми':'signs and houses'}</caption>
         <thead><tr>{(lang==='uk'?['Граха','Знак','Дім','До межі частки (″)','Рух']:['Graha','Sign','House','Distance to boundary (″)','Motion']).map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{extraRows.map(p=><tr key={p.name}><th scope="row">{p.name==='Ascendant'?(lang==='uk'?'Лагна':'Lagna'):grahaFull(p.name,lang)}</th><td>{signFull(p.sign,lang)}</td><td>{p.house}</td><td>{p.boundaryDistanceArcseconds.toFixed(3)}</td><td>{p.name==='Ascendant'?'—':p.retrograde?(lang==='uk'?'ретроградний':'retrograde'):(lang==='uk'?'прямий':'direct')}</td></tr>)}</tbody>
        </table>

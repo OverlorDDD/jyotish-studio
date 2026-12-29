@@ -77,6 +77,7 @@ test('the whole book on the page: every part opens, all sixteen charts are named
  const sent=[];await page.route('**/api/v1/natal-report',route=>{sent.push(route.request().postDataJSON());return route.fulfill({status:200,contentType:'application/pdf',body:'%PDF-test'});});
  await createInventedBirth(page,'uk');
  const book=page.getByTestId('book');await expect(book).toHaveAttribute('data-access','full');await expect(book.getByTestId('book-offer')).toHaveCount(0);
+ const deep=book.getByTestId('book-deep');await expect(deep.locator('h2')).toHaveText('Ваше коріння');await expect(deep.locator('li').first()).toBeVisible();
  for(const id of ['forces','pairs','charts','periods','balance']){const part=book.getByTestId('book-part-'+id);await part.locator(':scope > summary').click();await expect(part.locator(':scope > *').nth(1)).toBeVisible();}
  const charts=await book.getByTestId('book-part-charts').evaluate(el=>el.textContent);for(const d of [1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60])expect(charts).toContain('D'+d+' (');
  for(const width of [320,768,1440]){await page.setViewportSize({width,height:850});expect(await overflow(page),String(width)).toBeLessThanOrEqual(2);}

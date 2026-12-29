@@ -1,0 +1,444 @@
+{
+ "version": 1,
+ "base": "aeef6e039358758b53f1e63faa964af597b9f065",
+ "files": [
+  {
+   "path": "apps/web/app/[locale]/astrology/divisional-charts/page.tsx",
+   "before": "b0c813568a5e6cfeddb0bef35cad790a88c46458",
+   "after": "0d965853e88904c0e672d7d2768a0a159fba5e5d"
+  },
+  {
+   "path": "apps/web/app/[locale]/astrology/jyotish/page.tsx",
+   "before": "6d88aff0158a4a80349586aa138ec4fa34325244",
+   "after": "3f9b26962263bc76de108cfcd0b3c20cfc874be2"
+  },
+  {
+   "path": "apps/web/app/[locale]/methodology/page.tsx",
+   "before": "9bc3a4869ea10eeaa4575e888a37611e291cb59e",
+   "after": "3586e366747605b1817dbbd80c9a26c8ccc1aadf"
+  },
+  {
+   "path": "apps/web/app/astrology/jyotish/page.tsx",
+   "before": "1eb6d2e35250901733b6a2f86f584e183a87014a",
+   "after": "143959908420ba5afd3d7748a1ba6adcce5d617b"
+  },
+  {
+   "path": "apps/web/app/components/BookReading.module.css",
+   "before": "fe7261f59012b970eb8757c2f03f890bfce44d0c",
+   "after": "aa4ff9af112c80b5a76d2b57e41ef988efb390f8"
+  },
+  {
+   "path": "apps/web/app/components/BookReading.tsx",
+   "before": "10b7a67ffc4fbee2dc18d252f27609542faf0d2d",
+   "after": "b0a129eaa0135c98325315d2472531226da3a55b"
+  },
+  {
+   "path": "apps/web/app/components/N4RcExplorer.tsx",
+   "before": "67a2e4e1dd6082be393827950bfbad92722490f4",
+   "after": "4024916fc27358064401907f32dd3a796ee2ade0"
+  },
+  {
+   "path": "apps/web/app/components/SearchGuides.tsx",
+   "before": "508346bc9dbc58d05a192b30d2a2234f4504a8cf",
+   "after": "395612e898f6bc8ee51d25bdc2c9c5e4ce37b1c1"
+  },
+  {
+   "path": "apps/web/lib/organic-intents.ts",
+   "before": "6425ce799302d917593aaf88c2f306011a6f55d4",
+   "after": "bf903a2384b0a581ded172c096aa111c6b9e1880"
+  },
+  {
+   "path": "apps/web/lib/shodashavarga-content.ts",
+   "before": "1db072795c091f3a6f7242ed7976fa371ff14919",
+   "after": "6c47f440d6e97621e1572755ee0371974049515a"
+  }
+ ],
+ "apiFiles": [
+  {
+   "path": "apps/api/src/book-access.ts",
+   "before": "54c825bcba674fc538ddd57053a852d947c9d66a",
+   "after": "708ebbfe300d63ed293e33ac268e0874d69bb646"
+  },
+  {
+   "path": "apps/api/src/book-facts.ts",
+   "before": "6e91907f8c5893947d4592daf401a78094c8a6cc",
+   "after": "de819c333baf194a357d1c986fcb5a139753c247"
+  },
+  {
+   "path": "apps/api/src/book-texts-deep.ts",
+   "before": null,
+   "after": "4b4ed2126ef98bf63ad4f6d35e53264532f257bc"
+  },
+  {
+   "path": "apps/api/src/natal-report-domain.ts",
+   "before": "9f564e7c8101c795a86d31f9fc6975612f94235a",
+   "after": "d19a971cd993f527669996887f1cc62a8e37ed08"
+  },
+  {
+   "path": "apps/api/src/natal-report-pdf.py",
+   "before": "9d53e9d29c9930bf2d8085f2544fe0f979ee2004",
+   "after": "a8221d39ba682e3c0df91b088ec12a0a15be2d08"
+  },
+  {
+   "path": "apps/api/src/reader-n65-quality.ts",
+   "before": "ad723726d673c2c4b11c9a224152b311141a9367",
+   "after": "59fa550d0e46ce5873d378b66d0daf48be80fc15"
+  },
+  {
+   "path": "apps/api/src/reader10.ts",
+   "before": "b3fe192f42adb2e885aa8ed621b19a903bf806b0",
+   "after": "23e296059262eb886e91efd540fd9cfb43556ed1"
+  }
+ ],
+ "checks": [
+  {
+   "path": "/sitemap.xml",
+   "html": [
+    "<urlset",
+    "<lastmod>",
+    "/uk/news<",
+    "/uk/panchanga/kyiv<",
+    "/uk/eclipses/2027<",
+    "/uk/yoga<"
+   ],
+   "absent": [
+    "/community<",
+    "/passport/",
+    "/horoscope/leo/2027<",
+    "/vedic/leo/2027<",
+    "/panchanga/lviv<",
+    "/yoga/gentle-breath<"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/uk/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Новини астрології та неба"
+   ]
+  },
+  {
+   "path": "/en/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Astrology and sky news"
+   ]
+  },
+  {
+   "path": "/uk/horoscope",
+   "bundle": [
+    "consent-bar"
+   ]
+  },
+  {
+   "path": "/uk/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Безкоштовний калькулятор натальної карти Джйотіш",
+    "Джйотіш — індійська традиція астрології.",
+    "Чи зберігаєте ви мої дані?",
+    "Ось чотири речі, які допоможуть її зрозуміти.",
+    "Безкоштовні уроки українською"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/en/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Free Vedic Birth Chart Calculator",
+    "Jyotish is the Indian tradition of astrology.",
+    "Do you keep my details?",
+    "Here are four things that help you understand it."
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/uk/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/en/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+   ]
+  },
+  {
+   "path": "/uk/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/uk/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Тітхі й накшатра сьогодні",
+    "Панчанга — індійський місячний календар."
+   ],
+   "absent": [
+    "Визначаємо місто"
+   ]
+  },
+  {
+   "path": "/en/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/en/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Tithi and nakshatra today",
+    "Panchang is the Indian lunar calendar."
+   ],
+   "absent": [
+    "Finding your city"
+   ]
+  },
+  {
+   "path": "/uk/privacy",
+   "text": [
+    "Замовлення, консультації та партнерські посилання"
+   ]
+  },
+  {
+   "path": "/en/privacy",
+   "text": [
+    "Orders, consultations and partner links"
+   ]
+  },
+  {
+   "path": "/uk/courses",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/offer",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/academy",
+   "absent": [
+    "Усі рівні й ціни"
+   ],
+   "text": [
+    "Перевірити диплом"
+   ]
+  },
+  {
+   "path": "/uk/partners",
+   "text": [
+    "Партнери Galaxiora",
+    "Стати партнером",
+    "Напишіть нам",
+    "Для редакцій"
+   ],
+   "absent": [
+    "Партнерські інтеграції",
+    "Партнерська програма: "
+   ]
+  },
+  {
+   "path": "/en/partners",
+   "text": [
+    "Galaxiora partners",
+    "Become a partner",
+    "For editors"
+   ]
+  },
+  {
+   "path": "/uk/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Євгенія"
+   ]
+  },
+  {
+   "path": "/en/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Yevheniia"
+   ]
+  },
+  {
+   "path": "/uk/report",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/about",
+   "text": [
+    "усіма 16 картами"
+   ]
+  },
+  {
+   "path": "/en/about",
+   "text": [
+    "all 16 charts"
+   ]
+  },
+  {
+   "path": "/uk/astrology/divisional-charts",
+   "text": [
+    "Корені всієї карти",
+    "Потрібен точний час народження"
+   ]
+  },
+  {
+   "path": "/en/astrology/divisional-charts",
+   "text": [
+    "The roots of the whole chart",
+    "Needs the exact birth time"
+   ]
+  }
+ ],
+ "preserve": [
+  "/uk/yoga",
+  "/uk/pedia",
+  "/uk/tarot",
+  "/uk/nakshatra",
+  "/uk/about",
+  "/uk/horoscope/my-sign",
+  "/uk/horoscope/compatibility",
+  "/uk/editorial",
+  "/en/yoga",
+  "/en/pedia",
+  "/en/tarot",
+  "/en/nakshatra",
+  "/en/about",
+  "/en/horoscope/my-sign",
+  "/en/horoscope/compatibility",
+  "/en/editorial"
+ ]
+}

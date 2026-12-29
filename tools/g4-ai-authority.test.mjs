@@ -35,8 +35,8 @@ test('G4 public hub has two localized static canonicals, server-readable evidenc
  assert.ok((page.match(/<h1(?:\s|>)/g)||[]).length===1);
  assert.match(natal,/<JyotishSearchGuide locale=/);
  for(const source of [guide,academy,method])assert.ok(source.includes('astrology/divisional-charts'));
- assert.match(method,/D60.*попередн/);
- assert.match(method,/D60.*provisional/);
+ assert.match(method,/D60 рахуємо за вказаним часом/);
+ assert.match(method,/D60 is calculated from the time you enter/);
 });
 test('G4 referral measurements are allowlisted, consent-gated and PII-free',()=>{
  const consent=read('apps/web/app/components/GrowthConsent.tsx');

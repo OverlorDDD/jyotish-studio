@@ -264,16 +264,16 @@ export const SHODASHAVARGA:readonly VargaEntry[]=[
     "division": 60,
     "name": "Shashtiamsa",
     "theme": {
-      "en": "Fine symbolic context",
-      "uk": "Тонкі символічні теми"
+      "en": "The roots of the whole chart",
+      "uk": "Корені всієї карти"
     },
     "detail": {
-      "en": "D60 Shashtiamsa is the finest division in this sixteen-chart set. Galaxiora provides a provisional D60 symbolic reference; its individual-birth Ascendant and houses are NOT certified stable for rounded birth times. Do not treat it as a verified prediction.",
-      "uk": "D60 Шаштіамша — найтонший поділ набору з 16 карт. Galaxiora показує попередню символічну D60; стабільність її Лагни й домів для округленого часу народження НЕ сертифікована. Не сприймай її як перевірене передбачення."
+      "en": "D60 Shashtiamsa is the finest division in this sixteen-chart set. By tradition it speaks of what a person has from the start, and in Vimshopaka it weighs more than any other chart. Its Ascendant changes about every two minutes.",
+      "uk": "D60 Шаштіамша — найтонший поділ набору з 16 карт. За традицією вона говорить про те, що людина має від початку, а у Вімшопаці важить більше за будь-яку іншу карту. Її Лагна змінюється приблизно що дві хвилини."
     },
     "question": {
-      "en": "Why is the D60 Ascendant provisional?",
-      "uk": "Чому Лагна D60 має попередній статус?"
+      "en": "Why does D60 need the exact birth time?",
+      "uk": "Чому D60 потрібен точний час народження?"
     },
     "status": "provisional_d60"
   }

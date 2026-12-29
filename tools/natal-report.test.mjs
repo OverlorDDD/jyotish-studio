@@ -4,12 +4,14 @@ import {readFileSync} from 'node:fs';
 import {buildNatalReport,REPORT_ENTITLEMENT,REPORT_PRODUCT} from '../apps/api/src/natal-report-domain.ts';
 import {buildBookFacts,WEIGHT} from '../apps/api/src/book-facts.ts';
 import {product} from '../apps/api/src/billing-domain.ts';
+import {sixtieth} from '../apps/api/src/book-texts-deep.ts';
 import {hasFullBook,siteBook} from '../apps/api/src/book-access.ts';
 import {SHODASHAVARGA} from '../apps/api/src/sixteen-charts.ts';
 import {BIRTH,chartOf} from './support-natal-chart.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),AS_OF='2026-12-29',SEEDS=Array.from({length:40},(_,i)=>i+1);
 /** Everything a client reads; `evidence` and names of charts belong to the astrologer. */
 const client=r=>[r.brief.theme,...r.brief.plus,...r.brief.minus,r.brief.clash?.text,...r.areas.flatMap(a=>[a.title,a.about,a.lead,...a.paragraphs,a.drive,a.join.label,a.join.text,a.advice,a.timing,...a.links]),
+ ...(r.deep?[r.deep.title,r.deep.about,r.deep.lead,r.deep.root,r.deep.thread,...[...r.deep.gifts,...r.deep.debts].flatMap(x=>[x.name,x.text]),...r.deep.hold,...r.deep.ask]:[]),
  ...r.forces.flatMap(f=>[f.name,f.text,f.where]),...r.pairs.flatMap(p=>[p.title,p.gift,p.price]),...r.twins.flatMap(x=>[...x.areas,x.text]),r.hub?.text,...r.charts.flatMap(c=>[c.title,c.about,c.text,c.helps]),
  ...r.yogas.flatMap(y=>[y.title,y.text]),...r.periods.flatMap(p=>[p.title,p.text]),...r.minor.flatMap(p=>[p.title,p.text]),...[...r.pluses,...r.minuses,...r.contradictions].flatMap(x=>[x.title,x.text])].filter(Boolean);
 const TERMS={uk:/Сонц|Місяц|Марс|Меркурі|Юпітер|Венер|Сатурн|Раху|Кету|лагн|накшатр|аспект|управител|екзальтац|\bD\d|\d-?(й|му|го) д[оі]м|(перш|друг|трет|четверт|шост|сьом|восьм|десят)\S* дом[іу]/u,
@@ -72,4 +74,12 @@ test('the mark about an unknown time is saved with the chart and is the only thi
  assert.match(read('apps/api/src/nest.ts'),/omitD60=birth\.minutesUncertain===true/);assert.match(read('apps/api/src/natal-report.ts'),/input\.minutesUncertain!==true/);
  assert.match(read('apps/api/src/logic.ts'),/b\.minutesUncertain===true\?\{minutesUncertain:true\}/);assert.match(read('apps/web/app/astrology/jyotish/page.tsx'),/incoming\.input\.minutesUncertain===true/);
  assert.doesNotMatch(read('apps/web/app/[locale]/report/ReportShop.tsx'),/exact/i);
+});
+test('D60 has its own chapter when the time is known, none when it is not, and no page calls it provisional',()=>{
+ // Forward in odd signs, backward in even ones.
+ assert.deepEqual([sixtieth(1,0).number,sixtieth(1,29.99).number,sixtieth(2,0).number,sixtieth(2,29.99).number,sixtieth(1,8.2).name.en],[1,60,60,1,'Amrita']);
+ for(const seed of SEEDS){const r=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF),d=r.deep;assert.ok(d.lead&&d.root&&d.thread&&d.tier);assert.ok(d.gifts.length+d.debts.length>0);assert.equal(d.picture.id,'D60');
+  assert.ok(r.areas.every(a=>a.evidence.some(e=>/^D60/.test(e[0]))));const off=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF,false);assert.equal(off.deep,null);assert.ok(off.areas.every(a=>!a.evidence.some(e=>/^D60/.test(e[0]))));
+  const free=siteBook(r,'free',true);assert.ok(!JSON.stringify(free).includes(d.root));assert.ok(free.locked.some(x=>x.includes('D60')));}
+ for(const f of ['apps/web/app/components/SearchGuides.tsx','apps/web/app/[locale]/methodology/page.tsx','apps/web/app/[locale]/astrology/divisional-charts/page.tsx','apps/web/lib/organic-intents.ts','apps/web/app/components/N4RcExplorer.tsx','apps/web/app/astrology/jyotish/page.tsx'])assert.doesNotMatch(read(f),/· умовн|доми D60 залишаються попередніми|попередн[^']{0,40}D60|D60 (is|remains|houses|placements|with)[^']{0,60}provisional|· provisional/i,f);
 });

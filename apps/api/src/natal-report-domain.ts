@@ -1,6 +1,7 @@
 /** Composes the birth book. Two layers, as on the website: the client reads about life in everyday words, and the
  * block "How this shows in your chart" gives an astrologer the houses, planets and charts behind every statement.
  * All judgements come from book-facts.ts; this file only selects the words. No layout, database or network here. */
+import {DEEP_FORCE,DEEP_LEAD,DEEP_ROOT,DEEP_THREAD} from './book-texts-deep.ts';
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import type {SaveChartInput} from './chart-application.ts';
 import {buildBookFacts,SEVEN,type AreaVerdict,type Tier,type YogaId} from './book-facts.ts';
@@ -57,6 +58,7 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
  const dignity={exalted:uk?'екзальтація':'exalted',own:uk?'власний знак':'own sign',debilitated:uk?'падіння':'debilitated',neutral:''};
  const inD1=(p:Planet)=>{const x=f.planets[p];return planet(p)+': '+[sign(x.sign)+' '+arc(x.degrees),house(x.house),dignity[x.dignity],x.retrograde?(uk?'ретроградний рух':'retrograde'):''].filter(Boolean).join(', ');};
  const inVarga=(p:Planet,n:VargaNumber)=>{const x=b.charts.get(n)!.planets[p];return planet(p)+': '+(n===2?(x.sign===5?(uk?'половина Сонця':'the Sun’s half'):(uk?'половина Місяця':'the Moon’s half')):[sign(x.sign),house(x.house),dignity[b.force[p].dignities[n]]].filter(Boolean).join(', '));};
+ const part=(p:Planet)=>{const x=b.deep![p].part;return (uk?'частка ':'part ')+x.number+(uk?' «'+x.name.uk+'»':' “'+x.name.en+'”');};
  const quote=(s:string)=>uk?'«'+s+'»':'“'+s+'”';
  const areaOf=(h:number)=>b.areas[h-1],areaTitle=(h:number)=>say(areaOf(h).area.title);
  const picture=(n:VargaNumber)=>{const c=b.charts.get(n)!;return {id:'D'+n,cells:Array.from({length:12},(_,i)=>({sign:i+1,name:sign(i+1),house:(i+1-c.lagnaSign+12)%12+1,
@@ -80,6 +82,7 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
    ...(v.area.karaka!==v.lord?[[uk?'Природний показник':'Significator',inD1(v.area.karaka)] as [string,string]]:[]),
    [chartName(n),(n===2?'':(uk?'лагна ':'lagna ')+sign(b.charts.get(n)!.lagnaSign)+'; ')+inVarga(v.lord,n)+(v.area.karaka!==v.lord?'; '+inVarga(v.area.karaka,n):'')],
    ...v.area.support.map(s=>[chartName(s),inVarga(v.lord,s as VargaNumber)] as [string,string]),
+   ...(b.deep&&n!==60?[[chartName(60),inVarga(v.lord,60)+'; '+part(v.lord)] as [string,string]]:[]),
    [uk?'Як зважено':'How it is weighed',(uk?'D1: ':'D1: ')+say(TIER_WORD[v.givenTier])+', D'+n+': '+say(TIER_WORD[v.unfoldTier])+'. '+cap(say(JOIN_NOTE[v.join]))+'.']];
   const drive=(uk?'Цю сферу рухає ваша внутрішня сила «':'This area is driven by your inner force “')+say(FORCES[v.lord].name)+(uk?'». ':'”. ')+say(FORCES[v.lord][b.force[v.lord].tier]);
   const when=awake(v),timing=when.length?when.map(m=>(m.start<=now?(uk?'зараз, до ':'now, until ')+month(m.end):month(m.start)+' – '+month(m.end))).join(uk?' і ':' and '):'';
@@ -89,6 +92,18 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
    paragraphs:H===1?[TEMPERAMENT[f.lagna.sign-1][l],FEELINGS[f.planets.Moon.sign-1][l],(uk?'Ви маєте ':'You have ')+MOON_NAKSHATRA[f.planets.Moon.nakshatraNumber-1][l]+'.',...(v.occupants.length>2?[v.occupants.slice(0,2),v.occupants.slice(2)].map(q=>q.map(p=>OCCUPANT[1][PLANETS.indexOf(p)][l]).join(' ')):[given]),people].filter(Boolean):[given,people].filter(Boolean),drive,timing,
    join:{kind:v.join,label:say(JOIN_LABEL[v.join]),text:say(v.area.join[v.join])},advice:say(v.area.advice[v.tier==='strong'?'strong':'weak']),links,evidence,charts:[picture(1),picture(n)]};
  });
+
+ // The D60 chapter. It exists only when the birth time is known.
+ const deep=b.deep?(()=>{
+  const d=b.deep!,outer=b.chartTier(1),inner=b.chartTier(60),rank={hard:0,mixed:1,strong:2},lead=outer===inner?(inner==='strong'?DEEP_LEAD.both:inner==='hard'?DEEP_LEAD.hard:DEEP_LEAD.even):rank[inner]>rank[outer]?DEEP_LEAD.deeper:DEEP_LEAD.doubt;
+  const c=b.charts.get(60)!,L=c.planets[f.lagnaLord.name],pick=(tier:Tier)=>PLANETS.filter(p=>d[p].tier===tier).sort((x,y)=>Math.abs(d[y].value)-Math.abs(d[x].value)).map(p=>({name:say(FORCES[p].name),text:DEEP_FORCE[p][tier==='strong'?'gift':'debt'][l],evidence:inVarga(p,60)+'; '+part(p)}));
+  const themes=(tier:Tier)=>b.areas.filter(v=>d[v.lord].tier===tier).map(v=>say(v.area.title));
+  return {title:uk?'Ваше коріння':'Your roots',about:uk?'Найглибша з 16 карт показує, що дісталося вам від початку, ще до ваших рішень. За традицією вона важить більше за інші.':'The deepest of the 16 charts shows what was yours from the start, before any decision. By tradition it weighs more than the others.',
+   tier:inner,lead:say(lead),root:DEEP_ROOT[c.lagnaSign-1][l],thread:DEEP_THREAD[L.house-1][l],giftTitle:uk?'Дано від початку':'Given from the start',gifts:pick('strong'),debtTitle:uk?'Доводиться вчитися':'Has to be learned',debts:pick('hard'),
+   holdTitle:uk?'Коріння підтримує ці сфери':'Your roots support these areas',hold:themes('strong'),askTitle:uk?'Ці сфери просять більше праці, ніж здається':'These areas ask for more work than it seems',ask:themes('hard'),
+   evidence:[[uk?'Лагна D60':'D60 lagna',sign(c.lagnaSign)],[uk?'Управитель лагни D1 у D60':'D1 lagna lord in D60',inVarga(f.lagnaLord.name,60)+'; '+part(f.lagnaLord.name)],[uk?'Решта планет':'Other planets',PLANETS.filter(p=>d[p].tier==='mixed').map(p=>inVarga(p,60)+'; '+part(p)).join('. ')||'—'],
+    [uk?'Як зважено':'How it is weighed',uk?'Природа 60-ї частки, де стоїть планета (сприятлива чи сувора за «Бріхат Парашара Хора Шастрою»), її гідність і дім у D60. Вага D60 у Вімшопаці: 4 з 20.':'The nature of the sixtieth part a planet occupies (kind or harsh in the Brihat Parashara Hora Shastra), its dignity and house in D60. D60 weighs 4 of 20 in Vimshopaka.']] as [string,string][],picture:picture(60)};
+ })():null;
 
  const forces=PLANETS.map(p=>{const x=b.force[p],h=b.houseIn(p),scored=x.byChart!==null;
   return {name:say(FORCES[p].name),planet:planet(p),tier:x.tier,score:x.score===null?null:Math.round(x.score*10)/10,text:say(FORCES[p][x.tier]),
@@ -147,6 +162,7 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
    :['The main text is written for you. It speaks about life directly, without terms.','The block “How this shows in your chart” is written for an astrologer. You can skip it.','The first scale shows what you are given from birth. The second shows how it unfolds in life. When they differ, we say so.','We write about strong and difficult things alike. A difficult one is not a verdict: it is a place that needs attention.']},
   brief:{title:uk?'Головне за хвилину':'The main thing in a minute',theme:LIFE_THEME[f.lagnaLord.house-1][l],plusTitle:uk?'На що спиратися':'What to lean on',minusTitle:uk?'Де буде складно':'Where it will be hard',
    plus:pluses.slice(0,5).map(x=>x.text),minus:minuses.slice(0,3).map(x=>x.text),clashTitle:uk?'Головна суперечність':'The main contradiction',clash:contradictions[0]?{title:contradictions[0].title,text:contradictions[0].text}:null},
+  deep,
   areasTitle:uk?'Дванадцять сфер життя':'Twelve areas of life',areasLead:uk?'Кожну сферу перевірено за двома картами: головною і тією, що відповідає саме за цю тему.':'Every area is checked in two charts: the main one and the one that answers for this very theme.',areas,
   forcesTitle:uk?'Ваші внутрішні сили':'Your inner forces',forcesLead:uk?'Дев’ять сил, із яких складається характер. Клітинки показують, наскільки впевнено кожна почувається в кожній із 16 карт.':'Nine forces that make up your character. The cells show how confident each one is in each of the 16 charts.',columns:SHODASHAVARGA.map(n=>'D'+n),forces,
   pairsTitle:uk?'Як ваші сили впливають одна на одну':'How your forces affect each other',pairsLead:uk?'Риси характеру працюють разом. Кожна пара щось дає і чогось коштує.':'Traits work together. Every pair gives something and costs something.',pairs,
