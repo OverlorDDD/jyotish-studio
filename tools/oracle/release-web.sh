@@ -15,7 +15,7 @@ fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 # Web-only profiles that reuse the listener's environment and require stable service invocations.
 web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next || "$release" == own-news || "$release" == auto-news || "$release" == news-full || "$release" == news-front || "$release" == visitor-stats || "$release" == first-screen || "$release" == result-first || "$release" == your-day || "$release" == page-bottom || "$release" == index-focus || "$release" == panchanga-day ]]; }
 # Profiles that also switch the API service: reviewed API files, own receipt, guarded rollback of both.
-paired(){ [[ "$release" == ed2-editorial || "$release" == reading-texts ]]; }
+paired(){ [[ "$release" == ed2-editorial || "$release" == reading-texts || "$release" == business-flow ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1
@@ -157,6 +157,10 @@ release_main(){
  if paired;then
   [[ -f "$runtime/editorial-pair.sh" && -f "$runtime/editorial_pair.py" ]] || fail 'Missing reviewed pair worker'
   source "$runtime/editorial-pair.sh";pair_enabled=1;live_web=1
+  if [[ "$release" == business-flow ]];then
+   [[ -f "$runtime/business-pair.sh" && -f "$runtime/db_migrate.py" ]] || fail 'Missing reviewed database worker'
+   source "$runtime/business-pair.sh"
+  fi
  elif web_guarded;then
   # Reuse the web listener's environment. Never enable API preparation or activation.
   source "$runtime/editorial-pair.sh";live_web=1
@@ -203,6 +207,7 @@ release_main(){
  cp "$runtime/release-web.sh" "$runtime/web_release.py" "$runtime/manifest.json" "$record/runtime/"
  if ((live_web));then cp "$runtime/editorial-pair.sh" "$record/runtime/";fi
  if ((pair_enabled));then cp "$runtime/editorial_pair.py" "$record/runtime/";fi
+ if [[ "$release" == business-flow ]];then cp "$runtime/business-pair.sh" "$runtime/db_migrate.py" "$record/runtime/";fi
  printf '%s\n' "$current" > "$record/previous";printf '%s\n' "$real" > "$record/previous.real"
  run_check baseline "$public" > "$record/baseline.json";match_baseline "$local_web" || fail 'Active web and public baseline differ'
  if ((pair_enabled));then stage=api-candidate;pair_prepare "$api_dir";fi
@@ -258,6 +263,11 @@ release_main(){
  else sudo -n chown --reference="$old/.env" "$next/.env";sudo -n chmod --reference="$old/.env" "$next/.env";fi
  fi
  [[ "$(unit_dir_now "$api")" == "$api_dir" ]] || fail 'API release moved during preflight'
+ if [[ "$release" == business-flow ]];then
+  stage=database;echo 'Oracle: backing up the database, then adding the new tables. The website keeps working.'
+  business_db apply || fail 'Database step stopped. The site was not switched'
+  business_probe "$(sed 's#/apps/api$##' "$record/api-next")" || fail 'New API code cannot read the new tables'
+ fi
  if ((pair_enabled));then stage=api-switch;pair_activate;api_dir=$(unit_dir_now "$api");fi
  if web_guarded;then
   stable_window "$prior_web" "$prior_api" || fail 'Service changed during preview, switch cancelled'

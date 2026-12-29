@@ -165,6 +165,8 @@ jobs:
         run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/experts-integration.test.mjs
       - name: Consultations and referrals end-to-end with disposable PostgreSQL
         run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/consultations-integration.test.mjs
+      - name: Release database step against a disposable PostgreSQL
+        run: TEST_PG=postgresql://ci:ci@127.0.0.1:5433 python3 tools/oracle/test_db_migrate.py
 
 
   browser:

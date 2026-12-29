@@ -70,5 +70,11 @@ $definition = $script.Find({ param($node) $node -is [Management.Automation.Langu
 if (-not ('Galaxiora.ConsoleMode' -as [type])) { throw 'Console selection guard does not compile' }
 Write-Host 'PASS GitHub hourly limit is waited out and other refusals stop'
 
+$null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'Business-Mode.ps1'),[ref]$tokensFound,[ref]$errorsFound)
+if ($errorsFound.Count) { throw ($errorsFound.Message -join "`n") }
+try { & (Join-Path $PSScriptRoot 'Business-Mode.ps1') -Commit $sha -Consultations live -KeyFile $missing; throw 'Paid mode accepted' }
+catch { if ($_.FullyQualifiedErrorId -notlike '*Validation*') { throw } }
+Write-Host 'PASS business settings launcher refuses paid mode'
+
 # Private Academy recovery has a separate archive and transfer gate.
 & (Join-Path $PSScriptRoot "test-academy-launcher.ps1")

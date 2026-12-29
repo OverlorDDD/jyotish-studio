@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "base": "c934591ee2f68a3bf45211932c933c7d68a99ad0",
+  "files": [
+    {
+      "path": "apps/web/app/[locale]/academy/AcademyPrivateLevel.tsx",
+      "before": "719ecee27abea9c5dfa4b3a01fd924ae9052c8f7",
+      "after": "b063e91b1673bed189520de4a8d77dcc1f146041"
+    },
+    {
+      "path": "apps/web/app/[locale]/academy/page.tsx",
+      "before": "ee44f38b56a5003927d5054c932cf9aafac02ece",
+      "after": "ca4101e8f7270a2b885032e79d7eeea493f37045"
+    },
+    {
+      "path": "apps/web/app/[locale]/courses/CourseShop.tsx",
+      "before": null,
+      "after": "141edb31eaa1204f9156b2aa96473a0f60c617b6"
+    },
+    {
+      "path": "apps/web/app/[locale]/courses/Courses.module.css",
+      "before": null,
+      "after": "0d398e883be1d26fba7df5bcb5a06955aa052db1"
+    },
+    {
+      "path": "apps/web/app/[locale]/courses/page.tsx",
+      "before": null,
+      "after": "ec39108379d835ffd147e87f0d47d3b593d96337"
+    },
+    {
+      "path": "apps/web/app/[locale]/experts/Experts.module.css",
+      "before": null,
+      "after": "a1a10e14198fba50825b8b0aa60619fb3db0ab4d"
+    },
+    {
+      "path": "apps/web/app/[locale]/experts/[slug]/ConsultationForm.tsx",
+      "before": null,
+      "after": "daf84a3941622be0741e7d6c6f9984d0c9270b20"
+    },
+    {
+      "path": "apps/web/app/[locale]/experts/[slug]/page.tsx",
+      "before": null,
+      "after": "7201927385b0cfd1b5d0006ead7140f6c09e14cd"
+    },
+    {
+      "path": "apps/web/app/[locale]/experts/page.tsx",
+      "before": null,
+      "after": "6f87b52f8c1c4ff15d58d8fb7e6efc800bd412dc"
+    },
+    {
+      "path": "apps/web/app/[locale]/offer/page.tsx",
+      "before": null,
+      "after": "5db6ba4df0058415460856116f6e98aa3d9da80e"
+    },
+    {
+      "path": "apps/web/app/[locale]/partner-program/PartnerProgram.tsx",
+      "before": null,
+      "after": "efec00123412c8afeea5f8045542465896765329"
+    },
+    {
+      "path": "apps/web/app/[locale]/partner-program/page.tsx",
+      "before": null,
+      "after": "dccca8c4fd6dea3ca3dcea3df1a0fca03e9f6d07"
+    },
+    {
+      "path": "apps/web/app/[locale]/privacy/page.tsx",
+      "before": "2e1617b5f75b1cd2ed255a25d0a3a66aac6beabb",
+      "after": "45934e3edbd06aca01aa4e2c2375bb33116d9ee5"
+    },
+    {
+      "path": "apps/web/app/components/AccountDashboard.tsx",
+      "before": "f65381ce68559e7f42a3611e3c225e2da95d8288",
+      "after": "209cf5b54847c92adaf3a87a6ed74be8f847fb43"
+    },
+    {
+      "path": "apps/web/app/components/AdminDashboard.tsx",
+      "before": "c9ea95851c4e4d7023d9a4a9829ab2ffbc9d66df",
+      "after": "b24b38cc49a01b464554f97a991e319a00d7988e"
+    },
+    {
+      "path": "apps/web/app/components/BillingAdmin.tsx",
+      "before": null,
+      "after": "a48c0c7a86a27f6abff9f735dcb3ec875fd3975e"
+    },
+    {
+      "path": "apps/web/app/components/ConsultationAdmin.tsx",
+      "before": null,
+      "after": "0e4de91a3a9e5e1a60eb7cd410309fa6a4f71106"
+    },
+    {
+      "path": "apps/web/app/components/ExpertAdmin.tsx",
+      "before": null,
+      "after": "56a7f8996c561316c9b9e41e9264750b566d7301"
+    },
+    {
+      "path": "apps/web/app/components/ExpertCabinet.module.css",
+      "before": null,
+      "after": "bd2c0f182b352f3ccedb21ace3aab33a41c89f33"
+    },
+    {
+      "path": "apps/web/app/components/ExpertCabinet.tsx",
+      "before": null,
+      "after": "cd19cc4033e8f02d80df4438c0c0b87ff355daca"
+    },
+    {
+      "path": "apps/web/app/components/ExpertOrders.tsx",
+      "before": null,
+      "after": "23584844c55881530ca96b5b6a16f3979ab38992"
+    },
+    {
+      "path": "apps/web/app/components/MyConsultations.tsx",
+      "before": null,
+      "after": "8d57d06779b664513226080517f0c57c962c2e23"
+    },
+    {
+      "path": "apps/web/app/components/PartnerAdmin.tsx",
+      "before": null,
+      "after": "a39baac420b22f3fb456c113e361bb31fdb1e3ca"
+    },
+    {
+      "path": "apps/web/app/components/PortalShell.tsx",
+      "before": "c7147e213d262dcd5b774173d60e63c582d53cc4",
+      "after": "be312da1a4808a2e136746cb52b0ba4ebca2f105"
+    },
+    {
+      "path": "apps/web/app/components/ReferralCapture.tsx",
+      "before": null,
+      "after": "d65d77f8798c3b41e29d05b27071161bbca44d5e"
+    },
+    {
+      "path": "apps/web/app/components/aura/PartnerMenu.tsx",
+      "before": "eb67c27390e741a718b2c801b365a2967eade625",
+      "after": "3e3bae514d8f36fed7ee01c00778c4563f14fd70"
+    },
+    {
+      "path": "apps/web/lib/billing-server.ts",
+      "before": null,
+      "after": "17d010c6eb5d867c720ab23df0019ab672709ca7"
+    },
+    {
+      "path": "apps/web/lib/billing-shop.ts",
+      "before": null,
+      "after": "beb401d81108cdf6837f813ff98c704efe21befd"
+    },
+    {
+      "path": "apps/web/lib/consultations.ts",
+      "before": null,
+      "after": "5f34b74d409efa1aaf8d2508aee5b1cb0d130805"
+    },
+    {
+      "path": "apps/web/lib/experts-server.ts",
+      "before": null,
+      "after": "ec76e14aa1e6ef0dbe4422acb4504db7ff08c167"
+    },
+    {
+      "path": "apps/web/lib/experts.ts",
+      "before": null,
+      "after": "bd9dcfd2b63569bb25dbe35b8066ea7d9939c7ee"
+    },
+    {
+      "path": "apps/web/lib/referrals.ts",
+      "before": null,
+      "after": "07ecb8ec181de5035882019dfc2fd91a37cb3a0f"
+    },
+    {
+      "path": "apps/web/lib/upload-image.ts",
+      "before": null,
+      "after": "f01c02656647cc00ca0b4d28b3e1bcccd6217f27"
+    }
+  ],
+  "apiFiles": [
+    {
+      "path": "apps/api/prisma/migrations/20261228170000_billing_core/migration.sql",
+      "before": null,
+      "after": "2035fae71e2c499c747132896211194abef50a85"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261228190000_expert_profiles/migration.sql",
+      "before": null,
+      "after": "2e9e70b4f098d32a10b98fa402052f3e6389d7c4"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261229120000_consultations_referrals/migration.sql",
+      "before": null,
+      "after": "6dd175e62ee3037d4b9a41c9ea307f8d14c0a928"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "before": "b820a72b4558d3307c5fe43a3c64d70eb52285ee",
+      "after": "7d383270038b94872b68dd518f58bb5227404a45"
+    },
+    {
+      "path": "apps/api/src/academy-controller.ts",
+      "before": "37044bd09a77d7b78eb32728d17b7deae87e9993",
+      "after": "0a1e72766be1d83f1bde020fd50842c93d7c4e2f"
+    },
+    {
+      "path": "apps/api/src/billing-domain.ts",
+      "before": null,
+      "after": "ef8b27f6e54c187fe55b31f2bfb37826b24b6e19"
+    },
+    {
+      "path": "apps/api/src/billing-mono.ts",
+      "before": null,
+      "after": "b2e1aa79cdc03b6b4044bc4e00a6490d8f1848c2"
+    },
+    {
+      "path": "apps/api/src/billing.ts",
+      "before": null,
+      "after": "e5bbf49998adcb8d4378295d4337778f5f02420c"
+    },
+    {
+      "path": "apps/api/src/consultations-domain.ts",
+      "before": null,
+      "after": "4bbd8b36853346a14699cc63b7b4f1a81d79cc0f"
+    },
+    {
+      "path": "apps/api/src/consultations-mail.ts",
+      "before": null,
+      "after": "d99b7ea555dfe07769d122a3505ce2decf71da26"
+    },
+    {
+      "path": "apps/api/src/consultations.ts",
+      "before": null,
+      "after": "7b4de3ca8dfbb491a9c2ffdf89da81e3bc0cf5cf"
+    },
+    {
+      "path": "apps/api/src/experts-domain.ts",
+      "before": null,
+      "after": "e527578da300c5a5d226caaaf25d075f70bcf922"
+    },
+    {
+      "path": "apps/api/src/experts.ts",
+      "before": null,
+      "after": "9e3a48617930abcb93bf053c7bcfea1d22c03323"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "before": "999b43e32ad632e8e9eb79c0454e6ac02761dc92",
+      "after": "ecba2cc9d6f204003d66f7504a38bf24c026bff8"
+    },
+    {
+      "path": "apps/api/src/nest.ts",
+      "before": "27d40b8811703b9bac46272a2cab3ed13d8115cc",
+      "after": "78e82155cea464605a7a767b2f8caeadd412b986"
+    },
+    {
+      "path": "apps/api/src/referrals-domain.ts",
+      "before": null,
+      "after": "b56da9836ac32825f98a4154d5de83a71de9bf16"
+    },
+    {
+      "path": "apps/api/src/referrals.ts",
+      "before": null,
+      "after": "6e374acd1d434835cc3007a3d47bdc5a5c7846ae"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/sitemap.xml",
+      "html": [
+        "<urlset",
+        "<lastmod>",
+        "/uk/news<",
+        "/uk/panchanga/kyiv<",
+        "/uk/eclipses/2027<",
+        "/uk/yoga<"
+      ],
+      "absent": [
+        "/community<",
+        "/passport/",
+        "/horoscope/leo/2027<",
+        "/vedic/leo/2027<",
+        "/panchanga/lviv<",
+        "/yoga/gentle-breath<"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/horoscope",
+      "bundle": [
+        "consent-bar"
+      ]
+    },
+    {
+      "path": "/uk/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Безкоштовний калькулятор натальної карти Джйотіш",
+        "Джйотіш — індійська традиція астрології.",
+        "Чи зберігаєте ви мої дані?",
+        "Ось чотири речі, які допоможуть її зрозуміти.",
+        "Безкоштовні уроки українською"
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/en/astrology/jyotish",
+      "html": [
+        "data-testid=\"menu-button\"",
+        "id=\"site-menu\"",
+        "data-testid=\"natal-trust\"",
+        "data-testid=\"passport-start\"",
+        "data-testid=\"site-sections-hub\"",
+        "data-testid=\"r33-jyotish-guide\"",
+        "/pedia/how-to-read-vedic-d1-chart\""
+      ],
+      "text": [
+        "Free Vedic Birth Chart Calculator",
+        "Jyotish is the Indian tradition of astrology.",
+        "Do you keep my details?",
+        "Here are four things that help you understand it."
+      ],
+      "bundle": [
+        "natal_date_submitted",
+        "natal_full_form_used",
+        "natal-highlights",
+        "no-time-reading",
+        "expert-data",
+        "your-day",
+        "next-steps"
+      ],
+      "absent": [
+        "data-testid=\"g32-organic-jyotish\""
+      ]
+    },
+    {
+      "path": "/uk/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/uk/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/uk/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+      ]
+    },
+    {
+      "path": "/en/horoscope/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/horoscope/vedic/leo/2027",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/lviv",
+      "html": [
+        "content=\"noindex, follow"
+      ]
+    },
+    {
+      "path": "/en/panchanga/kyiv",
+      "html": [
+        "content=\"index, follow"
+      ]
+    },
+    {
+      "path": "/en/yoga/gentle-breath",
+      "html": [
+        "content=\"index, follow",
+        "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+      ]
+    },
+    {
+      "path": "/uk/panchanga",
+      "html": [
+        "data-testid=\"panchanga-sky-today\"",
+        "data-testid=\"panchanga-faq\"",
+        "/uk/pedia/panchanga-time-by-city\""
+      ],
+      "text": [
+        "Тітхі й накшатра сьогодні",
+        "Панчанга — індійський місячний календар."
+      ],
+      "absent": [
+        "Визначаємо місто"
+      ]
+    },
+    {
+      "path": "/en/panchanga",
+      "html": [
+        "data-testid=\"panchanga-sky-today\"",
+        "data-testid=\"panchanga-faq\"",
+        "/en/pedia/panchanga-time-by-city\""
+      ],
+      "text": [
+        "Tithi and nakshatra today",
+        "Panchang is the Indian lunar calendar."
+      ],
+      "absent": [
+        "Finding your city"
+      ]
+    },
+    {
+      "path": "/uk/privacy",
+      "text": [
+        "Замовлення, консультації та партнерські посилання"
+      ]
+    },
+    {
+      "path": "/en/privacy",
+      "text": [
+        "Orders, consultations and partner links"
+      ]
+    },
+    {
+      "path": "/uk/courses",
+      "status": 404,
+      "html": [
+        "<html"
+      ]
+    },
+    {
+      "path": "/uk/offer",
+      "status": 404,
+      "html": [
+        "<html"
+      ]
+    },
+    {
+      "path": "/uk/partner-program",
+      "status": 404,
+      "html": [
+        "<html"
+      ]
+    },
+    {
+      "path": "/uk/academy",
+      "absent": [
+        "Усі рівні й ціни"
+      ],
+      "text": [
+        "Перевірити диплом"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

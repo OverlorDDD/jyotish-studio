@@ -36,6 +36,10 @@ pair_prepare(){
  next=$(sudo -n mktemp -d "$root/api-ed2-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
  stage_workspace "$old" "$next" news4:/usr/bin/node
  run_check api-overlay "$target" "$next"
+ if [[ "$release" == business-flow ]];then
+  business_collect "$next" && business_db plan || fail 'Database plan stopped, nothing changed'
+  business_generate "$next" > "$record/api-generate.log" 2>&1 || { tail -15 "$record/api-generate.log";fail 'Prisma client generation failed'; }
+ fi
  (cd "$next"; /usr/bin/node --input-type=module -e 'import sharp from "sharp"; if(!sharp.versions.webp)process.exit(1)'; /usr/bin/node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json) > "$record/api-build.log" 2>&1 || { tail -30 "$record/api-build.log";fail 'API candidate typecheck failed'; }
  if sudo -n test -f "$old/.env";then
   sudo -n cmp -s "$old/.env" "$next/.env" || fail 'API dotenv changed while staging'
@@ -46,11 +50,15 @@ pair_prepare(){
  printf '%s\n' "$current" > "$record/api-previous";printf '%s\n' "$next$suffix" > "$record/api-next";printf '%s\n' "$planned" > "$record/api-name"
  printf '%s\n' "$launcher" > "$record/api-launcher"
  printf '[Service]\nWorkingDirectory=%s\nExecStart=\nExecStart=/usr/bin/python3 %s/%s api %s /usr/bin/node\n' "$next$suffix" "$next" "$launcher" "$next" > "$record/api-override.conf"
- printf 'PASS staged independent API candidate; no DB migration\n'
+ if [[ "$release" == business-flow ]];then business_settings || fail 'Business settings file is unsafe';printf 'PASS staged independent API candidate; database not changed yet\n'
+ else printf 'PASS staged independent API candidate; no DB migration\n';fi
 }
 pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 # The reading release must show its own texts, calculated for an invented birth.
-pair_feature(){ if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi; }
+pair_feature(){
+ if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi
+ if [[ "$release" == business-flow ]];then business_verify "$1" && business_db verify;fi
+}
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }
 pair_activate(){
  local name drop tmp current launcher next

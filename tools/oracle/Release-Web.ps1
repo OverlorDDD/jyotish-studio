@@ -36,7 +36,7 @@ function Invoke-GitHubRuns([string]$Url, [hashtable]$Headers) {
 function Confirm-MainCI([string]$Sha, [int[]]$RequiredWorkflows) {
     if (-not $RequiredWorkflows) {
         $RequiredWorkflows = @(382255305,406765012)
-        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full','news-front','visitor-stats','first-screen','result-first','your-day','reading-texts','page-bottom','index-focus','panchanga-day')) { $RequiredWorkflows += 438418287 }
+        if ($Release -in @('ed2-editorial','gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full','news-front','visitor-stats','first-screen','result-first','your-day','reading-texts','business-flow','page-bottom','index-focus','panchanga-day')) { $RequiredWorkflows += 438418287 }
     }
     $headers = @{ Accept='application/vnd.github+json'; 'User-Agent'='Galaxiora-Oracle-Web-Release' }
     $url = "https://api.github.com/repos/OverlorDDD/jyotish-studio/actions/runs?event=push&head_sha=$Sha&per_page=100"
@@ -127,7 +127,8 @@ try {
     $null = New-Item -Path $local -ItemType Directory
     $payload = @('release-web.sh','web_release.py','manifest.json')
     if ($Release -in @('gsr1-recovery','iq1-index-quality','horoscope-v4','start-passport','account-birth','horoscopes-full','horoscopes-next','own-news','auto-news','news-full','news-front','visitor-stats','first-screen','result-first','your-day','page-bottom','index-focus','panchanga-day')) { $payload += 'editorial-pair.sh' }
-    if ($Release -in @('ed2-editorial','reading-texts')) { $payload += @('editorial-pair.sh','editorial_pair.py') }
+    if ($Release -in @('ed2-editorial','reading-texts','business-flow')) { $payload += @('editorial-pair.sh','editorial_pair.py') }
+    if ($Release -eq 'business-flow') { $payload += @('business-pair.sh','db_migrate.py') }
     Write-Step 'Step 1 of 4: downloading the release files from GitHub'
     foreach ($file in $payload) {
         $source = if ($file -eq 'manifest.json') { "deploy/oracle/releases/$Release.json" } else { "tools/oracle/$file" }
@@ -146,6 +147,6 @@ try {
     & $ssh @sshArgs -n -T $OracleHost "bash -n '$remote/release-web.sh' && exec bash '$remote/release-web.sh' '$operation' '$Commit' '$Release' 2>&1"
     if ($LASTEXITCODE -ne 0) { throw "FAIL Oracle $Mode ($LASTEXITCODE). See the first FAIL, stage and rollback result above." }
 } finally {
-    if ($created) { & $ssh @sshArgs -n $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json' '$remote/editorial-pair.sh' '$remote/editorial_pair.py'; rmdir '$remote'" }
+    if ($created) { & $ssh @sshArgs -n $OracleHost "rm -f '$remote/release-web.sh' '$remote/web_release.py' '$remote/manifest.json' '$remote/editorial-pair.sh' '$remote/editorial_pair.py' '$remote/business-pair.sh' '$remote/db_migrate.py'; rmdir '$remote'" }
     if (Test-Path -LiteralPath $local) { Remove-Item -LiteralPath $local -Force -Recurse }
 }
