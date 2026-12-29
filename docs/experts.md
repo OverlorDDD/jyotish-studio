@@ -16,4 +16,4 @@
 - Таро немає серед спеціалізацій, поки юрист не підтвердить, що це можна рекламувати.
 - Комісія за замовчуванням 30%, адміністратор змінює її для кожного експерта.
 
-Замовлення й оплата консультацій ще не зроблені. Тести: `npm run test:billing`, `tools/experts-integration.test.mjs` у CI.
+Замовлення консультацій: `docs/consultations-and-referrals.md`. Тести: `npm run test:billing`, `tools/experts-integration.test.mjs` у CI.

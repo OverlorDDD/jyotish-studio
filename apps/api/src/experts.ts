@@ -7,6 +7,9 @@ import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
 import {createKeyedHourlyLimiter} from './ai.ts';
 import {courseByRevision} from './academy-courses.ts';
+import {billingConfig} from './billing-domain.ts';
+import {consultationsMode} from './consultations-domain.ts';
+import {referralsMode} from './referrals-domain.ts';
 import {decodeFile,ExpertInputError,expertsMode,missingForReview,parseDiploma,parseProfile,slugify} from './experts-domain.ts';
 type Req=IncomingMessage&{body?:unknown};
 const allowWrite=createKeyedHourlyLimiter(120);
@@ -60,7 +63,7 @@ export class ExpertsController{
 
  /** Tells the site menu whether to show the link. Always 200, so closed lists leave no errors in the browser. */
  @Get('menu') @Header('Cache-Control',PRIVATE)
- async menu(@Req()req:Req){try{await this.visible(req);}catch{return {open:false};}return {open:await this.prisma.expertProfile.count({where:{status:'PUBLISHED',user:{role:'EXPERT'}}})>0};}
+ async menu(@Req()req:Req){const program=referralsMode(process.env)==='live';try{await this.visible(req);}catch{return {open:false,program};}return {program,open:await this.prisma.expertProfile.count({where:{status:'PUBLISHED',user:{role:'EXPERT'}}})>0};}
  private async cabinet(userId:string){
   const profile=await this.prisma.expertProfile.findUnique({where:{userId},select:profileFields}),academy=(await this.academy([userId]))(userId);
   if(!profile)return {profile:null,academy,missing:[]};
@@ -170,6 +173,7 @@ export class ExpertsController{
  @Get(':slug') @Header('Cache-Control',PRIVATE)
  async one(@Param('slug')slug:string,@Req()req:Req){
   const mode=await this.visible(req);if(!SLUG.test(slug))throw new NotFoundException();
-  const [expert]=await this.published({slug});if(!expert)throw new NotFoundException();return {mode,expert};
+  const [expert]=await this.published({slug});if(!expert)throw new NotFoundException();
+  return {mode,expert,ordering:consultationsMode(process.env,billingConfig(process.env).ready),signedIn:!!await this.user(req)};
  }
 }

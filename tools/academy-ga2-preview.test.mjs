@@ -53,8 +53,9 @@ test('Academy is the first partner link when enabled; other links remain in orde
  assert.ok(panel.startsWith('<div id="gaura-partner-menu"'));
  assert.match(panel,/\{academy&&<a href=\{[^}]+\/academy[^}]+\}>Galaxiora Academy/);
  const routes=[...panel.matchAll(/<a href=\{'\/'\+locale\+'([^']+)'\}/g)].map(m=>m[1]);
- assert.deepEqual(routes,['/academy','/experts','/aura','/partners','/partners#contact']);
+ assert.deepEqual(routes,['/academy','/experts','/aura','/partners','/partner-program','/partners#contact']);
  assert.match(panel,/\{experts&&<a href=/,'experts stay hidden until the list is open');
+ assert.match(panel,/\{program&&<a href=/,'the programme stays hidden until it opens');
 });
 
 test('versioned practice media is separate from original and never accepts arbitrary paths',()=>{

@@ -163,6 +163,8 @@ jobs:
         run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/billing-integration.test.mjs
       - name: Expert profiles end-to-end with disposable PostgreSQL
         run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/experts-integration.test.mjs
+      - name: Consultations and referrals end-to-end with disposable PostgreSQL
+        run: node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json --test tools/consultations-integration.test.mjs
 
 
   browser:

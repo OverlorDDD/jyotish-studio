@@ -5,6 +5,7 @@ import {BRAND,moduleTitle,portalPath,type PortalLocale} from '../../lib/brand';
 import GlobalAccount from './GlobalAccount';
 import StarSky from './StarSky';
 import PartnerMenu from './aura/PartnerMenu';
+import ReferralCapture from './ReferralCapture';
 import HeaderNav from './HeaderNav';
 // The shell is also used by Client Components. Never import fs/crypto here.
 const academyNavigationEnabled=()=>process.env.NEXT_PUBLIC_ACADEMY_CATALOG_ENABLED==='1';
@@ -21,7 +22,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
  const t=LABELS[locale];
  const publicContact=process.env.NEXT_PUBLIC_SITE_CONTACT_EMAIL?.trim()||'';
  return <div className="as-shell">
-  <StarSky/>
+  <StarSky/><ReferralCapture/>
   <SkipToContent className="as-skip-link">{locale==='uk'?'Перейти до вмісту':'Skip to main content'}</SkipToContent>
   <header className="as-header">
    <div className="as-header-inner">

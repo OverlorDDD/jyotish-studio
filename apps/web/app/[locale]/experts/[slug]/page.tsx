@@ -7,6 +7,7 @@ import {money} from '../../../../lib/billing-shop';
 import {bioOf,daysText,LANGUAGES,nameOf,OFFERS,say,SPECIALTIES} from '../../../../lib/experts';
 import {readExpert} from '../../../../lib/experts-server';
 import {indexRobots,publicSiteOrigin} from '../../../../lib/site-indexing';
+import ConsultationForm from './ConsultationForm';
 import styles from '../Experts.module.css';
 export const dynamic='force-dynamic';
 type Props={params:Promise<{locale:string;slug:string}>};
@@ -31,7 +32,8 @@ export default async function ExpertPage({params}:Props){
   </header>
   <section className={styles.block}>{bioOf(e,uk).split(/\n+/).map((p,i)=><p key={i}>{p}</p>)}</section>
   <section className={styles.block}><h2>{uk?'Консультації':'Consultations'}</h2><ul className={styles.offers}>{e.offers.map(o=><li key={o.kind}><div><h3>{say(OFFERS[o.kind]?.name,uk)}</h3><p>{say(OFFERS[o.kind]?.text,uk)}</p><p className={styles.quiet}>{uk?'Відповідь ':'Delivered '}{daysText(o.days,uk)}</p></div><strong className={styles.price}>{money((uk?o.priceUah:o.priceUsd)*100,uk?'UAH':'USD',uk)}</strong></li>)}</ul>
-   <p className={styles.quiet}>{uk?'Замовлення відкриємо незабаром.':'Ordering opens soon.'}</p></section>
+   {data.ordering==='off'&&<p className={styles.quiet}>{uk?'Замовлення відкриємо незабаром.':'Ordering opens soon.'}</p>}</section>
+  {data.ordering!=='off'&&e.offers.length>0&&<ConsultationForm locale={locale} slug={e.slug} offers={e.offers} mode={data.ordering} signedIn={data.signedIn}/>}
   <section className={styles.block}><h2>{uk?'Дипломи':'Diplomas'}</h2><ul>
    {e.academy.map(d=><li key={d.id}><Link href={'/'+locale+'/academy/verify?number='+encodeURIComponent(d.id)}>Galaxiora Academy, {d.level}</Link>: {d.title}, {d.year}</li>)}
    {e.diplomas.map(d=><li key={d.title+d.school+d.year}>{d.title}, {d.school}, {d.year} <span className={styles.badge}>{uk?'документ перевірено':'document checked'}</span></li>)}</ul>
