@@ -3,6 +3,8 @@
  * No Prisma, no Docker, no database, no disk-stored birth records.
  * Listens ONLY on 127.0.0.1. Never use it as the public production API.
  */
+import {buildNatalReport} from '../apps/api/src/natal-report-domain.ts';
+import {siteBook} from '../apps/api/src/book-access.ts';
 import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
@@ -100,14 +102,15 @@ export function createN43PreviewServer({calculator=runCalculation,reporter=build
      throw bad(503,'Chart verification failed; no reading generated.');
     if(kind==='chart')return json(res,200,chart);
     const lang=request.lang||'uk',asOf=request.asOf||new Date().toISOString().slice(0,10);
-    const omitD60=request.minutesUncertain!==false;
+    const omitD60=request.minutesUncertain===true;
     const safeChart=omitD60?{...chart,n4D60:undefined}:chart;
     const report=reporter(safeChart,lang,asOf);
     if(report.readerV8?.version!==READER_V8_VERSION||report.readerV8.status!=='available'||report.readerV8.editorialVersion!==N45_EDITORIAL_VERSION||
        report.readerV8.integrated?.version!==N49_UNIFIED_VERSION)
      throw bad(503,'Reader 8 verified data unavailable.');
     const reader10=buildN6Reader(safeChart,lang,asOf,!omitD60);
-    const base={...report,reader10,readerFormat:N6_VERSION,readerQuality:N6_QUALITY_VERSION,minutesUncertain:omitD60,readerVersion:'6.0.0',verification:chart.verification,
+    const full=buildNatalReport(chart,birth,lang,asOf,!omitD60),book=full&&siteBook(full,process.env.N43_BOOK==='full'?'full':'free',process.env.N43_BOOK==='offer');
+    const base={...report,reader10,book,readerFormat:N6_VERSION,readerQuality:N6_QUALITY_VERSION,minutesUncertain:omitD60,readerVersion:'6.0.0',verification:chart.verification,
      readerV8:omitD60?{...report.readerV8,d60Preview:buildD60Preview(safeChart,lang)}:report.readerV8,
      previewOnly:true};
     if(request.preferred==='local'||process.env.AI_MODE==='off')

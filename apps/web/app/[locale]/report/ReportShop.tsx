@@ -10,7 +10,7 @@ const CODE='natal-report';
 export default function ReportShop({locale,catalog,orderId}:{locale:'uk'|'en';catalog:ShopCatalog;orderId?:string}){
  const uk=locale==='uk',t=(a:string,b:string)=>uk?a:b,root='/'+locale,item=catalog.products.find(p=>p.code===CODE)!;
  const preferred:Currency=uk?'UAH':'USD',currency:Currency=!catalog.checkout||catalog.currencies.includes(preferred)?preferred:catalog.currencies[0];
- const [charts,setCharts]=useState<Saved[]|null>(null),[status,setStatus]=useState(''),[terms,setTerms]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState(''),[exact,setExact]=useState(false);
+ const [charts,setCharts]=useState<Saved[]|null>(null),[status,setStatus]=useState(''),[terms,setTerms]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const open=item.owned||catalog.mode==='preview'||status==='PAID';
  useEffect(()=>{if(!catalog.signedIn)return;const c=new AbortController();fetch('/api/v1/account/charts',{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(r=>readApiJson<Saved[]>(r)).then(setCharts).catch(()=>{if(!c.signal.aborted)setCharts([]);});return()=>c.abort();},[catalog.signedIn]);
  useEffect(()=>{if(!orderId||!catalog.signedIn)return;let stop=false,tries=0,timer:ReturnType<typeof setTimeout>;
@@ -25,7 +25,7 @@ export default function ReportShop({locale,catalog,orderId}:{locale:'uk'|'en';ca
  },[catalog.termsVersion,currency,locale,uk]);
  async function download(id:string,lang:'uk'|'en'){
   setBusy(id+lang);setError('');
-  try{const r=await fetch('/api/v1/natal-report/'+id+'?lang='+lang+(exact?'&exact=1':''),{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();
+  try{const r=await fetch('/api/v1/natal-report/'+id+'?lang='+lang,{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();
    const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='galaxiora-natal-'+lang+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
   catch{setError(t('Не вдалося створити звіт. Спробуйте за хвилину.','We could not create the report. Please try again in a minute.'));}finally{setBusy('');}
  }
@@ -41,7 +41,6 @@ export default function ReportShop({locale,catalog,orderId}:{locale:'uk'|'en';ca
    <button type="button" className={styles.buy} disabled={!catalog.checkout||!terms||busy!==''} onClick={()=>void buy()}>{busy==='buy'?t('Відкриваємо оплату…','Opening payment…'):t('Купити звіт','Buy the report')}</button></>)}
   {error&&<p className={styles.error} role="alert">{error}</p>}
   {catalog.signedIn&&<section className={styles.faq}><h2>{t('Ваші збережені карти','Your saved charts')}</h2>
-   {open&&!!charts?.length&&<label className={styles.terms}><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/><span>{t('Час народження точний до хвилини. Тоді книга врахує й найтоншу карту, D60.','The birth time is exact to the minute. Then the book also uses the finest chart, D60.')}</span></label>}
    {charts===null?<p>{t('Завантаження…','Loading…')}</p>:charts.length?<ul className={styles.reports}>{charts.map(c=><li key={c.id}><span>{c.date} · {c.place||t('місце не вказано','no place given')}</span>{open&&<span>{(['uk','en'] as const).map(l=><button type="button" key={l} className={styles.secondary} disabled={busy!==''} onClick={()=>void download(c.id,l)}>{busy===c.id+l?t('Створюємо…','Creating…'):l==='uk'?t('PDF українською','PDF in Ukrainian'):t('PDF англійською','PDF in English')}</button>)}</span>}</li>)}</ul>
     :<p>{t('Спершу розрахуйте карту й натисніть «Зберегти».','First calculate a chart and press “Save”.')} <Link href={root+'/astrology/jyotish'}>{t('Розрахувати карту','Calculate a chart')}</Link></p>}</section>}
  </article>;

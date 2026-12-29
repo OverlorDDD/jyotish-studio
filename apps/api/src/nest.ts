@@ -26,6 +26,9 @@ import {ReferralsController} from './referrals.ts';
 import {ExpertsController} from './experts.ts';
 import {BillingController} from './billing.ts';
 import {NatalReportController} from './natal-report.ts';
+import {buildNatalReport} from './natal-report-domain.ts';
+import {hasFullBook,siteBook} from './book-access.ts';
+import {billingConfig} from './billing-domain.ts';
 import {MonoGateway,PAYMENT_GATEWAY} from './billing-mono.ts';
 import {SocialAuthController} from './social-auth.ts';
 import {CHART_USE_CASES,SavedChartUseCases,SavedChartError} from './chart-application.ts';
@@ -75,6 +78,13 @@ export class JyotishController{
  constructor(@Inject(PrismaService)private readonly prisma:PrismaService,
   @Inject(CHART_USE_CASES)private readonly savedCharts:SavedChartUseCases,
   @Inject(JYOTISH_REPORT_USE_CASES)private readonly reports:JyotishReportUseCases){}
+ private async bookFor(chart:CalculatedChart,birth:ReportDto,asOf:string,exact:boolean,req:IncomingMessage){
+  try{
+   const full=buildNatalReport(chart,birth,birth.lang,asOf,exact);if(!full)return null;
+   const shop=billingConfig(process.env);
+   return siteBook(full,await hasFullBook(this.prisma,cookieUser(req)).catch(()=>false)?'full':'free',shop.mode==='live'&&shop.ready);
+  }catch{return null;} // The previous reading stays in the same answer, so the visitor still gets a text.
+ }
  private async recordAiUsage(event:AiUsageEvent,operation:string){
   // Use only provider-returned usage; unknown tokens/cost remain NULL, never guess.
   await this.prisma.aiUsage.create({data:{
@@ -127,12 +137,12 @@ export class JyotishController{
  /** Stateless generation from birth input: the server recomputes the astronomical facts.
   * The browser cannot submit a forged chart to the language model. */
  @Post('v1/reports')
- async detailedReport(@Body()birth:ReportDto){
+ async detailedReport(@Body()birth:ReportDto,@Req()req:IncomingMessage){
   if(!allowInterpretation())throw new HttpException('Hourly report limit reached.',HttpStatus.TOO_MANY_REQUESTS);
   let chart:CalculatedChart;
   let report:ReturnType<typeof buildDetailedReport>;
   try{
-   const prepared=await this.reports.prepare(birth,birth.lang,birth.minutesUncertain!==false);
+   const prepared=await this.reports.prepare(birth,birth.lang,birth.minutesUncertain===true);
    chart=prepared.chart;report=prepared.report as ReturnType<typeof buildDetailedReport>;
   }catch(error){throw new BadRequestException(error instanceof Error?error.message:'Invalid birth input');}
   // User intent is explicit: local Reader always responds without contacting providers.
@@ -165,7 +175,7 @@ export class JyotishController{
    paragraphs:skyParagraphs,
    facts:['Swiss Ephemeris · Lahiri','Reference: Europe/Kyiv / Kyiv','Festival dates are candidates']
   }:null;
-  const omitD60=birth.minutesUncertain!==false;
+  const omitD60=birth.minutesUncertain===true;
   // Never include individual D60 sign notes or AI D60 facts when a user
   // explicitly says their birth minutes are unknown. D1/D9/D10 stay intact.
   const safeChart=omitD60?({...chart,n4D60:undefined} as CalculatedChart):chart;
@@ -177,7 +187,9 @@ export class JyotishController{
   const needsVerifiedRebind=Boolean(birth.expectedChartDigest&&
    birth.expectedChartDigest!==verified.verification.digest);
   const reader10=buildN6Reader(safeChart,birth.lang,report.asOf,!omitD60);
-  const base={...report,reader10,readerFormat:N6_VERSION,readerQuality:N6_QUALITY_VERSION,minutesUncertain:omitD60,readerV8:safeReaderV8,
+  // The website reading: a short version for everyone, the whole book for its buyer and the administrator.
+  const book=await this.bookFor(chart,birth,report.asOf.slice(0,10),!omitD60,req);
+  const base={...report,reader10,book,readerFormat:N6_VERSION,readerQuality:N6_QUALITY_VERSION,minutesUncertain:omitD60,readerV8:safeReaderV8,
    sections:skySection?[...report.sections,skySection]:report.sections,
    calendarContext:sky,readerVersion:'6.0.0',verification:verified.verification,
    ...(needsVerifiedRebind?{verifiedChart:safeChart}: {})};
@@ -221,7 +233,7 @@ for(const [method,types]of [
  ['calculate',[BirthDto]],
  ['get',[String,Object]],
  ['dashas',[String,Object]],
- ['detailedReport',[ReportDto]],
+ ['detailedReport',[ReportDto,Object]],
  ['interpret',[ReportDto]]
 ] as const){
  Reflect.defineMetadata('design:paramtypes',types,JyotishController.prototype,method);

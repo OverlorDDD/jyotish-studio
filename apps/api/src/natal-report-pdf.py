@@ -242,7 +242,7 @@ def build(d):
             s += [PageBreak()]
         s += [Heading(a['title'], 1, H1 if i else H2), p(a['about'], SUB), p(a['lead'], LEAD),
               Table([[Dots(w['given'], a['given'], 'strong' if a['given'] > 3 else 'hard' if a['given'] < 3 else 'mixed'), Dots(w['unfold'], a['unfold'], 'strong' if a['unfold'] > 3 else 'hard' if a['unfold'] < 3 else 'mixed')]], colWidths=[INNER / 2] * 2, style=[('LEFTPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 8)])]
-        s += [p(x) for x in a['paragraphs']]
+        s += [p(x) for x in a['paragraphs'] + [a['drive']]]
         tier = JOIN[a['join']['kind']]
         s += [Spacer(1, 4), box([[tag(a['join']['label'], tier)], [p(a['join']['text'])]], SOFT[tier], TIER[tier]), Spacer(1, 10),
               KeepTogether([p(w['advice'], STRONG), p(a['advice'])])]

@@ -85,6 +85,14 @@ os.execve(node, args, env)""")
         href="https://oraclastra.com/blog/en/zodiac-signs-vs-constellations.html#zodiac-infographic"
         self.assertNotIn(href,p.Tags(('<script>'+href+'</script>').encode()).links)
         self.assertIn(href,p.Tags(('<a href="'+href+'">ORACLASTRA</a>').encode()).links)
+    def test_book_check_stops_when_paid_text_reaches_a_guest(self):
+        def reply(change=None,pdf=401):
+            areas=[{"lead":"x","paragraphs":["y"]} for _ in range(12)];book={"access":"free","rest":None,"areas":areas}
+            if change:change(book)
+            return lambda origin,path,body:(pdf,b"{}") if path.endswith("natal-report") else (201,json.dumps({"minutesUncertain":False,"book":book}).encode())
+        with patch.object(p,"post",reply()):p.book_check("http://127.0.0.1:4000")
+        for bad in (reply(lambda b:b.update(rest={})),reply(lambda b:b["areas"][3].update(advice="z")),reply(lambda b:b.update(areas=[])),reply(pdf=200)):
+            with patch.object(p,"post",bad),self.assertRaises(p.PairError):p.book_check("http://127.0.0.1:4000")
     def test_reading_check_requires_new_texts_in_both_languages(self):
         ids=["self","money","work","love","home","path","timing","summary"]
         def reply(mark):

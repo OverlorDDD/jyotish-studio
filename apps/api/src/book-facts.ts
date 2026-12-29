@@ -22,7 +22,7 @@ export type AreaVerdict={area:BookArea;sign:number;lord:Planet;occupants:Planet[
 export type PairFact={a:Planet;b:Planet;together:boolean;from:Planet[]};
 export type YogaId='raja'|'yogakaraka'|'gajakesari'|'dhana'|'exchange'|'viparita'|'manglik'|'kemadruma'|'neechabhanga'|'vargottama'|'cluster';
 export type YogaFact={id:YogaId;planets:Planet[];houses:number[]};
-export function buildBookFacts(chart:CalculatedChart,exactMinutes:boolean){
+export function buildBookFacts(chart:CalculatedChart,exactMinutes=true){
  const f=buildReader10Facts(chart),charts=sixteenCharts(chart),d1=charts.get(1)!;
  const av=calculateAshtakavarga(avSignsFromNatal(chart.d1,f.lagna.sign)),used=SHODASHAVARGA.filter(n=>n!==60||exactMinutes);
  const lordOf=(house:number)=>signLord((f.lagna.sign+house-2)%12+1);
@@ -43,17 +43,17 @@ export function buildBookFacts(chart:CalculatedChart,exactMinutes:boolean){
   const topical=used.filter(v=>v!==1&&v!==60).sort((a,b)=>byChart[b]-byChart[a]||WEIGHT[b]-WEIGHT[a]);
   return [p,{score,byChart,dignities,total,tier:(total>=1?'strong':total<=-1?'hard':'mixed') as Tier,best:topical[0],worst:topical.at(-1)!}];
  })) as Record<Planet,{score:number|null;byChart:Record<VargaNumber,number>|null;dignities:Record<VargaNumber,Dignity>;tier:Tier;total:number;best:VargaNumber|null;worst:VargaNumber|null}>;
- /** One planet inside one topical chart. D2 knows only two halves; D60 is read by sign alone. */
+ /** One planet inside one topical chart. D2 knows only two halves. */
  const inChart=(p:Planet,n:VargaNumber)=>{
   const spot=charts.get(n)!.planets[p];
   if(n===2){const solar=spot.sign===5;return p==='Mercury'?0:['Sun','Mars','Jupiter'].includes(p)===solar?1:-1;}
   const d=dignityOf(p,spot.sign),byFriend=p==='Rahu'||p==='Ketu'?0:force[p].byChart![n]>=15?.5:force[p].byChart![n]<=7?-.5:0;
-  return (d==='exalted'?2:d==='own'?1.5:d==='debilitated'?-1.5:byFriend)+(n===60?0:GOOD.has(spot.house)?.75:HARD.has(spot.house)?-1:0);
+  return (d==='exalted'?2:d==='own'?1.5:d==='debilitated'?-1.5:byFriend)+(GOOD.has(spot.house)?.75:HARD.has(spot.house)?-1:0);
  };
  const topical=(n:VargaNumber,lord:Planet,karaka:Planet)=>{
   if(n===2)return inChart(lord,2)+(karaka===lord?0:inChart(karaka,2));
   const own=signLord(charts.get(n)!.lagnaSign);
-  return inChart(lord,n)+(karaka===lord?0:inChart(karaka,n)*.75)+(n===60||own===lord||own===karaka?0:inChart(own,n)*.5);
+  return inChart(lord,n)+(karaka===lord?0:inChart(karaka,n)*.75)+(own===lord||own===karaka?0:inChart(own,n)*.5);
  };
  const topicTier=(n:VargaNumber,value:number):Tier=>n===2?(value>=1?'strong':value<=-1?'hard':'mixed'):value>=1.5?'strong':value<=-.5?'hard':'mixed';
  const areas:AreaVerdict[]=BOOK_AREAS.map(area=>{

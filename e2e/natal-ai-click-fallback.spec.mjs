@@ -11,7 +11,7 @@ async function ready(page,locale){
  await hydrated;
  await enterSyntheticBirthFields(page);
  await page.locator('.jy-calc-btn').click();
- await expect(page.getByTestId('reader10')).toBeVisible({timeout:30000});
+ await expect(page.getByTestId('book')).toBeVisible({timeout:30000});
  await expect(page.getByTestId('reading-ai-provenance')).toBeVisible();
  await expect(page.locator('.jy-ai-launch-btn')).toBeEnabled();
 }
@@ -45,7 +45,7 @@ for(const locale of ['uk','en']){
    })});
   });
   await page.locator('.jy-ai-launch-btn').click();
-  await expect(page.getByTestId('reader10')).toHaveCount(0);
+  await expect(page.getByTestId('book')).toHaveCount(0);await expect(page.getByTestId('reader10')).toHaveCount(0);
   await expect(page.getByTestId('reading-ai-provenance')).toHaveCount(0);
   await expect.poll(()=>calls.length).toBe(1);
   expect(calls).toEqual(['auto']);
@@ -69,7 +69,7 @@ test('AI transport failure is explicit; stale local result never masquerades as 
  });
  await page.locator('.jy-ai-launch-btn').click();
  await expect(page.locator('.jy-ai-status')).toContainText('AI-запит завершився помилкою');
- await expect(page.getByTestId('reader10')).toHaveCount(0);
+ await expect(page.getByTestId('book')).toHaveCount(0);await expect(page.getByTestId('reader10')).toHaveCount(0);
  await expect(page.getByTestId('reading-ai-provenance')).toHaveCount(0);
  await expect(page.locator('.jy-ai-launch-btn')).toBeEnabled();
 });
@@ -80,7 +80,7 @@ test('server reader_only on an explicit auto request is an error, never false AI
  await page.route('**/api/v1/reports',route=>route.fulfill({status:201,json:report}));
  await page.locator('.jy-ai-launch-btn').click();
  await expect(page.locator('.jy-ai-status')).toContainText('Сервер помилково повернув локальний Reader');
- await expect(page.getByTestId('reader10')).toHaveCount(0);
+ await expect(page.getByTestId('book')).toHaveCount(0);await expect(page.getByTestId('reader10')).toHaveCount(0);
 });
 
 test('browser rejects mismatched AI report without its exact verified recomputed source',async({page,request})=>{

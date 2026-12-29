@@ -4,7 +4,7 @@ import vargaStyles from './VargaInsights.module.css';
 import ReaderV7View,{type ReaderV7UI} from './ReaderV7View';
 import ReaderV8View,{type ReaderV8UI} from './ReaderV8View';
 import ReaderN492View from './ReaderN492View';
-import ReportOffer from './ReportOffer';
+import BookReading,{isBook,type BookBirth,type BookUI} from './BookReading';
 import Reader10View,{isReader10,type Reader10UI} from './Reader10View';
 
 export type ReadingSection={
@@ -18,6 +18,7 @@ export type ReadingReport={
  readerV7?:ReaderV7UI;
  readerV8?:ReaderV8UI;
  reader10?:Reader10UI|null;
+ book?:BookUI|null;
  readerFormat?:string;readerQuality?:string;minutesUncertain?:boolean;
  vargaReadings?:{
   version:string;status:'available'|'unavailable';methodology:string;
@@ -180,10 +181,11 @@ function ChapterEvidence({report,chapter,lang}:{report:ReadingReport;chapter:Non
   </div>)}</div>
  </details>;
 }
-export default function DetailedReport({report,lang,minutesUncertain=false}:{report:ReadingReport;lang:'uk'|'en';minutesUncertain?:boolean}){
+export default function DetailedReport({report,lang,minutesUncertain=false,birth}:{report:ReadingReport;lang:'uk'|'en';minutesUncertain?:boolean;birth?:BookBirth|null}){
  const uk=lang==='uk',ai=report.ai;
  const hasLlm=ai.source==='llm'&&['openrouter','gemini','groq'].includes(ai.provider)&&Boolean(ai.text)&&(!isReader10(report.reader10)||ai.readerFormat==='n6-reader-v1');
  const hasV8=report.readerV8?.version==='reader-v8.0.0-n44'&&report.readerV8.editorialVersion==='n48-poetic-evidence-1.0.0'&&report.readerV8.integrated?.version==='n49-unified-evidence-v1'&&report.readerV8.compactCards?.length===15&&report.readerV8.meaningful?.version==='n492-evidence-prioritized-16-varga-v1'&&report.readerV8.meaningful.cards.length===16&&report.readerV8.meaningful.discoveries?.version==='n493-ranked-patterns-1.0.0'&&report.readerV8.status==='available'&&report.readerV8.insights.length===15;
+ const showBook=!hasLlm&&isBook(report.book);
  const hasV7=report.readerV7?.version==='reader-v7.0.0-n43'&&report.readerV7.status==='available'&&report.readerV7.insights.length===15;
  const aiChapters=new Map((hasLlm?ai.chapters:[])?.map(c=>[c.id,c])||[]);
  const fullConsultation=aiChapters.size>0;
@@ -215,8 +217,8 @@ export default function DetailedReport({report,lang,minutesUncertain=false}:{rep
    <p className="jy-direct-source">{uk?'AI пояснює підтверджені розрахунки простою мовою. Це трактування традиції, не підтвердження фактів про ваше життя. D60 не використовується для персональних висновків.':'AI explains verified calculations in everyday language. This is a traditional interpretation, not a confirmed fact about your life. D60 is excluded from personal conclusions.'}</p>
    <DirectArticle text={ai.text} lang={lang}/>
   </article>:null}
-  {isReader10(report.reader10)?<Reader10View data={report.reader10} lang={lang} minutesUncertain={minutesUncertain}/>:null}
-  {isReader10(report.reader10)?<ReportOffer lang={lang}/>:null}
+  {/* The book is the deterministic reading; an AI rewrite of Reader 10 is shown when the visitor asked for it. */}
+  {showBook?<BookReading book={report.book!} lang={lang} birth={birth} minutesUncertain={minutesUncertain}/>:isReader10(report.reader10)?<Reader10View data={report.reader10} lang={lang} minutesUncertain={minutesUncertain}/>:null}
   {/* Reader 10 is the complete reading; the previous view stays only for reports generated before it. */}
   {!isReader10(report.reader10)&&hasV8&&report.readerV8?<ReaderN492View data={report.readerV8} lang={lang} minutesUncertain={minutesUncertain}/>:null}
   {!hasV8&&hasV7&&report.readerV7?<ReaderV7View data={report.readerV7} lang={lang}/>:null}
