@@ -264,6 +264,7 @@ def build(d):
                 s.append(p(title, tint('dt', TIER[tier], H2)))
             for x in items:
                 s += [KeepTogether([box([[p(x['name'], STRONG)], [p(x['text'])], [p(x['evidence'], SMALL)]], SOFT[tier], TIER[tier], pad=10)]), Spacer(1, 7)]
+        s.append(Spacer(1, 8))
         for title, items in ((g['holdTitle'], g['hold']), (g['askTitle'], g['ask'])):
             if items:
                 s += [KeepTogether([p(title, STRONG), p(' · '.join(items))])]
@@ -272,7 +273,7 @@ def build(d):
         s += [Spacer(1, 8), KeepTogether([box([[tag(w['why'], 'mixed'), ''], [Chart(g['picture'], size), rows]], PALE, widths=[size + 26, INNER - size - 26], pad=11, extra=[('SPAN', (0, 0), (1, 0))])])]
 
     # Nine forces.
-    s += [PageBreak(), Heading(d['forcesTitle']), p(d['forcesLead'], SUB)]
+    s += [CondPageBreak(380) if d['deep'] else PageBreak(), Spacer(1, 22 if d['deep'] else 0), Heading(d['forcesTitle']), p(d['forcesLead'], SUB)]
     for f in d['forces']:
         head = Paragraph('<font name="Title" size="15" color="%s">%s</font>   <font name="Bold" size="8.8" color="%s">%s</font>' % (NAVY, escape(f['name']), TIER[f['tier']], escape(w['tier'][f['tier']])), style('fh', size=15, lead=20, spaceAfter=2))
         block = [[head], [p(f['text'] + ' ' + f['where'], style('ft', size=10.5, lead=15.5))]]
