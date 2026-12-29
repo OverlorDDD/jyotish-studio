@@ -8,6 +8,9 @@ import {PrismaService} from '../apps/api/src/prisma.ts';
 import {BillingController} from '../apps/api/src/billing.ts';
 import {PAYMENT_GATEWAY,signatureMatches} from '../apps/api/src/billing-mono.ts';
 import {TERMS_VERSION} from '../apps/api/src/billing-domain.ts';
+import {NatalReportController} from '../apps/api/src/natal-report.ts';
+import {JYOTISH_REPORT_USE_CASES} from '../apps/api/src/jyotish-report-application.ts';
+import {BIRTH,chartOf} from './support-natal-chart.mjs';
 import {AcademyController,ACADEMY_EXAM_SOURCE} from '../apps/api/src/academy-controller.ts';
 import {sessionToken} from '../apps/api/src/auth.ts';
 const db=new URL(process.env.DATABASE_URL||'invalid:');
@@ -20,7 +23,7 @@ const invoices=[];let statusReply=null,bankDown=false;
 const gateway={async create(_t,input){if(bankDown)throw Error('down');const invoiceId='inv-'+randomUUID();invoices.push({...input,invoiceId});return {invoiceId,pageUrl:'https://pay.example.invalid/'+invoiceId};},
  async status(){if(!statusReply)throw Error('no reply');return statusReply;},async verified(_t,raw,sig){return signatureMatches(publicKey,raw,sig);}};
 class TestModule{}
-Module({controllers:[BillingController,AcademyController],providers:[PrismaService,{provide:PAYMENT_GATEWAY,useValue:gateway},{provide:ACADEMY_EXAM_SOURCE,useValue:async()=>null}]})(TestModule);
+Module({controllers:[BillingController,NatalReportController,AcademyController],providers:[PrismaService,{provide:JYOTISH_REPORT_USE_CASES,useValue:{calculate:async()=>chartOf(7)}},{provide:PAYMENT_GATEWAY,useValue:gateway},{provide:ACADEMY_EXAM_SOURCE,useValue:async()=>null}]})(TestModule);
 test('shop over real HTTP and PostgreSQL',{timeout:120000},async t=>{
  const app=await NestFactory.create(TestModule,{logger:false,rawBody:true});await app.listen(0,'127.0.0.1');
  const prisma=app.get(PrismaService),base='http://127.0.0.1:'+app.getHttpServer().address().port,nonce=randomUUID().slice(0,8),ids=[];
@@ -79,6 +82,16 @@ test('shop over real HTTP and PostgreSQL',{timeout:120000},async t=>{
    assert.equal((await call('billing/admin/gifts',admin,{email:a.email,product:'course-all'})).body.granted,4);assert.equal(await level(a),OPEN);
    const s=(await call('billing/admin/summary',admin)).body,gift=s.gifts.find(g=>g.user.email===a.email&&g.key==='course:beginner-ii');
    assert.ok(s.totals.length);assert.equal((await call('billing/admin/gifts/'+gift.id+'/revoke',admin,{})).body.revoked,true);assert.equal(await level(a),CLOSED);
+  });
+  await t.test('the PDF report opens only for its owner after payment and closes after a refund',async()=>{
+   const saved=await prisma.chart.create({data:{ownerId:b.id,input:BIRTH,result:{}}}),own=await prisma.chart.create({data:{ownerId:admin.id,input:BIRTH,result:{}}});
+   const get=(u,id=saved.id,lang='uk')=>fetch(base+'/api/v1/natal-report/'+id+'?lang='+lang,{headers:u?{Cookie:u.cookie}:{}});
+   assert.equal((await get(undefined)).status,401);assert.equal((await get(b)).status,403);assert.equal((await get(admin)).status,404,'an administrator cannot open a chart of another account');
+   const o=(await buy(b,{product:'natal-report'})).body.orderId;assert.equal(invoices.at(-1).amountMinor,24900);assert.match(invoices.at(-1).redirectUrl,/\/uk\/report\?order=/);
+   assert.equal(await bank(o,'success',1),200);
+   for(const lang of ['uk','en']){const r=await get(b,saved.id,lang),pdf=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.ok(pdf.length>20000);}
+   assert.equal((await get(b,own.id)).status,404);assert.equal((await get(b,saved.id,'fr')).status,400);assert.equal((await get(admin,own.id)).status,200);
+   assert.equal(await bank(o,'reversed',2),200);assert.equal((await get(b)).status,403);
   });
   await t.test('deleting an account keeps the money record without the person',async()=>{
    await prisma.user.delete({where:{id:a.id}});const row=await prisma.billingOrder.findUnique({where:{id:orderId}});assert.equal(row.userId,null);assert.equal(row.amountMinor,69000);

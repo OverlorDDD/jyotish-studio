@@ -13,7 +13,7 @@ import {notifyConsultation} from './consultations-mail.ts';
 type Req=IncomingMessage&{body?:unknown;rawBody?:Buffer};
 const allowCheckout=createKeyedHourlyLimiter(20),allowSync=createKeyedHourlyLimiter(240);
 const TITLES:Record<string,string>={'course-ii':'Онлайн-курс Galaxiora Academy, рівень II','course-iii':'Онлайн-курс Galaxiora Academy, рівень III',
- 'course-iv':'Онлайн-курс Galaxiora Academy, рівень IV','course-v':'Онлайн-курс Galaxiora Academy, рівень V','course-all':'Онлайн-курси Galaxiora Academy, рівні II–V'};
+ 'course-iv':'Онлайн-курс Galaxiora Academy, рівень IV','course-v':'Онлайн-курс Galaxiora Academy, рівень V','course-all':'Онлайн-курси Galaxiora Academy, рівні II–V','natal-report':'PDF-звіт натальної карти Galaxiora'};
 const UUID=/^[0-9a-f-]{36}$/i;
 const NO_STORE='private, no-store';
 function body(req:Req){if(!req.body||typeof req.body!=='object'||Array.isArray(req.body))throw new BadRequestException('Invalid body');return req.body as Record<string,unknown>;}
@@ -66,7 +66,7 @@ export class BillingController{
   if(!item||!currency)throw new BadRequestException('Unknown product or currency');
   if(input.acceptTerms!==TERMS_VERSION)throw new BadRequestException('Please accept the current terms');
   const {owned,paid}=await this.holdings(user.id),price=quote(item,currency as Currency,owned,paid);
-  if(price.owned)throw new ConflictException('You already have this course');
+  if(price.owned)throw new ConflictException('You already have this item');
   const partner=await buyerPartner(this.prisma,user.id,input.partner);
   // A second click or a return from the bank page continues the same invoice.
   const open=await this.prisma.billingOrder.findFirst({where:{userId:user.id,productCode:item.code,currency,amountMinor:price.amountMinor,partnerId:partner?.id??null,
@@ -74,7 +74,7 @@ export class BillingController{
   if(open)return {orderId:open.id,payUrl:open.payUrl};
   const order=await this.prisma.billingOrder.create({data:{userId:user.id,productCode:item.code,currency,amountMinor:price.amountMinor,creditMinor:price.creditMinor,
    provider:'mono',termsVersion:TERMS_VERSION,termsAcceptedAt:new Date(),partnerId:partner?.id,partnerCommissionMinor:partner?commission(price.amountMinor,partner.commissionPercent):0}});
-  return this.invoice(order,config,TITLES[item.code],'/'+locale+'/courses?order='+order.id);
+  return this.invoice(order,config,TITLES[item.code],'/'+locale+(item.code==='natal-report'?'/report':'/courses')+'?order='+order.id);
  }
  private async invoice(order:{id:string;amountMinor:number;currency:string},config:ReturnType<typeof billingConfig>,title:string,back:string){
   let invoice:{invoiceId:string;pageUrl:string};

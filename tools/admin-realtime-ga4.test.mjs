@@ -39,22 +39,21 @@ test('Admin real-time endpoint cannot expose Google credentials or bypass ADMIN 
  assert.match(service,/auth\/analytics\.readonly/);
  assert.match(service,/analyticsdata\.googleapis\.com\/v1beta\/properties\//);
  assert.doesNotMatch(service,/user_id|email.*metric|birthDate|birthTime|TarotQuestion/);
- assert.match(ui,/\/api\/v1\/admin\/traffic\/realtime/);
- assert.match(panel,/traffic\?\.status==='not_configured'/);
- assert.match(panel,/gaStatus/);
- assert.match(panel,/Unavailable/);
+ assert.match(ui,/AdminAnalyticsPanel/);
+ assert.match(panel,/\/api\/v1\/admin\/traffic\//);
+ assert.match(panel,/'realtime'/);
+ assert.match(panel,/status==='not_configured'/);
+ assert.match(panel,/status==='unavailable'/);
  assert.match(panel,/activeUsers30m/);
 });
 
-test('GA4 sessions are explicitly separate from realtime active users',()=>{
+test('GA4 sessions are separate from realtime users and every source explains itself',()=>{
  assert.equal(parseGa4Sessions({rows:[{metricValues:[{value:'19'}]}]}),19);
  assert.equal(parseGa4Sessions({rows:[]}),0);
- const ui=read('apps/web/app/components/AdminDashboard.tsx');
  const panel=read('apps/web/app/components/AdminAnalyticsPanel.tsx');
- assert.match(panel,/Visitor Analytics/);
- assert.match(panel,/sessions7d/);
+ assert.match(panel,/What it is/);assert.match(panel,/Where from/);assert.match(panel,/What is missing/);
  assert.match(panel,/public_html_request/);
- assert.equal((panel.match(/data-testid="ga4-active30"/g)||[]).length,1);
+ assert.equal((panel.match(/testId:'ga4-active30'/g)||[]).length,1);
 });
 
 import {parseSearchRows,parseGaMetrics} from '../apps/api/src/admin-growth-performance.ts';
@@ -62,7 +61,7 @@ test('growth reports preserve missing days and validate counts',()=>{const x=par
 
 test('growth performance endpoint is admin-only and separates data sources',()=>{const c=read('apps/api/src/admin-growth-performance.ts');assert.match(c,/dataState:'final'/);assert.match(c,/webmasters\.readonly/);assert.match(c,/batchRunReports/);assert.match(c,/endDate:'yesterday'/);assert.match(c,/Promise\.all\(\[search\(days\),analytics\(days\)\]\)/);const news=read('apps/api/src/news.ts');assert.match(news,/newsSourceScan\.groupBy\(\{by:\['status'\],where:\{createdAt:\{gte:activitySince\}\}/);});
 
-test('Key metrics keep fresh Google data explicitly separate from finalized periods',()=>{const api=read('apps/api/src/admin-growth-performance.ts');assert.match(api,/startDate:today,endDate:today,dimensions:\['date'\],type:'web',dataState:'all'/);assert.match(api,/startDate:'today',endDate:'today'/);const ui=read('apps/web/app/components/AdminGrowthPerformance.tsx');assert.match(ui,/data-testid="analytics-key-metrics"/);assert.match(ui,/Total unique humans are unknown/);assert.match(ui,/counts\?\.flowViews/);});
+test('Key metrics keep fresh Google data explicitly separate from finalized periods',()=>{const api=read('apps/api/src/admin-growth-performance.ts');assert.match(api,/startDate:today,endDate:today,dimensions:\['date'\],type:'web',dataState:'all'/);assert.match(api,/startDate:'today',endDate:'today'/);const ui=read('apps/web/app/components/AdminAnalyticsPanel.tsx');assert.match(ui,/data-testid="analytics-key-metrics"/);assert.match(ui,/not equal to people/);assert.match(ui,/flowViews/);});
 
 import {newsPageSample,NEWS_PAGE_FILTER} from '../apps/api/src/admin-growth-performance.ts';
 import {readScdMetrics,NEWS_TOPICS} from '../apps/web/lib/news-admin-metrics.ts';
@@ -83,4 +82,16 @@ test('SCD23 GSC newly observed queries distinguish empty and unavailable prior s
  assert.equal(newsQueryEvidence(rows,[]).querySample.newlyObserved,2);
  assert.equal(newsQueryEvidence(rows,null).querySample.newlyObserved,null);
  assert.equal(newsQueryEvidence(rows,[rows[0]]).newQueries[0].query,'lunar eclipse');
+});
+
+import {searchCountries,gaCountries} from '../apps/api/src/admin-growth-performance.ts';
+import {alpha2} from '../apps/api/src/country-codes.ts';
+test('Country rows keep only what Google reported; unknown regions stay unknown',()=>{
+ assert.equal(alpha2('ukr'),'UA');assert.equal(alpha2('POL'),'PL');assert.equal(alpha2('zzz'),null);assert.equal(alpha2(undefined),null);
+ assert.deepEqual(searchCountries([{keys:['ukr'],clicks:1,impressions:90},{keys:['usa'],clicks:3,impressions:20},{keys:['zzz'],clicks:0,impressions:4},{keys:['deu'],clicks:0,impressions:0},{keys:['fra'],clicks:-1,impressions:4}]),
+  [{country:'US',value:20,clicks:3},{country:'UA',value:90,clicks:1},{country:null,value:4,clicks:0}]);
+ const row=(id,n)=>({dimensionValues:[{value:id}],metricValues:[{value:n}]});
+ assert.deepEqual(gaCountries([row('UA','2'),row('US','5'),row('(not set)','1'),row('PL','bad')]),[{country:'US',value:5},{country:'UA',value:2},{country:null,value:1}]);
+ assert.deepEqual(gaCountries(undefined),[]);
+ assert.match(read('apps/api/src/admin-growth-performance.ts'),/dimensions:\[\{name:'countryId'\}\]/);
 });

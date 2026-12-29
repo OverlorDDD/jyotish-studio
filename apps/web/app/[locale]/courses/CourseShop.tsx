@@ -11,9 +11,8 @@ type Purchase={id:string;productCode:string;currency:string;amountMinor:number;s
 export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'|'en';catalog:ShopCatalog;orderId?:string;partner?:string}){
  const uk=locale==='uk',root='/'+locale;
  const preferred:Currency=uk?'UAH':'USD';
- // Before the bank is connected both prices stay visible, so the page can be reviewed.
- const shown:Currency[]=catalog.checkout?catalog.currencies:['UAH','USD'];
- const [currency,setCurrency]=useState<Currency>(shown.includes(preferred)?preferred:shown[0]);
+ // The site language sets the currency. If the bank accepts only one, that one is used.
+ const currency:Currency=!catalog.checkout||catalog.currencies.includes(preferred)?preferred:catalog.currencies[0];
  const [terms,setTerms]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const [ref,setRef]=useState<string|null>(partnerCode(partner)),[order,setOrder]=useState<Order|null>(null),[purchases,setPurchases]=useState<Purchase[]>([]);
  useEffect(()=>{const code=partnerCode(partner);try{if(!code)setRef(partnerCode(sessionStorage.getItem(REF_KEY)));}catch{/* Private mode: the code still works while this page is open. */}},[partner]);
@@ -50,7 +49,6 @@ export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'
    <h1>{uk?'Курси Джйотіш: від першої карти до консультації':'Vedic astrology courses: from your first chart to a consultation'}</h1>
    <p>{uk?'Перший рівень безкоштовний. Кожен наступний має 5 уроків, вправи, довідник у PDF, іспит і диплом.':'Level I is free. Each next level has 5 lessons, practice, a PDF guide, an exam and a diploma.'}</p>
    <p className={styles.note}>{uk?'Уроки, озвучення та іспит поки англійською.':'Lessons, narration and exams are in English.'}</p>
-   {shown.length>1&&<div className={styles.currency} role="group" aria-label={uk?'Валюта':'Currency'}>{shown.map(c=><button key={c} type="button" aria-pressed={currency===c} onClick={()=>setCurrency(c)}>{c}</button>)}</div>}
   </header>
   <section className={styles.free}><div><h2>{uk?'Рівень I: основи ведичної астрології':'Level I: Foundations of Vedic Astrology'}</h2><p>{uk?'Знаки, планети, будинки, накшатри й перша самостійно прочитана карта. Диплом теж безкоштовний.':'Signs, planets, houses, nakshatras and the first chart you read yourself. The diploma is free too.'}</p></div>
    <Link className={styles.secondary} href={root+'/academy'}>{uk?'Почати безкоштовно':'Start free'}</Link></section>
@@ -68,9 +66,10 @@ export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'
    <ol>{l.lessons[locale].map(x=><li key={x}>{x}</li>)}</ol>
    <div className={styles.foot}>{p.owned?<Link className={styles.secondary} href={root+'/academy?course='+l.slug}>{uk?'Відкрити курс':'Open course'}</Link>:<><p className={styles.price}><strong>{money(p.price[currency],currency,uk)}</strong></p>{label(l.code)}</>}</div>
   </section>;})}</div>
+  {find('natal-report')&&<section className={styles.free}><div><h2>{uk?'PDF-звіт вашої карти':'PDF report of your chart'}</h2><p>{uk?'Карта, пояснення за сферами життя й усі великі періоди в одному файлі.':'Your chart, readings by area of life and every long period in one file.'}</p></div><Link className={styles.secondary} href={root+'/report'}>{uk?'Подивитися звіт':'See the report'}</Link></section>}
   <section className={styles.faq}><h2>{uk?'Перед купівлею':'Before you buy'}</h2>
    <h3>{uk?'Чи можна почати одразу з рівня III?':'Can I start with Level III?'}</h3><p>{uk?'Так. Якщо терміни D1, лагна чи накшатра ще незнайомі, спершу пройдіть безкоштовний рівень I.':'Yes. If D1, lagna or nakshatra are new words for you, take the free Level I first.'}</p>
-   <h3>{uk?'Що дає диплом?':'What does the diploma give me?'}</h3><p>{uk?'Він підтверджує, що ви склали іспит Galaxiora Academy. Державної кваліфікації диплом не надає.':'It confirms that you passed a Galaxiora Academy exam. It is not a state qualification.'}</p>
+   <h3>{uk?'Що дає диплом?':'What does the diploma give me?'}</h3><p>{uk?'Іменний диплом показує, який рівень ви пройшли і що склали іспит. У кожного диплома є власний номер: клієнт або роботодавець може перевірити його на нашому сайті. Диплом зручно додати до портфоліо чи профілю.':'Your named diploma shows the level you completed and that you passed the exam. Each one has its own number, so a client or an employer can verify it on our website. Add it to your portfolio or profile.'}</p>
    <h3>{uk?'Чи можна повернути гроші?':'Can I get a refund?'}</h3><p>{uk?'Так, протягом 14 днів, якщо ви завершили не більше одного уроку.':'Yes, within 14 days if you have completed no more than one lesson.'} <Link href={root+'/offer'}>{uk?'Усі умови':'Full terms'}</Link></p>
   </section>
   {purchases.length>0&&<section className={styles.faq}><h2>{uk?'Мої покупки':'My purchases'}</h2><ul>{purchases.map(p=><li key={p.id}>{productTitle(p.productCode,uk)} · {money(p.amountMinor,p.currency,uk)} · {p.paidAt?new Date(p.paidAt).toLocaleDateString(uk?'uk-UA':'en-US'):''}{p.status==='REFUNDED'?(uk?' · повернено':' · refunded'):''}</li>)}</ul></section>}

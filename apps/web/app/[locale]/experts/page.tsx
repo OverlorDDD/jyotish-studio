@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import PortalShell from '../../components/PortalShell';
-import {isPortalLocale,portalPath} from '../../../lib/brand';
+import {isPortalLocale} from '../../../lib/brand';
 import {money} from '../../../lib/billing-shop';
 import {LANGUAGES,nameOf,say,SPECIALTIES} from '../../../lib/experts';
 import {readExperts} from '../../../lib/experts-server';
@@ -20,8 +20,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function ExpertsPage({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();
  const data=await readExperts();
- // While the list is closed the old address keeps leading to the question form.
- if(!data)redirect(portalPath(locale,'tarot')+'#human-readings');
+ // While the list is closed the address leads to the partners page.
+ if(!data)redirect('/'+locale+'/partners');
  const uk=locale==='uk';
  return <PortalShell locale={locale} languagePath="experts"><article className={styles.page}>
   {data.mode==='preview'&&<p className={styles.preview} role="note">{uk?'Перегляд адміністратора. Відвідувачі цього списку не бачать.':'Administrator preview. Visitors cannot see this list.'}</p>}

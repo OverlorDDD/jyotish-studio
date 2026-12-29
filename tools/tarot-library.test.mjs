@@ -68,7 +68,7 @@ test('Guest readings: every topic spread works, nothing is stored and AI is neve
 
 test('Tarot hub order, 78 card pages in the sitemap, and payment details never sent to the server',()=>{
  const section=read('apps/web/app/components/PortalSection.tsx');
- const order=['<TarotDailyCard','<TarotStudio','<TarotProgress','<TarotLibraryGrid','<TarotReaders','<TarotFaq'].map(x=>section.indexOf(x));
+ const order=['<TarotDailyCard','<TarotStudio','<TarotProgress','<TarotLibraryGrid','<PrivateTarotQuestions','<TarotFaq'].map(x=>section.indexOf(x));
  assert.ok(order.every(i=>i>0));assert.deepEqual([...order].sort((a,b)=>a-b),order);
  assert.match(read('apps/web/app/sitemap.ts'),/TAROT_LIBRARY\.map/);
  assert.match(read('apps/web/app/[locale]/tarot/cards/[slug]/page.tsx'),/TAROT_LIBRARY\.map\(card=>\(\{locale,slug:card\.slug\}\)\)/);
@@ -76,7 +76,7 @@ test('Tarot hub order, 78 card pages in the sitemap, and payment details never s
  assert.match(admin,/localStorage\.setItem\(PAY_KEY/);
  assert.doesNotMatch(admin.slice(admin.indexOf('function savePay')),/fetch\([^)]*pay/i);
  // The page never shows a price; it appears only at the end, in the reader's personal email.
- const readers=read('apps/web/app/components/tarot/TarotReaders.tsx')+read('apps/web/app/components/tarot/TarotFaq.tsx')+read('apps/web/app/components/ExpertQuestionForm.tsx');
+ const readers=read('apps/web/app/components/tarot/TarotFaq.tsx')+read('apps/web/app/components/ExpertQuestionForm.tsx');
  assert.doesNotMatch(readers,/\$30|Binance|USDT/);
  const mail=admin.slice(admin.indexOf('function offerMail'),admin.indexOf('export default'));
  assert.ok(mail.indexOf('Коротка безкоштовна підказка')<mail.indexOf('Вартість'),'free hint before price');
@@ -124,13 +124,11 @@ test('Signed-in journey: profile card of the day wins, days unite, card counts n
  assert.match(repo,/spread:\{not:DAILY_SPREAD\},createdAt:\{gte:input\.start/,'daily cards never use the spread quota');
  assert.match(read('apps/api/src/tarot.ts'),/@Post\('journey\/daily'\)[\s\S]*sameOrigin\(req\)[\s\S]*requireUser\(req\)/);
 });
-test('Guided path: topic → question → cards → answer → next step, with the question carried to a human reader',()=>{
+test('Guided path: topic → question → cards → answer → next step',()=>{
  const studio=read('apps/web/app/components/TarotStudio.tsx');
  assert.match(studio,/guideTo\('as-tarot-question',\{focus:true/);
  assert.match(studio,/guideTo\('tarot-answer-heading'/);
- assert.match(studio,/galaxiora:tarot-to-reader/);
  assert.match(studio,/data-next=/);
- assert.match(read('apps/web/app/components/ExpertQuestionForm.tsx'),/addEventListener\('galaxiora:tarot-to-reader'/);
  const art=read('apps/web/app/components/tarot/TarotArt.module.css');
  assert.match(art,/aspect-ratio:600\/940/,'whole card art visible');
  assert.ok(!/height:calc\(100% - 30px\)/.test(art));

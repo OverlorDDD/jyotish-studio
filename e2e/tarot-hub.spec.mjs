@@ -42,9 +42,7 @@ test('Guest yes-or-no reading works without sign-in and shows a clear answer',as
  await expect(result.getByRole('heading',{name:'Що показують карти'})).toBeVisible();
  await expect(result.locator('[data-tone]')).toContainText('Загальний настрій розкладу');
  await expect(result.getByText('Що далі?')).toBeVisible();
- await result.getByRole('link',{name:/Розібрати з живим тарологом/}).click();
- await expect(page.locator('#expert-question')).toHaveValue('Чи варто мені цього тижня почати курс?');
- await expect(page.locator('#expert-context')).toHaveValue(/Так чи ні/);
+ await expect(result.getByRole('button',{name:/Уточнити питання або новий розклад/})).toBeVisible();
  await expect(page.getByTestId('tarot-progress-storage')).toContainText('лише в цьому браузері');
  await expect(page.locator('.as-tarot-history')).toHaveCount(0);
  await expect(page.getByText(/Сьогодні залишилось розкладів: 2/)).toBeVisible();
@@ -70,13 +68,13 @@ test('All 78 card meaning pages are linked, rendered with FAQ data; only in-dept
  expect(xml).not.toContain('/tarot/cards/ace-of-cups');
 });
 
-test('Tarot hub has no horizontal overflow on phones and keeps the reader block last before FAQ',async({page})=>{
+test('Tarot hub has no horizontal overflow on phones and offers no live readers',async({page})=>{
  for(const width of [390,320]){
   await page.setViewportSize({width,height:800});
   await page.goto('/uk/tarot');
   await rejectAnalyticsIfPrompted(page);
-  await expect(page.getByTestId('tarot-readers')).toContainText('коротку підказку');
-  await expect(page.getByTestId('tarot-readers')).not.toContainText('$30');
+  await expect(page.getByTestId('tarot-faq')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('живий таролог');
   await noOverflow(page);
  }
  const ld=await page.locator('script[type="application/ld+json"]').allTextContents();

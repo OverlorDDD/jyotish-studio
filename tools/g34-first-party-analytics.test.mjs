@@ -63,10 +63,10 @@ test('No duplicated analytics UI, admin-only read with 7/30 and historical sourc
  assert.match(admin,/daily:Array\.from/);
  assert.match(ui,/AdminAnalyticsPanel/);
  assert.doesNotMatch(ui,/data-testid="ga4-active30"/);
- assert.equal((panel.match(/data-testid="ga4-active30"/g)||[]).length,1);
- assert.match(panel,/visitors\?\.days===days|visitors\?\.totals/);
+ assert.equal((panel.match(/testId:'ga4-active30'/g)||[]).length,1);
+ assert.match(panel,/visitors\?\.days===days/);
  assert.match(panel,/not unique|not people|не унікальн/i);
- assert.match(css,/max-width:1100px/);
+ assert.match(css,/max-width:860px/);
  assert.match(css,/@media\(max-width:480px\)/);
  assert.match(middle,/classifyReferralBucket/);
  assert.match(controller,/validReferralBucket\(referral\)/);

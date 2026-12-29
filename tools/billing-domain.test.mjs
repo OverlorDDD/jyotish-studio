@@ -16,7 +16,7 @@ test('the shop is closed by default and never takes money without a token or sel
 });
 test('Level I is never sold; the bundle opens exactly II–V and is cheaper than its parts',()=>{
  assert.ok(!PRODUCTS.some(p=>p.grants.includes('course:'+LEVEL_I.slug)));
- const all=product(BUNDLE_CODE),single=PRODUCTS.filter(p=>!p.bundle);
+ const all=product(BUNDLE_CODE),single=PRODUCTS.filter(p=>!p.bundle&&p.code!=='natal-report');
  assert.deepEqual([...all.grants].sort(),single.flatMap(p=>p.grants).sort());
  for(const c of ['UAH','USD'])assert.ok(all.price[c]<single.reduce((n,p)=>n+p.price[c],0));
  assert.deepEqual(LEVELS.map(l=>[l.code,'course:'+l.slug]),single.map(p=>[p.code,p.grants[0]]));

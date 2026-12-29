@@ -1,0 +1,10 @@
+.page{width:min(1180px,100%);box-sizing:border-box;margin:0 auto;padding:clamp(24px,4vw,56px) clamp(14px,3vw,40px) 90px;color:#e9eff5}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.head h1{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:0;color:#f4ebda}
+.tabs{display:flex;gap:4px;margin:26px 0 0;border-bottom:1px solid #43536b;overflow-x:auto;scrollbar-width:thin}
+.tabs a{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;color:#c0cde0;font-size:15px;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs a:hover{color:#f4ebda}.tabs a[aria-current]{color:#f0d3a4;border-color:#e8c47e;font-weight:700}.tabs a:focus-visible{outline:2px solid #f4efe3;outline-offset:-3px}
+.tabs b{min-width:20px;padding:1px 6px;border-radius:99px;background:#e8c47e;color:#101a30;font-size:12px;text-align:center}
+.body{padding-top:26px}.body>section{margin-top:0;border-top:0;padding-top:0}.body h2{margin-top:0}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 34px}.people div{display:flex;flex-direction:column;gap:2px;padding:16px;border:1px solid #3b4d66;border-radius:12px;background:#15223a}
+.people dt{font-size:14px;color:#d5dfec}.people dd{margin:0;font-size:28px;font-weight:650;color:#f3d5a2;font-variant-numeric:tabular-nums}.people small{font-size:13px;color:#b6c5db}
+.error{padding:12px;border:1px solid #df9e9e;border-radius:10px;background:#472835}

@@ -120,3 +120,13 @@ export function timingChapter(chart:CalculatedChart,lang:Lang,asOf:string):Reade
   ...technical,...extra],
  basis:(uk?'Основа: ':'Basis: ')+asOf+'; '+detail(a)+' '+detail(b),links:[{label:uk?'Вімшоттарі: життєві цикли':'Vimshottari life cycles',path:'pedia/vimshottari-life-cycle'}]}};
 }
+/** Every long period of the life map in the same words as the current one. The wording is time-neutral. */
+export function lifePeriods(chart:CalculatedChart,lang:Lang){
+ const l=lang==='uk'?1:0,f=buildReader10Facts(chart);
+ return chart.dasha.flatMap(p=>{
+  if(!PLANETS.includes(p.lord as Planet))return [];
+  const fact=f.planets[p.lord as Planet];
+  return [{fact,start:p.start,end:p.end,text:LONG[fact.house-1].text[l],topic:NAMES[fact.house-1][l],rules:fact.rules.map(h=>({house:h,topic:NAMES[h-1][l]})),
+   minor:(p.antardashas??[]).flatMap(m=>PLANETS.includes(m.lord as Planet)?[{lord:m.lord as Planet,start:m.start,end:m.end,text:SHORT[f.planets[m.lord as Planet].house-1][l]}]:[])}];
+ });
+}
