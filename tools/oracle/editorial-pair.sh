@@ -75,9 +75,9 @@ report_verify(){
 pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 # The reading release must show its own texts, calculated for an invented birth.
 pair_feature(){
- if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi
- if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book ]];then report_verify "$1";fi
- if [[ "$release" == site-book ]];then python3 -I "$runtime/editorial_pair.py" book "$1";fi
+ if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1" || return 1;fi
+ if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book ]];then report_verify "$1" || return 1;fi
+ if [[ "$release" == site-book ]];then python3 -I "$runtime/editorial_pair.py" book "$1" || return 1;fi
  if [[ "$release" == business-flow ]];then business_verify "$1" && business_db verify;fi
 }
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }
