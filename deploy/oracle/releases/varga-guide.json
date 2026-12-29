@@ -1,0 +1,386 @@
+{
+ "version": 1,
+ "base": "05cf13235dfd3979d5939e6abcf8f2d2accfbdcc",
+ "files": [
+  {
+   "path": "apps/web/app/[locale]/astrology/divisional-charts/DivisionalCharts.module.css",
+   "before": "17e040f08563f4474588e767bd620e8104705400",
+   "after": "22a92ad0e59e7e92925d0d3dc2ab6b8f92a2c377"
+  },
+  {
+   "path": "apps/web/app/[locale]/astrology/divisional-charts/page.tsx",
+   "before": "0d965853e88904c0e672d7d2768a0a159fba5e5d",
+   "after": "aa480979c8a30d1a77540ab1d11efe51b4115bad"
+  },
+  {
+   "path": "apps/web/lib/shodashavarga-content.ts",
+   "before": "6c47f440d6e97621e1572755ee0371974049515a",
+   "after": "ccf72dbfdbb2ee97989e11baab0750755ebdde9c"
+  }
+ ],
+ "checks": [
+  {
+   "path": "/sitemap.xml",
+   "html": [
+    "<urlset",
+    "<lastmod>",
+    "/uk/news<",
+    "/uk/panchanga/kyiv<",
+    "/uk/eclipses/2027<",
+    "/uk/yoga<"
+   ],
+   "absent": [
+    "/community<",
+    "/passport/",
+    "/horoscope/leo/2027<",
+    "/vedic/leo/2027<",
+    "/panchanga/lviv<",
+    "/yoga/gentle-breath<"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/uk/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Новини астрології та неба"
+   ]
+  },
+  {
+   "path": "/en/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Astrology and sky news"
+   ]
+  },
+  {
+   "path": "/uk/horoscope",
+   "bundle": [
+    "consent-bar"
+   ]
+  },
+  {
+   "path": "/uk/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Безкоштовний калькулятор натальної карти Джйотіш",
+    "Джйотіш — індійська традиція астрології.",
+    "Чи зберігаєте ви мої дані?",
+    "Ось чотири речі, які допоможуть її зрозуміти.",
+    "Безкоштовні уроки українською"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/en/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Free Vedic Birth Chart Calculator",
+    "Jyotish is the Indian tradition of astrology.",
+    "Do you keep my details?",
+    "Here are four things that help you understand it."
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/uk/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/en/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+   ]
+  },
+  {
+   "path": "/uk/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/uk/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Тітхі й накшатра сьогодні",
+    "Панчанга — індійський місячний календар."
+   ],
+   "absent": [
+    "Визначаємо місто"
+   ]
+  },
+  {
+   "path": "/en/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/en/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Tithi and nakshatra today",
+    "Panchang is the Indian lunar calendar."
+   ],
+   "absent": [
+    "Finding your city"
+   ]
+  },
+  {
+   "path": "/uk/privacy",
+   "text": [
+    "Замовлення, консультації та партнерські посилання"
+   ]
+  },
+  {
+   "path": "/en/privacy",
+   "text": [
+    "Orders, consultations and partner links"
+   ]
+  },
+  {
+   "path": "/uk/courses",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/offer",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/academy",
+   "absent": [
+    "Усі рівні й ціни"
+   ],
+   "text": [
+    "Перевірити диплом"
+   ]
+  },
+  {
+   "path": "/uk/partners",
+   "text": [
+    "Партнери Galaxiora",
+    "Стати партнером",
+    "Напишіть нам",
+    "Для редакцій"
+   ],
+   "absent": [
+    "Партнерські інтеграції",
+    "Партнерська програма: "
+   ]
+  },
+  {
+   "path": "/en/partners",
+   "text": [
+    "Galaxiora partners",
+    "Become a partner",
+    "For editors"
+   ]
+  },
+  {
+   "path": "/uk/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Євгенія"
+   ]
+  },
+  {
+   "path": "/en/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Yevheniia"
+   ]
+  },
+  {
+   "path": "/uk/report",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/about",
+   "text": [
+    "усіма 16 картами"
+   ]
+  },
+  {
+   "path": "/en/about",
+   "text": [
+    "all 16 charts"
+   ]
+  },
+  {
+   "path": "/uk/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Усі 16 карт в одній таблиці",
+    "Венера на 14°12′ Діви у D9 потрапляє до Тельця."
+   ],
+   "absent": [
+    "Варга N4"
+   ]
+  },
+  {
+   "path": "/en/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "All 16 charts in one table",
+    "Venus at 14°12′ Virgo falls in Taurus in D9."
+   ],
+   "absent": [
+    "N4 division"
+   ]
+  }
+ ],
+ "preserve": [
+  "/uk/yoga",
+  "/uk/pedia",
+  "/uk/tarot",
+  "/uk/nakshatra",
+  "/uk/about",
+  "/uk/horoscope/my-sign",
+  "/uk/horoscope/compatibility",
+  "/uk/editorial",
+  "/en/yoga",
+  "/en/pedia",
+  "/en/tarot",
+  "/en/nakshatra",
+  "/en/about",
+  "/en/horoscope/my-sign",
+  "/en/horoscope/compatibility",
+  "/en/editorial"
+ ]
+}
