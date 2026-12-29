@@ -5,7 +5,7 @@
   {
    "path": "apps/web/app/[locale]/astrology/divisional-charts/DivisionalCharts.module.css",
    "before": "17e040f08563f4474588e767bd620e8104705400",
-   "after": "22a92ad0e59e7e92925d0d3dc2ab6b8f92a2c377"
+   "after": "46515be336fab2b91f9d7dfc6afdd6cca65100b8"
   },
   {
    "path": "apps/web/app/[locale]/astrology/divisional-charts/page.tsx",
