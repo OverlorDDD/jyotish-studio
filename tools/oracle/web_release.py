@@ -237,6 +237,8 @@ def read_plan(path):
                    # Admin statistics by country and the PDF birth report; no database step.
                    "apps/api/src/admin.ts", "apps/api/src/admin-growth-performance.ts", "apps/api/src/country-codes.ts",
                    "apps/api/src/natal-report.ts", "apps/api/src/natal-report-domain.ts", "apps/api/src/natal-report-pdf.py",
+                   "apps/api/src/book-facts.ts", "apps/api/src/book-texts-areas.ts", "apps/api/src/book-texts-forces.ts",
+                   "apps/api/src/book-texts-houses.ts", "apps/api/src/sixteen-charts.ts",
                    "apps/api/src/billing-mono.ts",
                    "apps/api/src/consultations.ts",
                    "apps/api/src/consultations-domain.ts",

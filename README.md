@@ -23,14 +23,14 @@ See [Jyotish Engine 2.0 implementation, source rules and testing](docs/jyotish-e
 ---
 ## Current product model: Guest access + personal history (Stage 8)
 
-Galaxiora is now ONE site. Visitors can calculate D1/D9/D10 and generate complete readings without registration; their guest data is never written into PostgreSQL. Registration adds private saved history, with login/logout, save, reopen and delete. Existing anonymous saved records remain unassigned and cannot be fetched publicly.
+Galaxiora is now ONE site. Visitors can calculate all sixteen charts (D1–D60) and generate complete readings without registration; their guest data is never written into PostgreSQL. Registration adds private saved history, with login/logout, save, reopen and delete. Existing anonymous saved records remain unassigned and cannot be fetched publicly.
 
 Set AUTH_SECRET in the root local .env, run Prisma client generation and migrations, then start the app. See [Stage 8 Windows instructions and permission tests](docs/guest-accounts-history.md). Use npm run site:check (older demo:check remains an alias). PUBLIC_DEMO and Basic access credentials are no longer used.
 
 ---
 ## Platform architecture and calculation engine
 
-The Galaxiora platform uses Swiss Ephemeris with Lahiri sidereal coordinates, classical Jyotish calculations (including D1, D9, D10 and Vimshottari periods), a React/Next.js frontend, NestJS REST APIs, and PostgreSQL/Prisma persistence. Optional AI-assisted interpretations are built around verified calculation facts.
+The Galaxiora platform uses Swiss Ephemeris with Lahiri sidereal coordinates, classical Jyotish calculations (sixteen Shodashavarga charts D1–D60 and Vimshottari periods), a React/Next.js frontend, NestJS REST APIs, and PostgreSQL/Prisma persistence. Optional AI-assisted interpretations are built around verified calculation facts.
 
 ## Fastest launch — standalone preview, with no npm install
 
@@ -92,7 +92,7 @@ Example POST body:
 
 1. Start server: `/api/health` returns `ok`.
 2. Select Delhi and calculate: D1 table shows 9 grahas and an Ascendant summary. Compare Sun/Moon to independent Jyotish calculator under **same** Lahiri & node settings.
-3. Switch D1/D9/D10: planet signs and houses change according to divisional rules; no network request is needed for switching.
+3. Switch between the sixteen charts: planet signs and houses change according to divisional rules; no network request is needed for switching.
 4. Look at Dasha list: 9 Mahadashas; the one containing today's date is highlighted if within the cycle, with its Antardasha.
 5. Change place/time zone and recalculate: Ascendant changes; same UTC with different coordinates also changes Ascendant but not geocentric planets.
 6. Try invalid coords `91`, impossible date `2026-02-30`, and `2026-03-29 03:30` in `Europe/Kyiv`: API rejects these with an error.
@@ -253,4 +253,4 @@ Prerequisites: Node/npm, Docker Desktop, existing `node_modules` (`npm install` 
 
 If the API fails with Prisma P1001, check `docker compose ps -a` and `docker compose logs db --tail 50`. If localhost:3001 or :4001 is busy, stop old processes. If no Cloudflare URL appears, verify `cloudflared --version` and network access. A temporary Quick Tunnel URL changes on restart. Stop with Ctrl+C; never use `docker compose down -v`. User accounts, saved charts, calculation and LLM rules remain unchanged.
 
-Smoke checklist: guest D1/D9/D10 + Vimshottari + interpretation, Ukrainian/English, sign-in and save/reopen, guest history denied, other users' chart history denied, free model failure fallback, both local frontends and unique public links. Full production internet safety additionally requires hosting/network hardening; temporary tunnels are intended for supervised demos.
+Smoke checklist: guest sixteen charts + Vimshottari + interpretation, Ukrainian/English, sign-in and save/reopen, guest history denied, other users' chart history denied, free model failure fallback, both local frontends and unique public links. Full production internet safety additionally requires hosting/network hardening; temporary tunnels are intended for supervised demos.

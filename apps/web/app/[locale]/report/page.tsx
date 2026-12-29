@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 type Props={params:Promise<{locale:string}>;searchParams:Promise<{order?:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {locale}=await params,uk=locale==='uk',base=publicSiteOrigin()||'https://galaxiora.com',data=await readShopCatalog();
- return {title:uk?'PDF-звіт натальної карти Джйотіш':'Vedic Birth Chart Report in PDF',description:uk?'Карти D1, D9 і D10, пояснення за сферами життя та всі великі періоди в одному PDF.':'D1, D9 and D10 charts, readings by area of life and every long period in one PDF.',
+ return {title:uk?'PDF-звіт натальної карти Джйотіш':'Vedic Birth Chart Report in PDF',description:uk?'Усі 16 карт, дванадцять сфер життя простими словами, плюси, мінуси й періоди життя в одному PDF.':'All 16 charts, twelve areas of life in plain words, strengths, weaknesses and life periods in one PDF.',
   alternates:{canonical:base+'/'+locale+'/report',languages:{en:base+'/en/report',uk:base+'/uk/report','x-default':base+'/en/report'}},robots:indexRobots(data?.mode==='live'&&data.checkout)};
 }
 export default async function ReportPage({params,searchParams}:Props){

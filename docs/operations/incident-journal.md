@@ -314,3 +314,9 @@ Owner console receipt `/home/ubuntu/.galaxiora-release-backups/academy-app-resum
 - Symptom: the API switched and passed its checks, then `Web changed during API activation` stopped the release. The guarded rollback restored both services; enrollments, attempts and documents were unchanged (4/7/3).
 - Cause: `galaxiora-web.service` has `Requires=galaxiora-api.service`, so systemd restarts the web together with the API. The packaged worker demanded the old web invocation. The versioned `release-web.sh` has no such check after `pair_activate`, which is why paired releases pass.
 - Prevention: `academy-launch.sh` accepts a restart only when the unit depends on the API, started after it, and keeps the same folder, files and settings. `Release-Academy.ps1` replaces that one script in the verified private package and checks the upload against the resulting archive.
+
+### 2026-12-29: новий звіт знову показував три карти замість шістнадцяти
+
+- **Що сталося:** PDF-звіт і його сторінка малювали та називали лише D1, D9 і D10, хоча правило 3 у `project-rules.md` вимагає повного обсягу. Власник указував на це неодноразово.
+- **Причина:** у `CalculatedChart` три карти лежать окремими полями, решта 13 в іншому об’єкті; старі документи й README описували модуль як «D1/D9/D10»; жоден тест цього не ловив.
+- **Виправлення:** спільний список `apps/api/src/sixteen-charts.ts`, правило в `AGENTS.md`, виправлені публічні тексти та README, тест `tools/sixteen-charts.test.mjs`.

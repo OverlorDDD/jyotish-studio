@@ -10,7 +10,7 @@ const COPY={
   explore:'Explore the space',jyotish:'Free Vedic Birth Chart',panchanga:'Panchang Today',tarotAction:'Free Tarot Reading',choose:'Where will your journey begin?',sectionSub:'One platform, many ways to reflect and learn.',
   status:'Explore',ready:'Explore',
   cards:[
-   {slug:'astrology',icon:'orbit',title:'Astrology',description:'Calculate your Vedic birth chart, explore the D1/D9/D10 charts, nakshatras and personal planetary periods.',live:true},
+   {slug:'astrology',icon:'orbit',title:'Astrology',description:'Calculate your Vedic birth chart, explore all 16 charts D1–D60, nakshatras and personal planetary periods.',live:true},
    {slug:'tarot',icon:'sparkles',title:'Tarot readings',description:'Explore 78 classic cards, meaningful interpretations, three popular spreads and a private reading journal.',live:true},
    {slug:'yoga',icon:'flower',title:'Yoga & mindfulness',description:'Visual box breathing with three rhythms, gentle movement and untimed mindful reflections.',live:true},
    {slug:'learn',icon:'book',title:'GalaxiPedia',description:'Explore bilingual reference guides, a searchable glossary and eight original Jyotish, Tarot and yoga lessons with quizzes.',live:true},
@@ -26,7 +26,7 @@ const COPY={
   explore:'Дослідити платформу',jyotish:'Натальна карта Джйотіш',panchanga:'Панчанга сьогодні',tarotAction:'Безкоштовний розклад Таро',choose:'З чого почнеться твій шлях?',sectionSub:'Одна платформа, багато шляхів для навчання та рефлексії.',
   status:'Дослідити',ready:'Дослідити',
   cards:[
-   {slug:'astrology',icon:'orbit',title:'Астрологія',description:'Створи натальну карту Джйотіш, досліджуй D1/D9/D10, накшатри та власні планетні періоди.',live:true},
+   {slug:'astrology',icon:'orbit',title:'Астрологія',description:'Створи натальну карту Джйотіш, досліджуй усі 16 карт D1–D60, накшатри та власні планетні періоди.',live:true},
    {slug:'tarot',icon:'sparkles',title:'Розклади Таро',description:'78 класичних карт, продумані трактування, популярні розклади й особистий журнал Таро.',live:true},
    {slug:'yoga',icon:'flower',title:'Йога та медитація',description:'Дихання по квадрату з анімацією, три ритми на вибір і вправи без зайвих таймерів.',live:true},
    {slug:'learn',icon:'book',title:'GalaxiPedia',description:'Двомовна енциклопедія зі статтями, словником термінів і вісьмома уроками Джйотіш, Таро та йоги з тестами.',live:true},
