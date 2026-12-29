@@ -48,12 +48,12 @@ export function n65D60Note(chart:CalculatedChart,lang:Lang):string|undefined{
  const a=signThemes[lang][factor.d1Sign-1],b=signThemes[lang][factor.d60Sign-1];
  if(!a||!b)return;
  return lang==='uk'?
-  'Локальне умовне уточнення (D60): '+(a===b?
+  'Уточнення (D60): '+(a===b?
    'обидва розраховані знаки вказують на можливу схильність '+a+' '+role+'. ':
-   'за точного часу '+role+' можуть поєднуватися прагнення '+a+' та потреба '+b+'. ')+actions.uk[factor.d60Sign-1]:
-  'Local conditional note (D60): '+(a===b?
+   role+' можуть поєднуватися прагнення '+a+' та потреба '+b+'. ')+actions.uk[factor.d60Sign-1]:
+  'A note (D60): '+(a===b?
    'both calculated signs suggest a possible tendency to '+a+' '+role+'. ':
-   'if the birth time is accurate, wanting to '+a+' may coexist with needing to '+b+' '+role+'. ')+actions.en[factor.d60Sign-1];
+   'wanting to '+a+' may coexist with needing to '+b+' '+role+'. ')+actions.en[factor.d60Sign-1];
 }
 export function buildN65LocalQuality(chart:CalculatedChart,lang:Lang,allowD60:boolean):N65LocalQuality|undefined{
  const verified=verifiedVargaSource(chart);if(!verified)return;

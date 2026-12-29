@@ -74,7 +74,7 @@ for(const locale of ['uk','en']){
     await expect(table.getByRole('columnheader')).toHaveCount(5);
    }else await expect(table.getByRole('columnheader')).toHaveCount(7);
   }
-  await expect(page.getByTestId('natal-varga-data-note')).toContainText(uk?'умовні':'provisional');
+  await expect(page.getByTestId('natal-varga-data-note')).toContainText(uk?'Показано перевірені знаки':'Verified signs');
   await expect(page.locator('#timeline tbody tr')).toHaveCount(9);
   await expect(page.locator('[data-natal-related]')).toBeHidden();
   await expect(page.locator('#reading-details')).toHaveCount(0);

@@ -117,7 +117,7 @@ export default function N4RcExplorer({chart,lang,minutesUncertain=false,initialD
   </div>
   {selectedReady&&selectedChart&&<div className={styles.placements}>
    <h3>{uk?'Фактичні положення D'+selected:'D'+selected+' placements'}</h3>
-   <p>{uk?'Лагна':'Ascendant'}: <strong>{sign(selectedChart.lagna.sign,uk)}</strong> {selected===60?<span className={styles.d60Caution}>{uk?'(попереднє положення)':'(provisional position)'}</span>:null}</p>
+   <p>{uk?'Лагна':'Ascendant'}: <strong>{sign(selectedChart.lagna.sign,uk)}</strong> {selected===60&&minutesUncertain?<span className={styles.d60Caution}>{uk?'(час народження неточний)':'(birth time not exact)'}</span>:null}</p>
    <div className={styles.planetGrid}>{selectedChart.planets.map(p=><div key={p.name}><span>{value(p.name,uk)}</span><strong>{sign(p.sign,uk)} · {uk?'дім ':'house '}{p.house}</strong></div>)}</div>
   </div>}
   {selectedReady&&boundaryGuard&&<p role="status" className={styles.warning} data-testid="n4-near-boundary-warning">
@@ -132,8 +132,8 @@ export default function N4RcExplorer({chart,lang,minutesUncertain=false,initialD
    {uk?'Сервер не підтвердив вихідні дані D60. Карту приховано.':'D60 source validation failed. Chart hidden.'}
   </p>}
   <p className={styles.method}>
-   {uk?'Метод: сидерична D1 Lahiri, дробові карти за зафіксованими правилами Парашарі, D2 — Sun/Moon Hora. Зв’язок із серверною D1 перевірено внутрішньо; це не незалежний сертифікат JHora вашого народження. D60 входить до спільного набору 16 карт; її Лагна й доми показані попередньо через чутливість до часу народження.':
-    'Method: Lahiri sidereal D1; pinned Parashari divisional rules, D2 Sun/Moon Hora. Bound to the internally verified server D1 — not independent JHora certification of your birth. D60 is one of the 16 charts; its ascendant and houses are provisional because of birth-time sensitivity.'}
+   {uk?'Метод: сидерична D1 Lahiri, дробові карти за зафіксованими правилами Парашарі, D2 — Sun/Moon Hora. Зв’язок із серверною D1 перевірено внутрішньо; це не незалежний сертифікат JHora вашого народження. D60 входить до спільного набору 16 карт; її Лагна змінюється приблизно що дві хвилини.':
+    'Method: Lahiri sidereal D1; pinned Parashari divisional rules, D2 Sun/Moon Hora. Bound to the internally verified server D1 — not independent JHora certification of your birth. D60 is one of the 16 charts; its ascendant changes about every two minutes.'}
   </p>
  </section>;
 }

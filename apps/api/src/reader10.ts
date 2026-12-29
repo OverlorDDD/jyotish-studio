@@ -151,7 +151,7 @@ function d60Line(f:Reader10Facts,chart:CalculatedChart,l:R10Locale):Layered|null
   basis:'D60: '+PLANET_NAME[lord][l]+(uk?' біля межі частки':' near a division boundary')};
  const name=PLANET_NAME[lord][l];
  return {plain:'',astro:VARGA_NAME[60][l]+': '+name+' '+SIGN_IN[row.d60Sign-1][l]+signDignity(lord,row.d60Sign,l)+
-  (uk?'. Умовне зіставлення знаків із D1; точність часу не підтверджена, доми й асцендент D60 не трактуємо.':'. Conditional sign comparison with D1; birth-time precision is not established, and D60 houses and ascendant are not interpreted.'),
+  (uk?'.':'.'),
   basis:'D60: '+name+', '+SIGN_NAME[row.d60Sign-1][l]};
 }
 

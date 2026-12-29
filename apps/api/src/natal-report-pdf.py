@@ -255,6 +255,22 @@ def build(d):
         pics = [Chart(a['charts'][0], small), Spacer(1, 8), Chart(a['charts'][1], small)]
         s.append(KeepTogether([box([[tag(w['why'], 'mixed'), ''], [pics, rows]], PALE, widths=[small + 26, INNER - small - 26], pad=11, extra=[('SPAN', (0, 0), (1, 0))])]))
 
+    # The D60 chapter; absent when the owner does not know the birth time.
+    if d['deep']:
+        g = d['deep']
+        s += [PageBreak(), Heading(g['title']), p(g['about'], SUB), p(g['lead'], LEAD), p(g['root']), p(g['thread']), Spacer(1, 6)]
+        for title, items, tier in ((g['giftTitle'], g['gifts'], 'strong'), (g['debtTitle'], g['debts'], 'hard')):
+            if items:
+                s.append(p(title, tint('dt', TIER[tier], H2)))
+            for x in items:
+                s += [KeepTogether([box([[p(x['name'], STRONG)], [p(x['text'])], [p(x['evidence'], SMALL)]], SOFT[tier], TIER[tier], pad=10)]), Spacer(1, 7)]
+        for title, items in ((g['holdTitle'], g['hold']), (g['askTitle'], g['ask'])):
+            if items:
+                s += [KeepTogether([p(title, STRONG), p(' · '.join(items))])]
+        size = 150
+        rows = Table([[p(k, KEY), p(v, CELL)] for k, v in g['evidence']], colWidths=[92, INNER - size - 46 - 92], style=[('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 2), ('BOTTOMPADDING', (0, 0), (-1, -1), 2)])
+        s += [Spacer(1, 8), KeepTogether([box([[tag(w['why'], 'mixed'), ''], [Chart(g['picture'], size), rows]], PALE, widths=[size + 26, INNER - size - 26], pad=11, extra=[('SPAN', (0, 0), (1, 0))])])]
+
     # Nine forces.
     s += [PageBreak(), Heading(d['forcesTitle']), p(d['forcesLead'], SUB)]
     for f in d['forces']:

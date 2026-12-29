@@ -18,7 +18,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
   description:locale==='uk'?'Розрахуйте безкоштовну натальну карту Джйотіш онлайн. 16 дробових карт D1–D60, зокрема D9 і D10, за часом і місцем народження. Без реєстрації.':'Calculate a free Vedic birth chart (Kundli) using Swiss Ephemeris and Lahiri ayanamsa. Explore D1, D9, D10 and 16 divisional charts. No signup.',
   robots:indexRobots(),
   openGraph:{type:'website',title:locale==='uk'?'Безкоштовна натальна карта Джйотіш | Galaxiora':'Free Vedic Birth Chart Calculator | Galaxiora',
-   description:locale==='uk'?'Безкоштовний розрахунок 16 ведичних карт. D60 має окремі обмеження точності часу народження.':'Free Kundli calculator with D1, D9, D10 and 16 Vedic divisional charts. D60 has birth-time precision limits.',images:['/opengraph-image'],url:'/'+locale+'/astrology/jyotish'},
+   description:locale==='uk'?'Карта D60 за точним часом народження':'Free Kundli calculator with D1, D9, D10 and 16 Vedic divisional charts. D60 has birth-time precision limits.',images:['/opengraph-image'],url:'/'+locale+'/astrology/jyotish'},
   alternates:{canonical:'/'+locale+'/astrology/jyotish',languages:{en:'/en/astrology/jyotish',uk:'/uk/astrology/jyotish','x-default':'/en/astrology/jyotish'}}
  };
 }
@@ -39,8 +39,8 @@ export default async function JyotishPage({params}:{params:Promise<{locale:strin
   hasPart:{'@type':'WebPageElement',name:locale==='uk'?'Точні дані розрахунку':'Calculation details',
    identifier:natalExactData.id,isAccessibleForFree:natalExactData.access==='public',cssSelector:'#chart-data'},
   featureList:locale==='uk'
-   ?['16 дробових карт Шодашаварги','Карта стосунків D9 і карта роботи D10','Попередня D60 з обмеженням точності часу']
-   :['16 Shodashavarga divisional charts','Relationship chart D9 and career chart D10','Provisional D60 with birth-time sensitivity limits']
+   ?['16 дробових карт Шодашаварги','Карта стосунків D9 і карта роботи D10','Карта D60 за точним часом народження']
+   :['16 Shodashavarga divisional charts','Relationship chart D9 and career chart D10','D60 chart from your exact birth time']
  }:null;
  return <PortalShell locale={locale as 'en'|'uk'} active="astrology" languagePath="astrology/jyotish">
   {schema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>}

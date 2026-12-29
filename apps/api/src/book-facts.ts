@@ -6,6 +6,7 @@
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 import {avSignsFromNatal,calculateAshtakavarga} from './ashtakavarga.ts';
 import {BOOK_AREAS,type BookArea,type Join} from './book-texts-areas.ts';
+import {sixtieth} from './book-texts-deep.ts';
 import {aspectedHouses,buildReader10Facts,dignityOf,PLANETS,signLord,type Dignity,type Planet} from './reader10-facts.ts';
 import {sixteenCharts,SHODASHAVARGA,type ChartOf16,type VargaNumber} from './sixteen-charts.ts';
 export type Tier='strong'|'mixed'|'hard';
@@ -78,6 +79,11 @@ export function buildBookFacts(chart:CalculatedChart,exactMinutes=true){
   const [lord,karaka]:[Planet,Planet]=n===12?[lordOf(4),'Sun']:n===40?[lordOf(4),'Moon']:n===45?[lordOf(9),'Sun']:[lagnaLord,'Sun'];
   return topicTier(n,topical(n,lord,karaka));
  };
+ /** D60, the heaviest chart: the nature of the planet's own sixtieth part and its place inside the chart. */
+ const deep=exactMinutes?Object.fromEntries(PLANETS.map(p=>{
+  const x=f.planets[p],part=sixtieth(x.sign,x.degrees),value=part.nature+inChart(p,60)*.75;
+  return [p,{part,value,tier:(value>=1.25?'strong':value<=-.75?'hard':'mixed') as Tier}];
+ })) as Record<Planet,{part:ReturnType<typeof sixtieth>;value:number;tier:Tier}>:null;
  const pairs:PairFact[]=[];
  for(let i=0;i<9;i++)for(let j=i+1;j<9;j++){
   const a=PLANETS[i],b=PLANETS[j];if(a==='Rahu'&&b==='Ketu')continue;
@@ -100,7 +106,7 @@ export function buildBookFacts(chart:CalculatedChart,exactMinutes=true){
  if([1,2,4,7,8,12].includes(houseIn('Mars')))add('manglik',['Mars'],[houseIn('Mars')]);
  // Cancelled when a planet stands in an angle from the lagna or the Moon, so only the full form is reported.
  if(!SEVEN.some(p=>p!=='Moon'&&p!=='Sun'&&([1,2,4,7,10,12].includes(fromMoon(p))||[1,4,7,10].includes(houseIn(p)))))add('kemadruma',['Moon'],[moon]);
- return {f,charts,force,areas,pairs,yogas,used,chartTier,exactMinutes,houseIn,lordOf};
+ return {f,charts,force,areas,deep,pairs,yogas,used,chartTier,exactMinutes,houseIn,lordOf};
 }
 export type BookFacts=ReturnType<typeof buildBookFacts>;
 export type {ChartOf16};
