@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation';
 import PortalShell from '../../../components/PortalShell';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../lib/site-indexing';
-import {SHODASHAVARGA} from '../../../../lib/shodashavarga-content';
+import {SHODASHAVARGA,exampleLine} from '../../../../lib/shodashavarga-content';
 import styles from './DivisionalCharts.module.css';
 
 type Locale='uk'|'en';
@@ -12,72 +12,64 @@ type Props={params:Promise<{locale:string}>};
 const PATH='astrology/divisional-charts';
 const COPY={
  en:{
-  title:'16 Vedic Divisional Charts (D1–D60) | Galaxiora',
-  desc:'Explore all 16 Shodashavarga charts from D1 Rashi to D60 Shashtiamsa, their traditional themes, birth time and Galaxiora calculation methodology.',
-  eyebrow:'GALAXIORA · SHODASHAVARGA',
-  h1:'All 16 Vedic divisional charts, D1 to D60',
-  intro:'Use the free birth chart calculator to generate all 16 Shodashavarga charts from one birth time and place. Start with D1 (Rashi), compare D9 (Navamsa) for relationships and D10 (Dashamsha) for career, and D60 for the roots of the whole chart. These symbolic divisions are not guaranteed predictions.',
+  title:'Divisional Charts in Jyotish: D9, D10 and All 16 | Galaxiora',
+  desc:'What each of the 16 divisional charts shows, from D1 to D60: meaning, how to read it and a worked example. Calculate your Navamsa and Dashamsa for free.',
+  eyebrow:'JYOTISH · 16 CHARTS',
+  h1:'Divisional charts in Jyotish: all 16, from D1 to D60',
+  intro:'A birth chart shows life as a whole. A divisional chart, or varga, takes one topic and looks closer: D9 (Navamsa) is for relationships, D10 (Dashamsa) for career, D4 for the home. Here is what each of the 16 charts shows, how to read it, and an example.',
   action:'Calculate my 16 charts for free',
-  start:'What are the 16 Shodashavarga charts?',
-  startText:'The classical set is D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 and D60. These are divisions of the same planetary longitudes, not sixteen independently observed skies or sixteen guaranteed forecasts.',
-  methodology:'How accurate are the calculations?',
-  methodText:'Galaxiora computes a Lahiri sidereal D1 with Swiss Ephemeris, then derives 15 Shodashavarga charts under pinned Parashari rules, including the Sun/Moon Hora method for D2 and unequal divisions for D30. Those 15 charts are checked for internal consistency against the server-derived D1. The independent JQA-3 reference checks are narrower and do not certify all vargas for each visitor.',
-  status:'D60 and the birth time',
-  statusText:'D60 is calculated from the time you enter and counts in the reading together with the other charts. Its Ascendant changes about every two minutes, while the planets in it hold for much longer: even the Moon stays in one part for about an hour. If you do not know the exact time, mark it in the form and D60 is left out.',
-  table:'Explore each of the 16 charts',
-  purpose:'Traditional theme',
-  question:'A question this chart helps examine',
-  all:'Back to all 16 charts',
-  chart:'D',
-  use:'Open the actual calculator',
-  quality:'Input quality',
-  qualityText:'All results depend on the date, local birth time, historical time zone and location. Fine divisions can change at boundaries. If your birth time is uncertain, compare the sensitivity of the derived Ascendant and read every varga in context with D1.',
-  next:'Read the calculation methodology',
-  link:'Start the 16-chart explorer',
+  steps:'How to read a divisional chart',
+  stepList:['Ask one question. “What about my work?” is better than “what does D10 say?”.','Find the house of this topic in D1, the planet that rules it and the sign it stands in. For work it is the tenth house.','Find the same planet in the divisional chart. In its own or exalted sign it gains support; in its debilitated sign the topic needs more effort.','Compare the two charts. If both say the same, you can rely on it. If they argue, D1 shows what was given, and the divisional chart shows how it unfolds.'],
+  origin:'All sixteen are calculated from the same planetary positions. Each sign of 30° is split into parts, and every part is assigned a sign of its own. The set is called Shodashavarga, “sixteen divisions”, and is described in the Brihat Parashara Hora Shastra.',
+  table:'All 16 charts in one table',
+  th:['Chart','What it is about','Size of a part','Ascendant changes in'],
+  tableNote:'The last column shows how precise the birth time must be: the time is an average, because signs rise at different speeds. Planets change their sign in these charts far more slowly than the Ascendant.',
+  cards:'What each chart shows',
+  how:'How to read it',example:'Example',build:'Calculate your ',
+  accuracy:'How we calculate',
+  accuracyText:'Planet positions come from Swiss Ephemeris, the sidereal zodiac uses the Lahiri ayanamsa, and the charts follow the rules of Parashara. D2 uses the Sun and Moon halves, D30 its five unequal parts. If you do not know your exact birth time, mark it in the form: we then leave D60 out, and conclusions about houses are less certain.',
+  method:'Read the calculation methodology',
   faq:'Common questions',
-  q1:'Can I calculate D9 (Navamsa), D10 (Dashamsha) and D60 here?',
-  a1:'Yes. Galaxiora provides all sixteen traditional divisions: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 and D60.',
-  q2:'How precise must the birth time be for D60?',
-  a2:'To the minute, if you can. The D60 Ascendant and houses change about every two minutes. The signs of the planets change far more slowly.',
-  q3:'Can I get a chart without paying or signing up?',
-  a3:'The public birth-chart calculation is free and can be started without signing up. Enter a date, local birth time and place, calculate, then select the division you want in the 16-chart explorer.',
-  warning:'Needs the exact birth time',
-  stable:'Internally checked N4 division',
-  note:'Astrological meanings are traditional interpretations, not scientifically established predictions. Astronomical coordinates and mathematical chart division are separate from interpretation.'
+  qa:[
+   ['Which divisional chart shows marriage?','D9, the Navamsa. It is read together with the seventh house of D1 and Venus. D9 alone neither promises nor cancels a marriage.'],
+   ['What is a vargottama planet?','A planet that stands in the same sign in D1 and D9. It is considered steady: its qualities show clearly and do not depend much on circumstances.'],
+   ['Can I read D9 or D10 without the birth chart?','No. A divisional chart refines what D1 already shows. Read separately, it easily leads to a wrong conclusion.'],
+   ['What if D1 and a divisional chart disagree?','That happens often and is not an error. A strong planet in D1 and a weak one in D10 may mean an easy start in work and a long road to a result. The reverse means a hard start and a good result later.'],
+   ['How precise must the birth time be?','For D9 and D10, about five minutes is usually enough, unless the Ascendant is close to the edge of a part. For D45 and D60 you need the minute.'],
+   ['Is the calculation free?','Yes, all 16 charts are free and need no sign-up. Enter the date, time and place of birth.']],
+  read:'Lesson: how to compare divisional charts with D1',
+  note:'These meanings come from the tradition of Jyotish. They describe tendencies and do not guarantee events. The examples are invented and calculated with our own calculator.',
+  crumb:'Birth chart',here:'Divisional charts'
  },
  uk:{
-  title:'16 дробових карт Джйотіш (D1–D60) | Galaxiora',
-  desc:'Усі 16 класичних карт Шодашаварги — від D1 Раші до D60 Шаштіамші. Традиційні теми, точність часу народження й методологія Galaxiora.',
-  eyebrow:'GALAXIORA · ШОДАШАВАРГА',
-  h1:'Усі 16 дробових карт Джйотіш — від D1 до D60',
-  intro:'Безкоштовний калькулятор побудує всі 16 карт Шодашаварги за часом і місцем народження. Почни з D1 (Раші), для стосунків порівняй D9 (Навамшу), для кар’єри — D10 (Дашамшу). D60 показує корені всієї карти. Це традиційні символічні карти, а не гарантовані передбачення.',
+  title:'Дробові карти Джйотіш: навамша D9, D10 і всі 16 | Galaxiora',
+  desc:'Що показує кожна з 16 дробових карт, від D1 до D60: значення, як читати й приклад. Розрахуйте свою навамшу та дашамшу безкоштовно.',
+  eyebrow:'ДЖЙОТІШ · 16 КАРТ',
+  h1:'Дробові карти Джйотіш: усі 16, від D1 до D60',
+  intro:'Натальна карта показує життя загалом. Дробова карта, або варга, бере одну тему й дивиться ближче: D9 (навамша) про стосунки, D10 (дашамша) про роботу, D4 про дім. Нижче пояснюємо, що показує кожна з 16 карт, як її читати, і даємо приклад.',
   action:'Безкоштовно розрахувати всі 16 карт',
-  start:'Які 16 карт входять до Шодашаварги?',
-  startText:'Класичний набір: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 і D60. Це поділи тих самих довгот планет, а не шістнадцять незалежних спостережень неба чи гарантованих прогнозів.',
-  methodology:'Наскільки точні розрахунки?',
-  methodText:'Galaxiora обчислює сидеричну D1 з аянамшею Лагірі за Swiss Ephemeris, а потім отримує 15 варг за зафіксованими правилами Парашарі, зокрема Сонячною/Місячною Хорою для D2 і нерівними частинами D30. Ці 15 карт проходять внутрішню перевірку відповідності серверній D1. Незалежні перевірки JQA-3 мають вужчу область і не сертифікують кожну варгу для кожного відвідувача.',
-  status:'D60 і час народження',
-  statusText:'D60 рахуємо за вказаним часом і враховуємо в трактуванні разом з іншими картами. Її Лагна змінюється приблизно що дві хвилини, а планети стоять у ній значно довше: навіть Місяць лишається в одній частці близько години. Якщо точний час невідомий, позначте це у формі, і D60 ми не врахуємо.',
-  table:'Досліди всі 16 карт',
-  purpose:'Традиційна тема',
-  question:'Запитання, яке допомагає розглянути карта',
-  all:'Повернутися до 16 карт',
-  chart:'D',
-  use:'Відкрити справжній калькулятор',
-  quality:'Точність вихідних даних',
-  qualityText:'На результат впливають дата, місцевий час народження, історичний часовий пояс і координати. Тонкі поділи змінюються біля меж. Якщо час приблизний, перевір чутливість дробової Лагни й розглядай кожну варгу разом із D1.',
-  next:'Методологія розрахунків',
-  link:'Перейти до калькулятора 16 карт',
+  steps:'Як читати дробову карту',
+  stepList:['Поставте одне запитання. «Що з моєю роботою?» краще, ніж «що каже D10?».','Знайдіть у D1 дім цієї теми, планету, яка ним керує, і знак, де вона стоїть. Для роботи це десятий дім.','Знайдіть ту саму планету в дробовій карті. У власному знаку або в екзальтації вона має підтримку. У знаку падіння тема просить більше праці.','Порівняйте дві карти. Якщо обидві кажуть одне, на це можна спертися. Якщо сперечаються, D1 показує, що дано, а дробова карта, як це розкривається.'],
+  origin:'Усі шістнадцять рахують за тими самими положеннями планет. Кожен знак завдовжки 30° ділять на частини, і кожній частині відповідає свій знак. Набір називається Шодашаварга, «шістнадцять поділів», його описано в «Бріхат Парашара Хора Шастрі».',
+  table:'Усі 16 карт в одній таблиці',
+  th:['Карта','Про що вона','Розмір частини','Лагна змінюється за'],
+  tableNote:'Останній стовпчик підказує, наскільки точним має бути час народження. Це середнє значення, бо знаки сходять із різною швидкістю. Планети змінюють знак у цих картах значно повільніше за Лагну.',
+  cards:'Що показує кожна карта',
+  how:'Як читати',example:'Приклад',build:'Розрахувати свою ',
+  accuracy:'Як ми рахуємо',
+  accuracyText:'Положення планет беремо зі Swiss Ephemeris, сидеричний зодіак рахуємо за аянамшею Лахірі, а карти будуємо за правилами Парашари. У D2 це половини Сонця й Місяця, у D30 п’ять нерівних частин. Якщо не знаєте точного часу народження, позначте це у формі: тоді ми не враховуємо D60, а висновки про доми менш певні.',
+  method:'Методологія розрахунків',
   faq:'Поширені запитання',
-  q1:'Чи можна розрахувати D9 (Навамшу), D10 (Дашамшу) і D60?',
-  a1:'Так. Galaxiora містить усі шістнадцять традиційних поділів: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 і D60.',
-  q2:'Наскільки точним має бути час для D60?',
-  a2:'До хвилини, якщо можете. Лагна й доми D60 змінюються приблизно що дві хвилини. Знаки планет змінюються значно повільніше.',
-  q3:'Чи можна побудувати карту без оплати та реєстрації?',
-  a3:'Публічний розрахунок натальної карти безкоштовний і доступний без реєстрації. Введи дату, місцевий час і місце народження, розрахуй карту та обери потрібний поділ у досліднику 16 карт.',
-  warning:'Потрібен точний час народження',
-  stable:'Варга N4 з внутрішньою перевіркою',
-  note:'Астрологічні значення — традиційні тлумачення, а не науково підтверджені передбачення. Астрономічні координати й математичний поділ карти відокремлені від тлумачення.'
+  qa:[
+   ['Яка дробова карта показує шлюб?','D9, навамша. Її читають разом із сьомим домом D1 і Венерою. Сама D9 шлюбу не обіцяє й не скасовує.'],
+   ['Що таке варготтама?','Так називають планету, яка в D1 і D9 стоїть в одному знаку. Її вважають стійкою: її якості видно чітко, і вони мало залежать від обставин.'],
+   ['Чи можна читати D9 або D10 без натальної карти?','Ні. Дробова карта уточнює те, що вже видно в D1. Окремо від неї легко дійти хибного висновку.'],
+   ['Що робити, якщо D1 і дробова карта сперечаються?','Так буває часто, і це не помилка. Сильна планета в D1 і слабка в D10 може означати легкий старт у роботі й довгу дорогу до результату. Навпаки, слабка в D1 і сильна в D10 говорить про важкий початок і добрий результат згодом.'],
+   ['Наскільки точним має бути час народження?','Для D9 і D10 зазвичай досить точності до п’яти хвилин, якщо Лагна не стоїть біля межі частини. Для D45 і D60 потрібна хвилина.'],
+   ['Чи безкоштовний розрахунок?','Так, усі 16 карт безкоштовні й без реєстрації. Потрібні дата, час і місце народження.']],
+  read:'Урок: як порівнювати дробові карти з D1',
+  note:'Ці значення взято з традиції Джйотіш. Вони описують схильності й не гарантують подій. Приклади вигадані й обчислені нашим калькулятором.',
+  crumb:'Натальна карта',here:'Дробові карти'
  }
 } as const;
 export const dynamicParams=false;
@@ -98,14 +90,14 @@ export default async function DivisionalCharts({params}:Props){
   isPartOf:{'@type':'WebSite',name:'Galaxiora',url:origin},
   mainEntity:{'@type':'ItemList',numberOfItems:16,itemListElement:
    SHODASHAVARGA.map((entry,i)=>({'@type':'ListItem',position:i+1,
-    name:'D'+entry.division+' '+entry.name,
+    name:'D'+entry.division+' '+entry.name[lang],
     url:origin+'/'+lang+'/'+PATH+'#d'+entry.division}))}
  }).replace(/</g,'\\u003c'):null;
  return <PortalShell locale={lang} active="astrology" languagePath={PATH}>
   {structured&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:structured}}/>}
   <article className={styles.page} data-testid="g4-shodashavarga-guide">
    <nav className={styles.breadcrumb} aria-label={lang==='uk'?'Навігація':'Breadcrumb'}>
-    <Link href={'/'+lang+'/astrology/jyotish'}>{lang==='uk'?'Натальна карта':'Birth chart'}</Link> / Shodashavarga
+    <Link href={'/'+lang+'/astrology/jyotish'}>{c.crumb}</Link> / {c.here}
    </nav>
    <header className={styles.hero}>
     <span className={styles.eyebrow}>{c.eyebrow}</span>
@@ -113,52 +105,45 @@ export default async function DivisionalCharts({params}:Props){
     <p>{c.intro}</p>
     <Link className={styles.primary} href={'/'+lang+'/astrology/jyotish#birth-details'}>{c.action}</Link>
    </header>
-   <section className={styles.context} aria-labelledby="g4-what">
-    <h2 id="g4-what">{c.start}</h2>
-    <p>{c.startText}</p>
+   <section className={styles.context} aria-labelledby="varga-steps">
+    <h2 id="varga-steps">{c.steps}</h2>
+    <ol className={styles.steps}>{c.stepList.map(x=><li key={x}>{x}</li>)}</ol>
+    <p>{c.origin}</p>
+    <p><Link href={'/'+lang+'/pedia/divisional-charts'}>{c.read}</Link></p>
    </section>
-   <section className={styles.context} aria-labelledby="g4-method">
-    <h2 id="g4-method">{c.methodology}</h2>
-    <p>{c.methodText}</p>
-    <Link href={'/'+lang+'/methodology'}>{c.next}</Link>
+   <section className={styles.context} aria-labelledby="varga-table">
+    <h2 id="varga-table">{c.table}</h2>
+    <div className={styles.tableWrap} role="region" aria-labelledby="varga-table" tabIndex={0}><table>
+     <thead><tr>{c.th.map(x=><th scope="col" key={x}>{x}</th>)}</tr></thead>
+     <tbody>{SHODASHAVARGA.map(v=><tr key={v.division}><th scope="row"><a href={'#d'+v.division}>D{v.division} {v.name[lang]}</a></th><td>{v.theme[lang]}</td><td>{v.part[lang]}</td><td>{v.holds[lang]}</td></tr>)}</tbody>
+    </table></div>
+    <p>{c.tableNote}</p>
    </section>
-   <section className={styles.context} aria-labelledby="g4-evidence">
-    <h2 id="g4-evidence">{c.status}</h2>
-    <p>{c.statusText}</p>
-   </section>
-   <section className={styles.catalog} aria-labelledby="g4-catalog-title">
-    <h2 id="g4-catalog-title">{c.table}</h2>
-    <nav className={styles.index} aria-label={c.table}>
-     {SHODASHAVARGA.map(v=><a key={v.division} href={'#d'+v.division}>D{v.division}</a>)}
-    </nav>
+   <section className={styles.catalog} aria-labelledby="varga-cards">
+    <h2 id="varga-cards">{c.cards}</h2>
     <div className={styles.grid}>
      {SHODASHAVARGA.map(v=><section key={v.division} id={'d'+v.division}
       className={styles.card} aria-labelledby={'varga-title-'+v.division}>
-       <div className={styles.cardHeader}>
-        <span className={styles.code}>D{v.division}</span>
-        <div><h3 id={'varga-title-'+v.division}>{v.name}</h3><strong>{v.theme[lang]}</strong></div>
-       </div>
-       <p>{v.detail[lang]}</p>
-       <p className={styles.question}><b>{c.question}:</b> {v.question[lang]}</p>
-       <small className={v.division===60?styles.provisional:styles.status}>{v.division===60?c.warning:c.stable}</small>
-       <Link href={'/'+lang+'/astrology/jyotish#varga-d'+v.division}>{c.use}</Link>
+       <h3 id={'varga-title-'+v.division}>D{v.division} {v.name[lang]}: {v.theme[lang].charAt(0).toLowerCase()+v.theme[lang].slice(1)}</h3>
+       <p>{v.what[lang]}</p>
+       <p><b>{c.how}.</b> {v.how[lang]}</p>
+       <p className={styles.example}>{v.example&&<><b>{c.example}.</b> {exampleLine(v,lang)} </>}{v.exampleText[lang]}</p>
+       <Link href={'/'+lang+'/astrology/jyotish#varga-d'+v.division}>{c.build}D{v.division}</Link>
       </section>)}
     </div>
    </section>
-   <section className={styles.context} aria-labelledby="g4-input">
-    <h2 id="g4-input">{c.quality}</h2>
-    <p>{c.qualityText}</p>
-    <p><Link href={'/'+lang+'/pedia/divisional-charts'}>{lang==='uk'?'Як читати дробові карти разом із D1':'How to read divisional charts alongside D1'}</Link></p>
+   <section className={styles.context} aria-labelledby="varga-method">
+    <h2 id="varga-method">{c.accuracy}</h2>
+    <p>{c.accuracyText}</p>
+    <p><Link href={'/'+lang+'/methodology'}>{c.method}</Link></p>
    </section>
-   <section className={styles.faq} aria-labelledby="g4-faq">
-    <h2 id="g4-faq">{c.faq}</h2>
-    {([[c.q1,c.a1],[c.q2,c.a2],[c.q3,c.a3]] as const).map(([q,a])=>
-     <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+   <section className={styles.faq} aria-labelledby="varga-faq">
+    <h2 id="varga-faq">{c.faq}</h2>
+    {c.qa.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
    </section>
    <p className={styles.note}>{c.note}</p>
    <div className={styles.actions}>
-    <Link className={styles.primary} href={'/'+lang+'/astrology/jyotish#birth-details'}>{c.link}</Link>
-    <Link href={'/'+lang+'/methodology'}>{c.next}</Link>
+    <Link className={styles.primary} href={'/'+lang+'/astrology/jyotish#birth-details'}>{c.action}</Link>
    </div>
   </article>
  </PortalShell>;

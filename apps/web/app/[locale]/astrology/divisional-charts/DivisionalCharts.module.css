@@ -9,26 +9,24 @@
 .primary:hover{background:#f4d5a6}
 .context,.faq{padding:22px clamp(18px,3vw,28px);margin-top:18px;border:1px solid rgba(168,195,224,.2);background:#14243a;border-radius:16px}
 .context h2,.faq h2,.catalog h2{font-size:clamp(21px,3vw,29px);color:#f9fafb;line-height:1.3;margin:0 0 13px}
-.context p,.faq p{color:#cbd8e7;font-size:15px;line-height:1.75;margin:0 0 12px}
+.context p,.faq p{color:#cbd8e7;font-size:16px;line-height:1.75;margin:0 0 12px}
 .context a,.actions a:not(.primary){color:#eac995;text-decoration:underline;text-underline-offset:3px}
 .catalog{margin-top:42px}
-.index{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 23px}
-.index a{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:39px;border:1px solid #566b87;background:#20344e;border-radius:8px;color:#fff;font-weight:700;text-decoration:none}
-.index a:focus-visible,.card a:focus-visible{outline:3px solid #e7bc74;outline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .card{scroll-margin-top:84px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:16px;border:1px solid rgba(171,193,221,.28);background:linear-gradient(150deg,#1a2c45,#112137)}
-.cardHeader{display:flex;gap:13px;align-items:center}
-.code{flex:none;background:#283c55;border:1px solid rgba(231,191,120,.5);padding:9px 12px;border-radius:9px;color:#edce96;font-weight:800;min-width:47px;text-align:center}
-.card h3{margin:0 0 3px;font-size:20px;color:#fff}
-.cardHeader strong{font-size:13px;color:#c6d6ec}
-.card p{margin:0;font-size:14px;color:#d4dfec;line-height:1.7}
-.card .question{background:#0b1a2cbf;border-left:2px solid #ddbc85;padding:10px 12px}
 .card a{margin-top:auto;color:#f2d39b;text-decoration:underline;text-underline-offset:3px;font-weight:650}
-.status,.provisional{display:inline-flex;align-self:start;font-size:12px;padding:5px 9px;border-radius:7px;color:#bddac5;border:1px solid rgba(107,182,134,.43)}
-.provisional{color:#f5d298;border-color:rgba(225,182,106,.55)}
+.context>p,.faq details p{max-width:72ch}
+.steps{margin:0 0 16px;padding-left:22px;color:#cbd8e7;font-size:16px;line-height:1.7}.steps li{margin:0 0 10px;padding-left:4px;max-width:72ch}
+.tableWrap{overflow-x:auto;margin:0 0 14px}.tableWrap:focus-visible,.tableWrap a:focus-visible,.card a:focus-visible{outline:3px solid #e7bc74;outline-offset:2px}
+.page .tableWrap table{width:100%;min-width:0;border-collapse:collapse;font-size:15px;line-height:1.45}
+.page .tableWrap th,.page .tableWrap td{font-size:15px;letter-spacing:0;text-transform:none;white-space:normal;padding:10px 14px 10px 0;text-align:left;vertical-align:top;border-top:1px solid rgba(166,194,221,.2);color:#d4dfec;font-weight:400}
+.page .tableWrap thead th{border-top:0;color:#a4b7d1;font-size:14px}.page .tableWrap tbody th a{color:#eac995;white-space:nowrap;font-weight:700}
+.card h3{margin:0;font-size:21px;line-height:1.3;color:#fff}
+.card p{margin:0;font-size:16px;color:#d4dfec;line-height:1.7}.card b{color:#fff}
+.card .example{background:#0b1a2cbf;padding:12px 14px;border-radius:10px}
 .faq details{padding:14px 0;border-top:1px solid rgba(166,194,221,.2)}
 .faq summary{cursor:pointer;font-weight:700;color:#fff}
 .faq details p{padding:10px 0 0}
 .note{color:#b5c6da;font-size:13px;line-height:1.7;margin:24px 0}
 .actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:25px}
-@media(max-width:730px){.grid{grid-template-columns:1fr}.hero{padding:24px 19px}.card{padding:18px}.page{padding:0 12px}.index a{min-width:44px}}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.hero{padding:24px 19px}.card{padding:18px}.page{padding:0 12px}.page .tableWrap tr>:nth-child(3){display:none}.page .tableWrap th,.page .tableWrap td{padding-right:10px}.page .tableWrap tr>:last-child{padding-right:0;min-width:74px}}
