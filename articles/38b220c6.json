@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "38b220c6",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Раху й Кету: голова без тіла і тіло без голови",
+  "lead": "Демон переодягся богом і ковтнув напою безсмертя. Сонце й Місяць упізнали його, але запізно: ковток уже був у горлі.",
+  "sections": [
+   {
+    "heading": "Як з’явилися двоє",
+    "paragraphs": [
+     "Вішну метнув диск і відтяв демонові голову. Померти той уже не міг. Голова стала Раху, тулуб став Кету. Відтоді Раху женеться за Сонцем і Місяцем, а наздогнавши, ковтає. Втримати не може, бо не має шиї, тож світило виходить назовні. Так міф пояснює затемнення.",
+     "Астрономія скаже те саме іншими словами. Раху й Кету це дві точки, де шлях Місяця перетинає шлях Сонця. Затемнення буває лише поблизу них."
+    ]
+   },
+   {
+    "heading": "Чого вони хочуть у карті",
+    "paragraphs": [
+     "Раху вічно голодний. Дім, де він стоїть, показує, чого вам завжди мало: грошей, визнання, доріг, чужих країн. Він дає сміливість брати більше, ніж належить за віком чи походженням.",
+     "Кету навпаки. Там, де він, ви вже все вмієте й тому нудьгуєте. Люди з Кету в домі роботи часто добре роблять те, що їм байдуже."
+    ]
+   },
+   {
+    "heading": "Чому вони завжди навпроти",
+    "paragraphs": [
+     "Точки лежать на протилежних боках неба й разом обходять зодіак за вісімнадцять із половиною років. Тому читайте їх парою: Раху тягне вперед, Кету нагадує, що у вас уже є."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Rahu and Ketu: a head with no body and a body with no head",
+  "lead": "A demon dressed up as a god and took a sip of the drink of immortality. The Sun and the Moon recognised him, but too late: the sip was already in his throat.",
+  "sections": [
+   {
+    "heading": "How there came to be two",
+    "paragraphs": [
+     "Vishnu threw his discus and cut off the demon’s head. By then he could not die. The head became Rahu, the trunk became Ketu. Ever since, Rahu has chased the Sun and the Moon, and when he catches one, he swallows it. He has no neck to keep it in, so out it comes again. That is how the myth explains eclipses.",
+     "Astronomy says the same in other words. Rahu and Ketu are the two points where the Moon’s path crosses the Sun’s. Eclipses happen only near them."
+    ]
+   },
+   {
+    "heading": "What they want in a chart",
+    "paragraphs": [
+     "Rahu is always hungry. His house shows what you never have enough of: money, recognition, roads, foreign countries. He gives the nerve to take more than your age or background allows.",
+     "Ketu is the opposite. Where he stands you can already do everything, and you are bored. People with Ketu in the house of work are often very good at something they do not care about."
+    ]
+   },
+   {
+    "heading": "Why they always face each other",
+    "paragraphs": [
+     "The points lie on opposite sides of the sky and go round the zodiac together in eighteen and a half years. So read them as a pair: Rahu pulls you forward, Ketu shows what you already own."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra",
+   "label": {
+    "uk": "Зорі та їхні управителі",
+    "en": "The stars and their rulers"
+   }
+  }
+ ],
+ "key": "column:rahu-ketu",
+ "publishedAt": "2026-12-29T14:30:19.087Z",
+ "status": "live"
+}

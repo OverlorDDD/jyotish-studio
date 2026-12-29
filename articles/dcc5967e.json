@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "dcc5967e",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "uk": {
+  "title": "Марс наближається: 19 лютого він світитиме всю ніч",
+  "lead": "Червонувата цятка у Леві яскравішає щотижня. Найкращий час для неї випадає раз на два з лишком роки.",
+  "sections": [
+   {
+    "heading": "Що відбудеться",
+    "paragraphs": [
+     "Земля біжить навколо Сонця швидше за Марс і раз на 26 місяців його обганяє. 19 лютого 2027 року ми станемо між ним і Сонцем. Марс зійде на заході дня, опівночі стоятиме на півдні, а сяде на світанку.",
+     "Наступної ночі він буде найближче: 101 мільйон кілометрів."
+    ]
+   },
+   {
+    "heading": "Чому цього разу далеко",
+    "paragraphs": [
+     "Орбіта Марса витягнута. Коли обгін трапляється влітку, до планети буває лише 56 мільйонів кілометрів, як у 2003 році. Лютневі зустрічі припадають на далекий край орбіти, тож Марс видаватиметься майже вдвічі меншим, ніж тоді.",
+     "Зате взимку він піднімається високо, і повітря менше заважає. Наступного разу чекати до 25 березня 2029 року."
+    ]
+   },
+   {
+    "heading": "Як його знайти",
+    "paragraphs": [
+     "Подивіться на схід увечері. Марс рівно світиться жовтогарячим і майже не мерехтить, на відміну від зір. Поруч Регул, головна зоря Лева, помітно слабша й біло-блакитна.",
+     "Неподалік сяє щось іще яскравіше. Це Юпітер: він пройшов свою найкращу ніч 10 лютого. Дві планети поряд видно навіть із міста."
+    ]
+   },
+   {
+    "heading": "Що покаже телескоп",
+    "paragraphs": [
+     "У бінокль Марс лишиться цяткою. Невеликий телескоп зі збільшенням від 100 разів покаже диск, а в спокійну ніч і білу полярну шапку. Не поспішайте: вдивляйтеся кілька хвилин, доки повітря на мить не завмре."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mars is coming closer: on 19 February it will shine all night",
+  "lead": "The reddish dot in Leo grows brighter every week. Its best time comes once in a little over two years.",
+  "sections": [
+   {
+    "heading": "What will happen",
+    "paragraphs": [
+     "The Earth runs round the Sun faster than Mars and overtakes it once in 26 months. On 19 February 2027 we pass between Mars and the Sun. Mars will rise at sunset, stand in the south at midnight and set at dawn.",
+     "The next night it will be at its closest: 101 million kilometres."
+    ]
+   },
+   {
+    "heading": "Why it is far away this time",
+    "paragraphs": [
+     "The orbit of Mars is stretched. When the overtaking happens in summer, the planet can be only 56 million kilometres away, as in 2003. February meetings fall on the far side of the orbit, so Mars will look almost half the size it had then.",
+     "In winter, though, it climbs high, and the air gets in the way less. The next chance comes on 25 March 2029."
+    ]
+   },
+   {
+    "heading": "How to find it",
+    "paragraphs": [
+     "Look east in the evening. Mars shines with a steady orange light and hardly twinkles, unlike the stars. Next to it is Regulus, the main star of Leo, clearly fainter and blue-white.",
+     "Something even brighter shines nearby. That is Jupiter, which had its own best night on 10 February. You can see the two planets side by side even from a city."
+    ]
+   },
+   {
+    "heading": "What a telescope will show",
+    "paragraphs": [
+     "In binoculars Mars stays a dot. A small telescope at 100 times or more will show a disc, and on a calm night a white polar cap. Take your time: keep looking for a few minutes, until the air holds still for a moment."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Mars reaches opposition in February 2027, the best time to see the Red Planet",
+   "url": "https://www.skyatnightmagazine.com/advice/skills/mars-opposition",
+   "publisher": "skyatnightmagazine.com"
+  },
+  {
+   "title": "What's up tonight: calendar 2027",
+   "url": "https://www.cambridge.org/turnleft/pages/whats_up_tonight/calendar2027",
+   "publisher": "cambridge.org"
+  }
+ ],
+ "links": [],
+ "indexable": true,
+ "key": "desk:mars-opposition-2027",
+ "publishedAt": "2026-12-29T14:34:19.087Z",
+ "status": "live"
+}

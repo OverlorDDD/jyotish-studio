@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "7893c02d",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Чому в чотках саме 108 намистин",
+  "lead": "Не сто й не сто десять. У цього числа є астрономія, арифметика й один дуже практичний резон.",
+  "sections": [
+   {
+    "heading": "Небо рахує так само",
+    "paragraphs": [
+     "В індійській астрології двадцять сім зір, у кожної чотири чверті. Перемножте, і вийде 108. Намистини одного кола проходять усе небо, яким щомісяця мандрує Місяць.",
+     "Є й дивніший збіг. Якби ви поставили в ряд Сонця, одне впритул до одного, від нас до справжнього Сонця їх вистачило б приблизно на 108. З Місяцями майже те саме: близько 110. Тому на небі вони здаються однаковими завбільшки, а затемнення буває повним."
+    ]
+   },
+   {
+    "heading": "Практичний резон",
+    "paragraphs": [
+     "Сто повторів і вісім про запас. Старі вчителі казали: вісім покривають ті рази, коли ви думали про обід.",
+     "Більша намистина на кінці зветься Меру. Її не переступають: дійшли до неї, поверніть чотки й рушайте назад."
+    ]
+   },
+   {
+    "heading": "Як почати",
+    "paragraphs": [
+     "Візьміть коротку мантру або просто слово, яке поважаєте. Одна намистина, один повтор, напівголосно. Коло триває хвилин десять. Якщо пальці біжать попереду голосу, пригальмуйте пальці. За кермом чотки хай полежать: якщо відволікаєтеся від дороги, зупиніться."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why a string of prayer beads has 108 of them",
+  "lead": "Not a hundred and not a hundred and ten. The number has some astronomy, some arithmetic and one very practical reason behind it.",
+  "sections": [
+   {
+    "heading": "The sky counts the same way",
+    "paragraphs": [
+     "Indian astrology has twenty-seven stars with four quarters each. Multiply, and you get 108. One round of beads passes the whole sky the Moon travels every month.",
+     "There is a stranger match. If you set Suns in a row, edge to edge, it would take about 108 of them to reach from us to the real one. With Moons it is nearly the same: about 110. That is why the two look equal in the sky, and why an eclipse can be total."
+    ]
+   },
+   {
+    "heading": "The practical reason",
+    "paragraphs": [
+     "A hundred repetitions and eight to spare. The old teachers used to say that the eight cover the times you were thinking about lunch.",
+     "The bigger bead at the end is called Meru. You do not step over it: when you get there, turn the string and go back."
+    ]
+   },
+   {
+    "heading": "How to begin",
+    "paragraphs": [
+     "Take a short mantra or simply a word you respect. One bead, one repetition, half aloud. A round takes some ten minutes. If the fingers run ahead of the voice, slow the fingers. Leave the beads alone when you drive, and stop if they take your mind off the road."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "column:why-108",
+ "publishedAt": "2026-12-29T14:28:19.087Z",
+ "status": "live"
+}

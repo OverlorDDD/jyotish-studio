@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "7c48365d",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Шавасана: чому лежати важче, ніж стояти на голові",
+  "lead": "Учитель каже «а тепер просто лежіть», і саме тут половина групи починає згадувати про праску.",
+  "sections": [
+   {
+    "heading": "Що треба робити",
+    "paragraphs": [
+     "Ляжте на спину. Стопи нарізно, долоні догори, під голову згорнутий светр, зверху ковдра, бо тіло швидко холоне. П’ять хвилин нічого не поправляйте.",
+     "Почнеться свербіж носа. Потім руки захочуть перевірити, чи рівно лежать. Потім з’явиться список покупок. Усе це минає, якщо не вставати."
+    ]
+   },
+   {
+    "heading": "Навіщо її придумали",
+    "paragraphs": [
+     "Назва перекладається як «поза мертвого тіла». Після активних поз м’язи ще кілька хвилин тримають напругу, якої вже ніхто не просить. Шавасана дає їм час це помітити. Досвідчені вчителі радше скоротять заняття, ніж викинуть останні п’ять хвилин."
+    ]
+   },
+   {
+    "heading": "Якщо не лежиться",
+    "paragraphs": [
+     "Незручно попереку, покладіть під коліна подушку. Тривожно із заплющеними очима, тримайте їх розплющеними. Вагітним на пізніх місяцях краще лягати на лівий бік.",
+     "Вставайте через бік і спершу посидьте. Хто схоплюється одразу, лишає весь відпочинок на килимку, а за хвилину вже знову шукає телефон."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Savasana: why lying down is harder than standing on your head",
+  "lead": "«And now just lie there», says the teacher, and that is when half the class starts thinking about the iron.",
+  "sections": [
+   {
+    "heading": "What you have to do",
+    "paragraphs": [
+     "Lie on your back. Feet apart, palms up, a rolled jumper under your head and a cover on top, because the body cools quickly. For five minutes, correct nothing.",
+     "First your nose will itch. Then your hands will want to check whether they lie straight. Then the shopping list turns up. All of it passes if you stay down."
+    ]
+   },
+   {
+    "heading": "Why it was invented",
+    "paragraphs": [
+     "The name means «corpse pose». After active poses the muscles go on holding for a few minutes, although nobody is asking them to. Savasana gives them time to notice. Experienced teachers would sooner shorten the class than drop the last five minutes."
+    ]
+   },
+   {
+    "heading": "If you cannot settle",
+    "paragraphs": [
+     "If your lower back complains, put a pillow under your knees. If closed eyes make you uneasy, keep them open. In late pregnancy it is better to lie on the left side.",
+     "Get up over one side and sit for a moment first. People who jump up leave all the rest behind on the mat."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "column:savasana",
+ "publishedAt": "2026-12-29T14:29:19.087Z",
+ "status": "live"
+}

@@ -2,6 +2,183 @@
  "v": 1,
  "items": [
   {
+   "id": "2a81c2ab",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-29T14:35:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Сонячне затемнення 2 серпня 2027 року: що побачить Україна",
+    "lead": "У Луксорі посеред дня стемніє більше ніж на шість хвилин. У нас Місяць відкусить від Сонця шматок, найбільший на південному заході."
+   },
+   "en": {
+    "title": "The solar eclipse of 2 August 2027: what Ukraine will see",
+    "lead": "In Luxor it will go dark at midday for more than six minutes. In Ukraine the Moon will take a bite out of the Sun, the biggest one in the south-west."
+   },
+   "urls": [
+    "https://universemagazine.com/en/eclipse-hunters-are-already-planning-trips-for-august-2027/",
+    "https://www.space.com/total-solar-eclipse-2027-everything-you-need-to-know-where-when-to-see",
+    "https://newsukraine.rbc.ua/news/rare-6-minute-total-solar-eclipse-who-will-1753942240.html"
+   ],
+   "key": "desk:eclipse-2027-08-02"
+  },
+  {
+   "id": "dcc5967e",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-29T14:34:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Марс наближається: 19 лютого він світитиме всю ніч",
+    "lead": "Червонувата цятка у Леві яскравішає щотижня. Найкращий час для неї випадає раз на два з лишком роки."
+   },
+   "en": {
+    "title": "Mars is coming closer: on 19 February it will shine all night",
+    "lead": "The reddish dot in Leo grows brighter every week. Its best time comes once in a little over two years."
+   },
+   "urls": [
+    "https://www.skyatnightmagazine.com/advice/skills/mars-opposition",
+    "https://www.cambridge.org/turnleft/pages/whats_up_tonight/calendar2027"
+   ],
+   "key": "desk:mars-opposition-2027"
+  },
+  {
+   "id": "41de11dc",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:33:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Ашвіні: зоря, яка приїжджає першою",
+    "lead": "Двоє братів із кінськими головами мчать на золотій колісниці ще до світанку. Їх кличуть, коли лікар потрібен негайно."
+   },
+   "en": {
+    "title": "Ashvini: the star that arrives first",
+    "lead": "Two brothers with the heads of horses race a golden chariot before dawn. They are called when a doctor is needed at once."
+   },
+   "urls": [],
+   "key": "column:ashvini"
+  },
+  {
+   "id": "6ee426be",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:32:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Кішка й корова: спина прокидається по одному хребцю",
+    "lead": "Подивіться, як кішка встає з дивана. Вона не робить зарядку, вона просто потягується, і це найкраща інструкція."
+   },
+   "en": {
+    "title": "Cat and cow: the spine wakes up one bone at a time",
+    "lead": "Watch a cat get off the sofa. It does no exercises, it just stretches, and that is the best instruction there is."
+   },
+   "urls": [],
+   "key": "column:cat-cow"
+  },
+  {
+   "id": "ce54d814",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:31:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Порахуйте до десяти. Спробуйте, це складніше, ніж здається",
+    "lead": "Умова проста: кожен видих одне число, після десяти знову один. Більшість губиться на четвертому."
+   },
+   "en": {
+    "title": "Count to ten. Try it, it is harder than it sounds",
+    "lead": "The rule is simple: one number for every breath out, and after ten you go back to one. Most people get lost at four."
+   },
+   "urls": [],
+   "key": "column:count-to-ten"
+  },
+  {
+   "id": "38b220c6",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:30:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Раху й Кету: голова без тіла і тіло без голови",
+    "lead": "Демон переодягся богом і ковтнув напою безсмертя. Сонце й Місяць упізнали його, але запізно: ковток уже був у горлі."
+   },
+   "en": {
+    "title": "Rahu and Ketu: a head with no body and a body with no head",
+    "lead": "A demon dressed up as a god and took a sip of the drink of immortality. The Sun and the Moon recognised him, but too late: the sip was already in his throat."
+   },
+   "urls": [],
+   "key": "column:rahu-ketu"
+  },
+  {
+   "id": "7c48365d",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:29:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Шавасана: чому лежати важче, ніж стояти на голові",
+    "lead": "Учитель каже «а тепер просто лежіть», і саме тут половина групи починає згадувати про праску."
+   },
+   "en": {
+    "title": "Savasana: why lying down is harder than standing on your head",
+    "lead": "«And now just lie there», says the teacher, and that is when half the class starts thinking about the iron."
+   },
+   "urls": [],
+   "key": "column:savasana"
+  },
+  {
+   "id": "7893c02d",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T14:28:19.087Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Чому в чотках саме 108 намистин",
+    "lead": "Не сто й не сто десять. У цього числа є астрономія, арифметика й один дуже практичний резон."
+   },
+   "en": {
+    "title": "Why a string of prayer beads has 108 of them",
+    "lead": "Not a hundred and not a hundred and ten. The number has some astronomy, some arithmetic and one very practical reason behind it."
+   },
+   "urls": [],
+   "key": "column:why-108"
+  },
+  {
    "id": "a724e9f3",
    "kind": "news",
    "topic": "astronomy",
@@ -1697,5 +1874,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-29T12:14:59.311Z"
+ "updatedAt": "2026-12-29T14:35:19.116Z"
 }

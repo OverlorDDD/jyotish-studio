@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "ce54d814",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Порахуйте до десяти. Спробуйте, це складніше, ніж здається",
+  "lead": "Умова проста: кожен видих одне число, після десяти знову один. Більшість губиться на четвертому.",
+  "sections": [
+   {
+    "heading": "Як це виглядає",
+    "paragraphs": [
+     "Сядьте так, щоб спина трималася сама. Дихайте звичайно й рахуйте видихи. Один. Два. Три. Треба відповісти Олені. Чотири? Чи п’ять?",
+     "Не згадуйте. Поверніться до одиниці. У цій вправі немає рекорду: той, хто двадцять разів почав спочатку, потренувався двадцять разів."
+    ]
+   },
+   {
+    "heading": "Дві пастки",
+    "paragraphs": [
+     "Перша: рахувати «на автоматі». Ви вже на сімнадцяти й подумки в суботі. Це теж вважається, повертайтеся до одиниці.",
+     "Друга хитріша. Ви так стараєтеся не загубитися, що починаєте керувати диханням, і стає душно. Тоді зітхніть, відпустіть і слухайте, як воно йде без вас. Якщо тривога росте, розплющте очі й зупиніться."
+    ]
+   },
+   {
+    "heading": "Де це стане в пригоді",
+    "paragraphs": [
+     "У черзі, перед кабінетом, о третій ночі. Десять видихів тривають менше хвилини, а сперечатися після них важче. Уголос рахувати не треба, тому ніхто поруч і не здогадається, чим ви там зайняті."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Count to ten. Try it, it is harder than it sounds",
+  "lead": "The rule is simple: one number for every breath out, and after ten you go back to one. Most people get lost at four.",
+  "sections": [
+   {
+    "heading": "What it looks like",
+    "paragraphs": [
+     "Sit so that your back holds itself up. Breathe as usual and count the breaths out. One. Two. Three. I must answer Helen. Four? Or five?",
+     "Do not try to remember. Go back to one. There is no record to beat here: whoever started again twenty times has trained twenty times."
+    ]
+   },
+   {
+    "heading": "Two traps",
+    "paragraphs": [
+     "The first is counting on autopilot. You are at seventeen, and your head is in Saturday. That counts too, so go back to one.",
+     "The second is slyer. You try so hard not to get lost that you begin to steer the breath, and it gets stuffy. Sigh, let go and listen to it run without you. If you grow anxious, open your eyes and stop."
+    ]
+   },
+   {
+    "heading": "Where it comes in handy",
+    "paragraphs": [
+     "In a queue, outside an office door, at three in the morning. Ten breaths take less than a minute, and it is harder to quarrel after them. You do not have to count aloud: nobody next to you will guess what you are doing."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "column:count-to-ten",
+ "publishedAt": "2026-12-29T14:31:19.087Z",
+ "status": "live"
+}

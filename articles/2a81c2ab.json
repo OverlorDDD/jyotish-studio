@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "2a81c2ab",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "uk": {
+  "title": "Сонячне затемнення 2 серпня 2027 року: що побачить Україна",
+  "lead": "У Луксорі посеред дня стемніє більше ніж на шість хвилин. У нас Місяць відкусить від Сонця шматок, найбільший на південному заході.",
+  "sections": [
+   {
+    "heading": "Час для вашого міста",
+    "paragraphs": [
+     "У Києві Місяць торкнеться Сонця об 11:38, найбільше закриє його о 12:34 і відпустить о 13:30. Зникне 27% диска.",
+     "Ужгород побачить найбільше з цих міст: 41%, максимум о 12:24. Одеса: 39% о 12:37. Львів: 35% о 12:26. Дніпро: 28% о 12:41. Харків: 23% о 12:41.",
+     "Буде понеділок, обідня пора, Сонце високо. Темніше не стане, і хто не знає про затемнення, той його не помітить."
+    ]
+   },
+   {
+    "heading": "Чому про нього стільки говорять",
+    "paragraphs": [
+     "Смуга повної тіні пройде через південь Іспанії, Марокко, Алжир, Туніс, Лівію, Єгипет і далі на Аравію. Поблизу Луксора Сонце сховається на 6 хвилин 23 секунди. Довшого затемнення на суходолі не буде до 2114 року.",
+     "Збіглося кілька речей: Місяць близько до Землі, а сама Земля влітку далі від Сонця, тому сонячний диск трохи менший. Місяцю легше його накрити."
+    ]
+   },
+   {
+    "heading": "Як дивитися",
+    "paragraphs": [
+     "На Сонце не можна дивитися без захисту жодної секунди, навіть коли закрито третину. Звичайні темні окуляри не рятують. Потрібні спеціальні, з позначкою ISO 12312-2, і їх краще купити до літа.",
+     "Без окулярів допоможе друшляк. Поверніться до Сонця спиною і підставте його під світло: на асфальті ляже кілька десятків маленьких надкушених Сонць. Те саме роблять тіні під деревами."
+    ]
+   },
+   {
+    "heading": "А повне у нас?",
+    "paragraphs": [
+     "20 квітня 2061 року. Запишіть онукам."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The solar eclipse of 2 August 2027: what Ukraine will see",
+  "lead": "In Luxor it will go dark at midday for more than six minutes. In Ukraine the Moon will take a bite out of the Sun, the biggest one in the south-west.",
+  "sections": [
+   {
+    "heading": "Times for your city",
+    "paragraphs": [
+     "In Kyiv the Moon touches the Sun at 11:38, covers most of it at 12:34 and lets go at 13:30. It hides 27% of the disc.",
+     "Of these cities Uzhhorod gets the most: 41%, with the maximum at 12:24. Odesa has 39% at 12:37, Lviv 35% at 12:26, Dnipro 28% at 12:41, Kharkiv 23% at 12:41.",
+     "It will be a Monday around lunchtime, with the Sun high up. It will not get darker, and anyone who has not heard about the eclipse will miss it."
+    ]
+   },
+   {
+    "heading": "Why everyone is talking about it",
+    "paragraphs": [
+     "The path of the full shadow runs through southern Spain, Morocco, Algeria, Tunisia, Libya, Egypt and on to Arabia. Near Luxor the Sun will be hidden for 6 minutes 23 seconds. No longer eclipse will be seen from land until 2114.",
+     "Several things come together: the Moon is close to the Earth, and in summer the Earth itself is further from the Sun, so the solar disc looks a little smaller. It is easier for the Moon to cover."
+    ]
+   },
+   {
+    "heading": "How to watch",
+    "paragraphs": [
+     "Never look at the Sun without protection, not for a second, even when a third of it is covered. Ordinary dark glasses do not help. You need special ones marked ISO 12312-2, and it is better to buy them before summer.",
+     "Without glasses a colander will do. Turn your back to the Sun and hold it up to the light: dozens of little bitten Suns will land on the pavement. The shadows under trees do the same."
+    ]
+   },
+   {
+    "heading": "And a total one in Ukraine?",
+    "paragraphs": [
+     "On 20 April 2061. Write it down for the grandchildren."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Eclipse hunters are already planning trips for August 2027",
+   "url": "https://universemagazine.com/en/eclipse-hunters-are-already-planning-trips-for-august-2027/",
+   "publisher": "universemagazine.com"
+  },
+  {
+   "title": "Total solar eclipse 2027",
+   "url": "https://www.space.com/total-solar-eclipse-2027-everything-you-need-to-know-where-when-to-see",
+   "publisher": "space.com"
+  },
+  {
+   "title": "Rare 6-minute total solar eclipse: Who will see celestial event of century and when",
+   "url": "https://newsukraine.rbc.ua/news/rare-6-minute-total-solar-eclipse-who-will-1753942240.html",
+   "publisher": "newsukraine.rbc.ua"
+  }
+ ],
+ "links": [
+  {
+   "path": "eclipses/2027",
+   "label": {
+    "uk": "Усі затемнення 2027 року",
+    "en": "All eclipses of 2027"
+   }
+  }
+ ],
+ "indexable": true,
+ "key": "desk:eclipse-2027-08-02",
+ "publishedAt": "2026-12-29T14:35:19.087Z",
+ "status": "live"
+}

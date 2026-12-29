@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "6ee426be",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Кішка й корова: спина прокидається по одному хребцю",
+  "lead": "Подивіться, як кішка встає з дивана. Вона не робить зарядку, вона просто потягується, і це найкраща інструкція.",
+  "sections": [
+   {
+    "heading": "Як рухатися",
+    "paragraphs": [
+     "Станьте на коліна й долоні. Стегна прямовисні, зап’ястки під плечима, під коліна можна покласти складений рушник. З видихом округліть спину, ніби вас підчепили за лопатки. З вдихом опустіть живіт, розкрийте груди й подивіться вперед.",
+     "Не поспішайте за рахунком. Хай рух починається від куприка й біжить угору, а голова рушає останньою."
+    ]
+   },
+   {
+    "heading": "Де ховається помилка",
+    "paragraphs": [
+     "Майже всі закидають голову, бо так видніше результат. Шия бере на себе чужу роботу, а середина спини спить далі. Спробуйте навпаки: голова майже нерухома, рухаються лопатки. Одразу стане зрозуміло, яке місце у вас найтихіше.",
+     "Якщо болять зап’ястки, спирайтеся на передпліччя. Гострий біль у спині означає, що на сьогодні досить."
+    ]
+   },
+   {
+    "heading": "Скільки разів",
+    "paragraphs": [
+     "Шість або вісім разів. Найкраще робити це після довгого сидіння: між двома дзвінками, у готелі, перед дорогою. Килимок не потрібен, вистачить складеної ковдри на підлозі, хай навіть у коридорі."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Cat and cow: the spine wakes up one bone at a time",
+  "lead": "Watch a cat get off the sofa. It does no exercises, it just stretches, and that is the best instruction there is.",
+  "sections": [
+   {
+    "heading": "The movement",
+    "paragraphs": [
+     "Get down on your hands and knees. Knees under the hips, wrists under the shoulders, a folded towel under the knees if you like. As you breathe out, round your back as if someone had hooked you by the shoulder blades. As you breathe in, let the belly drop, open the chest and look ahead.",
+     "Do not chase the count. Let the movement start at the tailbone and run upwards, with the head moving last."
+    ]
+   },
+   {
+    "heading": "Where the mistake hides",
+    "paragraphs": [
+     "Nearly everyone throws the head back, because it looks like progress. The neck takes over a job that is not its own, and the middle of the back sleeps on. Try it the other way round: keep the head almost still and move the shoulder blades. You will find out at once which part of you is the quietest.",
+     "If your wrists hurt, rest on your forearms. A sharp pain in the back means that is enough for the day."
+    ]
+   },
+   {
+    "heading": "How many",
+    "paragraphs": [
+     "Six or eight rounds. It is best after long sitting: between two calls, in a hotel room, before a drive."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "column:cat-cow",
+ "publishedAt": "2026-12-29T14:32:19.087Z",
+ "status": "live"
+}

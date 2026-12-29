@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "41de11dc",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Ашвіні: зоря, яка приїжджає першою",
+  "lead": "Двоє братів із кінськими головами мчать на золотій колісниці ще до світанку. Їх кличуть, коли лікар потрібен негайно.",
+  "sections": [
+   {
+    "heading": "Брати-лікарі",
+    "paragraphs": [
+     "Ашвіни близнюки й лікарі богів. У ведичних гімнах вони повертають зір сліпому, витягують потопельника з моря, а воїтельці Вішпалі, яка втратила ногу в бою, приставляють залізну. Богів не дуже тішило, що брати лікують і смертних. Братів це не спинило.",
+     "Зоря, названа на їхню честь, відкриває коло з двадцяти семи. Її символ голова коня."
+    ]
+   },
+   {
+    "heading": "Для чого цей день",
+    "paragraphs": [
+     "Ашвіні належить до швидких зір. Під нею виїжджають у дорогу, починають лікування, купують транспорт, беруться за справу, яку треба зробити до вечора.",
+     "Довгі зобов’язання краще відкласти. Кінь чудово стартує, а стояти на місці не любить."
+    ]
+   },
+   {
+    "heading": "Люди Ашвіні",
+    "paragraphs": [
+     "Вони приходять раніше, ніж домовлялися, і починають допомагати, доки інші ще розпитують. З ними легко в біді й важко в черзі. Якщо це ви, навчіться одного: перш ніж рятувати, спитайте, чи людина цього просила."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Ashvini: the star that arrives first",
+  "lead": "Two brothers with the heads of horses race a golden chariot before dawn. They are called when a doctor is needed at once.",
+  "sections": [
+   {
+    "heading": "The brothers who heal",
+    "paragraphs": [
+     "The Ashvins are twins and physicians to the gods. In the Vedic hymns they give a blind man his sight, pull a drowning man out of the sea and fit an iron leg to Vishpala, a warrior who lost hers in battle. The gods were not pleased that the brothers treated mortals as well. It did not stop them.",
+     "The star named after them opens the circle of twenty-seven. Its symbol is a horse’s head."
+    ]
+   },
+   {
+    "heading": "What the day is for",
+    "paragraphs": [
+     "Ashvini is one of the swift stars. Under it people set out on a trip, begin a treatment, buy a vehicle or take on a job that must be done by evening.",
+     "Long commitments can wait. A horse is a brilliant starter and hates standing still."
+    ]
+   },
+   {
+    "heading": "People of Ashvini",
+    "paragraphs": [
+     "They come earlier than agreed and start helping while the others are still asking questions. They are easy company in trouble and hard company in a queue. If this is you, learn one thing: before the rescue, ask whether anyone wanted it."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra",
+   "label": {
+    "uk": "Усі двадцять сім зір",
+    "en": "All twenty-seven stars"
+   }
+  }
+ ],
+ "key": "column:ashvini",
+ "publishedAt": "2026-12-29T14:33:19.087Z",
+ "status": "live"
+}
