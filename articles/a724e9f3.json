@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "a724e9f3",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "indexable": true,
+ "uk": {
+  "title": "Квадрантиди: перший зорепад 2027 року припаде на темну ніч",
+  "lead": "Найкращий час в Україні перед світанком 4 січня. Місяць цього разу не завадить.",
+  "sections": [
+   {
+    "heading": "Коли дивитися",
+    "paragraphs": [
+     "Земля вже увійшла в потік 28 грудня і вийде з нього 12 січня. Але справжній зорепад триває лише кілька годин. За календарем Міжнародної метеорної організації, найбільше метеорів буде 4 січня о 05:25 за Києвом. Похибка прогнозу близько двох з половиною годин, тож дивіться від третьої ночі й до світанку.",
+     "Від Місяця лишиться тонкий серп, молодик настане 7 січня. У січні 2026 року Квадрантидам заважала повня."
+    ]
+   },
+   {
+    "heading": "Скільки їх буде",
+    "paragraphs": [
+     "У довідниках стоїть 80 метеорів на годину. Це число для ідеального неба, коли потік летить просто з точки над головою. За містом рахуйте на кілька десятків, у місті на найяскравіші.",
+     "Метеори розлітаються від точки біля ручки Великого Воза. Після півночі вона піднімається на північному сході, а перед світанком стоїть високо. Дивитися просто на неї не треба: довші сліди видно збоку."
+    ]
+   },
+   {
+    "heading": "Зорепад із зниклого сузір’я",
+    "paragraphs": [
+     "Потік назвали на честь Стінного Квадранта. Це сузір’я на честь астрономічного приладу намалювали наприкінці XVIII століття, а потім прибрали з карт. Тепер там Волопас, а назва зорепаду лишилася.",
+     "Незвичайне й походження пилу. Більшість потоків лишають комети, а цей пов’язують з астероїдом 2003 EH1. Можливо, колись він теж був кометою, але втратив лід."
+    ]
+   },
+   {
+    "heading": "Як підготуватися",
+    "paragraphs": [
+     "Телескоп не потрібен. Одягніться тепліше, ніж здається розумним, вимкніть світло й сховайте телефон: очі звикають до темряви хвилин двадцять. Вистачить балкона або двору, звідки видно великий шматок неба."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Quadrantids: the first meteor shower of 2027 gets a dark night",
+  "lead": "In Ukraine the best time is before dawn on 4 January. This year the Moon will not get in the way.",
+  "sections": [
+   {
+    "heading": "When to look",
+    "paragraphs": [
+     "The Earth entered the stream on 28 December and will leave it on 12 January. But the real shower lasts only a few hours. The calendar of the International Meteor Organization puts the peak at 05:25 Kyiv time on 4 January, give or take two and a half hours. So watch from three in the morning until dawn.",
+     "Only a thin crescent of the Moon will be left, with the New Moon on 7 January. In January 2026 the Quadrantids had to compete with a Full Moon."
+    ]
+   },
+   {
+    "heading": "How many",
+    "paragraphs": [
+     "Reference books say 80 meteors an hour. That is for a perfect sky, with the stream coming from straight overhead. Out of town expect a few dozen, and in the city only the brightest.",
+     "The meteors fly out from a point near the handle of the Big Dipper. After midnight it climbs in the north-east, and before dawn it stands high. You need not stare at it: the longer trails show off to the side."
+    ]
+   },
+   {
+    "heading": "A shower from a constellation that is gone",
+    "paragraphs": [
+     "The stream is named after the Mural Quadrant, a constellation drawn in honour of an astronomer’s instrument at the end of the 18th century and later taken off the maps. Boötes is there now, but the shower has kept the name.",
+     "The dust is unusual too. Most showers come from comets, and this one is linked to the asteroid 2003 EH1. It may once have been a comet that lost its ice."
+    ]
+   },
+   {
+    "heading": "How to get ready",
+    "paragraphs": [
+     "You do not need a telescope. Dress more warmly than seems sensible, turn off the lights and put the phone away: eyes take some twenty minutes to get used to the dark. A balcony or a yard with a wide piece of sky will do."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "January Meteor Showers 2027: When and Where to Watch Shooting Stars",
+   "url": "https://starwalk.space/en/news/january-meteor-showers",
+   "publisher": "starwalk.space"
+  },
+  {
+   "title": "Quadrantid Meteor Shower 2027: Peak Night January 3–4 Under Dark Skies",
+   "url": "https://www.farmersalmanac.com/quadrantid-meteor-shower",
+   "publisher": "farmersalmanac.com"
+  },
+  {
+   "title": "How to spot 'fireball shooting stars' in UK skies as major meteor shower begins",
+   "url": "https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245",
+   "publisher": "manchestereveningnews.co.uk"
+  }
+ ],
+ "links": [],
+ "key": "desk:quadrantids-2027",
+ "publishedAt": "2026-12-29T12:14:59.283Z",
+ "status": "live"
+}

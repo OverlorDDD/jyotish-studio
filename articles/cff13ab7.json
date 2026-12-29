@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "cff13ab7",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Перемотайте рік назад: медитація на останній вечір грудня",
+  "lead": "Дванадцять місяців, дванадцять хвилин. Почніть із грудня й ідіть у бік січня.",
+  "sections": [
+   {
+    "heading": "Чому саме назад",
+    "paragraphs": [
+     "Коли ми згадуємо рік від початку, виходить звіт: обіцяла, не зробила, знову обіцяла. Назад така історія не складається. Лишаються картинки, і вони рідко ті, яких чекаєш: чиясь куртка на гачку, дорога з вокзалу, перший огірок."
+    ]
+   },
+   {
+    "heading": "Як робити",
+    "paragraphs": [
+     "Сядьте зручно, поставте таймер на дванадцять хвилин. Заплющте очі або дивіться в підлогу. Скажіть подумки «грудень» і дочекайтеся однієї картинки. Роздивіться її, не пояснюючи. Потім «листопад».",
+     "На місяць іде приблизно хвилина. Якийсь виявиться порожнім, і це нормально: назвіть його й рушайте далі."
+    ]
+   },
+   {
+    "heading": "Якщо прийде важке",
+    "paragraphs": [
+     "Рік міг бути таким, що якийсь місяць не хочеться й називати. Не називайте. Перескочте до наступного або розплющте очі, відчуйте підлогу під ногами й зупиніться зовсім. Важкі спогади краще розбирати з кимось поруч: з близькою людиною чи психологом."
+    ]
+   },
+   {
+    "heading": "Коли дійдете до січня",
+    "paragraphs": [
+     "Не підбивайте підсумків. Візьміть аркуш і запишіть дванадцять картинок, по кілька слів на кожну. Сховайте між сторінками книжки. Через рік цей список розкаже про вас більше, ніж стрічка фотографій."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Rewind the year: a meditation for the last evening of December",
+  "lead": "Twelve months, twelve minutes. Start with December and walk towards January.",
+  "sections": [
+   {
+    "heading": "Why backwards",
+    "paragraphs": [
+     "When we recall a year from the beginning, it turns into a report: promised, did not do it, promised again. Backwards, that story falls apart. Pictures are left, and seldom the ones you expect: somebody’s coat on a hook, the road from the station, the first cucumber."
+    ]
+   },
+   {
+    "heading": "How to do it",
+    "paragraphs": [
+     "Sit comfortably and set a timer for twelve minutes. Close your eyes or look at the floor. Say «December» to yourself and wait for one picture. Look at it without explaining. Then «November».",
+     "Each month takes about a minute. One of them will turn out empty, and that is fine: name it and go on."
+    ]
+   },
+   {
+    "heading": "If something heavy comes",
+    "paragraphs": [
+     "It may have been a year with a month you do not even want to name. Then do not. Skip to the next one, or open your eyes, feel the floor under your feet and stop altogether. Heavy memories are better sorted out with somebody beside you, a close friend or a psychologist."
+    ]
+   },
+   {
+    "heading": "When you reach January",
+    "paragraphs": [
+     "Do not sum up. Take a sheet of paper and write down the twelve pictures, a few words for each. Hide it between the pages of a book. In a year this list will tell you more about yourself than a feed of photographs."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "desk:year-in-reverse",
+ "publishedAt": "2026-12-29T12:07:59.283Z",
+ "status": "live"
+}

@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "16195fd1",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Макар-санкранті 2027: Індія їсть кунжут і випускає в небо зміїв",
+  "lead": "14 січня о 17:40 за Києвом Сонце увійде в Козерога за зоряним зодіаком. В Індії тоді вже ніч, тому свято перенесли на ранок 15-го.",
+  "sections": [
+   {
+    "heading": "Свято, яке не слухається Місяця",
+    "paragraphs": [
+     "Майже всі індійські свята мандрують календарем, бо рахують їх за Місяцем. Макар-санкранті тримається Сонця й щороку припадає на середину січня. З цього дня починається уттараяна, північний шлях Сонця.",
+     "Насправді дні довшають уже від сонцестояння, з 21 грудня. Приблизно 1700 років тому обидві події збігалися, а потім зоряний зодіак повільно від’їхав."
+    ]
+   },
+   {
+    "heading": "Воїн, який чекав",
+    "paragraphs": [
+     "У «Магабгараті» старий полководець Бгішма падає, пробитий стрілами так густо, що не торкається землі. Він мав дар сам обрати годину смерті. І лежав на стрілах тижнями, доки Сонце не повернуло на північ: хто йде в цю пору, той, за переказом, не повертається."
+    ]
+   },
+   {
+    "heading": "Кунжут, горщик і небо",
+    "paragraphs": [
+     "У Махараштрі гостей частують кульками з кунжуту й пальмового цукру та просять говорити солодко. Це прохання на цілий рік, особливо до тих, хто сварився.",
+     "У Тамілнаді свято зветься Понгал. Молодий рис варять на молоці, доки не збіжить через край, і всі радіють: достатку буде через вінця. У Гуджараті весь день стоять на дахах і запускають паперових зміїв."
+    ]
+   },
+   {
+    "heading": "Як відзначити вдома",
+    "paragraphs": [
+     "Встаньте до сходу Сонця. 15 січня в Києві воно зійде близько восьмої, тож це неважко. Підсмажте на сухій сковороді кунжут, змішайте з медом і пригостіть того, з ким давно не розмовляли. Якщо в домі є алергія на кунжут, візьміть горіхи або просто мед."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Makar Sankranti 2027: India eats sesame and fills the sky with kites",
+  "lead": "On 14 January at 17:40 Kyiv time the Sun enters Capricorn in the star zodiac. In India it is already night, so the festival moves to the morning of the 15th.",
+  "sections": [
+   {
+    "heading": "A festival that does not obey the Moon",
+    "paragraphs": [
+     "Almost all Indian festivals wander through the calendar, because they are counted by the Moon. Makar Sankranti keeps to the Sun and comes in the middle of January every year. It opens uttarayana, the northward road of the Sun.",
+     "In fact the days have been growing since the solstice on 21 December. About 1700 years ago the two events fell together, and then the star zodiac slowly slid away."
+    ]
+   },
+   {
+    "heading": "The warrior who waited",
+    "paragraphs": [
+     "In the Mahabharata the old commander Bhishma falls, shot with so many arrows that he does not touch the ground. He had the gift of choosing the hour of his death. So he lay on the arrows for weeks until the Sun turned north: those who leave at this time, the story goes, do not come back."
+    ]
+   },
+   {
+    "heading": "Sesame, a pot and the sky",
+    "paragraphs": [
+     "In Maharashtra guests are given little balls of sesame and palm sugar and asked to speak sweetly. The request holds for the whole year, above all for those who have quarrelled.",
+     "In Tamil Nadu the festival is called Pongal. New rice is cooked in milk until it boils over, and everybody cheers: there will be plenty. In Gujarat people stand on the roofs all day and fly paper kites."
+    ]
+   },
+   {
+    "heading": "How to keep it at home",
+    "paragraphs": [
+     "Get up before sunrise. On 15 January the Sun rises in Kyiv at about eight, so it is not hard. Toast some sesame in a dry pan, mix it with honey and treat someone you have not spoken to for a long time. If anyone at home is allergic to sesame, take nuts or just honey."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "desk:makar-sankranti-2027",
+ "publishedAt": "2026-12-29T12:10:59.283Z",
+ "status": "live"
+}

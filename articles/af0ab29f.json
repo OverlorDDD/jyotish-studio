@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "af0ab29f",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Карта 2027 року: Справедливість. Як порахувати свою",
+  "lead": "Складіть цифри року: 2+0+2+7. Вийде 11, а під цим номером у колоді Райдера і Вейта сидить жінка з мечем і терезами.",
+  "sections": [
+   {
+    "heading": "Що вона тримає",
+    "paragraphs": [
+     "У Справедливості розплющені очі, хоча статуї в судах часто мають на очах пов’язку. Вона бачить, хто перед нею. Меч у правиці піднятий рівно, терези в лівій висять нижче. Спершу зважити, тоді різати.",
+     "2026-й дає в сумі 10, Колесо Фортуни: багато що вирішує випадок. 2028-й це 12, Повішений: доведеться чекати. Між ними рік, коли відповідають за підпис."
+    ]
+   },
+   {
+    "heading": "Чого чекати",
+    "paragraphs": [
+     "Таро читає Справедливість як рік угод, рішень і наслідків. Добре оформлювати стосунки, роботу, спадщину, повертати борги. Погано сподіватися, що ніхто не помітить.",
+     "У коханні карта питає про рівність. Хто дзвонить першим? Хто вибачається? Якщо терези давно перехилені, цього року про це скажуть уголос."
+    ]
+   },
+   {
+    "heading": "Ваша власна карта",
+    "paragraphs": [
+     "До цифр року додайте цифри свого дня й місяця народження. Приклад: 14 липня. 1+4+7+2+0+2+7=23. Старших арканів двадцять два, тож складіть ще раз: 2+3=5, Ієрофант.",
+     "Якщо вийшло від 1 до 21, це номер вашої карти. Якщо 22, ваша карта Блазень."
+    ]
+   },
+   {
+    "heading": "Що з нею робити",
+    "paragraphs": [
+     "Знайдіть карту на сайті й роздивіться картинку раніше, ніж прочитаєте значення. Запишіть, на що впав погляд. У грудні порівняєте."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The card of 2027 is Justice. How to work out your own",
+  "lead": "Add up the digits of the year: 2+0+2+7. You get 11, and in the Rider–Waite deck that number belongs to a woman with a sword and scales.",
+  "sections": [
+   {
+    "heading": "What she is holding",
+    "paragraphs": [
+     "The eyes of Justice are open, although courthouse statues often wear a blindfold. She can see who is in front of her. The sword in her right hand stands upright, the scales in her left hang lower. First you weigh, then you cut.",
+     "The year 2026 adds up to 10, the Wheel of Fortune: chance decides a lot. 2028 makes 12, the Hanged Man: there will be waiting. Between them comes a year of answering for your signature."
+    ]
+   },
+   {
+    "heading": "What to expect",
+    "paragraphs": [
+     "Tarot reads Justice as a year of agreements, decisions and results. It is good for putting a relationship, a job or an inheritance on paper, and for paying back what you owe. It is bad for hoping that nobody will notice.",
+     "In love the card asks about fairness. Who calls first? Who says sorry? If the scales have been tipped for a long time, this year someone will say so aloud."
+    ]
+   },
+   {
+    "heading": "Your own card",
+    "paragraphs": [
+     "To the digits of the year add the digits of your day and month of birth. Take 14 July. 1+4+7+2+0+2+7=23. There are twenty-two major cards, so add again: 2+3=5, the Hierophant.",
+     "If you get a number from 1 to 21, that is your card. If you get 22, your card is the Fool."
+    ]
+   },
+   {
+    "heading": "What to do with it",
+    "paragraphs": [
+     "Find the card on the site and study the picture before you read the meaning. Write down what caught your eye. Compare in December."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/justice",
+   "label": {
+    "uk": "Карта Справедливість",
+    "en": "The Justice card"
+   }
+  },
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Зробити розклад",
+    "en": "Draw the cards"
+   }
+  }
+ ],
+ "key": "desk:tarot-card-2027",
+ "publishedAt": "2026-12-29T12:11:59.283Z",
+ "status": "live"
+}

@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "7feda6ce",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Не обіцяйте собі нічого на рік. Пообіцяйте до п’ятниці",
+  "lead": "1 січня люди купують абонемент на дванадцять місяців. Спробуйте обіцянку на п’ять днів.",
+  "sections": [
+   {
+    "heading": "Чому рік завеликий",
+    "paragraphs": [
+     "Рік не видно цілком. Обіцянка «бігати весь 2027-й» програє в перший же дощовий вівторок, бо один пропуск псує все. П’ять днів видно від краю до краю. Їх можна порахувати на пальцях однієї руки.",
+     "У Таро є Паж Пентаклів. Він стоїть посеред поля, тримає одну монету й дивиться тільки на неї. Гір за спиною не помічає. Для початку це найкращий погляд."
+    ]
+   },
+   {
+    "heading": "Як скласти обіцянку",
+    "paragraphs": [
+     "Візьміть дію, яку можна зняти на фото. «Менше нервувати» не знімеш. «Лягти до опівночі» знімеш: годинник і подушка.",
+     "Потім зменште вдвічі. Хотіли двадцять присідань, обіцяйте десять. Хотіли подзвонити всім родичам, оберіть двох."
+    ]
+   },
+   {
+    "heading": "У п’ятницю",
+    "paragraphs": [
+     "Сядьте на хвилину й вирішіть заново. Варіантів три: ще п’ять днів так само, ще п’ять днів по-іншому або досить. Третій теж чесний. Ви перевірили річ і дізналися, що вона не ваша.",
+     "Продовжите десять разів, і надворі вже середина березня."
+    ]
+   },
+   {
+    "heading": "Перша обіцянка",
+    "paragraphs": [
+     "Напишіть її зараз на папірці й приклейте там, де чистите зуби. Одна дія, п’ять рисок. Першу риску поставите завтра ввечері."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Promise yourself nothing for the year. Promise until Friday",
+  "lead": "On 1 January people buy a pass for twelve months. Try a promise for five days.",
+  "sections": [
+   {
+    "heading": "Why a year is too big",
+    "paragraphs": [
+     "You cannot see a whole year. The promise to run all through 2027 loses on the first rainy Tuesday, because one miss spoils everything. You can see five days from end to end. You can count them on one hand.",
+     "The Tarot has a Page of Pentacles. He stands in a field, holds a single coin and looks only at that. He does not notice the mountains behind him. For a beginning it is the best way to look."
+    ]
+   },
+   {
+    "heading": "How to make the promise",
+    "paragraphs": [
+     "Choose an action you could photograph. You cannot photograph «worry less». You can photograph «in bed by midnight»: a clock and a pillow.",
+     "Then cut it in half. If you wanted twenty squats, promise ten. If you wanted to call all your relatives, pick two."
+    ]
+   },
+   {
+    "heading": "On Friday",
+    "paragraphs": [
+     "Sit down for a minute and decide again. There are three options: another five days the same way, another five days in a different way, or enough. The third one is honest too. You tried a thing and found out that it is not yours.",
+     "Go on ten times, and outside it is already the middle of March."
+    ]
+   },
+   {
+    "heading": "The first promise",
+    "paragraphs": [
+     "Write it now on a slip of paper and stick it up where you brush your teeth. One action, five strokes. Draw the first stroke tomorrow evening."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/page-of-pentacles",
+   "label": {
+    "uk": "Паж Пентаклів",
+    "en": "Page of Pentacles"
+   }
+  }
+ ],
+ "key": "desk:promise-till-friday",
+ "publishedAt": "2026-12-29T12:06:59.283Z",
+ "status": "live"
+}

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "33900f45",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Ретроградний Меркурій у 2027 році: три періоди, які варто записати",
+  "lead": "Лютий, червень і жовтень. Кожного разу планета починає у водному знаку, а закінчує в повітряному.",
+  "sections": [
+   {
+    "heading": "Дати за київським часом",
+    "paragraphs": [
+     "Перший період: з 9 лютого до 3 березня. Меркурій розвертається в Рибах і відступає у Водолія.",
+     "Другий: з 10 червня до 4 липня, з Рака назад у Близнюки.",
+     "Третій: з 7 до 28 жовтня, зі Скорпіона в Терези. Далі буде спокійно до 24 січня 2028 року."
+    ]
+   },
+   {
+    "heading": "Як читати ці знаки",
+    "paragraphs": [
+     "Вода говорить натяками, повітря словами. Тому всі три періоди 2027 року схожі на одну розмову: спершу хтось образився і мовчить, а потім доводиться таки сісти й поговорити.",
+     "У лютому це дружба і спільні плани. У червні родина, діти, сусіди. У жовтні гроші на двох, борги і старі ревнощі, а під кінець місяця нарешті мирова."
+    ]
+   },
+   {
+    "heading": "Що перенести, а що ні",
+    "paragraphs": [
+     "Весілля, купівлю машини чи запуск свого проєкту не обов’язково скасовувати. Перевірте документи двічі й залиште кілька днів про запас. Найбільше плутанини буває в перші та останні дні, коли Меркурій майже стоїть на місці: це 9 лютого, 3 березня, 10 червня, 4 липня, 7 і 28 жовтня.",
+     "А от переробити старе саме час. Рукопис, який рік лежав у шухляді, резюме, ремонт, кинутий на півдорозі."
+    ]
+   },
+   {
+    "heading": "Кого зачепить сильніше",
+    "paragraphs": [
+     "Насамперед Близнюків і Дів, бо Меркурій їхній управитель. У лютому ще Риб і Водоліїв, у червні Раків, у жовтні Скорпіонів і Терезів. Якщо знаєте свій асцендент, читайте і за ним."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mercury retrograde in 2027: three periods worth writing down",
+  "lead": "February, June and October. Each time the planet starts in a water sign and ends in an air one.",
+  "sections": [
+   {
+    "heading": "Dates, Kyiv time",
+    "paragraphs": [
+     "The first period runs from 9 February to 3 March. Mercury turns round in Pisces and backs into Aquarius.",
+     "The second is from 10 June to 4 July, from Cancer back into Gemini.",
+     "The third is from 7 to 28 October, from Scorpio into Libra. After that it is quiet until 24 January 2028."
+    ]
+   },
+   {
+    "heading": "How to read the signs",
+    "paragraphs": [
+     "Water speaks in hints, air speaks in words. So all three periods of 2027 look like the same talk: first somebody is hurt and silent, and then you have to sit down and discuss it after all.",
+     "In February it is about friendship and shared plans. In June, family, children and neighbours. In October, joint money, debts and old jealousy, with peace made at last towards the end of the month."
+    ]
+   },
+   {
+    "heading": "What to move and what to leave",
+    "paragraphs": [
+     "A wedding, a car or the launch of your own project need not be cancelled. Check the papers twice and keep a few days in reserve. Most of the muddle comes in the first and last days, when Mercury almost stands still: 9 February, 3 March, 10 June, 4 July, 7 and 28 October.",
+     "It is just the time, though, to redo old things. A manuscript that has spent a year in a drawer, a CV, a renovation dropped halfway."
+    ]
+   },
+   {
+    "heading": "Who will notice it more",
+    "paragraphs": [
+     "Gemini and Virgo first of all, because Mercury is their ruler. In February also Pisces and Aquarius, in June Cancer, in October Scorpio and Libra. If you know your ascendant, read for that sign too."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп на сьогодні",
+    "en": "Today’s horoscope"
+   }
+  }
+ ],
+ "key": "desk:mercury-2027",
+ "publishedAt": "2026-12-29T12:13:59.283Z",
+ "status": "live"
+}

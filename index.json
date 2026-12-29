@@ -2,6 +2,205 @@
  "v": 1,
  "items": [
   {
+   "id": "a724e9f3",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-29T12:14:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Квадрантиди: перший зорепад 2027 року припаде на темну ніч",
+    "lead": "Найкращий час в Україні перед світанком 4 січня. Місяць цього разу не завадить."
+   },
+   "en": {
+    "title": "The Quadrantids: the first meteor shower of 2027 gets a dark night",
+    "lead": "In Ukraine the best time is before dawn on 4 January. This year the Moon will not get in the way."
+   },
+   "urls": [
+    "https://starwalk.space/en/news/january-meteor-showers",
+    "https://www.farmersalmanac.com/quadrantid-meteor-shower",
+    "https://www.manchestereveningnews.co.uk/news/uk-news/how-spot-fireball-shooting-stars-35112245"
+   ],
+   "key": "desk:quadrantids-2027"
+  },
+  {
+   "id": "33900f45",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:13:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Ретроградний Меркурій у 2027 році: три періоди, які варто записати",
+    "lead": "Лютий, червень і жовтень. Кожного разу планета починає у водному знаку, а закінчує в повітряному."
+   },
+   "en": {
+    "title": "Mercury retrograde in 2027: three periods worth writing down",
+    "lead": "February, June and October. Each time the planet starts in a water sign and ends in an air one."
+   },
+   "urls": [],
+   "key": "desk:mercury-2027"
+  },
+  {
+   "id": "a8ad1612",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:12:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Марс повертає назад 10 січня. Чому новорічні плани підуть повільніше",
+    "lead": "Марс буває ретроградним раз на два з лишком роки. Цього разу до 1 квітня."
+   },
+   "en": {
+    "title": "Mars turns back on 10 January. Why New Year plans will go more slowly",
+    "lead": "Mars goes retrograde once in a little over two years. This time it lasts until 1 April."
+   },
+   "urls": [],
+   "key": "desk:mars-retrograde-2027"
+  },
+  {
+   "id": "af0ab29f",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:11:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Карта 2027 року: Справедливість. Як порахувати свою",
+    "lead": "Складіть цифри року: 2+0+2+7. Вийде 11, а під цим номером у колоді Райдера і Вейта сидить жінка з мечем і терезами."
+   },
+   "en": {
+    "title": "The card of 2027 is Justice. How to work out your own",
+    "lead": "Add up the digits of the year: 2+0+2+7. You get 11, and in the Rider–Waite deck that number belongs to a woman with a sword and scales."
+   },
+   "urls": [],
+   "key": "desk:tarot-card-2027"
+  },
+  {
+   "id": "16195fd1",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:10:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Макар-санкранті 2027: Індія їсть кунжут і випускає в небо зміїв",
+    "lead": "14 січня о 17:40 за Києвом Сонце увійде в Козерога за зоряним зодіаком. В Індії тоді вже ніч, тому свято перенесли на ранок 15-го."
+   },
+   "en": {
+    "title": "Makar Sankranti 2027: India eats sesame and fills the sky with kites",
+    "lead": "On 14 January at 17:40 Kyiv time the Sun enters Capricorn in the star zodiac. In India it is already night, so the festival moves to the morning of the 15th."
+   },
+   "urls": [],
+   "key": "desk:makar-sankranti-2027"
+  },
+  {
+   "id": "e93df4a9",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:09:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Сатурн переходить в Овна 3 червня 2027 року. У кого почнеться Саде-саті",
+    "lead": "Тельці зайдуть у семирічний іспит, Водолії видихнуть. Щоправда, у жовтні доведеться повернутися за шапкою."
+   },
+   "en": {
+    "title": "Saturn enters Aries on 3 June 2027. Whose Sade Sati begins",
+    "lead": "Taurus walks into a seven-year exam, Aquarius breathes out. In October, though, everyone has to go back for their hat."
+   },
+   "urls": [],
+   "key": "desk:saturn-aries-2027"
+  },
+  {
+   "id": "26fe5b91",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:08:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Ноги на стіну: йога для тих, хто дві доби провів біля плити",
+    "lead": "Після свят ноги гудуть, а на заняття немає сил. Для цієї пози потрібна лише вільна стіна."
+   },
+   "en": {
+    "title": "Legs up the wall: yoga for people who have spent two days at the stove",
+    "lead": "After the holidays your legs ache and there is no strength left for a class. All this pose needs is a bare wall."
+   },
+   "urls": [],
+   "key": "desk:legs-up-the-wall"
+  },
+  {
+   "id": "cff13ab7",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:07:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Перемотайте рік назад: медитація на останній вечір грудня",
+    "lead": "Дванадцять місяців, дванадцять хвилин. Почніть із грудня й ідіть у бік січня."
+   },
+   "en": {
+    "title": "Rewind the year: a meditation for the last evening of December",
+    "lead": "Twelve months, twelve minutes. Start with December and walk towards January."
+   },
+   "urls": [],
+   "key": "desk:year-in-reverse"
+  },
+  {
+   "id": "7feda6ce",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T12:06:59.283Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Не обіцяйте собі нічого на рік. Пообіцяйте до п’ятниці",
+    "lead": "1 січня люди купують абонемент на дванадцять місяців. Спробуйте обіцянку на п’ять днів."
+   },
+   "en": {
+    "title": "Promise yourself nothing for the year. Promise until Friday",
+    "lead": "On 1 January people buy a pass for twelve months. Try a promise for five days."
+   },
+   "urls": [],
+   "key": "desk:promise-till-friday"
+  },
+  {
    "id": "2a866013",
    "kind": "rubric",
    "topic": "self-development",
@@ -10,7 +209,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-29T11:18:46.508Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Суперечка, у якій ви мали рацію",
@@ -32,7 +231,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-29T11:18:45.508Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Намасте: що ви насправді кажете, складаючи долоні",
@@ -54,7 +253,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-29T11:18:44.508Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Вона намалювала Таро для всього світу й отримала копійки",
@@ -340,7 +539,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-28T11:51:51.354Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Лист, який не треба надсилати",
@@ -362,7 +561,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-28T11:51:50.354Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Дівалі: найтемніша ніч року, яку вирішили освітити",
@@ -384,7 +583,7 @@
     "en": "Column"
    },
    "publishedAt": "2026-12-28T11:51:49.354Z",
-   "status": "preview",
+   "status": "live",
    "indexable": false,
    "uk": {
     "title": "Смерть у розкладі: чому таролог не лякається",
@@ -1498,5 +1697,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-29T12:05:40.456Z"
+ "updatedAt": "2026-12-29T12:14:59.311Z"
 }

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "e93df4a9",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Сатурн переходить в Овна 3 червня 2027 року. У кого почнеться Саде-саті",
+  "lead": "Тельці зайдуть у семирічний іспит, Водолії видихнуть. Щоправда, у жовтні доведеться повернутися за шапкою.",
+  "sections": [
+   {
+    "heading": "Головна дата року",
+    "paragraphs": [
+     "За зоряним зодіаком Сатурн стоїть у Рибах з березня 2025 року. 3 червня 2027-го він уперше зайде в Овна. 9 серпня розвернеться, 20 жовтня відступить у Риби, а 23 лютого 2028 року увійде в Овна вже надовго.",
+     "Тому літо буде пробою. Те, що почнеться в червні, до зими стихне, а навесні 2028-го повернеться всерйоз."
+    ]
+   },
+   {
+    "heading": "Дивіться за знаком Місяця",
+    "paragraphs": [
+     "Саде-саті рахують від Місяця у вашій ведичній карті. Сонячний знак тут не підходить.",
+     "Телець: починається перша третина, час рахувати витрати й висипатися. Овен: середина, рішення доведеться брати на себе. Риби: остання третина, про гроші та родину. Водолій: кінець, хоча з 20 жовтня Сатурн ще зазирне на чотири місяці.",
+     "Є ще мала версія на два з половиною роки. Її пройдуть Козероги й Діви, а Леви та Стрільці від неї звільняться."
+    ]
+   },
+   {
+    "heading": "Чому Овен не любить Сатурна",
+    "paragraphs": [
+     "Сатурн повільний, Овен хоче вже. У Джйотиші цей знак вважають для Сатурна найслабшим: терпіння там не вистачає. Люди кидаються починати, а потім дратуються, що не вийшло за тиждень.",
+     "Допомагає проста річ: розбити велике на частини, які можна закінчити до суботи. Субота в Індії день Сатурна."
+    ]
+   },
+   {
+    "heading": "Що зробити до червня",
+    "paragraphs": [
+     "Подивіться свій знак Місяця. Закрийте старі борги й домовтеся про те, що давно відкладали з батьками. Сатурн приходить із списком, і приємно, коли половину вже викреслено."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Saturn enters Aries on 3 June 2027. Whose Sade Sati begins",
+  "lead": "Taurus walks into a seven-year exam, Aquarius breathes out. In October, though, everyone has to go back for their hat.",
+  "sections": [
+   {
+    "heading": "The main date of the year",
+    "paragraphs": [
+     "In the star zodiac Saturn has been in Pisces since March 2025. On 3 June 2027 it enters Aries for the first time. On 9 August it turns round, on 20 October it backs into Pisces, and on 23 February 2028 it comes into Aries to stay.",
+     "So the summer will be a trial run. What starts in June will quieten down by winter and return in earnest in the spring of 2028."
+    ]
+   },
+   {
+    "heading": "Look at your Moon sign",
+    "paragraphs": [
+     "Sade Sati is counted from the Moon in your Vedic chart. The Sun sign will not do.",
+     "Taurus: the first third begins, a time to count expenses and get enough sleep. Aries: the middle, when decisions rest on you. Pisces: the last third, about money and family. Aquarius: the end, although from 20 October Saturn will look in for another four months.",
+     "There is also a small version that lasts two and a half years. Capricorn and Virgo go through it, while Leo and Sagittarius are released."
+    ]
+   },
+   {
+    "heading": "Why Aries and Saturn do not get on",
+    "paragraphs": [
+     "Saturn is slow, and Aries wants it now. Jyotish calls this sign the weakest place for Saturn: patience runs short there. People rush to begin and then fume that it did not work out in a week.",
+     "One simple thing helps: cut the big job into pieces that can be finished by Saturday. In India Saturday is the day of Saturn."
+    ]
+   },
+   {
+    "heading": "What to do before June",
+    "paragraphs": [
+     "Find out your Moon sign. Close old debts and settle whatever you have been putting off with your parents. Saturn arrives with a list, and it is pleasant when half of it is already crossed out."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/vedic",
+   "label": {
+    "uk": "Гороскоп за знаком Місяця",
+    "en": "Horoscope by Moon sign"
+   }
+  }
+ ],
+ "key": "desk:saturn-aries-2027",
+ "publishedAt": "2026-12-29T12:09:59.283Z",
+ "status": "live"
+}

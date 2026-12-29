@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "a8ad1612",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Марс повертає назад 10 січня. Чому новорічні плани підуть повільніше",
+  "lead": "Марс буває ретроградним раз на два з лишком роки. Цього разу до 1 квітня.",
+  "sections": [
+   {
+    "heading": "Що станеться",
+    "paragraphs": [
+     "10 січня 2027 року Марс зупиниться в Діві й рушить назад. 21 лютого він повернеться у Лева, а 1 квітня знову піде вперед. Попередній такий період закінчився в лютому 2025 року.",
+     "На небі це час, коли Марс найближче до нас. 19 лютого він стане точно навпроти Сонця й світитиме цілу ніч, червонуватий і яскравий. Його легко знайти без телескопа."
+    ]
+   },
+   {
+    "heading": "Спершу Діва, потім Лев",
+    "paragraphs": [
+     "Марс дає поштовх: почати, наполягти, посперечатися. Коли він задкує, поштовх іде всередину. У Діві, до 21 лютого, люди переробляють уже зроблене й сердяться через дрібниці. Перевірте договори, інструменти, графік. Спортзал теж краще почати з малої ваги.",
+     "У Леві, до 1 квітня, болючою стає гордість. Хочеться, щоб вас нарешті оцінили, і чути критику важче."
+    ]
+   },
+   {
+    "heading": "Кому варто пригальмувати",
+    "paragraphs": [
+     "Овнам і Скорпіонам, бо Марс їхній управитель. Дівам, Близнюкам, Рибам і Стрільцям у січні та лютому. Левам, Тельцям і Водоліям у березні.",
+     "Не беріть на себе більше, ніж уже несете. Великі сварки цієї зими легко почати і важко закінчити."
+    ]
+   },
+   {
+    "heading": "Що вдається добре",
+    "paragraphs": [
+     "Повернутися до кинутої справи. Долікувати те, що відкладали. Помиритися з людиною, з якою посварилися через роботу. А новий великий проєкт спокійно плануйте на папері й запускайте у квітні."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Mars turns back on 10 January. Why New Year plans will go more slowly",
+  "lead": "Mars goes retrograde once in a little over two years. This time it lasts until 1 April.",
+  "sections": [
+   {
+    "heading": "What will happen",
+    "paragraphs": [
+     "On 10 January 2027 Mars will stop in Virgo and start moving backwards. On 21 February it returns to Leo, and on 1 April it goes forward again. The previous such period ended in February 2025.",
+     "In the sky this is the time when Mars is closest to us. On 19 February it will stand exactly opposite the Sun and shine all night, reddish and bright. You can find it easily without a telescope."
+    ]
+   },
+   {
+    "heading": "First Virgo, then Leo",
+    "paragraphs": [
+     "Mars gives a push: to begin, to insist, to argue. When it goes backwards, the push turns inwards. In Virgo, until 21 February, people redo what is already done and get cross over trifles. Check contracts, tools, the timetable. At the gym start with light weights.",
+     "In Leo, until 1 April, pride is the sore spot. You want to be appreciated at last, and criticism is harder to hear."
+    ]
+   },
+   {
+    "heading": "Who should slow down",
+    "paragraphs": [
+     "Aries and Scorpio, because Mars is their ruler. Virgo, Gemini, Pisces and Sagittarius in January and February. Leo, Taurus and Aquarius in March.",
+     "Do not take on more than you already carry. Big quarrels are easy to start this winter and hard to finish."
+    ]
+   },
+   {
+    "heading": "What goes well",
+    "paragraphs": [
+     "Going back to a job you dropped. Finishing a treatment you put off. Making peace with someone you fell out with over work. As for a big new project, plan it on paper now and launch it in April."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп на сьогодні",
+    "en": "Today’s horoscope"
+   }
+  }
+ ],
+ "key": "desk:mars-retrograde-2027",
+ "publishedAt": "2026-12-29T12:12:59.283Z",
+ "status": "live"
+}

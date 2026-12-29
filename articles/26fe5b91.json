@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "26fe5b91",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": true,
+ "uk": {
+  "title": "Ноги на стіну: йога для тих, хто дві доби провів біля плити",
+  "lead": "Після свят ноги гудуть, а на заняття немає сил. Для цієї пози потрібна лише вільна стіна.",
+  "sections": [
+   {
+    "heading": "Як лягти й не впасти",
+    "paragraphs": [
+     "Сядьте боком до стіни, щоб стегно її торкалося. Обіпріться на руки й перекиньте ноги вгору, а спину водночас покладіть на підлогу. Перші рази виходить смішно, це минає.",
+     "Таз може лежати за долоню від стіни або далі. Якщо під колінами тягне, відсуньтеся ще. Під голову підкладіть складений рушник, руки розкиньте як завгодно."
+    ]
+   },
+   {
+    "heading": "Що робити далі",
+    "paragraphs": [
+     "Нічого. Поза зветься віпаріта карані, «перевернута дія», але діяти тут якраз не треба. Лежіть від п’яти до десяти хвилин і дихайте, як дихається. Стопи стануть легшими, це кров і рідина відходять від набряклих литок.",
+     "Якщо ноги затерпли, зігніть коліна й поставте стопи на стіну."
+    ]
+   },
+   {
+    "heading": "Кому не варто",
+    "paragraphs": [
+     "При глаукомі, високому тиску, який не вдається втримати, хворому серці чи тромбозі спершу спитайте лікаря. На пізніх місяцях вагітності на спині лежати не радять.",
+     "Болить голова або шия, зупиніться."
+    ]
+   },
+   {
+    "heading": "Як устати",
+    "paragraphs": [
+     "Зігніть коліна, перекотіться на бік і полежіть так кілька вдихів. Потім сядьте, спираючись на руки. Хто схоплюється одразу, той ловить стіну ще раз, але вже плечем."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Legs up the wall: yoga for people who have spent two days at the stove",
+  "lead": "After the holidays your legs ache and there is no strength left for a class. All this pose needs is a bare wall.",
+  "sections": [
+   {
+    "heading": "How to get there without falling",
+    "paragraphs": [
+     "Sit sideways to the wall so that your hip touches it. Lean on your hands and swing your legs up while you lower your back to the floor. The first few times look funny, and that passes.",
+     "Your hips may be a hand’s width from the wall or further. If it pulls behind the knees, move away a little more. Put a folded towel under your head and your arms wherever you like."
+    ]
+   },
+   {
+    "heading": "What to do next",
+    "paragraphs": [
+     "Nothing. The pose is called viparita karani, «the reversed action», but action is just what it does not need. Lie there for five to ten minutes and breathe as you breathe. Your feet will feel lighter, as blood and fluid drain from swollen calves.",
+     "If your legs go numb, bend your knees and put your feet on the wall."
+    ]
+   },
+   {
+    "heading": "Who should not",
+    "paragraphs": [
+     "With glaucoma, high blood pressure that will not stay down, heart disease or a blood clot, ask your doctor first. In late pregnancy lying on the back is not advised.",
+     "If your head or neck hurts, stop."
+    ]
+   },
+   {
+    "heading": "How to get up",
+    "paragraphs": [
+     "Bend your knees, roll onto one side and stay there for a few breaths. Then sit up, leaning on your hands. People who jump up meet the wall again, this time with a shoulder."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "desk:legs-up-the-wall",
+ "publishedAt": "2026-12-29T12:08:59.283Z",
+ "status": "live"
+}
