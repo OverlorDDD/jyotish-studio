@@ -105,7 +105,7 @@
   {
    "path": "apps/web/app/components/DetailedReport.tsx",
    "before": "5889a3bf5967c502aa540019c37b445b51e1ef29",
-   "after": "a1e7377e393553a2825951917d16504f10e345cb"
+   "after": "777bfd48d9977dc22bcfb4415bdc20677ebc01fa"
   },
   {
    "path": "apps/web/app/components/NewsDiagnostics.tsx",
