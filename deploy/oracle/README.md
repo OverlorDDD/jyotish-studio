@@ -106,3 +106,7 @@ Profile `panchanga-day` is web-only, after `index-focus`. The first HTML of `/pa
 ## Disk space
 
 Each release leaves a full copy of about 1.1 GB. `Clean-Releases.ps1` shows which old copies nothing uses and, after the owner types yes, removes only their `node_modules` and `.next`. The active web and API, the latest four web and two API copies, and every folder referenced by a service, a running program, Caddy, a schedule or a link stay whole. A check that does not finish stops the cleanup.
+
+Profile `business-flow` is paired and is the first one with a database step. Order: isolated API copy → read-only database plan → `prisma generate` and typecheck → web build and preview → full `pg_dump` with read-back → three additive migrations in one transaction, recorded in `_prisma_migrations` → a read probe of the new tables by the new code → API switch → web switch. `tools/oracle/db_migrate.py` refuses anything except additions, a remote database, unfinished history or changed migration text. Rollback returns both services and leaves the new empty tables: the previous code does not use them. The backup is `database.dump` in the private receipt; it holds personal data and must not leave the server.
+
+Settings live in `~/.galaxiora-business.env` (600), first start: experts, partners and shop `preview` (administrator only), consultations `requests` (no payment). `Business-Mode.ps1` shows or changes them, restarts the API once and returns the previous settings if the site does not start. It cannot open payments.

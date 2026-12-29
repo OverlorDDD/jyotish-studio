@@ -223,7 +223,25 @@ def read_plan(path):
                    "apps/api/src/editorial-prisma.ts", "apps/api/src/editorial.ts", "apps/api/src/editorial-media.ts",
                    # Texts of the birth-chart reading; no calculation, database or AI provider file.
                    "apps/api/src/reader10.ts", "apps/api/src/reader10-plain.ts", "apps/api/src/reader10-areas.ts",
-                   "apps/api/src/reader10-texts.ts", "apps/api/src/reader-n6-timing.ts"}
+                   "apps/api/src/reader10-texts.ts", "apps/api/src/reader-n6-timing.ts",
+                   # Sales, experts and partners; the only profile with a reviewed additive database step.
+                   "apps/api/prisma/schema.prisma",
+                   "apps/api/prisma/migrations/20261228170000_billing_core/migration.sql",
+                   "apps/api/prisma/migrations/20261228190000_expert_profiles/migration.sql",
+                   "apps/api/prisma/migrations/20261229120000_consultations_referrals/migration.sql",
+                   "apps/api/src/main.ts",
+                   "apps/api/src/nest.ts",
+                   "apps/api/src/academy-controller.ts",
+                   "apps/api/src/billing.ts",
+                   "apps/api/src/billing-domain.ts",
+                   "apps/api/src/billing-mono.ts",
+                   "apps/api/src/consultations.ts",
+                   "apps/api/src/consultations-domain.ts",
+                   "apps/api/src/consultations-mail.ts",
+                   "apps/api/src/experts.ts",
+                   "apps/api/src/experts-domain.ts",
+                   "apps/api/src/referrals.ts",
+                   "apps/api/src/referrals-domain.ts"}
     require(isinstance(api_files, list) and len({f["path"] for f in api_files}) == len(api_files), "Invalid API overlay")
     for f in api_files:
         require(f["path"] in allowed_api and f["before"] != f["after"]
