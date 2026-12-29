@@ -82,6 +82,7 @@ model User {
  expertOrders ReadingOrder[] @relation("OrderExpert")
   billingOrders       BillingOrder[]
   billingEntitlements BillingEntitlement[]
+  expertProfile       ExpertProfile?
 }
 
 /** Provider subject is authoritative; never infer account ownership from email alone. */
@@ -878,4 +879,64 @@ model BillingEntitlement {
 
   @@unique([orderId, key])
   @@index([userId, key])
+}
+
+/// The administrator gives the EXPERT role, the expert fills the profile, the administrator publishes it.
+enum ExpertProfileStatus {
+  DRAFT
+  SUBMITTED
+  PUBLISHED
+  PAUSED
+}
+
+enum ExpertDiplomaStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model ExpertProfile {
+  id                String              @id @default(uuid())
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  userId            String              @unique
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug              String              @unique
+  status            ExpertProfileStatus @default(DRAFT)
+  nameUk            String
+  nameEn            String
+  bioUk             String
+  bioEn             String
+  practiceSince     Int?
+  specialties       String[]
+  languages         String[]
+  offers            Json                @default("[]")
+  photo             Bytes?
+  commissionPercent Int                 @default(30)
+  consentAt         DateTime
+  submittedAt       DateTime?
+  publishedAt       DateTime?
+  reviewedAt        DateTime?
+  editedAt          DateTime?
+  reviewNote        String?
+  diplomas          ExpertDiploma[]
+
+  @@index([status, publishedAt])
+}
+
+/// The scan is private: only its owner and administrators can open it.
+model ExpertDiploma {
+  id         String              @id @default(uuid())
+  createdAt  DateTime            @default(now())
+  profileId  String
+  profile    ExpertProfile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title      String
+  school     String
+  year       Int
+  file       Bytes
+  mime       String
+  status     ExpertDiplomaStatus @default(PENDING)
+  reviewedAt DateTime?
+
+  @@index([profileId])
 }

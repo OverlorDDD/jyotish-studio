@@ -1,10 +1,12 @@
 'use client';
+import dynamic from 'next/dynamic';
 import PersonalJournal from './PersonalJournal';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {Trash2} from 'lucide-react';
 import {readApiJson} from '../../lib/api-response';
 import {portalPath,type PortalLocale} from '../../lib/brand';
+const ExpertCabinet=dynamic(()=>import('./ExpertCabinet'));
 type User={id:string;email:string;role:string;subscription:{tier:'FREE'|'PREMIUM';currentPeriodEnd:string|null}};
 type Draft={id:string;createdAt:string;topic:string;question:string;context:string;timeframe:string|null};
 export default function AccountDashboard({locale}:{locale:PortalLocale}){
@@ -45,6 +47,7 @@ export default function AccountDashboard({locale}:{locale:PortalLocale}){
     <Link className="as-button as-button-primary" href={portalPath(locale,'personal')}>{uk?'Перейти до Galaxiora Personal':'Open Galaxiora Personal'}</Link>
      <Link className="as-button as-button-secondary" href={portalPath(locale,'astrology/jyotish')}>{uk?'Мої натальні карти — відкрити Джйотіш':'Saved birth charts — open Jyotish'}</Link>
     {user.role==='ADMIN'&&<Link className="as-button as-button-primary" href={portalPath(locale,'admin')}>{uk?'Панель адміністратора':'Administrator dashboard'}</Link>}
+    {user.role==='EXPERT'&&<ExpertCabinet locale={locale}/>}
     <h2>{uk?'Мої запитання тарологу':'My Tarot questions'} · {drafts.length}</h2>
     {drafts.length?drafts.map(d=><article className="as-draft-row" key={d.id}>
      <div><small>{d.topic} · {new Date(d.createdAt).toLocaleDateString(uk?'uk-UA':'en-US')}</small>
