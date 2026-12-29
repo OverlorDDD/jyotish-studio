@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "9930aba4",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Вона намалювала Таро для всього світу й отримала копійки",
+  "lead": "Памела Колман Сміт зробила колоду, за якою ворожать досі. На коробці стояли прізвища двох чоловіків.",
+  "sections": [
+   {
+    "heading": "Пів року на вісімдесят малюнків",
+    "paragraphs": [
+     "1909 року окультист Артур Вейт замовив художниці колоду Таро. Памелі був тридцять один рік. Вона оформлювала вистави, ілюструвала книжки й розповідала гостям ямайські казки, які запам’ятала з дитинства.",
+     "Вона впоралася приблизно за пів року. Другові, фотографові Альфреду Стігліцу, написала, що закінчила велику роботу за дуже малі гроші. Колоду видав лондонський видавець Вільям Райдер, і вона дістала ім’я Райдера й Вейта."
+    ]
+   },
+   {
+    "heading": "Що вона змінила",
+    "paragraphs": [
+     "До неї молодші аркани майже завжди малювали як гральні карти: п’ять кубків це п’ять кубків. Памела дала кожній карті сцену. На П’ятірці Кубків людина в чорному плащі дивиться на розлите й не помічає двох повних келихів за спиною. Тепер карту можна прочитати, навіть якщо ви бачите її вперше.",
+     "Майже всі сучасні колоди повторюють її сюжети."
+    ]
+   },
+   {
+    "heading": "Чим усе скінчилося",
+    "paragraphs": [
+     "Вона померла 1951 року в Корнуоллі, у боргах, а речі розпродали. Знайдіть на будь-якій карті внизу, у кутку, закручений знак із літер P, C і S. Це її підпис. Сьогодні видавці дедалі частіше ставлять на коробку й третє прізвище: Сміт."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "She drew the world’s Tarot and was paid next to nothing",
+  "lead": "Pamela Colman Smith made the deck people still read with. The box carried the names of two men.",
+  "sections": [
+   {
+    "heading": "Half a year for eighty drawings",
+    "paragraphs": [
+     "In 1909 the occultist Arthur Waite commissioned a Tarot deck from her. Pamela was thirty-one. She designed for the stage, illustrated books and told her guests Jamaican folk tales she remembered from childhood.",
+     "It took her about half a year. She wrote to a friend, the photographer Alfred Stieglitz, that she had finished a big job for very little money. The London publisher William Rider brought the deck out, and it became known by the names of Rider and Waite."
+    ]
+   },
+   {
+    "heading": "What she changed",
+    "paragraphs": [
+     "Before her the minor cards were nearly always drawn like playing cards: five cups were five cups. Pamela gave each card a scene. On the Five of Cups a figure in a black cloak stares at what has been spilled and misses the two full cups behind. You can read the card even if you have never seen it before.",
+     "Almost every modern deck repeats her scenes."
+    ]
+   },
+   {
+    "heading": "How it ended",
+    "paragraphs": [
+     "She died in Cornwall in 1951, in debt, and her things were sold off. Look at the bottom corner of any card for a curled sign made of the letters P, C and S. That is her signature. Publishers now put a third name on the box more and more often: Smith."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards",
+   "label": {
+    "uk": "Усі 78 карт",
+    "en": "All 78 cards"
+   }
+  }
+ ],
+ "key": "column:pamela",
+ "publishedAt": "2026-12-29T11:18:44.508Z",
+ "status": "preview"
+}

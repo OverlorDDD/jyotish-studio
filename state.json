@@ -1,7 +1,7 @@
 {
  "date": "2026-12-29",
- "calls": 93,
- "tokens": 563622,
+ "calls": 224,
+ "tokens": 1154525,
  "failures": {
   "astronomy": 0
  },
@@ -11,6 +11,9 @@
   "not-to-do",
   "death-card",
   "diwali",
-  "unsent-letter"
+  "unsent-letter",
+  "pamela",
+  "namaste",
+  "being-right"
  ]
 }

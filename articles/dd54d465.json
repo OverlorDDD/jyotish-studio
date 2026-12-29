@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "dd54d465",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-29T11:18:34.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Найближчий Місяць за вісім років",
+  "lead": "Величезний супермісяць освітив небо над Британією в ніч на 24 грудня. Це була найближча відстань супутника до Землі за весь 2026 рік.",
+  "sections": [
+   {
+    "heading": "Чому він такий великий",
+    "paragraphs": [
+     "Місяць опинився на позначці 357 274 кілометри від планети. Метеорологічна служба Британії повідомила, що о 01:28 він досяг піка своєї повноти. Через овальну форму орбіти супутник то віддаляється, то наближається до нас, це був найближчий до Землі супермісяць 2026 року.",
+     "Візуально він здавався на 14% більшим і на 30% яскравішим, ніж у найвіддаленішій точці. Оскільки зимове сонцестояння пройшло лише за три дні до того, ніч була найдовшою в році, і сяйво трималося в небі довше за звичайні повні."
+    ]
+   },
+   {
+    "heading": "Рідкісний збіг",
+    "paragraphs": [
+     "Востаннє такий супермісяць випадав на Святвечір ще у 1996 році. Грудневу повню традиційно називають Холодним Місяцем. Цього року її бачили над хмарочосом Шард у Лондоні, різдвяним ярмарком в Единбурзі та пагорбами в Сомерсеті.",
+     "Наступної ночі Місяць виглядав майже таким же повним. Хто пропустив пік у четвер, бачив Місяць майже таким самим повним і на Різдво."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A rare Christmas supermoon",
+  "lead": "A massive supermoon lit up the sky over Britain on the night of 24 December 2026. It was the closest the satellite reached to Earth all year.",
+  "sections": [
+   {
+    "heading": "Why it looked so big",
+    "paragraphs": [
+     "The moon sat at 357,274 kilometres from the planet. The Met Office reported its peak fullness at 01:28 on Thursday. Because of its oval orbit, the moon periodically nears Earth, and this was the closest approach of 2026.",
+     "The supermoon appeared 14% larger and 30% brighter than at its furthest orbit point. Since the winter solstice occurred only three days earlier, the long nights allowed the moon to remain visible in the sky for longer than a typical full moon."
+    ]
+   },
+   {
+    "heading": "A rare coincidence",
+    "paragraphs": [
+     "The last time a supermoon fell on Christmas Eve or Christmas Day was in 1996. December’s full moon is traditionally called the Cold Moon. This year, it appeared over the Shard in London, the Christmas market in Edinburgh and the hills in Somerset.",
+     "The moon looked nearly as full the following night. Those who missed the Thursday peak saw a similar sight on Christmas Day."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Stunning supermoon lights up Christmas Eve sky",
+   "url": "https://www.aol.co.uk/articles/stunning-supermoon-lights-christmas-eve-135101000.html",
+   "publisher": "aol.co.uk"
+  },
+  {
+   "title": "Christmas Eve supermoon shines over Gwent in rare event",
+   "url": "https://www.southwalesargus.co.uk/news/26847917.christmas-eve-supermoon-shines-gwent-rare-event/",
+   "publisher": "southwalesargus.co.uk"
+  }
+ ],
+ "links": [],
+ "key": "https://www.aol.co.uk/articles/stunning-supermoon-lights-christmas-eve-135101000.html https://www.southwalesargus.co.uk/news/26847917.christmas-eve-supermoon-shines-gwent-rare-event/",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 1
+  }
+ }
+}

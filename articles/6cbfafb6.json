@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "6cbfafb6",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Намасте: що ви насправді кажете, складаючи долоні",
+  "lead": "Дві долоні біля грудей, легкий нахил голови. У слові дві частини, і жодна не означає «до побачення».",
+  "sections": [
+   {
+    "heading": "Два корені",
+    "paragraphs": [
+     "«Намас» це поклін, «те» означає «вам». Разом «поклін вам». В Індії так вітаються із сусідкою, учителем, продавцем манго. Без містики, приблизно як наше «моє шанування».",
+     "Гарне тлумачення «божественне в мені вітає божественне у вас» з’явилося значно пізніше й найбільше подобається залам йоги на Заході. Воно не помилкове, просто це вже коментар."
+    ]
+   },
+   {
+    "heading": "Чому обидві руки",
+    "paragraphs": [
+     "На санскриті цей жест зветься пригорщею. Обидві руки зайняті, отже, в них нічого немає: ні зброї, ні подарунка, ні телефона. Старшим кланяються нижче, богам піднімають долоні до чола, ровесникам вистачає грудей.",
+     "Торкатися нікого не треба. У 2020 році про цю перевагу згадав увесь світ."
+    ]
+   },
+   {
+    "heading": "Коли це доречно вам",
+    "paragraphs": [
+     "Наприкінці заняття, у гостях в індійської родини, у подорожі. А ще коли хочете подякувати людині через усю кімнату: жест видно там, куди голос не дістане."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Namaste: what you are really saying when you put your palms together",
+  "lead": "Two palms at the chest, a slight bow of the head. The word has two parts, and neither of them means goodbye.",
+  "sections": [
+   {
+    "heading": "Two roots",
+    "paragraphs": [
+     "«Namas» is a bow, «te» is «to you». Together they make «a bow to you». In India people greet a neighbour, a teacher or a mango seller this way. There is no mystery in it, it is close to an old-fashioned «my respects».",
+     "The lovely reading «the divine in me greets the divine in you» came much later, and Western yoga studios like it best. It is not wrong, it is just a commentary."
+    ]
+   },
+   {
+    "heading": "Why both hands",
+    "paragraphs": [
+     "The gesture is called anjali, «a cupped handful». Both hands are busy, so there is nothing in them: no weapon, no present, no phone. You bow lower to your elders, raise your palms to the forehead for the gods, and for your own age the chest will do.",
+     "You do not have to touch anyone. In 2020 the whole world remembered that advantage."
+    ]
+   },
+   {
+    "heading": "When it suits you",
+    "paragraphs": [
+     "At the end of a class, as a guest in an Indian home, on a trip. And also when you want to thank someone across a room: the gesture is seen where the voice does not reach."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "column:namaste",
+ "publishedAt": "2026-12-29T11:18:45.508Z",
+ "status": "preview"
+}

@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "9db97d76",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-29T11:18:30.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Купувати чи забути: чому та сама річ не йде з голови?",
+  "lead": "31 грудня Венера у Скорпіоні. Венера у Скорпіоні вимагає вибору: все або нічого.",
+  "sections": [
+   {
+    "heading": "Чому предмет стає нав'язливим",
+    "paragraphs": [
+     "Венера у Скорпіоні триматиметься до 7 січня 2027 року, диктуючи принцип «усе або нічого». Венера рухається прямо, тому ваші бажання мають чіткий напрямок і не змінюються щодня. Коли ви знову відкриваєте сторінку з тим самим товаром, ви шукаєте не практичну користь, а інтенсивність."
+    ]
+   },
+   {
+    "heading": "Хто отримає бажане",
+    "paragraphs": [
+     "Люди із Сонцем у Скорпіоні зараз притягують увагу без жодних зусиль. Це вдалий момент, щоб оновити образ і нарешті взяти річ, яка підкреслить вашу силу. Тим, хто має Сонце у Тельці, стане легше домовитися з близькими про спільні плани. Знайти спільну мову з близькими стане простіше.",
+     "Для людей із Сонцем у Водолії чарівність стає робочим інструментом. Вона допомагає отримати бажане через влучне спілкування з колегами або клієнтами. Для Левів любов зараз — це спільна вечеря та кіно."
+    ]
+   },
+   {
+    "heading": "Як перевірити свій вибір",
+    "paragraphs": [
+     "Підіть і подивіться на цей предмет наживо, не через екран телефону. Доторкніться до матеріалу, відчуйте його вагу та запах. Подивіться на річ наживо, щоб зрозуміти, чи справді вона вам потрібна. Часто після фізичної зустрічі з річчю азарт згасає або перетворюється на спокійне рішення."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Buy it or leave it: why you cannot stop thinking about that item",
+  "lead": "On 31 December, Venus moves into Scorpio. It demands an \"all or nothing\" approach that lasts until 7 January 2027.",
+  "sections": [
+   {
+    "heading": "The cycle of desire",
+    "paragraphs": [
+     "Because Venus moves directly, your desires remain fixed. When you return to the same shopping page, you seek intensity rather than a practical tool."
+    ]
+   },
+   {
+    "heading": "Navigating the influence",
+    "paragraphs": [
+     "If your Sun is in Scorpio, you attract attention without effort. Use this time to refresh your look. If your Sun is in Taurus, you will find it easier to reach common ground in your relationships.",
+     "For those with the Sun in Aquarius, charm serves as a tool at work. For people with the Sun in Leo, love shows in domestic moments like dinner and a movie."
+    ]
+   },
+   {
+    "heading": "Before you pay",
+    "paragraphs": [
+     "At noon on 31 December, the Moon is in Libra. Go to the shop and see the item in person. Touch the fabric and check its weight. A physical meeting with the object often turns an intense urge into a clear decision."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-29:2",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   5,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 0
+  }
+ }
+}

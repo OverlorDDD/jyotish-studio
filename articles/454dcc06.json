@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "454dcc06",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-29T11:18:36.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Сухий розрахунок посеред завірюхи",
+  "lead": "Король Мечів дивиться прямо на нас, поки за спиною у П’ятірки Пентаклів падає сніг. Поруч — милиці та надія на освітлене вікно. Логіка Короля Мечів протистоїть скруті П’ятірки Пентаклів.",
+  "sections": [
+   {
+    "heading": "Що робити",
+    "paragraphs": [
+     "Оцінюйте свої проблеми як мудрий суддя, що спирається лише на факти. Король Мечів вимагає перетворити нестачу сил чи грошей на стратегію. Випишіть усі чинні зобов'язання, щоб побачити реальну картину без зайвого страху. Король тримає меч трохи нахиленим, готовий до дії, тож і вам варто підготувати інструменти для вирішення справ.",
+     "У коханні та роботі зараз час для відвертих розмов і чітких запитів про підтримку. Озвучуйте потреби прямо, щоб партнер і колеги зрозуміли вас. Шукайте допомогу там, де горить вітражне вікно. П’ятірка Пентаклів каже, що підтримка ближче, ніж здається, якщо відкинути гордість і визнати труднощі."
+    ]
+   },
+   {
+    "heading": "Чого не робити",
+    "paragraphs": [
+     "Під впливом настрою ви пропустите деталі: метелики на спинці трону значать більше, ніж тривога.",
+     "Не ігноруйте встановлені правила й не намагайтеся діяти хаотично у важкий момент. Самовільне відхилення від плану або приховування фінансових труднощів у парі лише посилить відчуття самотності. Король Мечів не терпить безладу, тому не дозволяйте обставинам зламати вашу дисципліну. Не йдіть наосліп."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Logic amid the snow",
+  "lead": "The King of Swords stares directly at us, while behind him, figures walk through snow in the Five of Pentacles. The King sits on his throne with his sword tilted and butterflies on his chair, while the Five of Pentacles shows two people in the cold, one on crutches, near a glowing window with five coins.",
+  "sections": [
+   {
+    "heading": "The clash of logic and hardship",
+    "paragraphs": [
+     "The King of Swords acts as a judge and strategist. He relies on logic, authority, and facts to make decisions. He expects precision in both legal matters and leadership roles.",
+     "The Five of Pentacles points to isolation and a lack of resources. It reflects difficulties with money or health. This card shows that help exists, even when the path is cold."
+    ]
+   },
+   {
+    "heading": "Managing the moment",
+    "paragraphs": [
+     "Base decisions on facts rather than mood. The King of Swords requires a clear strategy to address a lack of strength or money. List all current obligations to view the situation without distortion.",
+     "In relationships, voice your needs directly. The Five of Pentacles shows that support is closer than it appears. Acknowledging a problem allows others to provide help.",
+     "Disorder creates trouble. Acting at random or hiding financial difficulties increases the sense of being alone. Stick to the plan and observe the details, as the King of Swords tolerates no chaos."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/king-of-swords",
+   "label": {
+    "uk": "Король Мечів",
+    "en": "King of Swords"
+   }
+  },
+  {
+   "path": "tarot/cards/five-of-pentacles",
+   "label": {
+    "uk": "П’ятірка Пентаклів",
+    "en": "Five of Pentacles"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-29:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 1
+  }
+ }
+}

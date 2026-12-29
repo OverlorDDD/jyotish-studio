@@ -2,6 +2,204 @@
  "v": 1,
  "items": [
   {
+   "id": "2a866013",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T11:18:46.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Суперечка, у якій ви мали рацію",
+    "lead": "Ви перемогли. Тоді чому вже третій день самі варите собі суп?"
+   },
+   "en": {
+    "title": "The argument in which you were right",
+    "lead": "You won. So why are you cooking your own supper for the third day?"
+   },
+   "urls": [],
+   "key": "column:being-right"
+  },
+  {
+   "id": "6cbfafb6",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T11:18:45.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Намасте: що ви насправді кажете, складаючи долоні",
+    "lead": "Дві долоні біля грудей, легкий нахил голови. У слові дві частини, і жодна не означає «до побачення»."
+   },
+   "en": {
+    "title": "Namaste: what you are really saying when you put your palms together",
+    "lead": "Two palms at the chest, a slight bow of the head. The word has two parts, and neither of them means goodbye."
+   },
+   "urls": [],
+   "key": "column:namaste"
+  },
+  {
+   "id": "9930aba4",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-29T11:18:44.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Вона намалювала Таро для всього світу й отримала копійки",
+    "lead": "Памела Колман Сміт зробила колоду, за якою ворожать досі. На коробці стояли прізвища двох чоловіків."
+   },
+   "en": {
+    "title": "She drew the world’s Tarot and was paid next to nothing",
+    "lead": "Pamela Colman Smith made the deck people still read with. The box carried the names of two men."
+   },
+   "urls": [],
+   "key": "column:pamela"
+  },
+  {
+   "id": "fc41b67a",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-29T11:18:39.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Десять кроків у межах кімнати",
+    "lead": "Десять кроків — це дистанція для повільної ходьби. Повільна хода тренує увагу."
+   },
+   "en": {
+    "title": "Ten steps in a room",
+    "lead": "Ten steps is the distance for a slow walk. Slow movement sharpens focus."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-29:0"
+  },
+  {
+   "id": "52935b69",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-29T11:18:38.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Погляд за пальцями над нерухомим центром",
+    "lead": "У вірабгадрасані II тулуб залишається рівно посередині, а погляд спрямований на кінчики пальців витягнутої руки."
+   },
+   "en": {
+    "title": "Warrior II and the steady gaze",
+    "lead": "In Warrior II, your torso remains centered while your gaze fixes on the fingertips of your extended arm."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-29:1"
+  },
+  {
+   "id": "454dcc06",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Дві карти поруч",
+    "en": "Two cards together"
+   },
+   "publishedAt": "2026-12-29T11:18:36.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Сухий розрахунок посеред завірюхи",
+    "lead": "Король Мечів дивиться прямо на нас, поки за спиною у П’ятірки Пентаклів падає сніг. Поруч — милиці та надія на освітлене вікно. Логіка Короля Мечів протистоїть скруті П’ятірки Пентаклів."
+   },
+   "en": {
+    "title": "Logic amid the snow",
+    "lead": "The King of Swords stares directly at us, while behind him, figures walk through snow in the Five of Pentacles. The King sits on his throne with his sword tilted and butterflies on his chair, while the Five of Pentacles shows two people in the cold, one on crutches, near a glowing window with five coins."
+   },
+   "urls": [],
+   "key": "tarot:2026-12-29:1"
+  },
+  {
+   "id": "dd54d465",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-29T11:18:34.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Найближчий Місяць за вісім років",
+    "lead": "Величезний супермісяць освітив небо над Британією в ніч на 24 грудня. Це була найближча відстань супутника до Землі за весь 2026 рік."
+   },
+   "en": {
+    "title": "A rare Christmas supermoon",
+    "lead": "A massive supermoon lit up the sky over Britain on the night of 24 December 2026. It was the closest the satellite reached to Earth all year."
+   },
+   "urls": [
+    "https://www.aol.co.uk/articles/stunning-supermoon-lights-christmas-eve-135101000.html",
+    "https://www.southwalesargus.co.uk/news/26847917.christmas-eve-supermoon-shines-gwent-rare-event/"
+   ],
+   "key": "https://www.aol.co.uk/articles/stunning-supermoon-lights-christmas-eve-135101000.html https://www.southwalesargus.co.uk/news/26847917.christmas-eve-supermoon-shines-gwent-rare-event/"
+  },
+  {
+   "id": "f92d3703",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-29T11:18:32.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "З чого почати рік, щоб задуми не залишилися на папері?",
+    "lead": "Тваштар, небесний зодчий, колись викував зброю богів та обриси світу. Чітра — накшатра форми, де задум набуває довершеного вигляду."
+   },
+   "en": {
+    "title": "How to make your plans stick in the new year",
+    "lead": "On January 1, 2027, the Moon moves into Chitra, the nakshatra where ideas take on a concrete and finished form."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-29:2"
+  },
+  {
+   "id": "9db97d76",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-29T11:18:30.508Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Купувати чи забути: чому та сама річ не йде з голови?",
+    "lead": "31 грудня Венера у Скорпіоні. Венера у Скорпіоні вимагає вибору: все або нічого."
+   },
+   "en": {
+    "title": "Buy it or leave it: why you cannot stop thinking about that item",
+    "lead": "On 31 December, Venus moves into Scorpio. It demands an \"all or nothing\" approach that lasts until 7 January 2027."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-29:2"
+  },
+  {
    "id": "84a7b23c",
    "kind": "rubric",
    "topic": "vedic",
@@ -1300,5 +1498,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-28T23:35:32.633Z"
+ "updatedAt": "2026-12-29T12:05:40.456Z"
 }

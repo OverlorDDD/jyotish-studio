@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "2a866013",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "indexable": false,
+ "uk": {
+  "title": "Суперечка, у якій ви мали рацію",
+  "lead": "Ви перемогли. Тоді чому вже третій день самі варите собі суп?",
+  "sections": [
+   {
+    "heading": "Переможець на березі",
+    "paragraphs": [
+     "На П’ятірці Мечів чоловік збирає чужі мечі й усміхається через плече. Двоє йдуть геть, один затулив обличчя руками. Небо подерте. Усі докази в переможця, а поговорити йому нема з ким.",
+     "Карта не питає, хто мав рацію. Вона питає, скільки це коштувало."
+    ]
+   },
+   {
+    "heading": "Порахуйте",
+    "paragraphs": [
+     "Згадайте останню сварку, яку ви виграли. Що ви отримали: гроші, вибачення, порядок у коридорі? Що віддали: вечір, тон, яким тепер із вами говорять? Інколи ціна чесна. Є речі, за які варто сваритися до кінця, і борг за аліменти одна з них.",
+     "Та частіше виявляється, що ви виграли дату. Так, це було у вівторок, а не в середу. Тепер це знають усі, навіть сусіди за стіною."
+    ]
+   },
+   {
+    "heading": "Одне речення",
+    "paragraphs": [
+     "Подзвоніть і скажіть: «Перемога мені ні до чого, я скучаю за нашими вечерями». Не додавайте «але». Якщо додасте, доведеться починати спочатку."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The argument in which you were right",
+  "lead": "You won. So why are you cooking your own supper for the third day?",
+  "sections": [
+   {
+    "heading": "The winner on the shore",
+    "paragraphs": [
+     "On the Five of Swords a man gathers other people’s swords and smirks over his shoulder. Two are walking away, one has covered his face with his hands. The sky is in rags. The winner has all the evidence and nobody to talk to.",
+     "The card does not ask who was right. It asks what it cost."
+    ]
+   },
+   {
+    "heading": "Do the sums",
+    "paragraphs": [
+     "Recall the last quarrel you won. What did you get: money, an apology, a tidy hall? What did you give: an evening, the tone in which they speak to you now? Sometimes the price is fair. Some things are worth fighting for to the end, and unpaid child support is one of them.",
+     "More often it turns out that you won a date. Yes, it was a Tuesday and not a Wednesday. Now everyone knows it, even the neighbours behind the wall."
+    ]
+   },
+   {
+    "heading": "One sentence",
+    "paragraphs": [
+     "Call and say: «I do not need to win this, I miss our suppers». Do not add a «but». If you do, you will have to start again."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/five-of-swords",
+   "label": {
+    "uk": "П’ятірка Мечів",
+    "en": "Five of Swords"
+   }
+  }
+ ],
+ "key": "column:being-right",
+ "publishedAt": "2026-12-29T11:18:46.508Z",
+ "status": "preview"
+}

@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "52935b69",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-29T11:18:38.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Погляд за пальцями над нерухомим центром",
+  "lead": "У вірабгадрасані II тулуб залишається рівно посередині, а погляд спрямований на кінчики пальців витягнутої руки.",
+  "sections": [
+   {
+    "heading": "Як увійти в позу",
+    "paragraphs": [
+     "Поставте стопи широко й розгорніть одну ногу носком точно назовні. Зігніть це коліно так, щоб воно опинилося вертикально над п’ятою. Друга нога залишається повністю прямою, а її зовнішній край стопи щільно притискається до підлоги. Слідкуйте, щоб таз не розвертався слідом за коліном.",
+     "Розведіть руки в сторони паралельно підлозі на рівні плечей. Поверніть голову до витягнутої ноги, дивіться на середній палець і активно розтягуйте руки в сторони."
+    ]
+   },
+   {
+    "heading": "Що заважає",
+    "paragraphs": [
+     "Тіло часто намагається нахилитися вперед за поглядом, порушуючи вертикальну вісь. Тримайте спину прямо, не дозволяючи торсу завалюватися в бік зігнутої ноги. Опустіть плечі нижче від вух, щоб зняти зайву напругу з м’язів шиї.",
+     "Постійно стежте за відчуттями в колінних та кульшових суглобах під час навантаження. Якщо з’являється дискомфорт, зробіть крок між стопами трохи коротшим. Відчули різкий біль — зупиніться. Щоб вийти з пози, випряміть ногу і зберіть стопи разом."
+    ]
+   },
+   {
+    "heading": "Дихання після",
+    "paragraphs": [
+     "Сядьте на стілець або на підлогу, коли повністю завершите вправу. Робіть вдих носом протягом 3 секунд. Видихайте повітря повільно протягом 5 секунд без пауз та затримок.",
+     "Якщо подовжений видих викликає задишку, поверніться до звичного дихання."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Warrior II and the steady gaze",
+  "lead": "In Warrior II, your torso remains centered while your gaze fixes on the fingertips of your extended arm.",
+  "sections": [
+   {
+    "heading": "How to practice",
+    "paragraphs": [
+     "Step your feet wide and turn one foot outward. Bend that knee until it sits directly over your heel. Keep the back leg straight and press the outer edge of that foot into the floor. Aim to keep your hips facing forward. Extend both arms out to the sides at shoulder height. Turn your head to face the front hand."
+    ]
+   },
+   {
+    "heading": "Corrections and safety",
+    "paragraphs": [
+     "Your body often leans toward the front knee, breaking the vertical line. Keep your spine upright and drop your shoulders away from your ears. If you feel pressure in your hips or knees, shorten your stance. Stop if you feel sharp pain. To exit, straighten the front leg and step your feet together."
+    ]
+   },
+   {
+    "heading": "After the pose",
+    "paragraphs": [
+     "Sit down once you finish the exercise. Inhale through your nose for 3 seconds. Exhale slowly for 5 seconds without pausing. If this rhythm causes shortness of breath, return to your natural breathing."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-29:1",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 1
+  }
+ }
+}

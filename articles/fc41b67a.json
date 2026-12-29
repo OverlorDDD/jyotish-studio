@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "id": "fc41b67a",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-29T11:18:39.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Десять кроків у межах кімнати",
+  "lead": "Десять кроків — це дистанція для повільної ходьби. Повільна хода тренує увагу.",
+  "sections": [
+   {
+    "heading": "Як налаштувати рух",
+    "paragraphs": [
+     "Оберіть у кімнаті вільну ділянку підлоги довжиною у десять кроків. Починайте повільно йти від межі до межі, зосередивши увагу лише на роботі ступень. Спостерігайте, як на поверхню опускається п’ята, потім м’яко перекочується підошва, а в кінці відштовхуються пальці. Повільний перекат від п’яти до пальців змушує мозок помічати фізичну опору.",
+     "Закінчіть вправу в одному кінці шляху. Стійте абсолютно нерухомо й спрямуйте увагу на обидві стопи одночасно. Відчуйте, як вага тіла тисне на підлогу, розподіляючись між пальцями та п’ятами."
+    ]
+   },
+   {
+    "heading": "Чому виникають труднощі",
+    "paragraphs": [
+     "На початку практики такий темп часто здається штучним або навіть смішним. Якщо повільність дратує, прискортеся, проте зберігайте контакт із підлогою. Не допускайте механічного переставляння ніг, коли думки випереджають ваші кроки.",
+     "Не робіть цього за кермом. Якщо замість заспокоєння ви відчуваєте зростання тривоги, негайно зупиніть вправу. Розплющте очі, озирніться навколо й уважно розгляньте кілька предметів у кімнаті."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Ten steps in a room",
+  "lead": "Ten steps is the distance for a slow walk. Slow movement sharpens focus.",
+  "sections": [
+   {
+    "heading": "How to move",
+    "paragraphs": [
+     "Find a clear ten-step stretch of floor. Walk from one end to the other and focus on your feet. Notice how your heel hits the ground, then the sole rolls, and your toes push off. This rolling motion forces the brain to register the physical support under you."
+    ]
+   },
+   {
+    "heading": "Standing still",
+    "paragraphs": [
+     "Stop at one end of the floor. Stand perfectly still and focus on both feet. Feel your body weight pressing down through your heels and toes."
+    ]
+   },
+   {
+    "heading": "When the pace feels wrong",
+    "paragraphs": [
+     "The slow speed might feel strange or silly when you start. If it irritates you, pick up the pace but keep your attention on the floor. Do not walk mechanically while your mind wanders elsewhere.",
+     "Never do this while driving. If you feel anxious instead of calm, stop immediately, open your eyes, and look at objects in the room."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-29:0",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 2
+  }
+ }
+}

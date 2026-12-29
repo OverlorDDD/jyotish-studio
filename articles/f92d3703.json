@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "f92d3703",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-29T11:18:32.508Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "З чого почати рік, щоб задуми не залишилися на папері?",
+  "lead": "Тваштар, небесний зодчий, колись викував зброю богів та обриси світу. Чітра — накшатра форми, де задум набуває довершеного вигляду.",
+  "sections": [
+   {
+    "heading": "Майстерня небесного архітектора",
+    "paragraphs": [
+     "Символ дня — сяйлива перлина. Божество Тваштар колись викувало зброю для богів, надавши металу досконалого вигляду. Чітра перекладається як «блискуча» або «картина», тому 1 січня 2027 року будь-який задум прагне стати відчутним на дотик. Тваштар працював над самими обрисами світу, роблячи кожну лінію досконалою.",
+     "Половина цієї зорі лежить у Діві, а друга — в Терезах, тому точність поєднується з відчуттям пропорцій і ладу. Зоря Спіка вказує на момент, коли форма стає ідеальною. Марс дає сміливість створювати красу власноруч. Чітра допомагає тим, хто береться за складну ручну роботу, дизайн або планування складних конструкцій."
+    ]
+   },
+   {
+    "heading": "Коли форма має значення",
+    "paragraphs": [
+     "Присвятіть час справам, які потребують точності й чуття прекрасного. Купівля нового одягу, музика або розмова з давніми друзями принесуть задоволення. Купуйте довговічні речі замість тих, що лише блищать. День підходить для планування, роботи з паперами чи дизайном.",
+     "Люди, народжені з Місяцем у Чітрі, мають вроджений смак і залізну волю. Такі особи стають майстерними дизайнерами, архітекторами або ювелірами, що відчувають вагу кожного каменя. Вони прагнуть залишити після себе щось красиве й матеріальне. Важливо, щоб форма відповідала змісту."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to make your plans stick in the new year",
+  "lead": "On January 1, 2027, the Moon moves into Chitra, the nakshatra where ideas take on a concrete and finished form.",
+  "sections": [
+   {
+    "heading": "The architect's workshop",
+    "paragraphs": [
+     "Tvashtar, the celestial architect, once forged the weapons of the gods and designed the very outlines of the world. The name Chitra means the brilliant or the picture. It coincides with the star Spica.",
+     "Half of this nakshatra sits in Virgo and half in Libra, so precision meets a sense of proportion. Mars rules this space and provides the courage to create. Chitra helps those who tackle design, architecture, or intricate manual work."
+    ]
+   },
+   {
+    "heading": "When form matters",
+    "paragraphs": [
+     "Dedicate this time to tasks that require accuracy and an eye for aesthetics. New clothes, music, and conversations with old friends align with the qualities of this star. Choose items that last rather than those that only shine.",
+     "People born with the Moon in Chitra possess a keen eye for detail and a strong will. They aim to leave something beautiful and tangible behind. If you start a project, ensure the form serves the substance. Do not let the brilliance of the design replace the value of what lies beneath."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/chitra",
+   "label": {
+    "uk": "Усе про накшатру Чітра",
+    "en": "All about Chitra"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-29:2",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 1.5
+  }
+ }
+}
