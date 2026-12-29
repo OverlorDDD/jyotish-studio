@@ -140,10 +140,20 @@ modules:
     detail: "apps/web/app/[locale]/yoga/[slug]/page.tsx"
     privacy: "session progress in React memory, no personal data or persistence"
   expert_profiles:
-    status: "Role EXPERT opens a cabinet; administrator publishes. Hidden by default (EXPERTS_MODE unset). Ordering is not built yet"
+    status: "Role EXPERT opens a cabinet; administrator publishes. Hidden by default (EXPERTS_MODE unset)"
     api: "apps/api/src/experts.ts; experts-domain.ts"
     web: "apps/web/app/[locale]/experts; components/ExpertCabinet.tsx; components/ExpertAdmin.tsx"
     guide: "docs/experts.md"
+  consultations:
+    status: "Client request, payment, answer, payouts. Off by default (CONSULTATIONS_MODE unset)"
+    api: "apps/api/src/consultations.ts; consultations-domain.ts; payment in billing.ts"
+    web: "experts/[slug]/ConsultationForm.tsx; components/MyConsultations.tsx, ExpertOrders.tsx, ConsultationAdmin.tsx"
+    guide: "docs/consultations-and-referrals.md"
+  referrals:
+    status: "Partner programme, off by default (REFERRALS_MODE unset)"
+    api: "apps/api/src/referrals.ts; referrals-domain.ts"
+    web: "apps/web/app/[locale]/partner-program; components/ReferralCapture.tsx, PartnerAdmin.tsx"
+    guide: "docs/consultations-and-referrals.md"
   billing:
     status: "Course sales, disabled by default (BILLING_MODE unset). No live payment yet"
     api: "apps/api/src/billing.ts; billing-domain.ts (prices, rules); billing-mono.ts (plata by mono)"

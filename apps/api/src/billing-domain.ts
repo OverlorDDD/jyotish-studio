@@ -12,7 +12,7 @@ export const PRODUCTS:readonly Product[]=[
  {code:'course-all',grants:[LEVEL_II,LEVEL_III,LEVEL_IV,LEVEL_V].map(c=>courseKey(c.slug)),price:{UAH:290000,USD:14900},bundle:true}
 ];
 export const CCY:Readonly<Record<Currency,number>>={UAH:980,USD:840};
-export const TERMS_VERSION='2026-12-28';
+export const TERMS_VERSION='2026-12-29';
 export const product=(code:unknown)=>PRODUCTS.find(p=>p.code===code)??null;
 export const courseEntitlement=courseKey;
 

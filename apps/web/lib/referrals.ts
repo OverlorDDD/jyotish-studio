@@ -1,0 +1,2 @@
+export type Balance={currency:string;sales:number;pendingMinor:number;availableMinor:number;paidMinor:number};
+export type Program={mode:'preview'|'live';signedIn:boolean;percent:number;bindDays:number;holdDays:number;me:null|{code:string;label:string;percent:number;status:'PENDING'|'ACTIVE'|'PAUSED';visits:number;people:number;balance:Balance[];payouts:{currency:string;amountMinor:number;createdAt:string}[]}};

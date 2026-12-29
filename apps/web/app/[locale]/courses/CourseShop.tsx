@@ -3,8 +3,9 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {readApiJson} from '../../../lib/api-response';
 import {BUNDLE_CODE,LEVELS,money,partnerCode,productTitle,type Currency,type ShopCatalog} from '../../../lib/billing-shop';
+import {PARTNER_KEY as REF_KEY} from '../../../lib/consultations';
 import styles from './Courses.module.css';
-const API='/api/v1/billing',REF_KEY='gx-partner-code';
+const API='/api/v1/billing';
 type Order={id:string;productCode:string;status:string};
 type Purchase={id:string;productCode:string;currency:string;amountMinor:number;status:'PAID'|'REFUNDED';paidAt:string|null};
 export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'|'en';catalog:ShopCatalog;orderId?:string;partner?:string}){
@@ -15,7 +16,7 @@ export default function CourseShop({locale,catalog,orderId,partner}:{locale:'uk'
  const [currency,setCurrency]=useState<Currency>(shown.includes(preferred)?preferred:shown[0]);
  const [terms,setTerms]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const [ref,setRef]=useState<string|null>(partnerCode(partner)),[order,setOrder]=useState<Order|null>(null),[purchases,setPurchases]=useState<Purchase[]>([]);
- useEffect(()=>{const code=partnerCode(partner);try{if(code)sessionStorage.setItem(REF_KEY,code);else setRef(partnerCode(sessionStorage.getItem(REF_KEY)));}catch{/* Private mode: the code still works while this page is open. */}},[partner]);
+ useEffect(()=>{const code=partnerCode(partner);try{if(!code)setRef(partnerCode(sessionStorage.getItem(REF_KEY)));}catch{/* Private mode: the code still works while this page is open. */}},[partner]);
  useEffect(()=>{if(!catalog.signedIn)return;const c=new AbortController();
   fetch(API+'/orders',{credentials:'same-origin',cache:'no-store',signal:c.signal}).then(r=>readApiJson<Purchase[]>(r)).then(setPurchases).catch(()=>{});return()=>c.abort();},[catalog.signedIn]);
  useEffect(()=>{if(!orderId||!catalog.signedIn)return;let stop=false,timer:ReturnType<typeof setTimeout>;let tries=0;

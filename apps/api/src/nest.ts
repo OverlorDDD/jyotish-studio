@@ -21,6 +21,8 @@ import {SuccessfulConsultationCache} from './consultation-replay.ts';
 import {PrismaModule,PrismaService} from './prisma.ts';
 import {AccountController} from './account.ts';
 import {AcademyController,ACADEMY_EXAM_SOURCE,loadAcademyExamBank} from './academy-controller.ts';
+import {ConsultationsController} from './consultations.ts';
+import {ReferralsController} from './referrals.ts';
 import {ExpertsController} from './experts.ts';
 import {BillingController} from './billing.ts';
 import {MonoGateway,PAYMENT_GATEWAY} from './billing-mono.ts';
@@ -224,7 +226,7 @@ for(const [method,types]of [
  Reflect.defineMetadata('design:paramtypes',types,JyotishController.prototype,method);
 }
 
-@Module({imports:[PrismaModule,NewsModule],controllers:[AcademyController,BillingController,ExpertsController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
+@Module({imports:[PrismaModule,NewsModule],controllers:[AcademyController,BillingController,ExpertsController,ConsultationsController,ReferralsController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
  providers:[{provide:PAYMENT_GATEWAY,useFactory:()=>new MonoGateway()},{provide:ACADEMY_EXAM_SOURCE,useValue:loadAcademyExamBank},
   {provide:CHART_USE_CASES,useFactory:(prisma:PrismaService)=>
    new SavedChartUseCases(new PrismaSavedChartStore(prisma),runCalculation,buildDetailedReport),inject:[PrismaService]},

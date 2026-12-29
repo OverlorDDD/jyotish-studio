@@ -83,6 +83,9 @@ model User {
   billingOrders       BillingOrder[]
   billingEntitlements BillingEntitlement[]
   expertProfile       ExpertProfile?
+  consultations       Consultation[]
+  partnerAccount      BillingPartner?
+  referralBinding     ReferralBinding?
 }
 
 /** Provider subject is authoritative; never infer account ownership from email alone. */
@@ -834,6 +837,14 @@ model BillingPartner {
   commissionPercent Int
   active            Boolean        @default(true)
   orders            BillingOrder[]
+  /// An account that applied itself. Links work only after approval.
+  userId            String?           @unique
+  user              User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  channel           String?
+  approvedAt        DateTime?
+  bindings          ReferralBinding[]
+  visits            ReferralVisit[]
+  payouts           PartnerPayout[]
 }
 
 model BillingOrder {
@@ -862,6 +873,10 @@ model BillingOrder {
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  consultationId         String?
+  consultation           Consultation?        @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+
+  @@index([consultationId])
 }
 
 /// What an account may open. Paid orders and administrator gifts create rows; refunds revoke them.
@@ -922,6 +937,7 @@ model ExpertProfile {
   diplomas          ExpertDiploma[]
 
   @@index([status, publishedAt])
+  consultations     Consultation[]
 }
 
 /// The scan is private: only its owner and administrators can open it.
@@ -939,4 +955,85 @@ model ExpertDiploma {
   reviewedAt DateTime?
 
   @@index([profileId])
+}
+
+/// One client request to one expert. Money lives in BillingOrder, fulfilment lives here.
+enum ConsultationStatus {
+  REQUESTED
+  PAID
+  ACCEPTED
+  DELIVERED
+  PROBLEM
+  COMPLETED
+  CANCELLED
+  REFUND_DUE
+  REFUNDED
+}
+
+model Consultation {
+  id               String             @id @default(uuid())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  customerId       String
+  customer         User               @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expertProfileId  String
+  expert           ExpertProfile      @relation(fields: [expertProfileId], references: [id], onDelete: Cascade)
+  kind             String
+  status           ConsultationStatus @default(REQUESTED)
+  locale           String
+  currency         String
+  priceMinor       Int
+  expertShareMinor Int
+  free             Boolean            @default(false)
+  days             Int
+  question         String
+  birth            Json
+  consentAt        DateTime
+  billingOrderId   String?
+  startedAt        DateTime?
+  acceptedAt       DateTime?
+  dueAt            DateTime?
+  deliveredAt      DateTime?
+  completedAt      DateTime?
+  answerText       String?
+  answerUrl        String?
+  problemNote      String?
+  expertPaidAt     DateTime?
+  orders           BillingOrder[]
+
+  @@index([customerId, createdAt])
+  @@index([expertProfileId, status])
+  @@index([status, createdAt])
+}
+
+/// The partner who brought this account. No visitor identifier is stored before sign-in.
+model ReferralBinding {
+  userId    String         @id
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partnerId String
+  partner   BillingPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@index([partnerId])
+}
+
+/// Daily totals only.
+model ReferralVisit {
+  partnerId String
+  partner   BillingPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  day       DateTime       @db.Date
+  count     Int            @default(0)
+
+  @@id([partnerId, day])
+}
+
+model PartnerPayout {
+  id          String         @id @default(uuid())
+  createdAt   DateTime       @default(now())
+  partnerId   String
+  partner     BillingPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  currency    String
+  amountMinor Int
+
+  @@index([partnerId])
 }

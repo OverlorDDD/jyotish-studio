@@ -9,4 +9,4 @@ async function read<T>(path:string):Promise<T|null>{
  }catch{return null;}
 }
 export const readExperts=()=>read<{mode:'preview'|'live';experts:PublicExpert[]}>('');
-export const readExpert=(slug:string)=>/^[a-z0-9-]{2,64}$/.test(slug)?read<{mode:'preview'|'live';expert:PublicExpert}>('/'+slug):Promise.resolve(null);
+export const readExpert=(slug:string)=>/^[a-z0-9-]{2,64}$/.test(slug)?read<{mode:'preview'|'live';expert:PublicExpert;ordering:'off'|'requests'|'live';signedIn:boolean}>('/'+slug):Promise.resolve(null);
