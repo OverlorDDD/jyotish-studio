@@ -72,12 +72,12 @@
   {
    "path": "apps/api/src/natal-report-domain.ts",
    "before": "9f564e7c8101c795a86d31f9fc6975612f94235a",
-   "after": "94feb75d2d2cb08c064f6f2db9d2de1738e60ab3"
+   "after": "d19a971cd993f527669996887f1cc62a8e37ed08"
   },
   {
    "path": "apps/api/src/natal-report-pdf.py",
    "before": "9d53e9d29c9930bf2d8085f2544fe0f979ee2004",
-   "after": "a2491962504c383fe7f911155af84a2959fddede"
+   "after": "a8221d39ba682e3c0df91b088ec12a0a15be2d08"
   },
   {
    "path": "apps/api/src/reader-n65-quality.ts",
