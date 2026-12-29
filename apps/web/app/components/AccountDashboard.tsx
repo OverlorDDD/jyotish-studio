@@ -54,12 +54,11 @@ export default function AccountDashboard({locale}:{locale:PortalLocale}){
     <h2>{uk?'Мої запитання тарологу':'My Tarot questions'} · {drafts.length}</h2>
     {drafts.length?drafts.map(d=><article className="as-draft-row" key={d.id}>
      <div><small>{d.topic} · {new Date(d.createdAt).toLocaleDateString(uk?'uk-UA':'en-US')}</small>
-      <p>{d.question}</p><p className="as-muted">{uk?'Приватно збережено. Таролог поки не має доступу.':'Saved privately. No practitioner has access yet.'}</p>
+      <p>{d.question}</p><p className="as-muted">{uk?'Приватно збережено. Бачите лише ви.':'Saved privately. Only you can see it.'}</p>
       <small>{uk?'Збережено':'Saved'}: {new Date(d.createdAt).toLocaleDateString(uk?'uk-UA':'en-US')}</small>
      </div>
      <button type="button" disabled={busy} onClick={()=>removeDraft(d.id)} aria-label={uk?'Видалити запитання':'Delete question'}><Trash2 size={18}/></button>
     </article>):<p className="as-muted">{uk?'Запитань поки немає.':'No questions yet.'}</p>}
-    <Link className="as-button as-button-secondary" href={portalPath(locale,'tarot')+'#human-readings'}>{uk?'Створити питання для експертки':'Ask a human reader'}</Link>
     <PersonalJournal locale={locale}/>
     {error&&<p role="alert" className="as-account-error">{error}</p>}
    </div>}

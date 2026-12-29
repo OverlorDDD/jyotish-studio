@@ -1063,8 +1063,6 @@
 .as-cosmic-hero .as-stardust{animation:as-starlight 8s ease-in-out infinite alternate}
 @media(max-width:760px){.as-shell .as-cosmic-hero .as-celestial-vfx{width:min(67vw,300px)}.as-shell .as-cosmic-hero{min-height:540px;padding:40px 22px 55px}}
 @media(prefers-reduced-motion:reduce){.as-orbit-track{animation:none!important;will-change:auto}}
-.as-tarot-live-link{display:inline-flex;align-items:center;color:#eed4a4!important;max-width:34ch;font-size:13px;line-height:1.5;text-decoration:underline!important;text-underline-offset:4px}
-.as-tarot-live-link:hover{color:#ffe6b7!important}
 
 /* Galaxiora Personal: one coherent navy-and-gold workspace across all modules. */
 .as-main-nav .as-personal-link{color:#f0cd8a;border:1px solid #b89c6344;border-radius:999px;padding:8px 12px;white-space:nowrap}

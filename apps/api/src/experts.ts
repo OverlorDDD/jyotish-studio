@@ -63,7 +63,7 @@ export class ExpertsController{
 
  /** Tells the site menu whether to show the link. Always 200, so closed lists leave no errors in the browser. */
  @Get('menu') @Header('Cache-Control',PRIVATE)
- async menu(@Req()req:Req){const program=referralsMode(process.env)==='live';try{await this.visible(req);}catch{return {open:false,program};}return {program,open:await this.prisma.expertProfile.count({where:{status:'PUBLISHED',user:{role:'EXPERT'}}})>0};}
+ async menu(@Req()req:Req){const program=referralsMode(process.env)==='live',shop=billingConfig(process.env),report=shop.mode==='live'&&shop.ready;try{await this.visible(req);}catch{return {open:false,program,report};}return {program,report,open:await this.prisma.expertProfile.count({where:{status:'PUBLISHED',user:{role:'EXPERT'}}})>0};}
  private async cabinet(userId:string){
   const profile=await this.prisma.expertProfile.findUnique({where:{userId},select:profileFields}),academy=(await this.academy([userId]))(userId);
   if(!profile)return {profile:null,academy,missing:[]};

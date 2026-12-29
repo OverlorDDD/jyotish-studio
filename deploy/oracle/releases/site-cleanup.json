@@ -1,0 +1,556 @@
+{
+ "version": 1,
+ "base": "d720c6f971e4d2544e1724081e48672aaae074c8",
+ "files": [
+  {
+   "path": "apps/web/app/[locale]/[section]/page.tsx",
+   "before": "5eecf88f39f7cd5bab0221705c5a433fde05af0e",
+   "after": "ea9e9d2f2bb3bcf7ac97c468cc339cac9dcb82c9"
+  },
+  {
+   "path": "apps/web/app/[locale]/courses/CourseShop.tsx",
+   "before": "141edb31eaa1204f9156b2aa96473a0f60c617b6",
+   "after": "61ddde3a39a48c9d459674a5b811fdc27a39795c"
+  },
+  {
+   "path": "apps/web/app/[locale]/courses/Courses.module.css",
+   "before": "0d398e883be1d26fba7df5bcb5a06955aa052db1",
+   "after": "679a346545f124c98c08acc190a1054c00a46d1f"
+  },
+  {
+   "path": "apps/web/app/[locale]/experts/page.tsx",
+   "before": "6f87b52f8c1c4ff15d58d8fb7e6efc800bd412dc",
+   "after": "a580176f785754d94f3d1d5eb6f82a84d4864991"
+  },
+  {
+   "path": "apps/web/app/[locale]/offer/page.tsx",
+   "before": "5db6ba4df0058415460856116f6e98aa3d9da80e",
+   "after": "680da0112488e6a6a78dda04be53cb7e30c4a75f"
+  },
+  {
+   "path": "apps/web/app/[locale]/partner-program/PartnerProgram.tsx",
+   "before": "efec00123412c8afeea5f8045542465896765329",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/[locale]/partner-program/page.tsx",
+   "before": "dccca8c4fd6dea3ca3dcea3df1a0fca03e9f6d07",
+   "after": "eb057f3497517c4a6b9341633d56e27c9a9d180a"
+  },
+  {
+   "path": "apps/web/app/[locale]/partners/PartnerProgram.tsx",
+   "before": null,
+   "after": "94173eba2a8a77f6cbecb0b4a5548c46c7713644"
+  },
+  {
+   "path": "apps/web/app/[locale]/partners/Partners.module.css",
+   "before": "61ddcbbb248e4ec266f4b6e766054227f0b27c66",
+   "after": "1e661cb7ec8fcb9bb235382daaf5037f0ee0938b"
+  },
+  {
+   "path": "apps/web/app/[locale]/partners/page.tsx",
+   "before": "ac00673a8f6ec1e74909119d175b8f6c6d7c0f74",
+   "after": "1b3f41b87f42c64918575980d2737cb29c5b4a67"
+  },
+  {
+   "path": "apps/web/app/[locale]/report/ReportShop.tsx",
+   "before": null,
+   "after": "0f2f7e8b4654be1b32cbc46b2ce0c459ca0f5ced"
+  },
+  {
+   "path": "apps/web/app/[locale]/report/page.tsx",
+   "before": null,
+   "after": "27bb142930f0134d4837ad6b5056203899e8b49d"
+  },
+  {
+   "path": "apps/web/app/components/AccountDashboard.tsx",
+   "before": "209cf5b54847c92adaf3a87a6ed74be8f847fb43",
+   "after": "31aa3b9f4108a417bfcdc93f7d7fece075cbbc89"
+  },
+  {
+   "path": "apps/web/app/components/AdminAnalyticsPanel.module.css",
+   "before": "e218edad60d6ec4f262e091b3443725dd5abc3f9",
+   "after": "fd2a4d58800b7b4d22d178317ed8acae2ec3cafe"
+  },
+  {
+   "path": "apps/web/app/components/AdminAnalyticsPanel.tsx",
+   "before": "b4a36f08d87d2966b78f3a11ce3e35f02bdfc4bc",
+   "after": "9a5687b2a48685e784e2551df90a5e84c40feae8"
+  },
+  {
+   "path": "apps/web/app/components/AdminDashboard.module.css",
+   "before": null,
+   "after": "475ae4e1b79abcf57f5f70ece06e43eef9b54564"
+  },
+  {
+   "path": "apps/web/app/components/AdminDashboard.tsx",
+   "before": "b24b38cc49a01b464554f97a991e319a00d7988e",
+   "after": "ebd25103bc6a4a4bc18669f0c7f2e69110834c1c"
+  },
+  {
+   "path": "apps/web/app/components/AdminGrowthPerformance.tsx",
+   "before": "1923fe0c91bafd1cf435d4d51283b85c62f7bea8",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/AdminNews.tsx",
+   "before": null,
+   "after": "0b48f8803f8f3f03ac5632ea42b081fb7ef57358"
+  },
+  {
+   "path": "apps/web/app/components/BillingAdmin.tsx",
+   "before": "a48c0c7a86a27f6abff9f735dcb3ec875fd3975e",
+   "after": "4b1edd906f7ccaeaf753e978abb2f63ee66e76c6"
+  },
+  {
+   "path": "apps/web/app/components/DetailedReport.tsx",
+   "before": "5889a3bf5967c502aa540019c37b445b51e1ef29",
+   "after": "777bfd48d9977dc22bcfb4415bdc20677ebc01fa"
+  },
+  {
+   "path": "apps/web/app/components/NewsDiagnostics.tsx",
+   "before": "5a58c681a41cf1d16bff62f79678fed1b892ef7e",
+   "after": "f7ed47ee4e0ed2fa8973d7bbcc3dbb564935e921"
+  },
+  {
+   "path": "apps/web/app/components/OwnGrowthDashboard.tsx",
+   "before": "5e2a01c5fa41b8eeef9858ebfdb3ac709b94da26",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/OwnerBrowser.tsx",
+   "before": "231bf7398d843738a6ca8977c747219486f62e53",
+   "after": "8e6542262c7db48289f47637584baf3518410572"
+  },
+  {
+   "path": "apps/web/app/components/PortalSection.tsx",
+   "before": "b27828b3256f8cb1bfdfe5613559413c6c18d81a",
+   "after": "109849b67cc65625d000117b2d62d07c135c940b"
+  },
+  {
+   "path": "apps/web/app/components/ReportOffer.tsx",
+   "before": null,
+   "after": "aad9b1a1b47934f5f7b7fc97b1ff311dcb80dfc2"
+  },
+  {
+   "path": "apps/web/app/components/TarotStudio.tsx",
+   "before": "dea516f6f8742b4599178408372046f93844a11b",
+   "after": "d2af2b7634972d38416e60f104da28c44bbbc9cb"
+  },
+  {
+   "path": "apps/web/app/components/aura/PartnerMenu.tsx",
+   "before": "3e3bae514d8f36fed7ee01c00778c4563f14fd70",
+   "after": "d29fc2dca835ac5adc9c2fe80cb9e147ead1b81c"
+  },
+  {
+   "path": "apps/web/app/components/tarot/TarotFaq.tsx",
+   "before": "6f784e5313b5580bc3e1d25fef1a949df795adb3",
+   "after": "291bf5c5b32abf8657d383efebce828d45040305"
+  },
+  {
+   "path": "apps/web/app/components/tarot/TarotHub.module.css",
+   "before": "6a817f0cb01b416ccf8b492c196d17d40c0796b9",
+   "after": "91b95408110bc765a12fa24553989027c92a741e"
+  },
+  {
+   "path": "apps/web/app/components/tarot/TarotReaders.tsx",
+   "before": "3e1fb969a6a2e398137fecf4aea1ed64bc90f9c1",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/globals.css",
+   "before": "e2ea52e98550f20ad4c12d541f305648b71cc769",
+   "after": "3ba5f0572f35b1fc8e6b5391ef9174b815e74c3c"
+  },
+  {
+   "path": "apps/web/lib/admin-analytics.ts",
+   "before": null,
+   "after": "fabe489cea20c2eb220bf378f4a48100fce0210b"
+  },
+  {
+   "path": "apps/web/lib/billing-shop.ts",
+   "before": "beb401d81108cdf6837f813ff98c704efe21befd",
+   "after": "6872d07d1e0fe5ff5d69462bee1db9e44a3540c7"
+  }
+ ],
+ "apiFiles": [
+  {
+   "path": "apps/api/src/admin-growth-performance.ts",
+   "before": "c3970e8bbbb0dd96adf11a4d95552ec7eff869a7",
+   "after": "25c0991431022e466f35c5b0e21ba19666394169"
+  },
+  {
+   "path": "apps/api/src/admin.ts",
+   "before": "ef401f2f3e630318262a4561b192da6a122b7c29",
+   "after": "0ba70b9d0e7fd50ddc44e515fda752817ade3456"
+  },
+  {
+   "path": "apps/api/src/billing-domain.ts",
+   "before": "ef8b27f6e54c187fe55b31f2bfb37826b24b6e19",
+   "after": "5e09d7edd6e977461b313f2657c435f039f07c24"
+  },
+  {
+   "path": "apps/api/src/billing.ts",
+   "before": "e5bbf49998adcb8d4378295d4337778f5f02420c",
+   "after": "1b33d30a2366257bbead40dc48b39874082f629a"
+  },
+  {
+   "path": "apps/api/src/country-codes.ts",
+   "before": null,
+   "after": "835c9ed1bd2f3eddb1b68a6c2faf7280f8d44310"
+  },
+  {
+   "path": "apps/api/src/experts.ts",
+   "before": "9e3a48617930abcb93bf053c7bcfea1d22c03323",
+   "after": "e8f22fc1f5e89c27e90dae75b9d6085ba56a2b46"
+  },
+  {
+   "path": "apps/api/src/natal-report-domain.ts",
+   "before": null,
+   "after": "48a03af1b4fec4e4320fafb7cad919b5abbc418a"
+  },
+  {
+   "path": "apps/api/src/natal-report-pdf.py",
+   "before": null,
+   "after": "6b5cd5a9085a94b5e3dbe4cd8adc13113022e869"
+  },
+  {
+   "path": "apps/api/src/natal-report.ts",
+   "before": null,
+   "after": "1905b88d45065a9c75cc5c312b7c51a981a9101b"
+  },
+  {
+   "path": "apps/api/src/nest.ts",
+   "before": "78e82155cea464605a7a767b2f8caeadd412b986",
+   "after": "03c044f3bd2433de7629ba253f2bdf1aea7d754c"
+  },
+  {
+   "path": "apps/api/src/reader-n6-timing.ts",
+   "before": "de1b87de8117ff856a5322c8bf65f8ca77f58a7b",
+   "after": "3052f1e371b727f17873ca86fb134ff8963fc713"
+  }
+ ],
+ "checks": [
+  {
+   "path": "/sitemap.xml",
+   "html": [
+    "<urlset",
+    "<lastmod>",
+    "/uk/news<",
+    "/uk/panchanga/kyiv<",
+    "/uk/eclipses/2027<",
+    "/uk/yoga<"
+   ],
+   "absent": [
+    "/community<",
+    "/passport/",
+    "/horoscope/leo/2027<",
+    "/vedic/leo/2027<",
+    "/panchanga/lviv<",
+    "/yoga/gentle-breath<"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/uk/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Новини астрології та неба"
+   ]
+  },
+  {
+   "path": "/en/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Astrology and sky news"
+   ]
+  },
+  {
+   "path": "/uk/horoscope",
+   "bundle": [
+    "consent-bar"
+   ]
+  },
+  {
+   "path": "/uk/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Безкоштовний калькулятор натальної карти Джйотіш",
+    "Джйотіш — індійська традиція астрології.",
+    "Чи зберігаєте ви мої дані?",
+    "Ось чотири речі, які допоможуть її зрозуміти.",
+    "Безкоштовні уроки українською"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/en/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Free Vedic Birth Chart Calculator",
+    "Jyotish is the Indian tradition of astrology.",
+    "Do you keep my details?",
+    "Here are four things that help you understand it."
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/uk/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/en/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+   ]
+  },
+  {
+   "path": "/uk/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/uk/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Тітхі й накшатра сьогодні",
+    "Панчанга — індійський місячний календар."
+   ],
+   "absent": [
+    "Визначаємо місто"
+   ]
+  },
+  {
+   "path": "/en/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/en/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Tithi and nakshatra today",
+    "Panchang is the Indian lunar calendar."
+   ],
+   "absent": [
+    "Finding your city"
+   ]
+  },
+  {
+   "path": "/uk/privacy",
+   "text": [
+    "Замовлення, консультації та партнерські посилання"
+   ]
+  },
+  {
+   "path": "/en/privacy",
+   "text": [
+    "Orders, consultations and partner links"
+   ]
+  },
+  {
+   "path": "/uk/courses",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/offer",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/academy",
+   "absent": [
+    "Усі рівні й ціни"
+   ],
+   "text": [
+    "Перевірити диплом"
+   ]
+  },
+  {
+   "path": "/uk/partners",
+   "text": [
+    "Партнери Galaxiora",
+    "Стати партнером",
+    "Напишіть нам",
+    "Для редакцій"
+   ],
+   "absent": [
+    "Партнерські інтеграції",
+    "Партнерська програма: "
+   ]
+  },
+  {
+   "path": "/en/partners",
+   "text": [
+    "Galaxiora partners",
+    "Become a partner",
+    "For editors"
+   ]
+  },
+  {
+   "path": "/uk/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Євгенія"
+   ]
+  },
+  {
+   "path": "/en/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Yevheniia"
+   ]
+  },
+  {
+   "path": "/uk/report",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  }
+ ],
+ "preserve": [
+  "/uk/yoga",
+  "/uk/pedia",
+  "/uk/tarot",
+  "/uk/nakshatra",
+  "/uk/about",
+  "/uk/horoscope/my-sign",
+  "/uk/horoscope/compatibility",
+  "/uk/editorial",
+  "/en/yoga",
+  "/en/pedia",
+  "/en/tarot",
+  "/en/nakshatra",
+  "/en/about",
+  "/en/horoscope/my-sign",
+  "/en/horoscope/compatibility",
+  "/en/editorial"
+ ]
+}

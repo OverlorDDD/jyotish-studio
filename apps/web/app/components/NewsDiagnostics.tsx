@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
-import type {NewsSearch} from './AdminGrowthPerformance';
+import type {NewsSearch} from '../../lib/admin-analytics';
 import styles from './AdminAnalyticsPanel.module.css';
 import {readScdMetrics,NEWS_TOPICS,newsPrioritySignals} from '../../lib/news-admin-metrics';
 type Scan={sourceKey:string;createdAt:string;status:string;candidates:number;accepted:number;duplicates:number;

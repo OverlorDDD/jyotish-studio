@@ -10,8 +10,7 @@ const contact=read('apps/web/app/[locale]/partners/PartnerContactOptions.tsx');
 const indexing=read('apps/web/lib/site-indexing.ts');
 
 test('partners is EN/UK and has independent canonical and hreflang metadata',()=>{
- assert.match(page,/BRAND\.locales\.map/);
- assert.match(page,/isPortalLocale\(locale\)/);
+ assert.match(page,/isPortalLocale\(loc\)/);
  assert.match(page,/canonical:path/);
  assert.match(page,/\/en\/partners/);
  assert.match(page,/\/uk\/partners/);
@@ -35,15 +34,14 @@ test('partners page participates in canonical public sitemap and SEO rules',()=>
  assert.match(page,/BreadcrumbList/);
 });
 
-test('editorial guardrails and genuinely useful destinations are present',()=>{
- for(const route of ['panchanga','astrology/jyotish','tarot/cards','yoga','pedia']){
-  assert.ok(page.includes("path:'"+route+"'"),'missing editorial resource '+route);
- }
- assert.match(page,/We do not promise backlinks/);
- assert.match(page,/не гарантуємо зворотні посилання/);
- assert.match(page,/spiritual interpretations as experimentally verified predictions/);
- assert.match(page,/publicContact/);
+test('everything sits inside the page column and the programme is part of the contact section',()=>{
+ const body=page.slice(page.indexOf('return <PortalShell'));
+ assert.ok(body.indexOf('partners.map')>body.indexOf('<article className={styles.page}>'),'partner cards must not leave the column');
+ const section=body.slice(body.indexOf('id="contact"'),body.indexOf('</section>',body.indexOf('id="contact"')));
+ assert.match(section,/\{program&&<PartnerProgram /);
+ for(const route of ['panchanga','astrology/jyotish','tarot/cards','yoga#breathing-widget','pedia'])assert.ok(page.includes("path:'"+route+"'"),'missing resource '+route);
  assert.match(page,/support@galaxiora\.com/);
+ assert.match(read('apps/web/app/[locale]/partner-program/page.tsx'),/permanentRedirect\('\/'\+locale\+'\/partners#contact'\)/);
 });
 
 test('mobile layout, focus styling and reduced motion are covered',()=>{

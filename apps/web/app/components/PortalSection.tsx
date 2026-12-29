@@ -6,7 +6,7 @@ import TarotStudio from './TarotStudio';
 import TarotDailyCard from './tarot/TarotDailyCard';
 import TarotProgress from './tarot/TarotProgress';
 import TarotLibraryGrid from './tarot/TarotLibraryGrid';
-import TarotReaders from './tarot/TarotReaders';
+import PrivateTarotQuestions from './PrivateTarotQuestions';
 import TarotFaq from './tarot/TarotFaq';
 import tarotStyles from './tarot/TarotHub.module.css';
 import YogaHub from './YogaHub';
@@ -48,14 +48,14 @@ export default function PortalSection({locale,section}:{locale:PortalLocale;sect
    <header className={tarotStyles.head}>
     <span className={tarotStyles.eyebrow}>GALAXIORA · GALAXITAROT</span>
     <h1>{uk?'Таро онлайн безкоштовно: карта дня і розклади':'Free Tarot Reading Online: Card of the Day & Spreads'}</h1>
-    <p>{uk?'Витягніть карту дня, поставте картам питання про кохання, роботу чи вибір, дізнайтеся значення всіх 78 карт — без реєстрації. А для важливого питання є живий таролог.':
-     'Draw your card of the day, ask the cards about love, work or a choice, and learn the meaning of all 78 cards — no sign-up needed. For an important question, a human reader is here.'}</p>
+    <p>{uk?'Витягніть карту дня, поставте картам питання про кохання, роботу чи вибір, дізнайтеся значення всіх 78 карт — без реєстрації.':
+     'Draw your card of the day, ask the cards about love, work or a choice, and learn the meaning of all 78 cards — no sign-up needed.'}</p>
    </header>
    <TarotDailyCard locale={locale}/>
    <TarotStudio locale={locale}/>
    <TarotProgress locale={locale}/>
    <TarotLibraryGrid locale={locale}/>
-   <TarotReaders locale={locale}/>
+   <PrivateTarotQuestions locale={locale}/>
    <TarotFaq locale={locale}/>
    <OrganicIntentBridge kind="tarot" locale={locale}/>
    <p className={tarotStyles.small} style={{textAlign:'center'}}><Link href={'/'+locale+'/tarot/cards'}>{uk?'Відкрити бібліотеку значень карт':'Explore the Tarot card meaning library'} →</Link></p>

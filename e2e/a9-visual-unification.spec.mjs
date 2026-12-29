@@ -40,7 +40,7 @@ test('Main navigation reaches practical content without splash redirect loops',a
  await openMenu(page);
  await page.locator('.as-main-nav').getByRole('link',{name:'Таро'}).click();
  await expect(page.getByRole('button',{name:'Розкласти карти'})).toBeVisible();
- await expect(page.locator('.as-tarot-live-link')).toHaveAttribute('href','#human-readings');
+ await expect(page.locator('#human-readings')).toHaveCount(0);
  await openMenu(page);
  await page.locator('.as-main-nav').getByRole('link',{name:'Йога та медитація'}).click();
  await expect(page.getByTestId('breathing-square')).toBeVisible();

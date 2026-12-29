@@ -32,7 +32,6 @@ const SPREADS:readonly {id:SpreadId;count:number;uk:[string,string];en:[string,s
 const TAG:Record<string,[string,string]>={quick:['1 хвилина','1 minute'],popular:['популярне','popular'],advanced:['для досвідчених','for experienced readers']};
 const TONE:Record<Tone,[string,string]>={favourable:['сприятливий','favourable'],mostlyGood:['радше сприятливий','mostly favourable'],
  mixed:['неоднозначний','mixed'],challenging:['складний','challenging'],difficult:['важкий','difficult']};
-const READER_TOPIC:Partial<Record<SpreadId,string>>={love:'relationships',work:'career',yesno:'decision'};
 const spreadTitle=(id:string,uk:boolean)=>{const s=SPREADS.find(x=>x.id===id);return s?(uk?s.uk[0]:s.en[0]):id;};
 /** Yes/no lean of one card; a reversal softens "yes" and hardens "maybe". */
 function yesNoOf(id:string,reversed:boolean):YesNo{
@@ -106,24 +105,12 @@ export default function TarotStudio({locale}:{locale:PortalLocale}){
  const outOfDraws=remaining===0;
  const nextToOpen=reading?.cards.find(c=>!revealed.includes(c.position))?.position??null;
  const tone=reading?.reader?.[locale]?.tone??null;
- const hardTone=tone==='challenging'||tone==='difficult';
  const keyCard=reading?tarotCardById(reading.cards[reading.cards.length-1].id):null;
  function reveal(position:number){
   if(!reading||revealed.includes(position))return;
   const next=[...revealed,position];
   setRevealed(next);
   if(next.length===reading.cards.length)guideTo('tarot-answer-heading',{block:'start',delay:450});
- }
- /** Carry the question and the drawn cards into the human reader form (it pre-fills empty fields). */
- function toReader(event:React.MouseEvent){
-  if(!reading)return;
-  event.preventDefault();
-  const cards=reading.cards.map((c,i)=>(i+1)+'. '+c.positionName[locale]+': '+c.name[locale]+(c.reversed?(uk?' (перевернута карта)':' (reversed)'):'')).join('\n');
-  window.dispatchEvent(new CustomEvent('galaxiora:tarot-to-reader',{detail:{
-   question:reading.question??'',
-   context:(uk?'Мій онлайн-розклад «':'My online spread “')+spreadTitle(reading.spread,uk)+(uk?'»:\n':'”:\n')+cards,
-   topic:READER_TOPIC[reading.spread]??null}}));
-  guideTo('human-readings',{block:'start'});
  }
  const answer=reading&&reading.spread==='yesno'&&allOpen?yesNoOf(reading.cards[0].id,reading.cards[0].reversed):null;
  return <div className="as-tarot-studio" id="spreads">
@@ -156,7 +143,6 @@ export default function TarotStudio({locale}:{locale:PortalLocale}){
       <Sparkles size={17}/>{busy?(uk?'Перемішуємо…':'Shuffling…'):(uk?'Розкласти карти':'Draw the cards')}</button>
      <span className={styles.small}>{remaining===null?'':outOfDraws?(uk?'На сьогодні розклади закінчилися — повертайтеся завтра.':'No more readings today — come back tomorrow.')
       :(uk?'Сьогодні залишилось розкладів: ':'Readings left today: ')+remaining}</span>
-     <a className={'as-tarot-live-link '+styles.liveLink} href="#human-readings">{uk?'Важливе питання? Живий таролог →':'An important question? Ask a human reader →'}</a>
     </div>
     {!signedIn&&!loading&&<p className={styles.small}>{uk?'Без реєстрації — 3 розклади на день. Увійдіть, щоб розклади зберігалися в історії на будь-якому пристрої.':
      'Without an account: 3 readings a day. Sign in to keep them on any device.'}</p>}
@@ -203,12 +189,7 @@ export default function TarotStudio({locale}:{locale:PortalLocale}){
      (uk?'Авторське тлумачення без AI: значення карт і їхня взаємодія в розкладі.':'Original reading without AI: card meanings and how they interact in the spread.')}</p>
     <div className={styles.nextSteps} id="tarot-next-steps">
      <h4>{uk?'Що далі?':'What next?'}</h4>
-     {hardTone&&<p className={styles.small}>{uk?'Розклад непростий. Такі ситуації краще розібрати разом із живим тарологом: він подивиться глибше й підкаже, як обійти ризики.':
-      'This spread is not an easy one. Situations like this are best explored with a human reader, who can look deeper and help you get around the risks.'}</p>}
      <div className={styles.nextGrid}>
-      <a href="#human-readings" className={styles.nextCard} data-primary={hardTone?'1':undefined} onClick={toReader}>
-       <b>{uk?'Розібрати з живим тарологом':'Go through it with a human reader'}</b>
-       <span>{uk?'Ми перенесемо ваше питання й карти у форму. Перший крок безкоштовний.':'We will carry your question and cards into the form. The first step is free.'}</span></a>
       <button type="button" className={styles.nextCard} onClick={()=>{setReading(null);setRevealed([]);guideTo('as-tarot-question',{focus:true,delay:60});}}>
        <b>{uk?'Уточнити питання або новий розклад':'Refine the question or start a new reading'}</b>
        <span>{remaining===0?(uk?'Сьогоднішні розклади закінчились — нові будуть завтра.':'No readings left today — new ones tomorrow.'):(uk?'Поставте наступне питання, поки ситуація свіжа.':'Ask the follow-up while the situation is fresh.')}</span></button>

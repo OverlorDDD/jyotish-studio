@@ -4,6 +4,7 @@ import vargaStyles from './VargaInsights.module.css';
 import ReaderV7View,{type ReaderV7UI} from './ReaderV7View';
 import ReaderV8View,{type ReaderV8UI} from './ReaderV8View';
 import ReaderN492View from './ReaderN492View';
+import ReportOffer from './ReportOffer';
 import Reader10View,{isReader10,type Reader10UI} from './Reader10View';
 
 export type ReadingSection={
@@ -215,6 +216,7 @@ export default function DetailedReport({report,lang,minutesUncertain=false}:{rep
    <DirectArticle text={ai.text} lang={lang}/>
   </article>:null}
   {isReader10(report.reader10)?<Reader10View data={report.reader10} lang={lang} minutesUncertain={minutesUncertain}/>:null}
+  {isReader10(report.reader10)?<ReportOffer lang={lang}/>:null}
   {/* Reader 10 is the complete reading; the previous view stays only for reports generated before it. */}
   {!isReader10(report.reader10)&&hasV8&&report.readerV8?<ReaderN492View data={report.readerV8} lang={lang} minutesUncertain={minutesUncertain}/>:null}
   {!hasV8&&hasV7&&report.readerV7?<ReaderV7View data={report.readerV7} lang={lang}/>:null}

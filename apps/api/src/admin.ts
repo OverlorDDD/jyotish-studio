@@ -139,12 +139,19 @@ export class AdminController {
   ) as Record<string,number>;
   const bySection:Record<string,number>={};
   const daily=new Map<string,number>();
+  // The same counters for the current UTC day only.
+  const todayKey=today.toISOString().slice(0,10),current={totals:{} as Record<string,number>,bySection:{} as Record<string,number>,bySource:{} as Record<string,number>};
   for(let i=0;i<days;i++){
    const date=new Date(since);date.setUTCDate(since.getUTCDate()+i);
    daily.set(date.toISOString().slice(0,10),0);
   }
   for(const row of rows){
    if(row.metric in totals)totals[row.metric]+=row.count;
+   if(row.day.toISOString().slice(0,10)===todayKey){
+    if(row.metric in totals)current.totals[row.metric]=(current.totals[row.metric]||0)+row.count;
+    if(row.metric==='public_html_request')current.bySection[row.section]=(current.bySection[row.section]||0)+row.count;
+    if(row.metric.startsWith('ref_'))current.bySource[row.metric.slice(4)]=(current.bySource[row.metric.slice(4)]||0)+row.count;
+   }
    if(row.metric==='public_html_request'){
     bySection[row.section]=(bySection[row.section]||0)+row.count;
     const key=row.day.toISOString().slice(0,10);
@@ -160,7 +167,7 @@ export class AdminController {
   const attributed=Object.values(sources).reduce((a,b)=>a+b,0);
   const requests=totals.public_html_request||0;
   return {status:'ok',source:'server_aggregate',period:'last_'+days+'_utc_dates',
-   days,generatedAt:new Date().toISOString(),totals,bySection,observatory,
+   days,generatedAt:new Date().toISOString(),totals,bySection,today:current,observatory,
    daily:Array.from(daily,([date,count])=>({date,count})),
    bySource:sources,sourceAttributionCount:attributed,
    unattributedHistoricCount:Math.max(0,requests-attributed),

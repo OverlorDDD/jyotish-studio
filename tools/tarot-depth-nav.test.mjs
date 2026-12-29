@@ -52,16 +52,13 @@ test('Tarot experts are nested and legacy /experts links redirect correctly',()=
  const route=read('apps/web/app/[locale]/[section]/page.tsx');
  const home=read('apps/web/app/components/PortalHome.tsx');
  const nav=read('apps/web/app/components/PortalShell.tsx');
- const profile=read('apps/web/app/components/AccountDashboard.tsx');
  assert.ok(section.includes("section==='tarot'")&&section.includes("<TarotStudio locale={locale}/>"));
- const tarot=read('apps/web/app/components/tarot/TarotReaders.tsx');
- assert.ok(section.includes('<TarotReaders locale={locale}/>'));
- assert.ok(tarot.includes('<ExpertQuestionForm locale={locale}/>'));
- assert.ok(tarot.includes('<PrivateTarotQuestions locale={locale}/>'));
- assert.ok(tarot.includes('id="human-readings"'));
+ // No live readers are on the site for now: no form, no promise of a personal answer. Saved questions stay removable.
+ assert.ok(!section.includes('ExpertQuestionForm'));
+ assert.ok(section.includes('<PrivateTarotQuestions locale={locale}/>'));
+ for(const f of ['PortalSection','TarotStudio','tarot/TarotFaq','AccountDashboard'])assert.doesNotMatch(read('apps/web/app/components/'+f+'.tsx'),/жив\S* таролог|human reader|human-readings/i,f);
  assert.ok(!section.includes('<ExpertOffer locale={locale}/>'),'The legacy payment form must not duplicate the new inquiry form');
- assert.ok(route.includes("redirect(portalPath(locale,'tarot')+'#human-readings')"));
- assert.ok(profile.includes("portalPath(locale,'tarot')+'#human-readings'"));
+ assert.ok(route.includes("redirect('/'+locale+'/partners')"));
  assert.ok(!home.includes("slug:'experts'"));
  assert.ok(!nav.includes("['astrology','tarot','experts'"));
 });

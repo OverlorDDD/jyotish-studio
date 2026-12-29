@@ -1,5 +1,6 @@
 /** Pure rules of the shop: what is sold, for how much, and what a payment event changes.
  * No database, network or framework here. Prices live only on the server. */
+import {REPORT_ENTITLEMENT,REPORT_PRODUCT} from './natal-report-domain.ts';
 import {LEVEL_II,LEVEL_III,LEVEL_IV,LEVEL_V} from './academy-courses.ts';
 export type Currency='UAH'|'USD';
 export type Product={code:string;grants:readonly string[];price:Readonly<Record<Currency,number>>;bundle?:boolean};
@@ -9,7 +10,8 @@ export const PRODUCTS:readonly Product[]=[
  {code:'course-iii',grants:[courseKey(LEVEL_III.slug)],price:{UAH:89000,USD:4900}},
  {code:'course-iv',grants:[courseKey(LEVEL_IV.slug)],price:{UAH:89000,USD:4900}},
  {code:'course-v',grants:[courseKey(LEVEL_V.slug)],price:{UAH:119000,USD:6900}},
- {code:'course-all',grants:[LEVEL_II,LEVEL_III,LEVEL_IV,LEVEL_V].map(c=>courseKey(c.slug)),price:{UAH:290000,USD:14900},bundle:true}
+ {code:'course-all',grants:[LEVEL_II,LEVEL_III,LEVEL_IV,LEVEL_V].map(c=>courseKey(c.slug)),price:{UAH:290000,USD:14900},bundle:true},
+ {code:REPORT_PRODUCT,grants:[REPORT_ENTITLEMENT],price:{UAH:24900,USD:1200}}
 ];
 export const CCY:Readonly<Record<Currency,number>>={UAH:980,USD:840};
 export const TERMS_VERSION='2026-12-29';

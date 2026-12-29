@@ -24,7 +24,7 @@ export const LEVELS:readonly Level[]=[
    en:['Whose name goes on the wall?','Who gets the final say?','Can Maya do both?','Why is Jupiter back in Cancer?','Who chooses the last frame?']}}
 ];
 export const BUNDLE_CODE='course-all';
-export function productTitle(code:string,uk:boolean){const l=LEVELS.find(x=>x.code===code);return l?(uk?'Рівень ':'Level ')+l.level:code===BUNDLE_CODE?(uk?'Рівні II–V разом':'Levels II–V together'):code==='consultation'?(uk?'Консультація':'Consultation'):code;}
+export function productTitle(code:string,uk:boolean){const l=LEVELS.find(x=>x.code===code);return l?(uk?'Рівень ':'Level ')+l.level:code===BUNDLE_CODE?(uk?'Рівні II–V разом':'Levels II–V together'):code==='natal-report'?(uk?'PDF-звіт натальної карти':'PDF birth chart report'):code==='consultation'?(uk?'Консультація':'Consultation'):code;}
 export function money(amountMinor:number,currency:string,uk:boolean){
  return new Intl.NumberFormat(uk?'uk-UA':'en-US',{style:'currency',currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:amountMinor%100?2:0,minimumFractionDigits:0}).format(amountMinor/100);
 }

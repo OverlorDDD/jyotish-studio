@@ -40,6 +40,7 @@ pair_prepare(){
   business_collect "$next" && business_db plan || fail 'Database plan stopped, nothing changed'
   business_generate "$next" > "$record/api-generate.log" 2>&1 || { tail -15 "$record/api-generate.log";fail 'Prisma client generation failed'; }
  fi
+ if [[ "$release" == site-cleanup ]];then report_renderer "$next" || fail 'PDF renderer cannot load the birth report';fi
  (cd "$next"; /usr/bin/node --input-type=module -e 'import sharp from "sharp"; if(!sharp.versions.webp)process.exit(1)'; /usr/bin/node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json) > "$record/api-build.log" 2>&1 || { tail -30 "$record/api-build.log";fail 'API candidate typecheck failed'; }
  if sudo -n test -f "$old/.env";then
   sudo -n cmp -s "$old/.env" "$next/.env" || fail 'API dotenv changed while staging'
@@ -53,10 +54,29 @@ pair_prepare(){
  if [[ "$release" == business-flow ]];then business_settings || fail 'Business settings file is unsafe';printf 'PASS staged independent API candidate; database not changed yet\n'
  else printf 'PASS staged independent API candidate; no DB migration\n';fi
 }
+# The PDF renderer of the diplomas must also be able to build the birth report, tested on the staged files only.
+report_renderer(){
+ pair_live_env "$api" | python3 -I -c '
+import os,subprocess,sys
+env={os.fsdecode(k):os.fsdecode(v) for r in sys.stdin.buffer.read().split(b"\0") if b"=" in r for k,v in [r.split(b"=",1)]}
+tool=env.get("ACADEMY_PDF_PYTHON","")
+if not os.path.isabs(tool): sys.exit("ACADEMY_PDF_PYTHON is not set")
+code="import runpy,sys;m=runpy.run_path(sys.argv[1]);sys.exit(0 if callable(m[\"build\"]) else 1)"
+sys.exit(subprocess.run([tool,"-c",code,sys.argv[1]],env={"PATH":env.get("PATH","/usr/bin:/bin")},stdout=subprocess.DEVNULL,timeout=30).returncode)' "$1/apps/api/src/natal-report-pdf.py"
+}
+# A guest never receives a report, and the sale button stays hidden until the owner opens payments.
+report_verify(){
+ local code
+ code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$1/api/v1/natal-report/00000000-0000-4000-8000-000000000000")
+ [[ "$code" == 401 ]] || { echo "Guest received $code from the report" >&2;return 1; }
+ curl -fsS --max-time 20 "$1/api/v1/experts/menu" | python3 -I -c 'import json,sys;sys.exit(0 if "report" in json.load(sys.stdin) else 1)' || return 1
+ echo "PASS birth report is closed to guests $1"
+}
 pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 # The reading release must show its own texts, calculated for an invented birth.
 pair_feature(){
  if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi
+ if [[ "$release" == site-cleanup ]];then report_verify "$1";fi
  if [[ "$release" == business-flow ]];then business_verify "$1" && business_db verify;fi
 }
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }
