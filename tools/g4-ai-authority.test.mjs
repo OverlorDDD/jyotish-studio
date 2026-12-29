@@ -10,9 +10,7 @@ test('G4 full sixteen chart inventory is accurate, unique and bilingual',()=>{
  assert.deepEqual([...SHODASHAVARGA_DIVISIONS],divisions);
  assert.deepEqual(SHODASHAVARGA.map(x=>x.division),divisions);
  for(const item of SHODASHAVARGA){
-  assert.ok(item.name&&item.theme.en&&item.theme.uk&&item.detail.en.length>95&&item.detail.uk.length>70);
-  assert.ok(item.question.en&&item.question.uk);
-  assert.equal(item.status,item.division===60?'provisional_d60':'internally_verified_n4');
+  for(const l of ['en','uk'])assert.ok(item.name[l]&&item.theme[l]&&item.part[l]&&item.holds[l]&&item.what[l].length>70&&item.how[l].length>70&&item.exampleText[l]);
  }
 });
 test('G4 public hub has two localized static canonicals, server-readable evidence and no invented stars',()=>{

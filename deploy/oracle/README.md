@@ -118,3 +118,5 @@ Profile `natal-book` is paired, has no database step and follows `site-cleanup`.
 Profile `site-book` is paired, has no database step and follows `natal-book`. The birth book replaces the reading on the chart page: everyone gets the short version, the administrator and buyers get all of it with the PDF. A stated birth time is exact; only the visitor's own mark turns D60 off. After the switch the worker asks for an invented birth as a guest and stops if any paid part or a PDF comes back. Return: the same command with `-Mode Rollback`.
 
 Profile `d60-chapter` is paired, has no database step and follows `site-book`. The birth book gains a chapter on D60 and a D60 row in every area; public pages no longer call D60 provisional. Guest checks are the same as in `site-book`. Return: the same command with `-Mode Rollback`.
+
+Profile `varga-guide` is web-only, after `d60-chapter`. The public guide `/astrology/divisional-charts` is rewritten for readers: what each of the 16 charts shows, how to read it and a calculated example. Return: the same command with `-Mode Rollback`.

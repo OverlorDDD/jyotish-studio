@@ -35,10 +35,9 @@ test('G5: structured application data is public-only, factual, bilingual and pri
 
 test('G5: guide retains authentic 16-chart contract and points to real calculation',()=>{
  const guide=read('apps/web/app/[locale]/astrology/divisional-charts/page.tsx');
- assert.match(guide,/D9 \(Navamsa\) for relationships/);
- assert.match(guide,/D10 \(Dashamsha\) for career/);
- assert.match(guide,/D60 is calculated from the time you enter/);
- assert.match(guide,/independent JQA-3 reference checks are narrower/);
+ assert.match(guide,/D9 \(Navamsa\) is for relationships/);
+ assert.match(guide,/D10 \(Dashamsa\) for career/);
+ assert.match(guide,/we then leave D60 out/);
  assert.match(guide,/lang\+'\/astrology\/jyotish#birth-details'/);
  assert.match(guide,/canonical:p/);
 });
