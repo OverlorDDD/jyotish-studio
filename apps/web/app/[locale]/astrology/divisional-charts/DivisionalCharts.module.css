@@ -29,4 +29,4 @@
 .faq details p{padding:10px 0 0}
 .note{color:#b5c6da;font-size:13px;line-height:1.7;margin:24px 0}
 .actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:25px}
-@media(max-width:730px){.grid{grid-template-columns:1fr}.hero{padding:24px 19px}.card{padding:18px}.page{padding:0 12px}.page .tableWrap tr>:nth-child(3){display:none}.page .tableWrap th,.page .tableWrap td{padding-right:10px}.page .tableWrap tr>:last-child{padding-right:0;min-width:74px}}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.hero{padding:24px 19px}.card{padding:18px}.page{padding:0 12px}.page .tableWrap tr>:nth-child(3){display:none}.page .tableWrap th,.page .tableWrap td{padding-right:10px}.page .tableWrap tr>:last-child{padding-right:0}.page .tableWrap th,.page .tableWrap td{font-size:14px}.page .tableWrap tbody th a{white-space:normal}}
