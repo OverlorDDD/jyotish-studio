@@ -39,8 +39,8 @@ export default async function JyotishPage({params}:{params:Promise<{locale:strin
   hasPart:{'@type':'WebPageElement',name:locale==='uk'?'Точні дані розрахунку':'Calculation details',
    identifier:natalExactData.id,isAccessibleForFree:natalExactData.access==='public',cssSelector:'#chart-data'},
   featureList:locale==='uk'
-   ?['16 дробових карт Шодашаварги','D1, D9 та D10','Попередня D60 з обмеженням точності часу']
-   :['16 Shodashavarga divisional charts','D1, D9 and D10','Provisional D60 with birth-time sensitivity limits']
+   ?['16 дробових карт Шодашаварги','Карта стосунків D9 і карта роботи D10','Попередня D60 з обмеженням точності часу']
+   :['16 Shodashavarga divisional charts','Relationship chart D9 and career chart D10','Provisional D60 with birth-time sensitivity limits']
  }:null;
  return <PortalShell locale={locale as 'en'|'uk'} active="astrology" languagePath="astrology/jyotish">
   {schema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>}

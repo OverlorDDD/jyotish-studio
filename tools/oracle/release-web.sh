@@ -15,7 +15,7 @@ fail(){ echo "FAIL $stage: $*" >&2; exit 1; }
 # Web-only profiles that reuse the listener's environment and require stable service invocations.
 web_guarded(){ [[ "$release" == gsr1-recovery || "$release" == iq1-index-quality || "$release" == horoscope-v4 || "$release" == start-passport || "$release" == account-birth || "$release" == horoscopes-full || "$release" == horoscopes-next || "$release" == own-news || "$release" == auto-news || "$release" == news-full || "$release" == news-front || "$release" == visitor-stats || "$release" == first-screen || "$release" == result-first || "$release" == your-day || "$release" == page-bottom || "$release" == index-focus || "$release" == panchanga-day ]]; }
 # Profiles that also switch the API service: reviewed API files, own receipt, guarded rollback of both.
-paired(){ [[ "$release" == ed2-editorial || "$release" == reading-texts || "$release" == business-flow || "$release" == site-cleanup ]]; }
+paired(){ [[ "$release" == ed2-editorial || "$release" == reading-texts || "$release" == business-flow || "$release" == site-cleanup || "$release" == natal-book ]]; }
 unit_dir_now(){ systemctl show "$1" -p WorkingDirectory --value; }
 web_root(){
  local path; path=$(realpath -e -- "$1") || return 1

@@ -40,7 +40,7 @@ pair_prepare(){
   business_collect "$next" && business_db plan || fail 'Database plan stopped, nothing changed'
   business_generate "$next" > "$record/api-generate.log" 2>&1 || { tail -15 "$record/api-generate.log";fail 'Prisma client generation failed'; }
  fi
- if [[ "$release" == site-cleanup ]];then report_renderer "$next" || fail 'PDF renderer cannot load the birth report';fi
+ if [[ "$release" == site-cleanup || "$release" == natal-book ]];then report_renderer "$next" || fail 'PDF renderer cannot load the birth report';fi
  (cd "$next"; /usr/bin/node --input-type=module -e 'import sharp from "sharp"; if(!sharp.versions.webp)process.exit(1)'; /usr/bin/node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json) > "$record/api-build.log" 2>&1 || { tail -30 "$record/api-build.log";fail 'API candidate typecheck failed'; }
  if sudo -n test -f "$old/.env";then
   sudo -n cmp -s "$old/.env" "$next/.env" || fail 'API dotenv changed while staging'
@@ -76,7 +76,7 @@ pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 # The reading release must show its own texts, calculated for an invented birth.
 pair_feature(){
  if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1";fi
- if [[ "$release" == site-cleanup ]];then report_verify "$1";fi
+ if [[ "$release" == site-cleanup || "$release" == natal-book ]];then report_verify "$1";fi
  if [[ "$release" == business-flow ]];then business_verify "$1" && business_db verify;fi
 }
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }

@@ -72,8 +72,11 @@ Local PostgreSQL defaults to port 5433; Next 3000, Nest 4000. Check actual `.env
 - Yoga CMS safety field is optional and hidden from editor; leave cautions in article text. Preserve legacy safety entries; built-in box breathing warnings stay.
 
 ## Jyotish reader v3 and glossary
-- Existing ten-chapter reader remains a historical source; new detailed consultations use `apps/api/src/interpretation-v3.ts`, eight visible chapters and versioned ranked `AstrologicalFinding` evidence. Never change Swiss/Lahiri/D1/D9/D10 astronomy to improve prose. Existing saved reports remain readable.
-- Research and quality contract in docs/interpretation-standard-v3.md. Never transplant Western Placidus/outer planet aspects into Parashari D1/D9/D10.
+- Existing ten-chapter reader remains a historical source; new detailed consultations use `apps/api/src/interpretation-v3.ts`, eight visible chapters and versioned ranked `AstrologicalFinding` evidence. Never change Swiss/Lahiri/sixteen-chart astronomy to improve prose. Existing saved reports remain readable.
+- **The natal module has sixteen charts (Shodashavarga D1–D60), not three.** Any report, reading, page or description must use or name all sixteen; a function that really needs only D9 or D10 says why. Read charts through `apps/api/src/sixteen-charts.ts`; the separate `d1`, `d9`, `d10` fields of `CalculatedChart` are a historical shape. `tools/sixteen-charts.test.mjs` fails when a text lists only three. Older documents that say "D1/D9/D10" describe their own date.
+- The client layer speaks about life without astrological terms; houses, planets and charts go to the block "How this shows in your chart".
+- The paid birth book: docs/natal-book.md.
+- Research and quality contract in docs/interpretation-standard-v3.md. Never transplant Western Placidus/outer planet aspects into Parashari charts.
 - Shared term dictionary: apps/web/lib/glossary.ts. Safe, accessible GlossaryText component enriches generated reports, public CMS, original Academy/Yoga and Tarot; new content views must reuse it.
 - Test: npm run test:glossary; npm run test:report; npm run test:all; build; browser and real PostgreSQL.
 

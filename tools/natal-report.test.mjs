@@ -2,30 +2,56 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildNatalReport,REPORT_ENTITLEMENT,REPORT_PRODUCT} from '../apps/api/src/natal-report-domain.ts';
-import {buildN6Reader} from '../apps/api/src/reader-n6.ts';
+import {buildBookFacts,WEIGHT} from '../apps/api/src/book-facts.ts';
 import {product} from '../apps/api/src/billing-domain.ts';
+import {SHODASHAVARGA} from '../apps/api/src/sixteen-charts.ts';
 import {BIRTH,chartOf} from './support-natal-chart.mjs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),AS_OF='2026-12-29';
-test('the report repeats the verified reader word for word and never uses D60',()=>{
- for(const lang of ['uk','en'])for(let seed=1;seed<=24;seed++){
-  const chart=chartOf(seed),r=buildNatalReport(chart,BIRTH,lang,AS_OF),reader=buildN6Reader(chart,lang,AS_OF,false);
-  assert.deepEqual(r.chapters.map(c=>[c.title,c.lead,c.paragraphs]),reader.chapters.map(c=>[c.title,c.lead,c.paragraphs]));
-  assert.doesNotMatch(JSON.stringify(r),/D60|undefined|NaN/);
-  assert.equal(r.table.length,9);assert.equal(r.charts.length,3);
-  for(const c of r.charts){assert.equal(c.cells.flatMap(x=>x.planets).length,9);assert.equal(c.cells.find(x=>x.sign===c.lagna).house,1);}
- }
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),AS_OF='2026-12-29',SEEDS=Array.from({length:40},(_,i)=>i+1);
+/** Everything a client reads; `evidence` and names of charts belong to the astrologer. */
+const client=r=>[r.brief.theme,...r.brief.plus,...r.brief.minus,r.brief.clash?.text,...r.areas.flatMap(a=>[a.title,a.about,a.lead,...a.paragraphs,a.join.label,a.join.text,a.advice,a.timing,...a.links]),
+ ...r.forces.flatMap(f=>[f.name,f.text,f.where]),...r.pairs.flatMap(p=>[p.title,p.gift,p.price]),...r.twins.flatMap(x=>[...x.areas,x.text]),r.hub?.text,...r.charts.flatMap(c=>[c.title,c.about,c.text,c.helps]),
+ ...r.yogas.flatMap(y=>[y.title,y.text]),...r.periods.flatMap(p=>[p.title,p.text]),...r.minor.flatMap(p=>[p.title,p.text]),...[...r.pluses,...r.minuses,...r.contradictions].flatMap(x=>[x.title,x.text])].filter(Boolean);
+const TERMS={uk:/Сонц|Місяц|Марс|Меркурі|Юпітер|Венер|Сатурн|Раху|Кету|лагн|накшатр|аспект|управител|екзальтац|\bD\d|\d-?(й|му|го) д[оі]м|(перш|друг|трет|четверт|шост|сьом|восьм|десят)\S* дом[іу]/u,
+ en:/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu|lagna|nakshatra|aspect|exalted|debilitated|D\d+)\b|(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\d+th) house/};
+test('the client layer speaks about life: no planets, houses or other terms, and nothing is broken',()=>{
+ for(const lang of ['uk','en'])for(const seed of SEEDS){const r=buildNatalReport(chartOf(seed),BIRTH,lang,AS_OF,seed%2===0);
+  for(const s of client(r)){assert.doesNotMatch(s,TERMS[lang],lang+' '+seed+': '+s);if(lang==='en')assert.doesNotMatch(s,/[а-яіїєґ]/i);}
+  assert.doesNotMatch(JSON.stringify(r),/undefined|NaN|\[object/);}
+});
+test('all sixteen charts are drawn and explained; every area names two of them',()=>{
+ for(const seed of SEEDS){const r=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF,true);
+  assert.deepEqual(r.charts.map(c=>c.id),SHODASHAVARGA.map(n=>'D'+n));
+  for(const c of r.charts){assert.equal(c.picture.cells.flatMap(x=>x.planets).length,9);assert.ok(c.tier&&c.text&&c.evidence);}
+  assert.equal(r.areas.length,12);for(const a of r.areas){assert.equal(a.charts.length,2);assert.ok(a.evidence.length>=5);}
+  const said=JSON.stringify([r.areas.map(a=>a.evidence),r.charts.map(c=>c.name)]);for(const n of SHODASHAVARGA)assert.ok(said.includes('D'+n));}
+});
+test('D60 is drawn but never judged until the owner marks the birth time as exact',()=>{
+ for(const seed of SEEDS){const chart=chartOf(seed),r=buildNatalReport(chart,BIRTH,'uk',AS_OF,false),d60=r.charts.at(-1);
+  assert.equal(d60.tier,null);assert.match(d60.text,/не робимо/);assert.equal(d60.helps,'');assert.ok(r.forces.every(f=>f.strip===null||f.strip[15]===-1));
+  assert.ok(!buildBookFacts(chart,false).used.includes(60)&&buildBookFacts(chart,true).used.includes(60));}
+});
+test('weights follow the classical table and verdicts do not flatter',()=>{
+ assert.equal(Object.values(WEIGHT).reduce((a,b)=>a+b,0),20);
+ const n={strong:0,mixed:0,hard:0};
+ for(let seed=1;seed<=400;seed++){const b=buildBookFacts(chartOf(seed),false);for(const v of b.areas){n[v.tier]++;
+  if(v.join==='agree')assert.equal(v.tier,'strong');if(v.join==='hard')assert.equal(v.tier,'hard');if(v.join==='grow'||v.join==='fade')assert.equal(v.tier,'mixed');}
+  for(const p of ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'])assert.ok(b.force[p].score>=5&&b.force[p].score<=20);}
+ assert.ok(n.hard>4800*.15&&n.strong>4800*.15,JSON.stringify(n));
+});
+test('strengths and weaknesses are both named; the same chart gives the same book',()=>{
+ for(const seed of SEEDS){const r=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF);assert.ok(r.pluses.length&&r.minuses.length,'seed '+seed);
+  assert.deepEqual(r,buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF));
+  for(const a of r.areas){assert.equal(a.given>3,/^D1: міцно/.test(a.evidence.find(e=>e[0]==='Як зважено')[1]));}}
 });
 test('periods follow one another from birth, exactly one is current, finished ones carry no advice',()=>{
- for(let seed=1;seed<=24;seed++){
-  const r=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF);
+ for(const seed of SEEDS){const r=buildNatalReport(chartOf(seed),BIRTH,'uk',AS_OF);
   assert.ok(r.periods[0].dates.startsWith('01.01.2000'));assert.equal(r.periods.filter(p=>p.current).length,1);
-  const now=r.periods.findIndex(p=>p.current);assert.ok(r.periods.slice(0,now).every(p=>p.text===''));assert.ok(r.periods[now].text);
-  for(let i=1;i<r.periods.length;i++)assert.equal(r.periods[i].dates.slice(0,10),r.periods[i-1].dates.slice(-10));
-  assert.ok(r.minor.length>=2);
- }
+  const now=r.periods.findIndex(p=>p.current);assert.ok(r.periods.slice(0,now).every(p=>p.text===''&&p.past));assert.ok(r.periods[now].text);
+  for(let i=1;i<r.periods.length;i++)assert.equal(r.periods[i].dates.slice(0,10),r.periods[i-1].dates.slice(-10));assert.ok(r.minor.length>=2);}
 });
-test('an unverified chart produces no report; the product opens only the report',()=>{
+test('an unverified chart produces no book; the product opens only the book',()=>{
  assert.equal(buildNatalReport(chartOf(3,false),BIRTH,'uk',AS_OF),null);
  assert.deepEqual(product(REPORT_PRODUCT).grants,[REPORT_ENTITLEMENT]);assert.equal(product('course-all').grants.includes(REPORT_ENTITLEMENT),false);
+ assert.deepEqual(product(REPORT_PRODUCT).price,{UAH:24900,USD:1200});
  const api=read('apps/api/src/natal-report.ts');assert.match(api,/ownerId:id/);assert.doesNotMatch(api,/console\.|writeFile/);
 });

@@ -35,9 +35,9 @@ export class NatalReportController{
  constructor(@Inject(PrismaService)private readonly prisma:PrismaService,@Inject(JYOTISH_REPORT_USE_CASES)private readonly reports:JyotishReportUseCases){}
  /** A paid or gifted entitlement opens the report; closing the shop does not take it away. An administrator may preview it. */
  @Get(':chartId') @Header('Cache-Control','private, no-store')
- async download(@Param('chartId')chartId:string,@Query('lang')rawLang:string|undefined,@Req()req:IncomingMessage,@Res()res:ServerResponse){
+ async download(@Param('chartId')chartId:string,@Query('lang')rawLang:string|undefined,@Query('exact')exact:string|undefined,@Req()req:IncomingMessage,@Res()res:ServerResponse){
   const id=cookieUser(req);if(!id)throw new UnauthorizedException('Sign in required');
-  if(!UUID.test(chartId)||(rawLang!==undefined&&rawLang!=='uk'&&rawLang!=='en'))throw new BadRequestException('Unknown chart or language');
+  if(!UUID.test(chartId)||(rawLang!==undefined&&rawLang!=='uk'&&rawLang!=='en')||(exact!==undefined&&exact!=='1'))throw new BadRequestException('Unknown chart or language');
   const lang=rawLang==='en'?'en':'uk',user=await this.prisma.user.findUnique({where:{id},select:{role:true}});if(!user)throw new UnauthorizedException('Sign in required');
   const allowed=(user.role==='ADMIN'&&billingConfig(process.env).mode!=='off')||!!await this.prisma.billingEntitlement.findFirst({where:{userId:id,key:REPORT_ENTITLEMENT,revokedAt:null},select:{id:true}});
   if(!allowed)throw new ForbiddenException('The report has not been purchased');
@@ -46,7 +46,7 @@ export class NatalReportController{
   // Recalculated from the saved birth data, so the file always matches the current verified engine.
   const input=chart.input as unknown as SaveChartInput;let result:CalculatedChart;
   try{result=await this.reports.calculate(input) as CalculatedChart;}catch{throw new ServiceUnavailableException('The chart could not be calculated');}
-  const report=buildNatalReport(result,input,lang,new Date().toISOString().slice(0,10));
+  const report=buildNatalReport(result,input,lang,new Date().toISOString().slice(0,10),exact==='1');
   if(!report)throw new ServiceUnavailableException('The chart did not pass verification');
   const pdf=await render(report);
   res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Length',String(pdf.length));

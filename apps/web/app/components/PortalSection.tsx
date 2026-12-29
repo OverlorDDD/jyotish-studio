@@ -21,7 +21,7 @@ export type PortalSectionSlug=typeof SECTIONS[number];
 export const isPortalSection=(v:string):v is PortalSectionSlug=>SECTIONS.includes(v as PortalSectionSlug);
 export const SECTION_COPY={
  en:{
-  astrology:{title:'Astrology tools',lead:'Explore your Vedic Jyotish birth chart, lunar calendar, planetary events, horoscopes and personalized daily guidance.',cta:'Calculate a Jyotish chart',sub:'Available now: Swiss Ephemeris, Lahiri sidereal chart, D1, D9, D10 and life cycles.'},
+  astrology:{title:'Astrology tools',lead:'Explore your Vedic Jyotish birth chart, lunar calendar, planetary events, horoscopes and personalized daily guidance.',cta:'Calculate a Jyotish chart',sub:'Available now: Swiss Ephemeris, Lahiri sidereal zodiac, all 16 charts D1–D60 and life cycles.'},
   tarot:{title:'Free online tarot readings',lead:'Explore questions through 78 classic Tarot cards, upright and reversed meanings, detailed spreads and a private journal for members.',cta:'Explore personal video readings',sub:'Now live: one card, three cards and the ten-card Celtic Cross. Explore individual card meanings and detailed spreads.'},
   experts:{title:'Readings with real people',lead:'A personal reading should have a clear question, relevant context and boundaries. Build a draft brief here before our expert booking service opens.',cta:'Prepare your question',sub:'Prepare your question and explore online Tarot readings. Personal bookings are not open yet.'},
   yoga:{title:'Yoga & mindfulness',lead:'Four original gentle step-by-step practices for breathing, movement and mindfulness, with an optional timer.',cta:'Explore astrology',sub:'Four guided sessions are available now; stop or adapt if a movement or breath focus feels uncomfortable.'},
@@ -30,7 +30,7 @@ export const SECTION_COPY={
   community:{title:'GalaxiCom community forum',lead:'Real discussions about Jyotish, Tarot and spiritual practice using one Galaxiora account.',cta:'Join the discussion',sub:'Categories, replies, reports and human moderation are available.'}
  },
  uk:{
-  astrology:{title:'Інструменти астрології',lead:'Досліджуй натальну карту Джйотіш, місячний календар, рух планет, гороскопи та особисті поради.',cta:'Розрахувати карту Джйотіш',sub:'Уже працює: Swiss Ephemeris, сидерична система Лахірі, D1, D9, D10 і життєві періоди.'},
+  astrology:{title:'Інструменти астрології',lead:'Досліджуй натальну карту Джйотіш, місячний календар, рух планет, гороскопи та особисті поради.',cta:'Розрахувати карту Джйотіш',sub:'Уже працює: Swiss Ephemeris, сидерична система Лахірі, усі 16 карт D1–D60 і життєві періоди.'},
   tarot:{title:'Безкоштовні розклади Таро',lead:'Досліджуй свої запитання через 78 класичних карт Таро, прямі й перевернуті значення та докладні розклади. Зберігай прочитання в особистому журналі.',cta:'Персональний відеорозклад',sub:'Уже працює: 1 карта, 3 карти та Кельтський хрест на 10 карт. Досліджуй значення карт і цілісне прочитання розкладу.'},
   experts:{title:'Розклади від реальних людей',lead:'Персональний розклад потребує чіткого запитання, контексту й розуміння меж. Підготуй чернетку для експертки до запуску замовлень.',cta:'Підготувати запитання',sub:'Зараз можна підготувати запитання та спробувати онлайн-розклад Таро. Персональні замовлення поки не відкриті.'},
   yoga:{title:'Йога та медитація',lead:'Чотири готові покрокові практики м’якого руху, дихання й уважності з необов’язковим таймером.',cta:'Дослідити астрологію',sub:'Чотири практики вже доступні. За дискомфорту можна припинити, змінити або пропустити крок.'},

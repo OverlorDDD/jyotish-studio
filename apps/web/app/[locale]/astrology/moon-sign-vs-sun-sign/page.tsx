@@ -51,7 +51,7 @@ const COPY={
     ]}
   ],
   cta:'Calculate your free Vedic birth chart',
-  ctaSub:'Open D1, D9, D10, your Moon sign and nakshatra using your own birth details.',
+  ctaSub:'Open all 16 charts, your Moon sign and nakshatra using your own birth details.',
   lesson:'Read the existing sidereal vs tropical zodiac lesson',
   methodology:'See our calculation methodology',
   panchanga:'Explore Panchanga for your city',
@@ -101,7 +101,7 @@ const COPY={
     ]}
   ],
   cta:'Розрахувати безкоштовну натальну карту Джйотіш',
-  ctaSub:'Переглянь D1, D9, D10, власний знак Місяця й накшатру за даними народження.',
+  ctaSub:'Переглянь усі 16 карт, власний знак Місяця й накшатру за даними народження.',
   lesson:'Урок про сидеричний і тропічний зодіаки',
   methodology:'Методологія розрахунків Galaxiora',
   panchanga:'Панчанга для свого міста',
