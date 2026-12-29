@@ -71,7 +71,7 @@ test('consultations and referrals over real HTTP and PostgreSQL',{timeout:120000
    await prisma.consultation.update({where:{id:late},data:{startedAt:new Date(Date.now()-2*86400_000)}});assert.equal((await call('consultations/'+late+'/cancel',client,{})).status,201);assert.equal(await state(late),'REFUND_DUE');
    await bank(o,'reversed',new Date());assert.equal(await state(late),'REFUNDED');
    const gone=(await request()).body.id,o2=(await call('billing/consultations/'+gone+'/pay',client,{acceptTerms:TERMS_VERSION})).body.orderId;await call('consultations/'+gone+'/cancel',client,{});await bank(o2,'success',new Date());assert.equal(await state(gone),'REFUND_DUE');
-   assert.equal((await request()).status,429,'five requests a day');
+   assert.equal((await request()).status,201);assert.equal((await request()).status,429,'five requests a day');
   });
  }finally{
   await prisma.billingOrder.deleteMany({where:{OR:[{userId:{in:ids}},{providerPaymentId:{in:invoices.map(i=>i.invoiceId)}}]}});await prisma.billingPartner.deleteMany({where:{code:{endsWith:nonce}}});await prisma.user.deleteMany({where:{id:{in:ids}}});await app.close();
