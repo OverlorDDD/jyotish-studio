@@ -2,7 +2,7 @@
 import type {CalculatedChart} from '../../../packages/jyotish-core/src/index.ts';
 export const CHART_USE_CASES='CHART_USE_CASES';
 export type SaveChartInput={
- date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string;
+ date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string;minutesUncertain?:boolean;
  asOf?:string;language?:'uk'|'en';aiProvider?:'local'|'openrouter'|'ollama'|'gemini'|'groq';aiText?:string;aiModel?:string;
 };
 export type StoredChart={

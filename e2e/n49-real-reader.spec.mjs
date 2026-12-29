@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {buildNatalReport} from '../apps/api/src/natal-report-domain.ts';
+import {siteBook} from '../apps/api/src/book-access.ts';
 import {openExpertData,openFullBirthForm} from './n4-rc-legacy-compat.mjs';
 /**
  * E2E with REAL native Swiss → loopback no-DB report API → built Next UI.
@@ -33,93 +35,64 @@ async function createInventedBirth(page,lang){
  return json;
 }
 const CHAPTERS=['self','money','work','love','home','path','timing','summary'];
+const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
 for(const lang of ['uk','en']){
- test('Reader 10 '+lang+': plain reading first, astrology one tap away, every divisional chart used, mobile layout',async({page},testInfo)=>{
-  const report=await createInventedBirth(page,lang);
-  expect(report.reader10?.version).toBe('reader10-plain-1');
+ const uk=lang==='uk';
+ test('the free reading '+lang+': twelve areas in plain words, astrology one tap away, nothing paid is sent',async({page},testInfo)=>{
+  const report=await createInventedBirth(page,lang),book=report.book;
+  // Reader 10 stays in the answer: the AI mode rewrites it.
   expect(report.reader10.chapters.map(c=>c.id)).toEqual(CHAPTERS);
-  const reader=page.getByTestId('reader10');
-  await expect(reader).toBeVisible();
-  await expect(reader.locator(':scope > h2')).toHaveText(lang==='uk'?'Трактування вашої карти':'Your chart reading');
-  await expect(reader.locator(':scope > article')).toHaveCount(8);
-  // The previous Reader view is no longer rendered next to the complete reading.
-  await expect(page.getByTestId('reader-v8')).toHaveCount(0);
-  for(const id of CHAPTERS){
-   const chapter=reader.getByTestId('reader10-'+id);
-   await expect(chapter.locator(':scope > h3')).not.toBeEmpty();
-   expect(await chapter.locator(':scope > p').count()).toBeGreaterThanOrEqual(2);
-  }
-  const self=reader.getByTestId('reader10-self');
-  await expect(self.locator('h3')).toHaveText(lang==='uk'?'Хто ви':'Who you are');
-  await expect(self.locator(':scope > p').first()).toContainText(lang==='uk'?'Головна тема вашого життя':'The main theme of your life');
-  // The visible plain layer carries no astrological terms; they live in the collapsed details.
-  const plain=(await reader.locator(':scope > article > p').allInnerTexts()).join(' ');
-  expect(plain).not.toMatch(lang==='uk'?/лагн|накшатр|управител|D\d/i:/lagna|nakshatra|\blord\b|D\d/i);
-  const details=self.getByTestId('reader10-self-details');
-  expect(await details.evaluate(el=>el.open)).toBe(false);
-  await details.locator(':scope > summary').click();
-  await expect(details).toContainText(lang==='uk'?'Лагна, тобто знак':'The lagna, the sign');
-  await expect(details.locator('a[href^="/'+lang+'/nakshatra/"]')).toHaveCount(1);
-  // N6.4 compact proof is the actual visible contract, not just the retained
-  // legacy details. Verify every chapter against the real API, in both locales.
-  for(const c of report.reader10.chapters.filter(c=>c.details)){
-   expect(c.details.compact,'compact proof for '+c.id).toBeDefined();
-   const compact=c.details.compact;
-   expect(compact.length).toBeGreaterThan(0);
-   expect(new Set(compact).size).toBe(compact.length);
-   const block=reader.getByTestId('reader10-'+c.id+'-details');
-   const rendered=await block.locator(':scope > p').allTextContents();
-   // Links occupy their own trailing paragraph; no repeated basis paragraph.
-   expect(rendered.slice(0,compact.length)).toEqual(compact);
-   expect(rendered.length).toBe(compact.length+(c.details.links.length?1:0));
-  }
-  const money=report.reader10.chapters.find(c=>c.id==='money').details.compact;
-  const hora=money.filter(row=>row.startsWith('D2 ('));
-  expect(hora).toHaveLength(1);
-  expect(hora[0]).not.toMatch(/чужій|своїй|own hora|other hora|\d+-й дім|\bH\d+\b/iu);
-  // Every supporting divisional chart is named somewhere in the single reading block.
-  const text=await reader.evaluate(el=>el.textContent||'');
-  for(const div of [2,3,4,7,9,10,12,16,20,24,27,30,40,45])expect(text,'D'+div+' is used').toContain('D'+div+' (');
-  expect(text).not.toMatch(/undefined|NaN|D1\.ascendant|house-lord\.\d/);
-  await expect(reader.locator('code')).toHaveCount(0);
+  expect(book.access).toBe('free');expect(book.rest).toBe(null);
+  for(const a of book.areas.slice(1))for(const key of ['join','advice','timing','drive','links'])expect(a[key],key).toBeUndefined();
+  const reader=page.getByTestId('book');await expect(reader).toBeVisible();
+  await expect(page.getByTestId('reader10')).toHaveCount(0);await expect(page.getByTestId('reader-v8')).toHaveCount(0);
+  await expect(reader.locator(':scope > h2').first()).toHaveText(uk?'Трактування вашої карти':'Your chart reading');
+  await expect(reader.locator(':scope > article')).toHaveCount(12);
+  // Sales are closed, so nobody is told about a version that cannot be bought.
+  await expect(reader.getByTestId('book-offer')).toHaveCount(0);await expect(reader.getByTestId('book-pdf')).toHaveCount(0);
+  const plain=(await reader.locator(':scope > article > p, :scope > section > p').allInnerTexts()).join(' ');
+  expect(plain).not.toMatch(uk?/лагн|накшатр|управител|D\d/i:/lagna|nakshatra|D\d/i);
+  const why=reader.getByTestId('book-area-1').locator('details');expect(await why.evaluate(el=>el.open)).toBe(false);
+  await why.locator('summary').click();await expect(why).toContainText('D9');
+  expect(await reader.evaluate(el=>el.textContent||'')).not.toMatch(/undefined|NaN/);
   await openExpertData(page);
   for(const width of [320,360,390,430,768,1024,1440]){
    await page.setViewportSize({width,height:850});
    if(width>=768){
     // D1 and the selected D9 must start at the same physical Y coordinate.
-    const chartPair=page.getByTestId('n4-rc-explorer').locator('.jy-south-chart');
-    await expect(chartPair).toHaveCount(2);
-    const left=await chartPair.nth(0).boundingBox();
-    const right=await chartPair.nth(1).boundingBox();
-    expect(left&&right,'both charts have bounding boxes').toBeTruthy();
+    const chartPair=page.getByTestId('n4-rc-explorer').locator('.jy-south-chart');await expect(chartPair).toHaveCount(2);
+    const left=await chartPair.nth(0).boundingBox(),right=await chartPair.nth(1).boundingBox();
     expect(Math.abs(left.y-right.y),'D1/D9 chart top alignment at '+width).toBeLessThanOrEqual(2);
    }
-   await expect(reader.getByTestId('reader10-work')).toBeVisible();
-   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
-   expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
-   if([320,1440].includes(width))await reader.getByTestId('reader10-work').screenshot({
-    path:testInfo.outputPath('reader10-work-'+lang+'-'+width+'.png'),animations:'disabled'
-   });
+   expect(await overflow(page),'horizontal overflow at '+width).toBeLessThanOrEqual(2);
+   if([320,1440].includes(width))await reader.getByTestId('book-area-10').screenshot({path:testInfo.outputPath('book-work-'+lang+'-'+width+'.png'),animations:'disabled'});
   }
  });
 }
-test('Reader 10 approximate birth time shows one note and keeps the full reading',async({page})=>{
- await createInventedBirth(page,'en');
- const reader=page.getByTestId('reader10');
- const details=page.locator('#birth-details');
+test('the whole book on the page: every part opens, all sixteen charts are named, the PDF carries the open chart',async({page})=>{
+ await page.route('**/api/v1/reports',async route=>{
+  const birth=route.request().postDataJSON(),answer=await route.fetch(),data=await answer.json(),chart=await (await page.request.post('/api/v1/charts/calculate',{data:birth})).json();
+  await route.fulfill({response:answer,json:{...data,book:siteBook(buildNatalReport(chart,birth,'uk',birth.asOf),'full',true)}});
+ });
+ const sent=[];await page.route('**/api/v1/natal-report',route=>{sent.push(route.request().postDataJSON());return route.fulfill({status:200,contentType:'application/pdf',body:'%PDF-test'});});
+ await createInventedBirth(page,'uk');
+ const book=page.getByTestId('book');await expect(book).toHaveAttribute('data-access','full');await expect(book.getByTestId('book-offer')).toHaveCount(0);
+ for(const id of ['forces','pairs','charts','periods','balance']){const part=book.getByTestId('book-part-'+id);await part.locator(':scope > summary').click();await expect(part.locator(':scope > *').nth(1)).toBeVisible();}
+ const charts=await book.getByTestId('book-part-charts').evaluate(el=>el.textContent);for(const d of [1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60])expect(charts).toContain('D'+d+' (');
+ for(const width of [320,768,1440]){await page.setViewportSize({width,height:850});expect(await overflow(page),String(width)).toBeLessThanOrEqual(2);}
+ const file=page.waitForEvent('download');await book.getByRole('button',{name:'PDF українською'}).click();expect((await file).suggestedFilename()).toBe('galaxiora-natal-uk.pdf');
+ expect(sent[0]).toMatchObject({date:'1995-09-04',lang:'uk',minutesUncertain:false});
+});
+test('D60 is left out only after the visitor marks the birth time as unknown',async({page})=>{
+ const exact=await createInventedBirth(page,'en');expect(exact.minutesUncertain).toBe(false);
+ const reader=page.getByTestId('book');await expect(reader.getByRole('note')).toHaveCount(0);
  await page.getByRole('link',{name:'Edit birth details'}).click();
  const refreshed=page.waitForResponse(r=>r.url().includes('/api/v1/reports')&&r.request().method()==='POST'&&r.request().postDataJSON().minutesUncertain===true);
- await details.locator('input[type="checkbox"]').check();
- const response=await refreshed;expect(response.ok()).toBe(true);
- const report=await response.json();expect(report.ai.fallbackReason).toBe('reader_only');expect(report.minutesUncertain).toBe(true);
- expect(report.reader10.chapters.flatMap(c=>[c.lead,...c.paragraphs,...(c.details?.paragraphs||[]),...(c.details?.compact||[]),c.details?.basis||'']).join(' ')).not.toMatch(/D60(?=[: ])|Shashtiamsha/i);
+ await page.locator('#birth-details').locator('input[type="checkbox"]').check();
+ const response=await refreshed;expect(response.ok()).toBe(true);const report=await response.json();
+ expect(report.minutesUncertain).toBe(true);expect(JSON.stringify([report.book.areas,report.reader10.chapters.map(c=>[c.lead,c.paragraphs,c.details?.compact])])).not.toMatch(/D60(?=[: (])|Shashtiamsha/i);
  // Returning to the result uses the refreshed reading for this same chart.
  await page.goForward();
- await expect(reader.getByRole('note')).toContainText('Your birth time is marked approximate');
- await expect(reader.getByRole('note')).toHaveCount(1);
- // Generic educational links can name the full D2–D60 range; only
- // personalized prose and proof must omit D60 when time is approximate.
- const personalText=await reader.locator(':scope > article > p, :scope > article > details > p:not(:has(a))').allTextContents();
- expect(personalText.join(' ')).not.toMatch(/D60(?=[: (])|Shashtiamsha/i);
- await expect(reader.locator(':scope > article')).toHaveCount(8);
+ await expect(reader.getByRole('note')).toHaveCount(1);await expect(reader.getByRole('note')).toContainText('do not know your exact birth time');
+ await expect(reader.locator(':scope > article')).toHaveCount(12);
 });

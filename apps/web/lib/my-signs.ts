@@ -25,7 +25,7 @@ export function loadMySigns():Promise<MySigns|null>{
 }
 /** Call after a successful sign-in so the tools pick up the account at once. */
 export function forgetAnonymous(){try{sessionStorage.removeItem(ANON_KEY);}catch{/* ignore */}pending=null;}
-export type SavedBirth={date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};
+export type SavedBirth={date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string;minutesUncertain?:boolean};
 /** Saves a birth to the signed-in account through the existing owner-only API.
  * The first chart becomes the main one, so horoscopes use it from then on. */
 export async function saveBirth(birth:SavedBirth,extra:Record<string,unknown>={}):Promise<string>{

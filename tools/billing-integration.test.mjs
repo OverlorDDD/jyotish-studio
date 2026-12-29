@@ -91,6 +91,8 @@ test('shop over real HTTP and PostgreSQL',{timeout:120000},async t=>{
    assert.equal(await bank(o,'success',1),200);
    for(const lang of ['uk','en']){const r=await get(b,saved.id,lang),pdf=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.ok(pdf.length>20000);}
    assert.equal((await get(b,own.id)).status,404);assert.equal((await get(b,saved.id,'fr')).status,400);assert.equal((await get(admin,own.id)).status,200);
+   const post=(u,origin=base)=>fetch(base+'/api/v1/natal-report',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,...(u?{Cookie:u.cookie}:{})},body:JSON.stringify({...BIRTH,lang:'uk'})});
+   assert.equal((await post(undefined)).status,401);assert.equal((await post(a)).status,403);assert.equal((await post(admin,'https://evil.example')).status,403);assert.equal((await post(admin)).status,200);
    assert.equal(await bank(o,'reversed',2),200);assert.equal((await get(b)).status,403);
   });
   await t.test('deleting an account keeps the money record without the person',async()=>{

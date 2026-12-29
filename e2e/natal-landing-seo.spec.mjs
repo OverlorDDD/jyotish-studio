@@ -20,7 +20,7 @@ for(const lang of ['en','uk']){
   await expect(page.locator('input[type=checkbox]')).toHaveCount(1);
   await openFullBirthForm(page);
   await page.locator('input[type=checkbox]').check();
-  await expect(page.getByText(lang==='uk'?'Без точних хвилин':'Without exact minutes',{exact:false})).toBeVisible();
+  await expect(page.getByText(lang==='uk'?'Карту D60 ми тоді не враховуємо':'We then leave out D60',{exact:false})).toBeVisible();
  });
 }
 test('natal landing responds without horizontal overflow from 320 to 1440px',async({page})=>{

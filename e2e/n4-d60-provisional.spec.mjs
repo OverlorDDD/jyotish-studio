@@ -95,8 +95,8 @@ test('Unknown minutes adds a form-time warning and changes D60 caveat without bl
  await explorer.getByRole('button',{name:/^D60\b/}).click();
  await expect(explorer.locator('.jy-south-chart')).toHaveCount(2);
  await page.getByRole('link',{name:'Edit birth details'}).click();
- await page.getByLabel('I don’t know the exact minutes').check();
- await expect(page.getByText('Without exact minutes',{exact:false})).toBeVisible();
+ await page.getByLabel('I don’t know my exact birth time').check();
+ await expect(page.getByText('We then leave out D60',{exact:false})).toBeVisible();
  await page.locator('.jy-calc-btn').click();
  await explorer.getByRole('button',{name:/^D60\b/}).click();
  await expect(explorer.getByTestId('n4-d60-precision-warning')).toContainText('may be inaccurate');

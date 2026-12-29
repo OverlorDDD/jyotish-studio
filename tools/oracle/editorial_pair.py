@@ -164,6 +164,19 @@ def reading_check(origin):
         require((report.get("verification") or {}).get("status")=="verified_internal","Reading is not bound to a verified chart "+lang)
     print("PASS new reading texts in both languages",origin)
 
+def book_check(origin):
+    """A guest gets the short book in both languages and none of the paid parts or the PDF."""
+    for lang in ("uk","en"):
+        status,raw=post(origin,"/api/v1/reports",{**INVENTED_BIRTH,"lang":lang,"preferred":"local","asOf":"2026-12-27"})
+        require(status in (200,201),"Book unavailable "+lang)
+        report=json.loads(raw);book=report.get("book") or {};areas=book.get("areas") or []
+        require(report.get("minutesUncertain") is False,"A stated birth time is treated as unknown")
+        require(len(areas)==12 and all(a.get("lead") and a.get("paragraphs") for a in areas),"Book areas missing "+lang)
+        require(book.get("access")=="free" and book.get("rest") is None and not any("advice" in a or "join" in a for a in areas[1:]),"Paid text reached a guest")
+    status,_=post(origin,"/api/v1/natal-report",{**INVENTED_BIRTH,"lang":"uk"})
+    require(status in (401,403),"A guest received the PDF")
+    print("PASS short book for guests in both languages",origin)
+
 if __name__=="__main__":
     try:
         mode=sys.argv[1]
@@ -172,6 +185,7 @@ if __name__=="__main__":
         elif mode=="web":web_check(sys.argv[2])
         elif mode=="api":api_check(sys.argv[2])
         elif mode=="reading":reading_check(sys.argv[2])
+        elif mode=="book":book_check(sys.argv[2])
         else:raise ValueError("Unknown editorial pair operation")
     except Exception as exc:
         # Never display arbitrary exceptions from parsed configuration.

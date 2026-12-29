@@ -49,14 +49,14 @@ const first=(s:string)=>s.match(/^.*?[.!?](?=\s|$)/)?.[0]??s;
 /** The scale follows the verdict, so the dots never contradict the words. */
 const meter=(tier:Tier,value:number)=>tier==='strong'?(value>=2.75?5:4):tier==='hard'?(value<=-1.25?1:2):3;
 export type NatalReport=NonNullable<ReturnType<typeof buildNatalReport>>;
-export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang:Lang,asOf:string,exactMinutes=false){
+export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang:Lang,asOf:string,exactMinutes=true){
  if(!verifiedVargaSource(chart))return null;
  const b=buildBookFacts(chart,exactMinutes),f=b.f,uk=lang==='uk',l=lang,say=(x:T)=>x[l];
  const planet=(p:Planet)=>PLANET_NAME[p][l],sign=(n:number)=>SIGN_NAME[n-1][l],house=(n:number)=>uk?n+'-й дім':'house '+n;
  const chartName=(n:number)=>n===1?(uk?'D1 (Раші)':'D1 (Rashi)'):VARGA_NAME[n][l],num=(n:number)=>n.toFixed(1).replace('.',uk?',':'.');
  const dignity={exalted:uk?'екзальтація':'exalted',own:uk?'власний знак':'own sign',debilitated:uk?'падіння':'debilitated',neutral:''};
  const inD1=(p:Planet)=>{const x=f.planets[p];return planet(p)+': '+[sign(x.sign)+' '+arc(x.degrees),house(x.house),dignity[x.dignity],x.retrograde?(uk?'ретроградний рух':'retrograde'):''].filter(Boolean).join(', ');};
- const inVarga=(p:Planet,n:VargaNumber)=>{const x=b.charts.get(n)!.planets[p];return planet(p)+': '+(n===2?(x.sign===5?(uk?'половина Сонця':'the Sun’s half'):(uk?'половина Місяця':'the Moon’s half')):[sign(x.sign),n===60?'':house(x.house),dignity[b.force[p].dignities[n]]].filter(Boolean).join(', '));};
+ const inVarga=(p:Planet,n:VargaNumber)=>{const x=b.charts.get(n)!.planets[p];return planet(p)+': '+(n===2?(x.sign===5?(uk?'половина Сонця':'the Sun’s half'):(uk?'половина Місяця':'the Moon’s half')):[sign(x.sign),house(x.house),dignity[b.force[p].dignities[n]]].filter(Boolean).join(', '));};
  const quote=(s:string)=>uk?'«'+s+'»':'“'+s+'”';
  const areaOf=(h:number)=>b.areas[h-1],areaTitle=(h:number)=>say(areaOf(h).area.title);
  const picture=(n:VargaNumber)=>{const c=b.charts.get(n)!;return {id:'D'+n,cells:Array.from({length:12},(_,i)=>({sign:i+1,name:sign(i+1),house:(i+1-c.lagnaSign+12)%12+1,
@@ -86,7 +86,7 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
   if(when.length)evidence.push([uk?'Періоди':'Periods',when.map(m=>planet(m.lord)+' '+month(m.start)+'–'+month(m.end)).join('; ')]);
   const links=[v.alsoRules,v.leadsTo].filter((h,i,a):h is number=>h!==null&&h!==H&&a.indexOf(h)===i).map(areaTitle);
   return {house:H,title:say(v.area.title),about:say(v.area.about),tier:v.tier,lead:say(v.area.lead[v.tier]),given:meter(v.givenTier,v.given),unfold:meter(v.unfoldTier,v.unfold),
-   paragraphs:H===1?[TEMPERAMENT[f.lagna.sign-1][l]+' '+FEELINGS[f.planets.Moon.sign-1][l],(uk?'Ви маєте ':'You have ')+MOON_NAKSHATRA[f.planets.Moon.nakshatraNumber-1][l]+'.',...(v.occupants.length>2?[v.occupants.slice(0,2),v.occupants.slice(2)].map(q=>q.map(p=>OCCUPANT[1][PLANETS.indexOf(p)][l]).join(' ')):[given]),people,drive].filter(Boolean):[given,people,drive].filter(Boolean),timing,
+   paragraphs:H===1?[TEMPERAMENT[f.lagna.sign-1][l],FEELINGS[f.planets.Moon.sign-1][l],(uk?'Ви маєте ':'You have ')+MOON_NAKSHATRA[f.planets.Moon.nakshatraNumber-1][l]+'.',...(v.occupants.length>2?[v.occupants.slice(0,2),v.occupants.slice(2)].map(q=>q.map(p=>OCCUPANT[1][PLANETS.indexOf(p)][l]).join(' ')):[given]),people].filter(Boolean):[given,people].filter(Boolean),drive,timing,
    join:{kind:v.join,label:say(JOIN_LABEL[v.join]),text:say(v.area.join[v.join])},advice:say(v.area.advice[v.tier==='strong'?'strong':'weak']),links,evidence,charts:[picture(1),picture(n)]};
  });
 
@@ -109,7 +109,7 @@ export function buildNatalReport(chart:CalculatedChart,input:SaveChartInput,lang
  const charts=SHODASHAVARGA.map(n=>{const c=CHART_TEXT[n],tier=b.chartTier(n),quiet=n===60&&!exactMinutes,ranked=SEVEN.slice().sort((x,y)=>b.force[y].byChart![n]-b.force[x].byChart![n]);
   const up=SEVEN.filter(p=>b.force[p].byChart![n]-b.force[p].byChart![1]>=8),down=SEVEN.filter(p=>b.force[p].byChart![1]-b.force[p].byChart![n]>=8);
   return {id:'D'+n,name:chartName(n),title:say(c.title),about:say(c.about),tier:quiet?null:tier,
-   text:quiet?(uk?'Ця карта змінюється приблизно за дві хвилини. Ви не позначили, що час народження точний, тому ми її показуємо, але висновку не робимо.':'This chart changes in about two minutes. You did not mark your birth time as exact, so we show it but draw no conclusion.'):say(c[tier]),
+   text:quiet?(uk?'Ця карта змінюється приблизно за дві хвилини. Ви позначили, що не знаєте точного часу народження, тому ми її показуємо, але висновку не робимо.':'This chart changes in about two minutes. You marked that you do not know your exact birth time, so we show it but draw no conclusion.'):say(c[tier]),
    helps:quiet?'':(uk?'Допомагає: ':'Helps: ')+say(FORCES[ranked[0]].lower)+'. '+(uk?'Заважає слабке місце: ':'The weak spot: ')+say(FORCES[ranked[6]].lower)+'.',
    evidence:(uk?'Лагна ':'Lagna ')+sign(b.charts.get(n)!.lagnaSign)+'.'+(n===1||quiet?'':(up.length?(uk?' Сильніші, ніж у D1: ':' Stronger than in D1: ')+up.map(planet).join(', ')+'.':'')+(down.length?(uk?' Слабші, ніж у D1: ':' Weaker than in D1: ')+down.map(planet).join(', ')+'.':'')),
    picture:picture(n)};});

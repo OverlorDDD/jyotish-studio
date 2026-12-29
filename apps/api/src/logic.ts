@@ -10,7 +10,9 @@ export async function runCalculation(body:unknown):Promise<CalculatedChart&{veri
  const b=body as Record<string,unknown>;
  for(const k of ['date','time','timeZone'])if(typeof b[k]!=='string')throw new Error(`Invalid ${k}`);
  if(typeof b.latitude!=='number'||typeof b.longitude!=='number')throw new Error('Coordinates must be numbers');
- const input:BirthInput={date:b.date as string,time:b.time as string,timeZone:b.timeZone as string,latitude:b.latitude,longitude:b.longitude,place:typeof b.place==='string'?b.place.slice(0,120):undefined};
+ const input:BirthInput={date:b.date as string,time:b.time as string,timeZone:b.timeZone as string,latitude:b.latitude,longitude:b.longitude,place:typeof b.place==='string'?b.place.slice(0,120):undefined,
+  // Kept with the saved chart; it never changes the calculation.
+  ...(b.minutesUncertain===true?{minutesUncertain:true}:{})};
  const birthUtc=validateBirth(input);
  const eph=await getEphemeris(input);
  const chart=calculateChart(input,eph);

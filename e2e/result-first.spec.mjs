@@ -12,7 +12,7 @@ for(const locale of ['uk','en']){
   const words=page.getByTestId('natal-highlights');await expect(words).toBeVisible({timeout:25000});
   const items=words.getByRole('listitem');await expect(items).toHaveCount(4);
   // The same verified reading, not a second set of claims.
-  const reading=await page.getByTestId('reader10').innerText();
+  const reading=await page.getByTestId('book').innerText();
   expect(reading).toContain((await items.first().locator('p').innerText()).trim());
   await page.evaluate(()=>scrollTo(0,0));
   expect((await items.first().boundingBox()).y,'visible without scrolling').toBeLessThan(500);

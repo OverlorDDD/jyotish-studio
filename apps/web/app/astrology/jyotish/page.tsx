@@ -28,7 +28,7 @@ import ShareRow from '../../components/horoscope/ShareRow';
 import {forgetSigns,rememberSigns,savedSign} from '../../components/horoscope/MySign';
 type Graha={name:string;longitude:number;sign:number;signName:string;degreesInSign:number;house:number;nakshatra:string;pada:number;retrograde:boolean};
 type Period={lord:string;start:string;end:string;antardashas:{lord:string;start:string;end:string}[]};
-type Chart={n4?:N4RcView;n4D60?:N4D60UI;config?:{houses?:string;nodes?:string;ayanamsa?:string;dashaYearDays:number;dashaYearMode?:string};verification?:{version:string;status:'verified_internal';digest:string;checks:string[];externalReferenceChecked:false};id?:string;input:{date:string;time:string;timeZone:string;latitude:number;longitude:number;place?:string};utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;ephemeris:string;d1:Graha[];d9:Graha[];d10:Graha[];dasha:Period[]};
+type Chart={n4?:N4RcView;n4D60?:N4D60UI;config?:{houses?:string;nodes?:string;ayanamsa?:string;dashaYearDays:number;dashaYearMode?:string};verification?:{version:string;status:'verified_internal';digest:string;checks:string[];externalReferenceChecked:false};id?:string;input:{date:string;time:string;timeZone:string;latitude:number;longitude:number;minutesUncertain?:boolean;place?:string};utc:string;ayanamsa:number;ascendant:Graha;lagnaD9:Graha;lagnaD10:Graha;ephemeris:string;d1:Graha[];d9:Graha[];d10:Graha[];dasha:Period[]};
 type Form={date:string;time:string;latitude:string;longitude:string;timeZone:string;place?:string};
 const EMPTY_FORM:Form={date:'',time:'',latitude:'',longitude:'',timeZone:'',place:undefined};
 const t={en:{title:'Your cosmic blueprint',subtitle:'Precision Vedic calculations. From planetary positions to symbolic interpretations — all in one place.',details:'Birth details',detail:'Enter date, exact local time and geographic coordinates.',date:'Date of birth',time:'Local time of birth',place:'Location preset',calculate:'Calculate birth chart',asc:'RISING SIGN',moon:'MOON SIGN',chart:'Natal chart',grahas:'Planetary positions',dasha:'Life cycles',dashadesc:'Traditional symbolic time cycles, not guaranteed predictions.',ai:'Chart reading',aidesc:'A clear explanation of the main themes in everyday language, followed by a detailed report.',aiButton:'Generate full reading',note:'Jyotish tradition',noteDesc:'A symbolic reading grounded in your calculated birth chart.',waiting:'Calculate a chart to begin.',working:'Calculating Swiss Ephemeris...',completed:'Calculated successfully.'},uk:{title:'Ваша космічна карта',subtitle:'Точні ведичні обчислення: від положень планет до символічних інтерпретацій.',details:'Дані народження',detail:'Введіть дату, точний місцевий час і географічні координати.',date:'Дата народження',time:'Місцевий час',place:'Місце народження',calculate:'Розрахувати карту',asc:'ВИСХІДНИЙ ЗНАК',moon:'ЗНАК МІСЯЦЯ',chart:'Натальна карта',grahas:'Положення планет',dasha:'Життєві цикли',dashadesc:'Традиційні символічні періоди часу, а не гарантований прогноз.',ai:'Пояснення карти',aidesc:'Зрозуміле пояснення головних тем звичайною мовою, а нижче — детальний розбір карти.',aiButton:'Створити повне трактування',note:'Традиція Джйотіш',noteDesc:'Символічне трактування на основі розрахованої натальної карти.',waiting:'Спочатку розрахуйте карту.',working:'Обчислюємо ефемериди...',completed:'Карту обчислено.'}};
@@ -165,7 +165,8 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   readingRequestId.current++;setAiBusy(false);
   setBirthRevision(n=>n+1);setForm({...incoming.input,latitude:String(incoming.input.latitude),longitude:String(incoming.input.longitude)});
   setManualMode(!Boolean(incoming.input.place));
-  setMinutesUncertain(false); // provenance is never inferred from an old stored HH:MM clock value
+  // A saved time is exact unless its owner marked it as unknown.
+  const uncertain=incoming.input.minutesUncertain===true;setMinutesUncertain(uncertain);
   // Legacy records never become visible without a fresh server-side integrity check.
   let ready=incoming;
   if(!verified(incoming)||!hasN4RcView(incoming)||!hasD60Provisional(incoming)){
@@ -186,7 +187,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
   setNoTime(false);setStep('full');setPassport(null);setPositions('d1');setPeriodIndex(null);setEditing(false);setChart(ready);
   const compatibleSaved=saved?.language===lang&&saved?.readerVersion==='6.0.0'&&
    saved?.verification?.digest===ready.verification?.digest&&
-    saved?.readerFormat==='n6-reader-v1'&&saved.readerQuality==='n6-quality-5'&&saved.minutesUncertain===minutesUncertain&&saved?.reader10?.chapters.some(c=>c.id==='timing')&&saved.asOf===new Date().toISOString().slice(0,10)&&
+    saved?.readerFormat==='n6-reader-v1'&&saved.readerQuality==='n6-quality-5'&&saved.minutesUncertain===uncertain&&saved.book?.version==='book-1'&&saved?.reader10?.chapters.some(c=>c.id==='timing')&&saved.asOf===new Date().toISOString().slice(0,10)&&
     (saved.ai?.source!=='llm'||saved.ai.readerFormat==='n6-reader-v1')&&
     saved?.vargaReadings?.version==='n4-varga-reader-1.0.0'&&
     saved?.readerV7?.version==='reader-v7.0.0-n43'&&
@@ -197,7 +198,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
     (saved?.readerV8?.d60Preview?.status!=='conditional_signs'||saved?.readerV8?.d60Preview?.allPlanets?.length===9)?saved:null;
   setReport(compatibleSaved);
   setInterpretation(lang==='uk'?'Перевірену карту відкрито з кабінету.':'Verified saved chart loaded.');
-  if(!compatibleSaved)void interpret('local',ready);
+  if(!compatibleSaved)void interpret('local',ready,uncertain);
   setError(false);
   setStatus(lang==='uk'?'Розрахунок перевірено.':'Calculation integrity verified.');
  };
@@ -290,7 +291,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
    setError(true);setStatus(lang==='uk'?'Заповніть дату й час та оберіть місто зі списку або введіть ручні координати.':'Enter date and time, then select a city or enter manual coordinates.');return;
   }
   calculating.current=true;
-  reportPublicToolEvent('public_tool_started','jyotish');readingRequestId.current++;setAiBusy(false);setBusy(true);setError(false);setChart(null);setReport(null);setStatus(i.working);try{const response=await fetch(`${api}/api/v1/charts/calculate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,latitude:Number(form.latitude),longitude:Number(form.longitude)})});const data=await readApiJson<Chart>(response);if(!verified(data))throw Error(lang==='uk'?'API повернуло карту без чинного підтвердження цілісності (потрібен jyotish-integrity-v3). Перезапустіть Next.js і NestJS з однієї оновленої гілки, потім повторіть розрахунок.':'API returned a chart without the current jyotish-integrity-v3 proof. Restart Next.js and NestJS from the same updated branch, then retry.');assertN4RcView(data);setChart(data);setReport(null);setInterpretation('');setStatus(`${i.completed} UTC: ${data.utc}`);reportGrowthEvent('jyotish_chart_completed');reportPublicToolEvent('public_tool_completed','jyotish');
+  reportPublicToolEvent('public_tool_started','jyotish');readingRequestId.current++;setAiBusy(false);setBusy(true);setError(false);setChart(null);setReport(null);setStatus(i.working);try{const response=await fetch(`${api}/api/v1/charts/calculate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,latitude:Number(form.latitude),longitude:Number(form.longitude),minutesUncertain})});const data=await readApiJson<Chart>(response);if(!verified(data))throw Error(lang==='uk'?'API повернуло карту без чинного підтвердження цілісності (потрібен jyotish-integrity-v3). Перезапустіть Next.js і NestJS з однієї оновленої гілки, потім повторіть розрахунок.':'API returned a chart without the current jyotish-integrity-v3 proof. Restart Next.js and NestJS from the same updated branch, then retry.');assertN4RcView(data);setChart(data);setReport(null);setInterpretation('');setStatus(`${i.completed} UTC: ${data.utc}`);reportGrowthEvent('jyotish_chart_completed');reportPublicToolEvent('public_tool_completed','jyotish');
    // Run verified local Reader by default; calling AI always requires an explicit click.
    const linkDivision=location.hash.match(/^#varga-d(\d{1,2})$/);
    if(linkDivision)requestedDivision.current=Number(linkDivision[1]);
@@ -380,7 +381,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
      {saved.state==='saved'&&saved.id&&<button type="button" onClick={()=>{void removeBirth(saved.id).then(()=>{setKept(list=>list?.slice(0,-1)??null);setSaved({id:'',state:'removed'});}).catch(()=>setSaved({id:'',state:'error'}));}}>{lang==='uk'?'Не зберігати':'Undo'}</button>}</div>}
     {showResult&&profileChart&&moon&&<YourDay lang={lang} system="vedic" sign={moon.sign}/>}
     {showResult&&chart&&<NatalFirstResult lang={lang} chart={chart} onEdit={editResult} focusHeading={!profileChart}
-     highlights={<NatalHighlights reader={report?.language===lang?report.reader10:null} lang={lang} busy={aiBusy}/>}>
+     highlights={<NatalHighlights reader={report?.language===lang?report.reader10:null} book={report?.language===lang&&report.ai?.source!=='llm'?report.book:null} lang={lang} busy={aiBusy}/>}>
      <div className={landing.moonFacts}>
       {chart.ascendant.nakshatra&&<span>{lang==='uk'?'Накшатра Лагни':'Lagna nakshatra'} · {nakshatraGuideLink(chart.ascendant.nakshatra,lang,nakshatraName(chart.ascendant.nakshatra,lang))}</span>}
       {moon&&<span>{lang==='uk'?'Місяць':'Moon'} · {signFull(moon.sign,lang)} · {nakshatraGuideLink(moon.nakshatra,lang,nakshatraName(moon.nakshatra,lang))}</span>}
@@ -404,12 +405,12 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
       <div className={landing.timeField} hidden={step==='date'||noTime}>
        <label>{i.time}<input key={birthRevision} ref={timeField} type="time" defaultValue={form.time} onChange={e=>edit('time',e.target.value)} required={step==='full'&&!noTime}/></label>
        <label className={landing.minuteOption}>
-        <input type="checkbox" checked={minutesUncertain} onChange={e=>{const uncertain=e.target.checked;readingRequestId.current++;setAiBusy(false);setReport(null);setInterpretation('');setMinutesUncertain(uncertain);if(chart)void interpret('local',chart,uncertain);}}/>
-        {lang==='uk'?'Не знаю точних хвилин':'I don’t know the exact minutes'}
+        <input type="checkbox" checked={minutesUncertain} onChange={e=>{const uncertain=e.target.checked;readingRequestId.current++;setAiBusy(false);setReport(null);setInterpretation('');setMinutesUncertain(uncertain);if(chart){const marked={...chart,input:{...chart.input,minutesUncertain:uncertain}};setChart(marked);void interpret('local',marked,uncertain);}}}/>
+        {lang==='uk'?'Не знаю точного часу народження':'I don’t know my exact birth time'}
        </label>
        {minutesUncertain&&<p className={landing.timeHint} role="status">
-        {lang==='uk'?'Без точних хвилин результат може бути неточним, особливо D60. Якщо хвилини невідомі, введіть приблизний час (наприклад, 14:00) і позначте це вище.':
-         'Without exact minutes, some placements may be inaccurate, especially D60. If you only know the hour, enter an approximate time (for example 14:00) and mark it above.'}
+        {lang==='uk'?'Введіть приблизний час, наприклад 14:00. Карту D60 ми тоді не враховуємо, бо вона змінюється щодві хвилини, а висновки про доми можуть бути неточними.':
+         'Enter an approximate time, for example 14:00. We then leave out D60, which changes every two minutes, and conclusions about houses may be inaccurate.'}
        </p>}
       </div>
       <div className="jy-city-search-field" hidden={step==='date'||noTime}>
@@ -453,7 +454,7 @@ export default function Page({initialLang='uk'}:{initialLang?:'en'|'uk'}){
 
     {showResult&&chart&&<>
     <div id="interpretation" className="jy-reading-result-anchor">
-     {report&&report.language===lang?<DetailedReport report={report} lang={lang} minutesUncertain={minutesUncertain}/>:null}
+     {report&&report.language===lang?<DetailedReport report={report} lang={lang} minutesUncertain={minutesUncertain} birth={chart?.input}/>:null}
     </div>
     {chart&&<section className="jy-ai-launch" id="natal-reading-options" tabIndex={-1}>
      <button className="jy-ai-launch-btn" disabled={!chart||aiBusy||Boolean(runtimeMismatch)} onClick={()=>{scrollToReading.current=true;void interpret('auto');}}><span className="jy-ai-orbit"><Sparkles size={22}/></span><span><strong>{aiBusy?(lang==='uk'?'Готуємо персональне трактування…':'Preparing your consultation…'):(lang==='uk'?'Створити AI-трактування':'Generate AI consultation')}</strong><small>{lang==='uk'?'AI пояснює перевірені факти вашої карти простою мовою.':'AI explains the verified facts of your chart in plain language.'}</small></span><ArrowUpRight size={20}/></button>
