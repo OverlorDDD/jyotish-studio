@@ -1,6 +1,6 @@
 {
  "version": 1,
- "base": "132f2847231b2bc6c801382ef43a9fb248ec3046",
+ "base": "06990bd3205de34649f245f52370be6862934485",
  "files": [
   {
    "path": "apps/web/app/[locale]/blog/[slug]/page.tsx",
@@ -111,8 +111,8 @@
  "apiFiles": [
   {
    "path": "apps/api/src/admin.ts",
-   "before": "0ba70b9d0e7fd50ddc44e515fda752817ade3456",
-   "after": "4da437f65057224f77312c88ec0046d6cd635d2e"
+   "before": "69060fc8b2efcb141188a487f5634df8d6733fdb",
+   "after": "184f639136f43c785b15c7adba620f30f1a9c817"
   },
   {
    "path": "apps/api/src/authors.ts",
