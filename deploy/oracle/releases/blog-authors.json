@@ -1,6 +1,6 @@
 {
  "version": 1,
- "base": "06990bd3205de34649f245f52370be6862934485",
+ "base": "e6e42ebb0632de3d4d25644e5e3c9ded594338f8",
  "files": [
   {
    "path": "apps/web/app/[locale]/blog/[slug]/page.tsx",
