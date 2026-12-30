@@ -75,7 +75,7 @@ test('Public crawlable, unique articles, glossary, old learn URLs removed from s
  const details=file('apps/web/app/[locale]/pedia/[slug]/page.tsx');
  assert.match(sitemap,/PEDIA_ARTICLES/);
  assert.match(sitemap,/ACADEMY_LESSONS/);
- assert.match(sitemap,/academy\.map\(p=>'pedia\/'\+p\.slug\)/);
+ assert.match(sitemap,/for\(const item of \[\.\.\.yoga,\.\.\.academy\]\)/);
  assert.doesNotMatch(sitemap,/['"]learn\//);
  assert.match(indexing,/'pedia\/glossary'/);
  assert.match(indexing,/'pedia'/);

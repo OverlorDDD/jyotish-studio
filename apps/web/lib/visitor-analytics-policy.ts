@@ -18,6 +18,7 @@ export function eligiblePublicHtmlSection(pathname:string,headers:{
  if(/^\/(uk|en)\//.test(pathname)){
   if(sectionPath==='horoscope/personal')return null;
   if(sectionPath==='aura'||sectionPath==='partners'||sectionPath==='academy')return sectionPath;
+  if(/^blog(?:\/[a-z0-9-]+)?$/.test(sectionPath))return 'learn';
   if(sectionPath==='pedia'||/^pedia\/(?:[a-z0-9-]+|topic\/[a-z0-9-]+)$/.test(sectionPath))return 'learn';
   if(/^panchanga\/[a-z0-9-]+$/.test(sectionPath))return 'panchanga';
   if(/^nakshatra(?:\/[a-z0-9-]+)?$/.test(sectionPath))return 'nakshatra';

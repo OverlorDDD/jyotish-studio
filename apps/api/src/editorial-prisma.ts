@@ -2,7 +2,7 @@ import type {Prisma} from '@prisma/client';
 import {PrismaService} from './prisma.ts';
 import type {EditorialPort} from './editorial-application.ts';
 import {assertCoverExists} from './editorial-media.ts';
-import {EditorialError,mayEdit,transitionPolicy,validateEditorial,type EditorialAction,type EditorialRole,type EditorialShape} from './editorial-policy.ts';
+import {EditorialError,authorShape,mayEdit,transitionPolicy,validateEditorial,type EditorialAction,type EditorialRole,type EditorialShape} from './editorial-policy.ts';
 
 const json=(v:unknown)=>v as Prisma.InputJsonValue;
 function plain(entry:{id:string;kind:string;slug:string;topic:string;status:string;revision:number;document:unknown;publishedAt:Date|null;updatedAt:Date;createdAt:Date}){
@@ -26,24 +26,33 @@ export class PrismaEditorialStore implements EditorialPort{
    throw err;
   }
  }
- async list(page?:number,status?:string){
+ createdSince(owner:string,since:Date){return this.prisma.editorialEntry.count({where:{creatorId:owner,createdAt:{gte:since}}});}
+ /** The administrator, not the author, has put at least one of their articles online. */
+ async trusted(owner:string,db:{editorialVersion:PrismaService['editorialVersion']}=this.prisma){return !!await db.editorialVersion.findFirst({where:{action:{in:['publish','publish-direct']},actorId:{not:owner},entry:{creatorId:owner}},select:{id:true}});}
+ /** An article the administrator took down goes back online only through the administrator. */
+ private async takenDown(entryId:string,owner:string,db:{editorialVersion:PrismaService['editorialVersion']}){
+  const last=await db.editorialVersion.findFirst({where:{entryId,actorId:{not:owner},action:{in:['archive','publish','publish-direct','reject']}},orderBy:{revision:'desc'},select:{action:true}});
+  return last?.action==='archive'||last?.action==='reject';
+ }
+ async list(page?:number,status?:string,owner?:string){
   const size=page===undefined?100:25;
-  const records=await this.prisma.editorialEntry.findMany({take:size,skip:(page??0)*size,orderBy:[{updatedAt:'desc'},{id:'asc'}],...(status?{where:{status:status as import('./editorial-policy.ts').EditorialStatus}}:{})});
+  const records=await this.prisma.editorialEntry.findMany({take:size,skip:(page??0)*size,orderBy:[{updatedAt:'desc'},{id:'asc'}],where:{...(status?{status:status as import('./editorial-policy.ts').EditorialStatus}:{}),...(owner?{creatorId:owner}:{})}});
   return records.map(plain);
  }
- async history(id:string){
-  const entry=await this.prisma.editorialEntry.findUnique({where:{id},select:{id:true}});
-  if(!entry)throw new EditorialError('missing','Entry does not exist');
+ async history(id:string,owner?:string){
+  const entry=await this.prisma.editorialEntry.findUnique({where:{id},select:{creatorId:true}});
+  if(!entry||owner&&entry.creatorId!==owner)throw new EditorialError('missing','Entry does not exist');
   return this.prisma.editorialVersion.findMany({where:{entryId:id},orderBy:{revision:'desc'},take:100,
    select:{id:true,revision:true,action:true,actorId:true,snapshot:true,createdAt:true}});
  }
  async edit(actor:string,id:string,revision:number,topic:string,document:unknown,role:EditorialRole){
   return this.prisma.$transaction(async tx=>{
    const current=await tx.editorialEntry.findUnique({where:{id}});
-   if(!current)throw new EditorialError('missing','Entry does not exist');
+   if(!current||role==='AUTHOR'&&current.creatorId!==actor)throw new EditorialError('missing','Entry does not exist');
    mayEdit(role,current.status);
    if(current.revision!==revision)throw new EditorialError('conflict','Revision conflict: refresh the editor');
    const shape=validateEditorial(current.kind,current.slug,topic,document);
+   if(role==='AUTHOR')authorShape(shape);
    await assertCoverExists(shape.document.cover);
    const result=await tx.editorialEntry.updateMany({where:{id,revision,status:current.status},
     data:{topic:shape.topic,document:json(shape.document),revision:{increment:1}}});
@@ -56,9 +65,9 @@ export class PrismaEditorialStore implements EditorialPort{
  async transition(actor:string,id:string,revision:number,action:EditorialAction,role:EditorialRole){
   return this.prisma.$transaction(async tx=>{
    const current=await tx.editorialEntry.findUnique({where:{id}});
-   if(!current)throw new EditorialError('missing','Entry does not exist');
+   if(!current||role==='AUTHOR'&&current.creatorId!==actor)throw new EditorialError('missing','Entry does not exist');
    if(current.revision!==revision)throw new EditorialError('conflict','Revision conflict: refresh the editor');
-   const next=transitionPolicy(action,current.status,role);
+   const next=transitionPolicy(action,current.status,role,role==='AUTHOR'&&await this.trusted(actor,tx)&&!await this.takenDown(id,actor,tx));
    if(next==='PUBLISHED'){
     const valid=validateEditorial(current.kind,current.slug,current.topic,current.document);
     await assertCoverExists(valid.document.cover);

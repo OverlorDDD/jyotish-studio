@@ -4,6 +4,7 @@ import {IsIn,IsObject,IsString,IsInt,Min,MaxLength} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
+import {isAuthor} from './authors.ts';
 import {EDITORIAL_USE_CASES,EditorialUseCases} from './editorial-application.ts';
 import {saveEditorialCover,readEditorialCover,MAX_COVER_BASE64} from './editorial-media.ts';
 import {EditorialError,type EditorialDocument,type EditorialRole,type EditorialAction} from './editorial-policy.ts';
@@ -50,17 +51,25 @@ export class EditorialController{
   const id=cookieUser(req);
   if(!id)throw new UnauthorizedException('Sign in required');
   const u=await this.prisma.user.findUnique({where:{id},select:{role:true}});
-  if(!u||!['ADMIN','SUPPORT'].includes(u.role))throw new ForbiddenException('Editorial staff role required');
-  return {id,role:u.role};
+  if(u?.role==='ADMIN'||u?.role==='SUPPORT')return {id,role:u.role};
+  if(!u||!await isAuthor(this.prisma,id))throw new ForbiddenException('Editorial access required');
+  return {id,role:'AUTHOR'};
  }
  private writing(req:IncomingMessage){
   if(!sameOrigin(req))throw new ForbiddenException('Cross-origin editorial writes denied');
+ }
+ /** What the signed-in person may do here. A guest or an ordinary member gets an empty answer, not an error. */
+ @Get('me') @Header('Cache-Control','private, no-store')
+ async me(@Req()req:IncomingMessage){
+  if(!cookieUser(req))return {role:null,trusted:false};
+  try{const user=await this.staff(req);return await this.editor.me(user.id,user.role);}
+  catch(err){if(err instanceof ForbiddenException)return {role:null,trusted:false};throw err;}
  }
  @Get('entries')
  async entries(@Req()req:IncomingMessage,@Query('page')page?:string,@Query('status')status?:string){
   const user=await this.staff(req);
   if(status&&!['DRAFT','IN_REVIEW','APPROVED','PUBLISHED','ARCHIVED'].includes(status))throw new BadRequestException('Invalid status');
-  return this.editor.list(user.role,pageNumber(page),status);
+  return this.editor.list(user.id,user.role,pageNumber(page),status);
  }
  @Post('media')
  async upload(@Body()body:EditorialCoverDto,@Req()req:IncomingMessage){
@@ -76,7 +85,7 @@ export class EditorialController{
  }
  @Get('entries/:id/history')
  async history(@Param('id')id:string,@Req()req:IncomingMessage){
-  const user=await this.staff(req);try{return await this.editor.history(user.role,id);}catch(err){handle(err);}
+  const user=await this.staff(req);try{return await this.editor.history(user.id,user.role,id);}catch(err){handle(err);}
  }
  @Post('entries')
  async create(@Body()body:EditorialCreateDto,@Req()req:IncomingMessage){
@@ -111,7 +120,7 @@ export class PublicContentController{
   });
   return summary==='1'?entries.map(({document,...entry})=>{
    const d=document as unknown as EditorialDocument;
-   return {...entry,document:{title:d.title,summary:d.summary,...(d.cover?{cover:d.cover}:{})}};
+   return {...entry,document:{title:d.title,summary:d.summary,...(d.cover?{cover:d.cover}:{}),...(d.author?{author:d.author}:{})}};
   }):entries;
  }
  @Get('media/:id')
@@ -137,6 +146,7 @@ export class PublicContentController{
 }
 /** Tsx runtime metadata for decorated NestJS DTO/controller methods. */
 for(const [name,types]of [
+ ['me',[Object]],
  ['entries',[Object,String,String]],
  ['upload',[EditorialCoverDto,Object]],
  ['previewCover',[String,Object]],

@@ -157,3 +157,77 @@ test('ED2 admin article without quiz, image, link, topic, live edit and archive'
   expect((await page.request.get('/api/v1/content/ACADEMY/'+slug)).status()).toBe(404);
  }finally{await prisma.editorialEntry.deleteMany({where:{kind:'ACADEMY',slug}});await prisma.$disconnect();}
 });
+
+test('Blog author: one language, first article through the administrator, the next one alone, others stay closed',async({page,browser})=>{
+ test.setTimeout(150000);
+ page.on('dialog',dialog=>dialog.accept());
+ const prisma=new PrismaClient(),stamp=Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ const first='author-first-'+stamp,second='author-second-'+stamp;
+ const origin=process.env.PLAYWRIGHT_BASE_URL||'http://127.0.0.1:3000';
+ const adminContext=await browser.newContext({baseURL:origin}),admin=await adminContext.newPage();
+ admin.on('dialog',dialog=>dialog.accept());
+ try{
+  expect((await fixtureAccount(page,{data:{email:'author-'+stamp+'@example.invalid',password:'Author-browser-only-2026'}})).status()).toBe(201);
+  expect((await fixtureAccount(admin,{data:{email:'admin-'+stamp+'@example.invalid',password:'Author-browser-only-2026'}})).status()).toBe(201);
+  await prisma.user.update({where:{email:'admin-'+stamp+'@example.invalid'},data:{role:'ADMIN'}});
+  const author=await prisma.user.findUniqueOrThrow({where:{email:'author-'+stamp+'@example.invalid'}});
+  // An ordinary member cannot write and cannot give the right.
+  expect((await page.request.get('/api/v1/editorial/entries')).status()).toBe(403);
+  expect((await page.request.patch('/api/v1/admin/users/'+author.id+'/author',{data:{enabled:true},headers:{origin}})).status()).toBe(403);
+  await admin.goto('/uk/admin#users');
+  await admin.getByRole('button',{name:'Автор блогу: '+author.email}).click();
+  await expect(admin.getByRole('button',{name:'Автор блогу: '+author.email})).toContainText('забрати');
+  await page.goto('/uk/editorial');
+  await expect(page.getByRole('heading',{level:2,name:'Мої статті'})).toBeVisible();
+  await page.getByRole('button',{name:'Створити чернетку'}).click();
+  await expect(page.getByRole('alert').filter({hasText:'Напишіть назву'})).toBeVisible();
+  await page.getByLabel('Назва',{exact:true}).fill('Місяць і сон');
+  await expect(page.getByLabel('URL-адреса (латиницею)')).toHaveValue('misiats-i-son');
+  await page.getByLabel('URL-адреса (латиницею)').fill(first);
+  await page.getByLabel('Ваше ім’я під статтею').fill('Олена Коваль');
+  await page.getByLabel('Короткий опис').fill('Спостереження за сном протягом місяця.');
+  await page.getByLabel('Текст статті (абзаци через порожній рядок)').fill('Перший абзац.\n\n[Джерело](https://example.org/)');
+  await page.getByRole('button',{name:'Створити чернетку'}).click();
+  await expect(page.locator('.as-editorial-pill')).toHaveText('Чернетка');
+  await expect(page.getByRole('button',{name:'Опублікувати одразу'})).toHaveCount(0);
+  const entry=await prisma.editorialEntry.findUniqueOrThrow({where:{kind_slug:{kind:'ACADEMY',slug:first}}});
+  expect(entry.document.title).toEqual({uk:'Місяць і сон'});
+  const forced=await page.request.post('/api/v1/editorial/entries/'+entry.id+'/transition',{data:{action:'publish-direct',expectedRevision:entry.revision},headers:{origin}});
+  expect(forced.status()).toBe(403);
+  await page.getByRole('button',{name:'Надіслати на перевірку'}).click();
+  await expect(page.locator('.as-editorial-pill')).toHaveText('На перевірці');
+  await admin.goto('/uk/admin');
+  await admin.getByRole('link',{name:/Керування матеріалами · на перевірці/}).click();
+  await admin.locator('.as-editorial-item',{hasText:first}).click();
+  await admin.getByRole('button',{name:'Опублікувати одразу'}).click();
+  await expect(admin.locator('.as-editorial-pill')).toHaveText('PUBLISHED');
+  await page.goto('/uk/blog');
+  await page.locator('[data-published="'+first+'"]').click();
+  await expect(page.getByRole('heading',{level:1,name:'Місяць і сон'})).toBeVisible();
+  await expect(page.locator('.as-article-author')).toContainText('Олена Коваль');
+  await expect(page.locator('article a[href="https://example.org/"]')).toHaveAttribute('rel',/nofollow/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0);
+  await page.goto('/en/blog/'+first);await expect(page).toHaveURL(new RegExp('/uk/blog/'+first+'$'));
+  await page.goto('/uk/pedia/'+first);await expect(page).toHaveURL(new RegExp('/uk/blog/'+first+'$'));
+  // The next article goes online without the administrator and remembers the name.
+  await page.goto('/uk/editorial');
+  await expect(page.getByLabel('Ваше ім’я під статтею')).toHaveValue('Олена Коваль');
+  await page.getByLabel('Назва',{exact:true}).fill('Друга стаття');
+  await page.getByLabel('URL-адреса (латиницею)').fill(second);
+  await page.getByLabel('Короткий опис').fill('Опис другої статті.');
+  await page.getByLabel('Текст статті (абзаци через порожній рядок)').fill('Текст.');
+  await page.getByRole('button',{name:'Створити чернетку'}).click();
+  await page.getByRole('button',{name:'Опублікувати одразу'}).click();
+  await expect(page.locator('.as-editorial-pill')).toHaveText('Опубліковано');
+  expect((await page.request.get('/api/v1/content/ACADEMY/'+second)).status()).toBe(200);
+  // What the administrator takes down stays down.
+  const live=await prisma.editorialEntry.findUniqueOrThrow({where:{kind_slug:{kind:'ACADEMY',slug:second}}});
+  expect((await admin.request.post('/api/v1/editorial/entries/'+live.id+'/transition',{data:{action:'archive',expectedRevision:live.revision},headers:{origin}})).ok()).toBe(true);
+  expect((await page.request.post('/api/v1/editorial/entries/'+live.id+'/transition',{data:{action:'reopen',expectedRevision:live.revision+1},headers:{origin}})).ok()).toBe(true);
+  expect((await page.request.post('/api/v1/editorial/entries/'+live.id+'/transition',{data:{action:'publish-direct',expectedRevision:live.revision+2},headers:{origin}})).status()).toBe(403);
+  // Without the right the editor closes at once; published articles stay.
+  expect((await admin.request.patch('/api/v1/admin/users/'+author.id+'/author',{data:{enabled:false},headers:{origin}})).ok()).toBe(true);
+  expect((await page.request.get('/api/v1/editorial/entries')).status()).toBe(403);
+  expect((await page.request.get('/api/v1/content/ACADEMY/'+first)).status()).toBe(200);
+ }finally{await prisma.editorialEntry.deleteMany({where:{kind:'ACADEMY',slug:{in:[first,second]}}});await prisma.$disconnect();await adminContext.close();}
+});

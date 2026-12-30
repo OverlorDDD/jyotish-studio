@@ -1,9 +1,10 @@
 import {Controller,Get,Header,Patch,Body,Param,Query,Req,Inject,UnauthorizedException,ForbiddenException,BadRequestException} from '@nestjs/common';
 import {ApiProperty,ApiTags} from '@nestjs/swagger';
-import {IsIn} from 'class-validator';
+import {IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
+import {authorIds,setAuthor} from './authors.ts';
 import {effectiveSubscription} from './account-policy.ts';
 import {growthSummary,browserAudience,hourlyAudience} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
@@ -17,6 +18,9 @@ export class ChangeUserRoleDto {
  role!: 'MEMBER'|'EXPERT'|'SUPPORT'|'ADMIN';
 }
 
+export class ChangeAuthorDto{
+ @ApiProperty({type:Boolean}) @IsBoolean() enabled!:boolean;
+}
 
 /** Admin-only operational aggregates. Never returns users' birth data, prompts or video briefs. */
 @ApiTags('Admin')
@@ -42,7 +46,9 @@ export class AdminController {
    this.prisma.user.findMany({orderBy:{createdAt:'desc'},skip:(page-1)*50,take:50,
     select:{id:true,email:true,role:true,createdAt:true,subscriptionTier:true,subscriptionEndsAt:true}})
   ]);
+  const authors=await authorIds(this.prisma,rows.map(u=>u.id));
   return {page,total,pageSize:50,users:rows.map(u=>({
+   author:authors.has(u.id),
    id:u.id,email:u.email,role:u.role,createdAt:u.createdAt,
    subscription:effectiveSubscription(u)
   }))};
@@ -53,6 +59,16 @@ export class AdminController {
   return this.prisma.roleChange.findMany({take:50,orderBy:{createdAt:'desc'},
    select:{id:true,createdAt:true,previousRole:true,newRole:true,
     actor:{select:{email:true}},target:{select:{email:true}}}});
+ }
+ /** The right to write for the blog. It is separate from the role. */
+ @Patch('users/:id/author')
+ async changeAuthor(@Param('id')targetId:string,@Body()body:ChangeAuthorDto,@Req()req:IncomingMessage){
+  if(!sameOrigin(req))throw new ForbiddenException('Cross-origin role operation denied');
+  const actorId=await this.requireAdmin(req);
+  if(!/^[0-9a-f-]{36}$/i.test(targetId))throw new BadRequestException('Invalid user id');
+  const result=await setAuthor(this.prisma,actorId,targetId,body.enabled);
+  if(!result)throw new BadRequestException('User not found');
+  return result;
  }
  @Patch('users/:id/role')
  async changeRole(@Param('id')targetId:string,@Body()body:ChangeUserRoleDto,@Req()req:IncomingMessage){
@@ -236,6 +252,7 @@ Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'o
 Reflect.defineMetadata('design:paramtypes',[Object,String],AdminController.prototype,'users');
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'roleAudit');
 Reflect.defineMetadata('design:paramtypes',[String,ChangeUserRoleDto,Object],AdminController.prototype,'changeRole');
+Reflect.defineMetadata('design:paramtypes',[String,ChangeAuthorDto,Object],AdminController.prototype,'changeAuthor');
 
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'expertRequests');
 Reflect.defineMetadata('design:paramtypes',[String,Object],AdminController.prototype,'reviewExpertRequest');

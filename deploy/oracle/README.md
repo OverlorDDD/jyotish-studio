@@ -122,3 +122,5 @@ Profile `d60-chapter` is paired, has no database step and follows `site-book`. T
 Profile `varga-guide` is web-only, after `d60-chapter`. The public guide `/astrology/divisional-charts` is rewritten for readers: what each of the 16 charts shows, how to read it and a calculated example. Return: the same command with `-Mode Rollback`.
 
 Profile `my-universe` is web-only, after `varga-guide`. The public page `/my-universe` replaces the private dashboard; `/personal` redirects to it. The journal is removed from the interface; its entries and API stay untouched. Return: the same command with `-Mode Rollback`.
+
+Profile `blog-authors` is paired, has no database step and follows `my-universe`. The administrator may let an account write for the blog (`/editorial`, `/blog`); an article may exist in one language. The right is a row in the existing table of granted rights. Guest checks: `/uk/blog`, the closed editorial API, and the unchanged birth book. If the API returns to the previous version while one-language articles exist, they are hidden, not lost. Return: the same command with `-Rollback`.

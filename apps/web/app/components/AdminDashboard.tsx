@@ -12,7 +12,7 @@ import ExpertAdmin from './ExpertAdmin';
 import PartnerAdmin from './PartnerAdmin';
 import RoleManagement from './RoleManagement';
 import styles from './AdminDashboard.module.css';
-type Overview={users:number;charts:number;subscribers:number;newUsers7d?:number;expertRequestsUnread:number;accountActivity?:{today:number;days7:number;days30:number}};
+type Overview={users:number;charts:number;subscribers:number;newUsers7d?:number;expertRequestsUnread:number;editorialPipeline?:{status:string;count:number}[];accountActivity?:{today:number;days7:number;days30:number}};
 const TABS=['analytics','sales','consultations','partners','experts','users','news'] as const;
 type Tab=typeof TABS[number];
 export default function AdminDashboard({locale}:{locale:PortalLocale}){
@@ -33,8 +33,9 @@ export default function AdminDashboard({locale}:{locale:PortalLocale}){
   [t('Збережених карт','Saved charts'),t('у всіх акаунтах','in all accounts'),data.charts],
   ['Premium',t('діє зараз','active now'),data.subscribers]
  ]:[];
+ const waiting=data?.editorialPipeline?.find(x=>x.status==='IN_REVIEW')?.count??0;
  return <section className={styles.page}>
-  <header className={styles.head}><h1>{t('Панель адміністратора','Admin panel')}</h1>{data&&<Link className="as-button as-button-primary" href={'/'+locale+'/editorial'}>{t('Керування матеріалами','Content management')}</Link>}</header>
+  <header className={styles.head}><h1>{t('Панель адміністратора','Admin panel')}</h1>{data&&<Link className="as-button as-button-primary" href={'/'+locale+'/editorial'}>{t('Керування матеріалами','Content management')}{waiting>0?' · '+t('на перевірці: ','to review: ')+waiting:''}</Link>}</header>
   {error&&<p role="alert" className={styles.error}>{t('Не вдалося завантажити панель: ','Could not load the panel: ')}{error}</p>}
   {!data&&!error&&<p>{t('Завантаження…','Loading…')}</p>}
   {data&&<><nav className={styles.tabs} aria-label={t('Розділи панелі','Panel sections')}>{TABS.map(k=><a key={k} href={'#'+k} aria-current={tab===k?'page':undefined}>{names[k]}{k==='consultations'&&data.expertRequestsUnread>0&&<b>{data.expertRequestsUnread}</b>}</a>)}</nav>

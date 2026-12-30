@@ -72,8 +72,10 @@ export class ComContextController{
      select:{status:true,document:true}});
     if(doc?.status!=='PUBLISHED')continue;
     const raw=doc.document as {title?:{uk?:unknown;en?:unknown}};
-    if(typeof raw?.title?.uk!=='string'||typeof raw?.title?.en!=='string')continue;
-    title={uk:raw.title.uk,en:raw.title.en};
+    // An article may exist in one language; the other one then shows its original title.
+    const ukTitle=raw?.title?.uk??raw?.title?.en,enTitle=raw?.title?.en??raw?.title?.uk;
+    if(typeof ukTitle!=='string'||typeof enTitle!=='string')continue;
+    title={uk:ukTitle,en:enTitle};
    }
    items.push({kind:link.sourceKind,slug:link.sourceSlug,titleUk:title.uk,titleEn:title.en});
   }

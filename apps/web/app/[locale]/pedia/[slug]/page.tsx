@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {notFound,permanentRedirect} from 'next/navigation';
+import {notFound,redirect,permanentRedirect} from 'next/navigation';
 import {ArrowLeft,ArrowRight,ArrowUpRight} from 'lucide-react';
 import PortalShell from '../../../components/PortalShell';
 import AcademyQuiz from '../../../components/AcademyQuiz';
@@ -11,7 +11,7 @@ import PediaExamples from '../../../components/PediaExamples';
 import PediaGuide from '../../../components/PediaGuide';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots} from '../../../../lib/site-indexing';
-import {publishedDetail,PARTNER_PREVIOUS,PARTNER_CMS,coverPath} from '../../../../lib/editorial-public';
+import {publishedDetail,entryAlternates,entryPath,PARTNER_PREVIOUS,PARTNER_CMS,coverPath} from '../../../../lib/editorial-public';
 import EditorialArticle from '../../../components/EditorialArticle';
 import GalaxiComBridge from '../../../components/GalaxiComBridge';
 import {articleStructuredData} from '../../../../lib/seo-structured';
@@ -28,8 +28,8 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   languages:{uk:'/uk/pedia/'+slug,en:'/en/pedia/'+slug,'x-default':'/en/pedia/'+slug}}};
  if(!lesson){
   const cms=await publishedDetail('ACADEMY',slug);
-  if(!cms)return {robots:{index:false,follow:false}};
-  return {title:cms.document.title[locale]+' | GalaxiPedia',description:cms.document.summary[locale],robots:indexRobots(),...(cms.document.cover?{openGraph:{title:cms.document.title[locale],description:cms.document.summary[locale],images:[{url:coverPath(cms.document.cover.id),alt:cms.document.cover.alt[locale]}]}}:{}),alternates:{canonical:'/'+locale+'/pedia/'+slug,languages:{uk:'/uk/pedia/'+slug,en:'/en/pedia/'+slug,'x-default':'/en/pedia/'+slug}}};
+  if(!cms||!cms.languages.includes(locale))return {robots:{index:false,follow:false}};
+  return {title:cms.document.title[locale]+' | GalaxiPedia',description:cms.document.summary[locale],robots:indexRobots(),...(cms.document.cover?{openGraph:{title:cms.document.title[locale],description:cms.document.summary[locale],images:[{url:coverPath(cms.document.cover.id),alt:cms.document.cover.alt[locale]}]}}:{}),alternates:entryAlternates(cms,locale)};
  }
  return {title:lesson.title[locale]+' | GalaxiPedia',description:lesson.description[locale],
   robots:indexRobots(),alternates:{canonical:'/'+locale+'/pedia/'+slug,
@@ -44,6 +44,7 @@ export default async function AcademyLessonPage({params}:Params){
  if(!lesson){
   const cms=await publishedDetail('ACADEMY',slug);
   if(!cms)notFound();
+  if(!cms.languages.includes(locale)||cms.document.author)redirect(entryPath(cms,cms.languages.includes(locale)?locale:cms.languages[0]));
   return <EditorialArticle entry={cms} locale={locale}/>;
  }
  const uk=locale==='uk',position=ACADEMY_LESSONS.findIndex(l=>l.slug===slug),

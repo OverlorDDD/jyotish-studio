@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {readApiJson} from '../../lib/api-response';
 import type {PortalLocale} from '../../lib/brand';
 type Role='MEMBER'|'EXPERT'|'SUPPORT'|'ADMIN';
-type Entry={id:string;email:string;role:Role;createdAt:string;subscription:'FREE'|'PREMIUM'};
+type Entry={id:string;author:boolean;email:string;role:Role;createdAt:string;subscription:'FREE'|'PREMIUM'};
 type Page={page:number;pageSize:number;total:number;users:Entry[]};
 type Audit={id:string;createdAt:string;previousRole:Role;newRole:Role;actor:{email:string};target:{email:string}};
 const ROLES:Role[]=['MEMBER','EXPERT','SUPPORT','ADMIN'];
@@ -40,21 +40,35 @@ export default function RoleManagement({locale}:{locale:PortalLocale}){
   }catch(e){setError(e instanceof Error?e.message:String(e))}
   finally{setSaving('')}
  }
+ async function toggleAuthor(user:Entry){
+  const enabled=!user.author;
+  if(!confirm(enabled?(uk?'Дозволити писати в блог: ':'Allow blog posts: ')+user.email+'?':(uk?'Забрати право писати в блог: ':'Remove blog rights: ')+user.email+'?'))return;
+  setSaving(user.id);setError('');setMessage('');
+  try{
+   await readApiJson(await fetch('/api/v1/admin/users/'+encodeURIComponent(user.id)+'/author',{
+    method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})}));
+   await refresh();
+   setMessage(enabled?(uk?'Готово. В акаунті автора з’явився пункт «Мої статті».':'Done. The author now has “My articles” in the account menu.'):(uk?'Право забрано. Опубліковані статті лишаються на сайті.':'Removed. Published posts stay online.'));
+  }catch(e){setError(e instanceof Error?e.message:String(e))}
+  finally{setSaving('')}
+ }
  return <section className="as-role-panel">
   <h2>{uk?'Користувачі та ролі':'Users and permissions'}</h2>
   <p><button type="button" disabled={saving!==''} onClick={()=>void refresh().then(()=>{setError('');setMessage(uk?'Список і журнал оновлено.':'User list and audit log refreshed.')}).catch(e=>setError(e instanceof Error?e.message:String(e)))}>
    {uk?'Оновити користувачів і журнал ролей':'Refresh users and role audit'}
   </button></p>
   <p className="as-muted">{uk?'Доступне тільки адміністратору. Підписка FREE/PREMIUM не надає прав EXPERT або ADMIN. Власну роль тут змінити не можна.':'Admin-only. FREE/PREMIUM subscriptions do not grant EXPERT or ADMIN privileges. You cannot change your own role here.'}</p>
+  <p className="as-muted">{uk?'«Автор блогу» — окремий дозвіл, він не змінює роль. Автор бачить і редагує лише свої статті. Першу публікуєте ви, далі він публікує сам.':'“Blog author” is a separate permission and does not change the role. Authors see and edit only their own posts. You publish the first one, after that they publish on their own.'}</p>
   {error&&<p className="as-account-error" role="alert">{error}</p>}
   {message&&<p role="status">{message}</p>}
   <div className="as-table-wrap"><table>
-   <thead><tr><th>Email</th><th>{uk?'Підписка':'Plan'}</th><th>{uk?'Поточна роль':'Current role'}</th><th>{uk?'Нова роль':'Set role'}</th><th>{uk?'Дія':'Action'}</th></tr></thead>
+   <thead><tr><th>Email</th><th>{uk?'Підписка':'Plan'}</th><th>{uk?'Поточна роль':'Current role'}</th><th>{uk?'Нова роль':'Set role'}</th><th>{uk?'Дія':'Action'}</th><th>{uk?'Автор блогу':'Blog author'}</th></tr></thead>
    <tbody>{data?.users.map(u=><tr key={u.id}>
     <td>{u.email}{u.id===self?' ('+(uk?'ви':'you')+')':''}</td><td>{u.subscription}</td><td>{u.role}</td>
     <td><select aria-label={(uk?'Нова роль для ':'Role for ')+u.email} disabled={u.id===self||saving!==''} value={editing[u.id]||u.role}
       onChange={e=>setEditing(v=>({...v,[u.id]:e.target.value as Role}))}>{ROLES.map(r=><option value={r} key={r}>{r}</option>)}</select></td>
     <td><button type="button" disabled={u.id===self||saving!==''||editing[u.id]===u.role} onClick={()=>update(u)}>{uk?'Зберегти':'Save'}</button></td>
+    <td><button type="button" aria-pressed={u.author} disabled={saving!==''} aria-label={(uk?'Автор блогу: ':'Blog author: ')+u.email} onClick={()=>toggleAuthor(u)}>{u.author?(uk?'Так · забрати':'Yes · remove'):(uk?'Дати право':'Allow')}</button></td>
    </tr>)}</tbody>
   </table></div>
   <div className="as-pagination">

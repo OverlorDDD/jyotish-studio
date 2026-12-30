@@ -1355,3 +1355,7 @@
 .gx-course p{margin:0;max-width:70ch}.gx-course b{color:var(--gx-ivory)}
 .gx-course a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--gx-gold);color:var(--gx-gold-2);font-weight:600;text-decoration:none}
 .gx-course a:hover{background:var(--gx-gold-2);color:#0A1226}
+.as-blog-join{margin-top:26px}
+.as-editorial-workspace .as-editorial-check{justify-content:flex-start;font-size:14px;letter-spacing:0}
+.as-editorial-workspace .as-editorial-check input{width:20px;min-width:20px;height:20px;min-height:0;padding:0;flex:none}
+.as-article-author{margin:6px 0;color:#d3bc95}
