@@ -2,6 +2,139 @@
  "v": 1,
  "items": [
   {
+   "id": "4d480d8d",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-30T10:56:10.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Звук води у чашці: п'ять хвилин тиші",
+    "lead": "Гаряча вода б’є об керамічне дно чашки й поступово змінює тональність звуку. Залиште смартфон в іншій кімнаті, щоб почути, як оживає чайне листя під окропом. П’ять хвилин уваги до простих дій дають перепочинок від нескінченного потоку повідомлень."
+   },
+   "en": {
+    "title": "Five minutes of tea",
+    "lead": "Hot water hitting the ceramic changes its pitch as the cup fills. Leaving your phone in another room for five minutes of focus breaks the flow of constant notifications."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-30:0"
+  },
+  {
+   "id": "f395810e",
+   "kind": "news",
+   "topic": "yoga",
+   "rubric": null,
+   "publishedAt": "2026-12-30T10:56:09.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Безплатна йога у парках та громадських пунктах",
+    "lead": "Видання knsiradio.com та wftv.com повідомили про запуск безплатних занять із йоги в американських містах Сент-Клауд та Орландо."
+   },
+   "en": {
+    "title": "Free yoga in parks and community outposts",
+    "lead": "Knsiradio.com and wftv.com report the launch of free yoga classes in St. Cloud and Orlando."
+   },
+   "urls": [
+    "https://knsiradio.com/2026/12/29/free-yoga-classes-start-january-7th-at-st-cloud-cop-house/",
+    "https://www.wftv.com/news/local/free-yoga-classes-launch-lake-eola-park-starting-jan-10/X7SOZ5UU7BF23NQN25ULTTZFMM/"
+   ],
+   "key": "https://knsiradio.com/2026/12/29/free-yoga-classes-start-january-7th-at-st-cloud-cop-house/ https://www.wftv.com/news/local/free-yoga-classes-launch-lake-eola-park-starting-jan-10/X7SOZ5UU7BF23NQN25ULTTZFMM/"
+  },
+  {
+   "id": "02e4e4d4",
+   "kind": "news",
+   "topic": "tarot",
+   "rubric": null,
+   "publishedAt": "2026-12-30T10:56:08.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Три сайти опублікували січневі прогнози на 2027 рік",
+    "lead": "Три сайти оприлюднили прогнози на новий рік."
+   },
+   "en": {
+    "title": "Three sites published January forecasts for 2027",
+    "lead": "Three websites released their outlooks for the new year."
+   },
+   "urls": [
+    "https://horoscope.astrosage.com/january-2027-tarot-horoscope-predictions-and-remedies/",
+    "https://www.thetarotlady.com/new-moon-in-capricorn-2027-tarot-readings-for-every-zodiac-sign/",
+    "https://daily-tarot-girl.com/2026/12/28/2027-forecast-tarot-reading/"
+   ],
+   "key": "https://daily-tarot-girl.com/2026/12/28/2027-forecast-tarot-reading/ https://horoscope.astrosage.com/january-2027-tarot-horoscope-predictions-and-remedies/ https://www.thetarotlady.com/new-moon-in-capricorn-2027-tarot-readings-for-every-zodiac-sign/"
+  },
+  {
+   "id": "3531408e",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-30T10:56:07.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Телескоп «Джеймс Вебб» виявив найперші зорі Всесвіту",
+    "lead": "Астрономи за допомогою космічного телескопа «Джеймс Вебб» знайшли сліди зір першого покоління в системі Геба поблизу галактики GN-z11. Про знахідку повідомив Інститут науки про космічний телескоп."
+   },
+   "en": {
+    "title": "James Webb Telescope finds the universe's earliest stars",
+    "lead": "Astronomers using the James Webb Space Telescope spotted traces of first-generation stars in the Hebe system near the galaxy GN-z11."
+   },
+   "urls": [
+    "https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light/",
+    "https://satnews.com/2026/12/27/nasas-james-webb-space-telescope-details-evidence-of-first-generation-stars/"
+   ],
+   "key": "https://satnews.com/2026/12/27/nasas-james-webb-space-telescope-details-evidence-of-first-generation-stars/ https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light/"
+  },
+  {
+   "id": "77dbb431",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-30T10:56:06.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Хаста: долоня, що встигає все",
+    "lead": "Савітар є першим променем Сонця. Символ цієї зорі — розкрита долоня, готова тримати інструмент і вчасно відпускати зайве."
+   },
+   "en": {
+    "title": "Hasta: the hand that catches everything",
+    "lead": "Savitar is the first ray of the sun. The symbol of this star is an open hand, ready to hold a tool and drop what is extra at the right time."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-30:0"
+  },
+  {
+   "id": "dc92cea9",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Планета в русі",
+    "en": "A planet on the move"
+   },
+   "publishedAt": "2026-12-30T10:56:05.365Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Лаконічність і власний ритм: як завершити рік",
+    "lead": "Меркурій перебуває в Козорозі, а Місяць опівдні перебуває в Терезах."
+   },
+   "en": {
+    "title": "Conciseness and rhythm: ending the year",
+    "lead": "Mercury is in Capricorn, and at noon the Moon is in Libra."
+   },
+   "urls": [],
+   "key": "astrology:2026-12-30:1"
+  },
+  {
    "id": "2a81c2ab",
    "kind": "news",
    "topic": "astronomy",
@@ -1874,5 +2007,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-29T20:10:18.897Z"
+ "updatedAt": "2026-12-30T11:54:50.156Z"
 }

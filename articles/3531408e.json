@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "3531408e",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-30T10:56:07.365Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Телескоп «Джеймс Вебб» виявив найперші зорі Всесвіту",
+  "lead": "Астрономи за допомогою космічного телескопа «Джеймс Вебб» знайшли сліди зір першого покоління в системі Геба поблизу галактики GN-z11. Про знахідку повідомив Інститут науки про космічний телескоп.",
+  "sections": [
+   {
+    "heading": "Первісний склад і вага",
+    "paragraphs": [
+     "Система Геба розташована в гало яскравої ранньої галактики GN-z11 у ділянці GOODS-North. Зорі цього типу називають Третім населенням. Вони утворилися орієнтовно через 440 мільйонів років після Великого вибуху виключно з чистого водню та гелію. Вміст важких елементів у них нижчий за 0,0001%.",
+     "До цих спостережень такі об'єкти існували лише в теорії та комп'ютерних моделях. Аналіз у трьох окремих працях свідчить, що зорі в системі Геба важчі за Сонце в середньому понад 100 разів. Два зоряні скупчення всередині системи щонайменше на 50% складаються із зір Третього населення. Коли ці гіганти вибухають як наднові, вони розсіюють важкі елементи для наступних поколінь зір і кам'янистих планет."
+    ]
+   },
+   {
+    "heading": "Що показали прилади",
+    "paragraphs": [
+     "Дослідники використали ближню інфрачервону камеру NIRCam та спектроскопічні інструменти телескопа. Вони виявили сильні піки випромінювання гелію та водню, але не знайшли слідів неону чи оксигену.",
+     "Результат виконав головну наукову мету обсерваторії, створеної спільно NASA, Європейським та Канадським космічними агентствами. Про відкриття 27 грудня 2026 року повідомило видання SatNews."
+    ]
+   },
+   {
+    "heading": "Знімок скупчення NGC 602",
+    "paragraphs": [
+     "Раніше, 18 грудня 2026 року, NASA опублікувало знімок зоряного скупчення NGC 602 у Малій Магеллановій Хмарі. Його підготували науковці П. Цайдлер, Е. Саббі та А. Нота. Формування цієї ділянки розпочалося 8 мільйонів років тому через зіткнення двох оболонок з водневого газу. Перші зорі засвітилися там 4–5 мільйонів років тому, а новий спалах їхнього народження стався 2 мільйони років тому."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "James Webb Telescope finds the universe's earliest stars",
+  "lead": "Astronomers using the James Webb Space Telescope spotted traces of first-generation stars in the Hebe system near the galaxy GN-z11.",
+  "sections": [
+   {
+    "heading": "Composition and mass",
+    "paragraphs": [
+     "Hebe sits in the halo of the early galaxy GN-z11 in the GOODS-North field. These stars are known as Population III. They formed roughly 440 million years ago entirely from pristine hydrogen and helium, with heavy-element content below 0.0001%.",
+     "Until now, such objects existed only in theory and computer simulations. Three separate papers show that Hebe's stars average over 100 times the mass of the Sun. Two clusters inside the system consist of at least 50 percent Population III stars. When these giants explode as supernovae, they scatter heavy elements for later stars and rocky planets."
+    ]
+   },
+   {
+    "heading": "What the instruments showed",
+    "paragraphs": [
+     "Researchers used the NIRCam instrument and spectrographs. They detected strong helium and hydrogen emission peaks, but found no neon or oxygen.",
+     "The result fulfills a primary science goal for the observatory, built jointly by NASA, the European Space Agency, and the Canadian Space Agency. SatNews reported the discovery on 27 December 2026."
+    ]
+   },
+   {
+    "heading": "Cluster NGC 602",
+    "paragraphs": [
+     "NASA published an image of the star cluster NGC 602 in the Small Magellanic Cloud on 18 December 2026. Scientists P. Zeidler, E. Sabbi, and A. Nota prepared the view.",
+     "Two shells of hydrogen gas collided 8 million years ago to start forming the region. The first stars lit up 4 to 5 million years ago, and a new burst of star formation occurred 2 million years ago."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Webb Telescope Brings Hidden Stars to Light",
+   "url": "https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light/",
+   "publisher": "nasa.gov"
+  },
+  {
+   "title": "NASA's James Webb Space Telescope Details Evidence of First-Generation Stars",
+   "url": "https://satnews.com/2026/12/27/nasas-james-webb-space-telescope-details-evidence-of-first-generation-stars/",
+   "publisher": "satnews.com"
+  }
+ ],
+ "links": [],
+ "key": "https://satnews.com/2026/12/27/nasas-james-webb-space-telescope-details-evidence-of-first-generation-stars/ https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light/",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   7
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 0
+  }
+ }
+}

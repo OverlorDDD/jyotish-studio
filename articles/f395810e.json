@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "f395810e",
+ "kind": "news",
+ "topic": "yoga",
+ "rubric": null,
+ "publishedAt": "2026-12-30T10:56:09.365Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Безплатна йога у парках та громадських пунктах",
+  "lead": "Видання knsiradio.com та wftv.com повідомили про запуск безплатних занять із йоги в американських містах Сент-Клауд та Орландо.",
+  "sections": [
+   {
+    "heading": "Заняття в Сент-Клауді",
+    "paragraphs": [
+     "Громадський пункт Salem COP House у Сент-Клауді за адресою 90 Riverside Drive Southeast запускає безплатні щотижневі заняття 7 січня о 12:00. Про це повідомило видання knsiradio.com.",
+     "Уроки під назвою Cop House Yoga веде Ронда. Досвід участі не потрібен, а відвідувачі приходять такими, якими вони є, та рухаються у зручному темпі без штрафів за опір розтяжці. Тренування розвивають гнучкість і силу, покращують сон та зменшують стрес від святкових рахунків."
+    ]
+   },
+   {
+    "heading": "Програма в Орландо",
+    "paragraphs": [
+     "Інформаційний портал wftv.com повідомив про відкриття програми It’s Just Yoga Sundays у парку Лейк-Еола 10 січня. Проєкт організували компанія inPower Events разом із міською владою Орландо.",
+     "Заняття тривають із 10 до 11 ранку на північно-східному розі парку біля Робінсон-стріт та Еола-драйв. Збір починається о 9 ранку для знайомства з учасниками та огляду виставок здоров'я. Програму заснувала Колетт Феррелл на основі дванадцятирічної історії фестивалю It’s Just Yoga Health & Fitness."
+    ]
+   },
+   {
+    "heading": "Інструктори та пожертви",
+    "paragraphs": [
+     "Перше заняття 10 січня проводить студія THEY FLOW із району СоДо, а далі щотижня залучатимуть інших місцевих інструкторів-волонтерів. Детальну інформацію публікують на сайті ItsJustYogaFest.com та на сторінці @ItsJustYogaSundays.",
+     "Організатори радять брати килимок для йоги, воду та зручний одяг. Добровільні пожертви спрямовують на користь ініціативи Orlando Kidz Zones для підтримки сімей у районах із низьким доходом. Повні списки всіх інструкторів на наступні місяці у звітах не зазначаються."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Free yoga in parks and community outposts",
+  "lead": "Knsiradio.com and wftv.com report the launch of free yoga classes in St. Cloud and Orlando.",
+  "sections": [
+   {
+    "heading": "St. Cloud classes",
+    "paragraphs": [
+     "The Salem COP House at 90 Riverside Drive Southeast starts free weekly classes on January 7 at 12:00 p.m., according to knsiradio.com.",
+     "Cop House Yoga is led by Rhonda. No experience is necessary, and participants move at a comfortable pace with no penalties for wobbling through a tree pose. The sessions build strength and flexibility, improve sleep, and reduce stress from holiday bills."
+    ]
+   },
+   {
+    "heading": "The Orlando program",
+    "paragraphs": [
+     "Wftv.com reports the opening of It's Just Yoga Sundays at Lake Eola Park on January 10. The project is organized by inPower Events alongside the City of Orlando.",
+     "Classes run from 10 to 11 a.m. at the northeast corner of the park near Robinson Street and Eola Drive. Gatherings start at 9 a.m. to meet participants and view wellness exhibits. Colette Ferrell founded the program, building on the 12-year history of the It's Just Yoga Health & Fitness festival."
+    ]
+   },
+   {
+    "heading": "Instructors and donations",
+    "paragraphs": [
+     "The January 10 session is led by the THEY FLOW studio from the SoDo district, with other local volunteer instructors joining weekly. Details are available on ItsJustYogaFest.com and @ItsJustYogaSundays.",
+     "Organizers suggest bringing a yoga mat, water, and comfortable clothing. Voluntary donations go to the Orlando Kidz Zones initiative to support families in low-income areas. Full instructor lists for the coming months are not specified."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Free Yoga Classes Start January 7th at St. Cloud COP House",
+   "url": "https://knsiradio.com/2026/12/29/free-yoga-classes-start-january-7th-at-st-cloud-cop-house/",
+   "publisher": "knsiradio.com"
+  },
+  {
+   "title": "Free yoga classes start Jan. 10 at Lake Eola Park",
+   "url": "https://www.wftv.com/news/local/free-yoga-classes-launch-lake-eola-park-starting-jan-10/X7SOZ5UU7BF23NQN25ULTTZFMM/",
+   "publisher": "wftv.com"
+  }
+ ],
+ "links": [],
+ "key": "https://knsiradio.com/2026/12/29/free-yoga-classes-start-january-7th-at-st-cloud-cop-house/ https://www.wftv.com/news/local/free-yoga-classes-launch-lake-eola-park-starting-jan-10/X7SOZ5UU7BF23NQN25ULTTZFMM/",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 1
+  }
+ }
+}

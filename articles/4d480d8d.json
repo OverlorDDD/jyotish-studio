@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "4d480d8d",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "П’ять тихих хвилин",
+  "en": "Five quiet minutes"
+ },
+ "publishedAt": "2026-12-30T10:56:10.365Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Звук води у чашці: п'ять хвилин тиші",
+  "lead": "Гаряча вода б’є об керамічне дно чашки й поступово змінює тональність звуку. Залиште смартфон в іншій кімнаті, щоб почути, як оживає чайне листя під окропом. П’ять хвилин уваги до простих дій дають перепочинок від нескінченного потоку повідомлень.",
+  "sections": [
+   {
+    "heading": "Як приготувати",
+    "paragraphs": [
+     "Почніть із приготування напою без жодних свідків поруч. Залиште смартфон на полиці в іншій кімнаті, щоб він не перебивав процес вібрацією чи спалахами екрана. Слухайте, як гаряча вода наповнює чашку й поступово змінює висоту звуку.",
+     "Обхопіть чашку обома долонями й відчуйте її приємне тепло. Це фізичний контакт, який повертає увагу до кінчиків пальців та відчуття ваги посуду. Зробіть перший ковток максимально повільно, відчуваючи температуру рідини та її смак на язиці. Не поспішайте ковтати, дайте собі кілька секунд на розпізнання всіх відтінків напою."
+    ]
+   },
+   {
+    "heading": "Що заважає",
+    "paragraphs": [
+     "За кілька хвилин рука сама може мимоволі потягнутися до смартфона або виникне сильне бажання перевірити час. Це звичний механізм мозку, який спрацьовує автоматично в будь-які моменти тиші. Якщо ви помітили такий рух, просто спокійно поставте чашку назад на стіл. Після цього знову візьміть її в руки, повністю зосередившись на плавному русі та дотику до кераміки.",
+     "Якщо тривога зростає, зупиніться, розплющте очі й озирніться навколо. Якщо відчуваєте, що тривога всередині зростає, негайно зупиніть практику й широко розплющте очі. Озирніться довкола, порахуйте кілька предметів у кімнаті або вголос назвіть їхні кольори. Не робіть цього за кермом."
+    ]
+   },
+   {
+    "heading": "Як вийти",
+    "paragraphs": [
+     "Коли напій закінчиться, помийте чашку. Робіть це так само уважно, як і пили: відчувайте температуру води та вагу мокрого посуду. Витріть її насухо й залиште на місці, зберігаючи цей спокійний ритм для наступної справи.",
+     "П’ять хвилин закінчуються простою фізичною дією. Тепер ви можете взяти телефон до рук і повернутися до звичних справ. Помийте чашку одразу з такою ж увагою."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Five minutes of tea",
+  "lead": "Hot water hitting the ceramic changes its pitch as the cup fills. Leaving your phone in another room for five minutes of focus breaks the flow of constant notifications.",
+  "sections": [
+   {
+    "heading": "The method",
+    "paragraphs": [
+     "Prepare your drink in a quiet space. Keep your phone in another room to avoid vibrations or screen flashes. Listen to the sound of the water as it fills the cup.",
+     "Wrap your palms around the mug to feel the warmth and the weight of the ceramic. Drink the first sip slowly, noting the taste and temperature on your tongue."
+    ]
+   },
+   {
+    "heading": "Distractions",
+    "paragraphs": [
+     "Your hand might move toward your phone or you might feel the need to check the time. This is a habit that kicks in during moments of quiet. If this occurs, set the cup down and pick it up again to focus on the contact with the ceramic.",
+     "If you feel anxiety, stop, open your eyes, and look around the room. Name objects or count them. Never do this while driving."
+    ]
+   },
+   {
+    "heading": "Ending",
+    "paragraphs": [
+     "Wash the cup as soon as the drink is finished. Use the same attention you applied to drinking. Feel the water temperature and the weight of the dish.",
+     "Dry the cup and set it aside. You may check your phone after you finish cleaning."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "meditation:2026-12-30:0",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 3.5
+  }
+ }
+}

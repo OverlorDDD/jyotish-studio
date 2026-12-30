@@ -1,9 +1,11 @@
 {
- "date": "2026-12-29",
- "calls": 224,
- "tokens": 1154525,
+ "date": "2026-12-30",
+ "calls": 103,
+ "tokens": 430058,
  "failures": {
-  "astronomy": 0
+  "astronomy": 0,
+  "tarot": 0,
+  "yoga": 0
  },
  "columns": [
   "mercury-retrograde",

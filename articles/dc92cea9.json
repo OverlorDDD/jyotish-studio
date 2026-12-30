@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "dc92cea9",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Планета в русі",
+  "en": "A planet on the move"
+ },
+ "publishedAt": "2026-12-30T10:56:05.365Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Лаконічність і власний ритм: як завершити рік",
+  "lead": "Меркурій перебуває в Козорозі, а Місяць опівдні перебуває в Терезах.",
+  "sections": [
+   {
+    "heading": "Що робити",
+    "paragraphs": [
+     "31 грудня 2026 року Меркурій перебуває у знаку Козорога за західним тропічним зодіаком, що робить мову лаконічною. У Козерозі кажуть коротко й по суті. Люди із Сонцем у Рибах дізнаються корисні новини завдяки розмовам із близькими друзями.",
+     "Для людей із Сонцем у Діві слова стають частиною гри через жарти та флірт. Використовуйте таку схильність планет, щоб провести час легко та без необхідності давати довгі пояснення. Достатньо однієї влучної фрази, щоб миттєво розрядити напружену атмосферу в будь-якій компанії. Оберіть одну просту дію, яка приносить задоволення особисто вам і не потребує схвалення тих, хто поруч."
+    ]
+   },
+   {
+    "heading": "Чого не робити",
+    "paragraphs": [
+     "Не зосереджуйтеся 31 грудня прискіпливо на фінансових питаннях чи майбутніх витратах. У людей із Сонцем у Стрільці думки часто крутяться навколо доходів і вартості речей, але тепер краще дати розуму спокій. Меркурій у Козорозі перебуватиме до 13 січня 2027 року, тож для серйозних ділових рішень буде достатньо часу пізніше. Зайва метушня з цифрами та рахунками лише завадить відпочинку та змістить увагу з головного.",
+     "Люди із Сонцем у Близнюках у цей день легко бачать приховані мотиви та все те, про що інші мовчать. Не використовуйте цей хист для з’ясування стосунків або пошуку подвійних сенсів у чужих словах. Розкопки в таємницях людей навколо забирають сили, які потрібні для вашого відновлення. Зробіть один зрозумілий крок у бік тиші та залиште складний аналіз для робочих буднів."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Conciseness and rhythm: ending the year",
+  "lead": "Mercury is in Capricorn, and at noon the Moon is in Libra.",
+  "sections": [
+   {
+    "heading": "What to do",
+    "paragraphs": [
+     "On 31 December 2026, Mercury is in Capricorn in the tropical zodiac, which makes speech concise. In Capricorn, people speak briefly and to the point. People with the Sun in Pisces get useful news from talks with close friends.",
+     "For people with the Sun in Virgo, words turn into a game of jokes and flirting. Use this tendency to spend time easily without long explanations. One sharp phrase is enough to clear a tense atmosphere in any group. Choose one simple action that brings you personal pleasure and needs no approval from those nearby."
+    ]
+   },
+   {
+    "heading": "What not to do",
+    "paragraphs": [
+     "Do not focus on money matters or future costs on 31 December. People with the Sun in Sagittarius often think about income and value, but now it is better to let the mind rest. Mercury stays in Capricorn until 13 January 2027, so serious business decisions can wait. Extra fuss with numbers and bills only gets in the way of rest and shifts attention away from the main thing.",
+     "People with the Sun in Gemini easily see hidden motives and everything others keep silent about. Do not use this skill to sort out relationships or look for double meanings in words. Digging into secrets takes away the strength you need for recovery. Take one clear step toward silence and leave complex analysis for workdays."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "astrology:2026-12-30:1",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   5,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 3
+  }
+ }
+}

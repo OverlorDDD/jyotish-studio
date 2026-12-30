@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "77dbb431",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-30T10:56:06.365Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Хаста: долоня, що встигає все",
+  "lead": "Савітар є першим променем Сонця. Символ цієї зорі — розкрита долоня, готова тримати інструмент і вчасно відпускати зайве.",
+  "sections": [
+   {
+    "heading": "Що вдається рукам",
+    "paragraphs": [
+     "Савітар, сонячний бог-натхненник, спонукає до роботи першим променем світла. 31 грудня Місяць стоїть у Хасті, тому день сприяє дрібній праці, що потребує точності. Ви можете малювати, лагодити зламані речі, вишивати або готувати складні святкові страви. Розум залишається спритним, а руки — вправними. Увага до деталей допомагає знайти практичний вихід.",
+     "Це зоря швидкості, тому плануйте справи, які можна завершити за кілька годин. Хаста опікується торгівлею, навчанням і лікуванням, що робить цей час придатним для консультацій. Вдало пройде обмін товарами, короткі перемовини чи швидка поїздка за покупками. Не розпочинайте великих довгострокових проєктів, зосередьтеся на справах із негайним результатом. Усі ділові домовленості цієї доби базуватимуться на практичній вигоді."
+    ]
+   },
+   {
+    "heading": "Ті, хто тримає світ",
+    "paragraphs": [
+     "Люди із Місяцем у Хасті мають дотепну вдачу та золоті руки. Вони швидко вчаться ремеслам і люблять, коли в житті панує ідеальний порядок. Завдяки впливу знака Діви такі особи майстерно поєднують увагу до дрібниць із живою уявою. Вони часто стають професіоналами, які бачать правильний розв’язок задачі значно раніше за інших. Їхня сила полягає у вмінні пристосовуватися до обставин і знаходити корисне застосування будь-якому предмету.",
+     "Людина часто буває надто вимогливою до себе. Людина з Місяцем у Хасті надто вимоглива до своєї роботи і часто стискає кулаки там, де варто просто розслабити кисть. Головний урок цієї зорі полягає у вмінні вчасно розтиснути долоню. Тримайте справу в руках рівно стільки, скільки потрібно для успіху, а потім сміливо відпускайте результат. Так звільняється місце для іншої роботи."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Hasta: the hand that catches everything",
+  "lead": "Savitar is the first ray of the sun. The symbol of this star is an open hand, ready to hold a tool and drop what is extra at the right time.",
+  "sections": [
+   {
+    "heading": "What hands can do",
+    "paragraphs": [
+     "On 31 December 2026 the Moon sits in Hasta. Savitar, the inspiring solar god, wakes people to work with the first ray of light, so the day suits tasks that need precision. You can draw, fix broken things, sew or cook complex meals. The mind stays nimble and the hands are skillful.",
+     "This is a star of speed. Plan tasks you can finish in a few hours. Hasta rules trade, study and healing, which makes the time right for consultations and short shopping trips. Skip big long-term projects and focus on work with an immediate result."
+    ]
+   },
+   {
+    "heading": "Those who hold the world",
+    "paragraphs": [
+     "People with the Moon in Hasta have a witty nature and skilled hands. They learn crafts fast and love strict order. Virgo's influence helps them mix attention to small details with a lively imagination. They spot the right solution earlier than others and adapt to any circumstance.",
+     "You might be too demanding of your own work and clench your fists where you should relax the wrist. The main lesson is to unclench the palm. Hold the matter in your hands precisely as long as needed for success, then let the result go."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/hasta",
+   "label": {
+    "uk": "Усе про накшатру Хаста",
+    "en": "All about Hasta"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-30:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 2
+  }
+ }
+}
