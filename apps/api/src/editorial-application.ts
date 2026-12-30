@@ -1,25 +1,32 @@
-import {EditorialError,mayEdit,transitionPolicy,validateEditorial,type EditorialAction,type EditorialRole,type EditorialShape} from './editorial-policy.ts';
+import {AUTHOR_DAILY_DRAFTS,EditorialError,authorShape,canWrite,validateEditorial,type EditorialAction,type EditorialRole,type EditorialShape} from './editorial-policy.ts';
 export const EDITORIAL_USE_CASES='EDITORIAL_USE_CASES';
 export interface EditorialPort{
  create(actor:string,shape:EditorialShape):Promise<unknown>;
- list(page?:number,status?:string):Promise<unknown>;
- history(id:string):Promise<unknown>;
+ /** `owner` limits every read to the articles of one author. */
+ list(page?:number,status?:string,owner?:string):Promise<unknown>;
+ history(id:string,owner?:string):Promise<unknown>;
+ createdSince(owner:string,since:Date):Promise<number>;
+ trusted(owner:string):Promise<boolean>;
  edit(actor:string,id:string,revision:number,topic:string,document:unknown,role:EditorialRole):Promise<unknown>;
  transition(actor:string,id:string,revision:number,action:EditorialAction,role:EditorialRole):Promise<unknown>;
 }
 export class EditorialUseCases{
- constructor(private readonly store:EditorialPort){}
- create(actor:string,role:EditorialRole,kind:unknown,slug:unknown,topic:unknown,document:unknown){
-  if(role!=='ADMIN'&&role!=='SUPPORT')throw new EditorialError('permission','Editorial access required');
-  return this.store.create(actor,validateEditorial(kind,slug,topic,document));
+ private readonly store:EditorialPort;
+ constructor(store:EditorialPort){this.store=store;}
+ async me(actor:string,role:EditorialRole){return {role,trusted:role!=='AUTHOR'||await this.store.trusted(actor)};}
+ async create(actor:string,role:EditorialRole,kind:unknown,slug:unknown,topic:unknown,document:unknown){
+  if(!canWrite(role))throw new EditorialError('permission','Editorial access required');
+  const shape=validateEditorial(kind,slug,topic,document);
+  if(role==='AUTHOR'){authorShape(shape);if(await this.store.createdSince(actor,new Date(Date.now()-864e5))>=AUTHOR_DAILY_DRAFTS)throw new EditorialError('conflict','Too many new articles today');}
+  return this.store.create(actor,shape);
  }
- list(role:EditorialRole,page?:number,status?:string){
-  if(role!=='ADMIN'&&role!=='SUPPORT')throw new EditorialError('permission','Editorial access required');
-  return this.store.list(page,status);
+ list(actor:string,role:EditorialRole,page?:number,status?:string){
+  if(!canWrite(role))throw new EditorialError('permission','Editorial access required');
+  return this.store.list(page,status,role==='AUTHOR'?actor:undefined);
  }
- history(role:EditorialRole,id:string){
-  if(role!=='ADMIN'&&role!=='SUPPORT')throw new EditorialError('permission','Editorial access required');
-  return this.store.history(id);
+ history(actor:string,role:EditorialRole,id:string){
+  if(!canWrite(role))throw new EditorialError('permission','Editorial access required');
+  return this.store.history(id,role==='AUTHOR'?actor:undefined);
  }
  edit(actor:string,role:EditorialRole,id:string,revision:number,topic:string,document:unknown){
   if(!Number.isSafeInteger(revision)||revision<1)throw new EditorialError('validation','Invalid expected revision');

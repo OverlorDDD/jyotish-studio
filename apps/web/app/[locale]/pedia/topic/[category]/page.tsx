@@ -5,7 +5,7 @@ import PortalShell from '../../../../components/PortalShell';
 import {ACADEMY_LESSONS} from '../../../../../lib/academy-content';
 import {PEDIA_ARTICLES,PEDIA_CATEGORIES,type PediaCategory,type PediaLocale} from '../../../../../lib/pedia-content';
 import {isPortalLocale} from '../../../../../lib/brand';
-import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../../../../../lib/editorial-public';
+import {publishedList,libraryItems,partnerCmsExists,PARTNER_PREVIOUS} from '../../../../../lib/editorial-public';
 import {indexRobots} from '../../../../../lib/site-indexing';
 
 type Props={params:Promise<{locale:string;category:string}>};
@@ -54,7 +54,7 @@ export default async function TopicPage({params}:Props){
  const articles=PEDIA_ARTICLES.filter(x=>x.category===id&&!(hasPartner&&x.slug===PARTNER_PREVIOUS)).map(x=>({slug:x.slug,title:x.title[locale],summary:x.summary[locale],kind:uk?'Стаття':'Guide'}));
  const lessons=ACADEMY_LESSONS.filter(x=>x.topic===id).map(x=>({slug:x.slug,title:x.title[locale],summary:x.description[locale],kind:uk?'Урок':'Lesson'}));
  const staticSlugs=new Set([...PEDIA_ARTICLES,...ACADEMY_LESSONS].map(item=>item.slug));
- const cms=published.filter(x=>x.topic===id&&!staticSlugs.has(x.slug)).map(x=>({slug:x.slug,title:x.document.title[locale],summary:x.document.summary[locale],kind:uk?'Публікація':'Publication'}));
+ const cms=libraryItems(published,locale).filter(x=>x.topic===id&&!staticSlugs.has(x.slug)).map(x=>({slug:x.slug,title:x.document.title[locale],summary:x.document.summary[locale],kind:uk?'Публікація':'Publication'}));
  return <PortalShell locale={locale} active="learn" languagePath={'pedia/topic/'+id}>
   <div className="as-wellness as-academy-detail">
    <nav aria-label={uk?'Навігація':'Breadcrumbs'}><Link href={'/'+locale+'/pedia'}>GalaxiPedia</Link> / {topic.title[locale]}</nav>

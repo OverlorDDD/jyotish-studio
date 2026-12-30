@@ -5,7 +5,8 @@ import PediaCatalog,{type PediaCatalogItem} from './PediaCatalog';
 import {ACADEMY_LESSONS} from '../../lib/academy-content';
 import {PEDIA_ARTICLES,PEDIA_CATEGORIES} from '../../lib/pedia-content';
 import type {ContentLocale} from '../../lib/yoga-content';
-import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../../lib/editorial-public';
+import {EntryCards} from './EditorialPublishedCards';
+import {publishedList,libraryItems,blogItems,partnerCmsExists,PARTNER_PREVIOUS} from '../../lib/editorial-public';
 
 // Original guides are listed before course lessons: most visitors arrive to answer a question.
 // All published CMS links are server-rendered, with no client-side fetch needed for discovery.
@@ -24,9 +25,9 @@ export default async function AcademyHub({locale}:{locale:ContentLocale}){
  const uk=locale==='uk';
  const published=await publishedList('ACADEMY');
  const visibleCatalog=partnerCmsExists(published)?CATALOG.filter(item=>item.slug!==PARTNER_PREVIOUS):CATALOG;
- const extra:PediaCatalogItem[]=published
-  .filter(item=>!CATALOG.some(x=>x.slug===item.slug)&&
-   typeof item.document.summary?.en==='string'&&typeof item.document.summary?.uk==='string')
+ const blog=blogItems(published,locale).slice(0,4);
+ const extra:PediaCatalogItem[]=libraryItems(published,locale)
+  .filter(item=>!CATALOG.some(x=>x.slug===item.slug))
   .map(item=>({
    slug:item.slug,category:PEDIA_CATEGORIES.find(c=>c.id===item.topic)?.id??('editorial' as const),minutes:5,
    title:item.document.title,summary:item.document.summary,cover:item.document.cover,kind:'editorial' as const
@@ -49,6 +50,12 @@ export default async function AcademyHub({locale}:{locale:ContentLocale}){
    </header>
 
    <PediaCatalog locale={locale} items={items} categories={PEDIA_CATEGORIES}/>
+
+   {blog.length>0&&<section className="as-wellness-section" aria-labelledby="pedia-blog-title">
+    <div className="as-wellness-section-header"><h2 id="pedia-blog-title">{uk?'Блог: пишуть автори':'Blog: by our authors'}</h2></div>
+    <EntryCards items={blog} locale={locale}/>
+    <p><Link href={'/'+locale+'/blog'}>{uk?'Усі статті блогу':'All blog posts'} <ArrowUpRight size={15} aria-hidden="true"/></Link></p>
+   </section>}
 
    <section className="as-pedia-topic-section" id="pedia-topics" aria-labelledby="pedia-topics-title">
     <div className="as-pedia-topic-heading">

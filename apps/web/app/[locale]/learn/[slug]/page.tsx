@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
 import {ArrowLeft,ArrowRight,ArrowUpRight} from 'lucide-react';
 import PortalShell from '../../../components/PortalShell';
 import AcademyQuiz from '../../../components/AcademyQuiz';
@@ -8,7 +8,7 @@ import GlossaryText from '../../../components/GlossaryText';
 import {ACADEMY_LESSONS,ACADEMY_TOPICS,academyBySlug} from '../../../../lib/academy-content';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots} from '../../../../lib/site-indexing';
-import {publishedDetail} from '../../../../lib/editorial-public';
+import {publishedDetail,entryAlternates,entryPath} from '../../../../lib/editorial-public';
 import EditorialArticle from '../../../components/EditorialArticle';
 import GalaxiComBridge from '../../../components/GalaxiComBridge';
 import {articleStructuredData} from '../../../../lib/seo-structured';
@@ -20,8 +20,8 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
  if(!isPortalLocale(locale))return {};
  if(!lesson){
   const cms=await publishedDetail('ACADEMY',slug);
-  if(!cms)return {robots:{index:false,follow:false}};
-  return {title:cms.document.title[locale]+' | Galaxiora Academy',description:cms.document.summary[locale],robots:indexRobots(),alternates:{canonical:'/'+locale+'/learn/'+slug,languages:{uk:'/uk/learn/'+slug,en:'/en/learn/'+slug}}};
+  if(!cms||!cms.languages.includes(locale))return {robots:{index:false,follow:false}};
+  return {title:cms.document.title[locale]+' | Galaxiora Academy',description:cms.document.summary[locale],robots:indexRobots(),alternates:entryAlternates(cms,locale)};
  }
  return {title:lesson.title[locale]+' | Galaxiora Academy',description:lesson.description[locale],
   robots:indexRobots(),alternates:{canonical:'/'+locale+'/learn/'+slug,
@@ -33,6 +33,7 @@ export default async function AcademyLessonPage({params}:Params){
  if(!lesson){
   const cms=await publishedDetail('ACADEMY',slug);
   if(!cms)notFound();
+  if(!cms.languages.includes(locale)||cms.document.author)redirect(entryPath(cms,cms.languages.includes(locale)?locale:cms.languages[0]));
   return <EditorialArticle entry={cms} locale={locale}/>;
  }
  const uk=locale==='uk',position=ACADEMY_LESSONS.findIndex(l=>l.slug===slug),

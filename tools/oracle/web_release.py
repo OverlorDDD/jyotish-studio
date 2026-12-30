@@ -239,7 +239,7 @@ def read_plan(path):
                    "apps/api/src/admin.ts", "apps/api/src/admin-growth-performance.ts", "apps/api/src/country-codes.ts",
                    "apps/api/src/natal-report.ts", "apps/api/src/natal-report-domain.ts", "apps/api/src/natal-report-pdf.py",
                    "apps/api/src/book-facts.ts", "apps/api/src/book-texts-areas.ts", "apps/api/src/book-texts-forces.ts",
-                   "apps/api/src/book-texts-houses.ts", "apps/api/src/book-access.ts", "apps/api/src/book-texts-deep.ts", "apps/api/src/reader-n65-quality.ts",
+                   "apps/api/src/book-texts-houses.ts", "apps/api/src/book-access.ts", "apps/api/src/authors.ts", "apps/api/src/com-context.ts", "apps/api/src/book-texts-deep.ts", "apps/api/src/reader-n65-quality.ts",
                    # The mark "I do not know the exact birth time" is kept with the birth data; the calculation is unchanged.
                    "apps/api/src/dto.ts", "apps/api/src/logic.ts", "apps/api/src/chart-application.ts", "apps/api/src/sixteen-charts.ts",
                    "apps/api/src/billing-mono.ts",

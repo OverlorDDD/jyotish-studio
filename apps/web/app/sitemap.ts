@@ -10,7 +10,7 @@ import {HORO_YEAR} from '../lib/horoscope-signs';
 import {TAROT_LIBRARY} from '../lib/tarot-meanings';
 import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
-import {publishedList,partnerCmsExists,PARTNER_PREVIOUS} from '../lib/editorial-public';
+import {publishedList,partnerCmsExists,entryAlternates,blogItems,PARTNER_PREVIOUS} from '../lib/editorial-public';
 import {NEWS_TOPICS,fetchNewsFeed} from '../lib/news-public';
 import {approvedAutoRows,autoPath} from '../lib/auto-news';
 import {canonicalSuffix,isIndexable} from '../lib/index-policy';
@@ -33,23 +33,26 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   ...TAROT_LIBRARY.map(card=>'tarot/cards/'+card.slug),
   ...PANCHANGA_CITIES.map(city=>'panchanga/'+city.slug),
   'nakshatra',...NAKSHATRA_GUIDES.map(item=>'nakshatra/'+item.slug),
-  ...yoga.map(p=>'yoga/'+p.slug),...academy.map(p=>'pedia/'+p.slug),
   ...NEWS_TOPICS.map(t=>'news/'+t)])];
  // /en and /uk redirect, and / is a 200 alias with canonical /en/astrology/jyotish.
  // Sitemap must list only final indexable URLs; never announce redirect aliases.
- const edits=new Map<string,string>();
- for(const [prefix,items] of [['yoga',yoga],['pedia',academy]] as const){
-  for(const item of items){
-   const published=validInstant(item.publishedAt,now.getTime());
-   const updated=validInstant(item.updatedAt,now.getTime());
-   if(published)edits.set(prefix+'/'+item.slug,updated&&updated>published?updated:published);
-  }
- }
  const localized:MetadataRoute.Sitemap=allPages.filter(suffix=>suffix!=='').filter(suffix=>isIndexable(suffix)&&canonicalSuffix(suffix)===suffix).flatMap(suffix=>(['en','uk'] as const).map(locale=>({
   url:base+paths(locale,suffix),
   alternates:{languages:{en:base+paths('en',suffix),uk:base+paths('uk',suffix),'x-default':base+paths('en',suffix)}},
-  lastModified:signals.get(paths(locale,suffix))??edits.get(suffix),
+  lastModified:signals.get(paths(locale,suffix)),
  })));
+ // Editorial materials and blog posts are listed only in the languages they are written in.
+ for(const item of [...yoga,...academy]){
+  const published=validInstant(item.publishedAt,now.getTime()),updated=validInstant(item.updatedAt,now.getTime());
+  if(allPages.includes((item.kind==='YOGA'?'yoga/':'pedia/')+item.slug))continue;
+  for(const locale of item.languages){
+   const alt=entryAlternates(item,locale);
+   localized.push({url:base+alt.canonical,alternates:{languages:Object.fromEntries(Object.entries(alt.languages).map(([l,p])=>[l,base+p]))},
+    lastModified:published?(updated&&updated>published?updated:published):undefined});
+  }
+ }
+ const blogLocales=(['uk','en'] as const).filter(l=>blogItems(academy,l).length>0);
+ for(const locale of blogLocales)localized.push({url:base+paths(locale,'blog'),alternates:{languages:Object.fromEntries(blogLocales.map(l=>[l,base+paths(l,'blog')]))}});
  localized.push(...storyEntries(base,ownUk.items,ownEn.items,now.getTime()));
  // Automatic articles enter the sitemap one by one, after the owner approves each.
  for(const row of await approvedAutoRows()){

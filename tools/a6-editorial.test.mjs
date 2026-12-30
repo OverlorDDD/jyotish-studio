@@ -120,3 +120,54 @@ test('ED2 catalogue reads more than 100 records and terminates on legacy API rep
   assert.equal((await publishedList('ACADEMY')).length,100);
  }finally{globalThis.fetch=original;}
 });
+
+import {slugFromTitle} from '../apps/web/lib/editorial-slug.ts';
+import {fillLanguages,entryBase,entryAlternates,libraryItems,blogItems} from '../apps/web/lib/editorial-public.ts';
+import {authorShape} from '../apps/api/src/editorial-policy.ts';
+import {EditorialUseCases} from '../apps/api/src/editorial-application.ts';
+const oneLanguage={title:{uk:'Місяць у Раку'},summary:{uk:'Опис'},body:{uk:'Текст'},author:{name:'Олена Коваль'}};
+test('Authors: one language is enough, and every text follows the languages of the title',()=>{
+ const doc=validateEditorial('ACADEMY','misiats-u-raku','jyotish',oneLanguage).document;
+ assert.deepEqual(doc.title,{uk:'Місяць у Раку'});assert.deepEqual(doc.author,{name:'Олена Коваль'});
+ assert.deepEqual(validateEditorial('ACADEMY','only-english','jyotish',{title:{uk:' ',en:'T'},summary:{en:'S'},body:{en:'B'}}).document.title,{en:'T'});
+ for(const bad of [{...oneLanguage,title:{}},{...oneLanguage,title:{uk:'Н',en:'T'}},{...oneLanguage,body:{uk:'Текст',en:'Text'}},{...oneLanguage,author:{name:'О'}},{...oneLanguage,author:{name:'Олена',url:'https://a.test'}}])
+  assert.throws(()=>validateEditorial('ACADEMY','misiats-u-raku','jyotish',bad),EditorialError);
+});
+test('Authors: signed articles only, first one through the administrator, no editorial powers',()=>{
+ assert.throws(()=>authorShape(validateEditorial('ACADEMY','a-b','jyotish',{...oneLanguage,author:undefined})),EditorialError);
+ assert.throws(()=>authorShape(validateEditorial('YOGA','a-b','mobility',{title:{uk:'Н'},summary:{uk:'О'},body:{uk:'Т'}})),EditorialError);
+ assert.equal(transitionPolicy('submit','DRAFT','AUTHOR'),'IN_REVIEW');
+ assert.throws(()=>transitionPolicy('publish-direct','DRAFT','AUTHOR'),EditorialError);
+ assert.equal(transitionPolicy('publish-direct','DRAFT','AUTHOR',true),'PUBLISHED');
+ assert.throws(()=>transitionPolicy('publish-direct','IN_REVIEW','AUTHOR',true),EditorialError);
+ for(const [action,from] of [['approve','IN_REVIEW'],['reject','IN_REVIEW'],['publish','APPROVED']])assert.throws(()=>transitionPolicy(action,from,'AUTHOR',true),EditorialError);
+ assert.equal(transitionPolicy('archive','PUBLISHED','AUTHOR'),'ARCHIVED');
+ assert.throws(()=>mayEdit('AUTHOR','IN_REVIEW'),EditorialError);assert.doesNotThrow(()=>mayEdit('AUTHOR','PUBLISHED'));
+});
+test('Authors: lists and history are limited to the owner, and new drafts have a daily limit',async()=>{
+ const seen=[];let made=0;
+ const cases=new EditorialUseCases({list:(...a)=>{seen.push(a);return Promise.resolve([]);},history:(...a)=>{seen.push(a);return Promise.resolve([]);},createdSince:async()=>made,create:async()=>'ok',trusted:async()=>false});
+ await cases.list('u1','AUTHOR',0,undefined);await cases.history('u1','AUTHOR','e1');await cases.list('u2','ADMIN',0,undefined);
+ assert.deepEqual(seen,[[0,undefined,'u1'],['e1','u1'],[0,undefined,undefined]]);
+ assert.equal(await cases.create('u1','AUTHOR','ACADEMY','new-one','jyotish',oneLanguage),'ok');
+ made=10;await assert.rejects(async()=>cases.create('u1','AUTHOR','ACADEMY','new-two','jyotish',oneLanguage),EditorialError);
+ assert.deepEqual(await cases.me('u1','AUTHOR'),{role:'AUTHOR',trusted:false});
+});
+test('Authors: the right is a separate grant and never opens a paid part',()=>{
+ const authors=src('apps/api/src/authors.ts');
+ assert.match(authors,/AUTHOR_KEY='role:author',AUTHOR_SOURCE='ROLE'/);
+ assert.ok(!src('apps/api/src/book-access.ts').includes('role:author'));
+ assert.match(src('apps/api/src/admin.ts'),/@Patch\('users\/:id\/author'\)[\s\S]{0,260}sameOrigin\(req\)[\s\S]{0,160}requireAdmin\(req\)/);
+});
+test('Authors: address from the title, language lists and hreflang name only what exists',()=>{
+ assert.equal(slugFromTitle('Що таке накшатра? Просто про 27 «місячних домів»'),'shcho-take-nakshatra-prosto-pro-27-misiachnykh-domiv');
+ assert.equal(slugFromTitle('Згадка про п’ять'),'zghadka-pro-piat');assert.equal(slugFromTitle('!!!'),'');
+ assert.ok(slugFromTitle('дуже довга назва '.repeat(12)).length<=70);
+ assert.deepEqual(fillLanguages({title:{uk:'А'},choices:[{en:'B'}],n:1}),{title:{uk:'А',en:''},choices:[{uk:'',en:'B'}],n:1});
+ const post={kind:'ACADEMY',slug:'x',topic:'jyotish',publishedAt:'2026-12-30',languages:['uk'],document:oneLanguage},guide={...post,slug:'y',languages:['uk','en'],document:{...oneLanguage,author:undefined}};
+ assert.equal(entryBase(post),'blog');assert.equal(entryBase(guide),'pedia');
+ assert.deepEqual(entryAlternates(post,'uk'),{canonical:'/uk/blog/x',languages:{uk:'/uk/blog/x'}});
+ assert.equal(entryAlternates(guide,'en').languages['x-default'],'/en/pedia/y');
+ assert.deepEqual(blogItems([post,guide],'uk').map(x=>x.slug),['x']);assert.equal(blogItems([post],'en').length,0);
+ assert.deepEqual(libraryItems([post,guide],'en').map(x=>x.slug),['y']);
+});
