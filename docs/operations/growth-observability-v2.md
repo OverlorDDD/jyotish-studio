@@ -34,3 +34,11 @@ First-party flow events use existing anonymous aggregates: an initial visible na
 - Also found: the referring site was sent with the configuration and then erased by an empty value in `page_view`; shared passport pages were not counted; the owner's browsers were counted like anyone else's.
 - Change: `ConsentBar` asks once on public pages; `OwnerBrowser` excludes a browser after the admin panel is opened in it; the referring host is kept for the first page view.
 - Limits: people who refuse, or whose browser sends DNT or GPC, stay out of the detailed statistics. Google's city comes from the network address and is often the provider's city.
+
+## Reads of our own articles (30 December 2026)
+
+- Symptom: Google Analytics showed zero for a week; nobody could say which article people read.
+- Checked on the live site: the tag works. A test visitor pressed «Так, можна» and appeared in Realtime within a minute. Zero means that nobody agreed, not that nobody came. The first-party counter already runs in `anonymous` mode.
+- Cause of the missing article numbers: the story counter accepted only rows of the `newsArticle` table, and our articles live in the `news-data` branch. Google Analytics received `/news` for every story.
+- Change: `own-stories.ts` knows the published codes and titles; the admin panel, tab «Запити до сервера», lists article opens. The page view of a story carries its public address.
+- Limits: opens are server document requests, so in-site navigation without a reload is missing and some unknown bots get in. The owner's own opens are counted here. History before the release cannot be restored.

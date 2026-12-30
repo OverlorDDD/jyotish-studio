@@ -8,7 +8,8 @@ import {effectiveSubscription} from './account-policy.ts';
 import {growthSummary,browserAudience,hourlyAudience} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
-import {VISITOR_METRICS,LAG_METRICS,HOUR_BUCKETS} from './visitor-aggregate.ts';
+import {ownStories} from './own-stories.ts';
+import {VISITOR_METRICS,LAG_METRICS,HOUR_BUCKETS,NEWS_STORY_SECTION} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
 
 export class ChangeUserRoleDto {
@@ -166,8 +167,16 @@ export class AdminController {
   // Old anonymous hits predate attribution and are explicitly unclassified.
   const attributed=Object.values(sources).reduce((a,b)=>a+b,0);
   const requests=totals.public_html_request||0;
+  // Reads of single stories: the public eight-character key and a count, nothing about the reader.
+  const reads=new Map<string,{count:number;today:number}>();
+  for(const row of rows)if(row.section===NEWS_STORY_SECTION&&/^[0-9a-f]{8}$/.test(row.metric)){
+   const r=reads.get(row.metric)||{count:0,today:0};r.count+=row.count;if(row.day.toISOString().slice(0,10)===todayKey)r.today+=row.count;reads.set(row.metric,r);
+  }
+  const top=[...reads].sort((a,b)=>b[1].count-a[1].count).slice(0,20),own=top.length?await ownStories():new Map<string,{uk:string;en:string}>();
+  const older=top.filter(([key])=>!own.has(key)),found=older.length?await this.prisma.newsArticle.findMany({where:{OR:older.map(([key])=>({id:{startsWith:key}}))},select:{id:true,title:true,titleUk:true,titleEn:true}}):[];
+  const stories=top.map(([key,r])=>{const o=own.get(key),f=found.find(x=>x.id.startsWith(key));return {key,...r,uk:o?.uk||f?.titleUk||f?.title||key,en:o?.en||f?.titleEn||f?.title||key};});
   return {status:'ok',source:'server_aggregate',period:'last_'+days+'_utc_dates',
-   days,generatedAt:new Date().toISOString(),totals,bySection,today:current,observatory,
+   days,generatedAt:new Date().toISOString(),totals,bySection,today:current,observatory,stories,
    daily:Array.from(daily,([date,count])=>({date,count})),
    bySource:sources,sourceAttributionCount:attributed,
    unattributedHistoricCount:Math.max(0,requests-attributed),

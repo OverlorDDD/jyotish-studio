@@ -161,3 +161,16 @@ test('Hourly and lag aggregate pairs share a single transaction and UTC day',asy
  await countVisitorAggregate(prisma,'browser_view','aura',now);await countVisitorAggregate(prisma,'browser_day_lag_04','home',now);
  assert.equal(transactions.length,2);assert.deepEqual(writes.map(x=>x.create.metric),['browser_view','hour_23_browser_view','browser_day_return','browser_day_lag_04']);assert.ok(writes.every(x=>x.create.day.toISOString()==='2026-12-04T00:00:00.000Z'));
 });
+
+test('Our own articles: only published codes are counted, an outage keeps the list, reports tell stories apart',async()=>{
+ const {parseOwnStories,ownStories}=await import('../apps/api/src/own-stories.ts'),{publicStoryPath}=await import('../apps/web/lib/growth-metrics.ts');
+ const row=(id,status='live',extra={})=>({id,status,uk:{title:'Карта 2027 року'},en:{title:'The card of 2027'},...extra});
+ const good={items:[row('af0ab29f'),row('33900f45','preview'),row('bad'),row('a8ad1612','live',{en:null}),null]};
+ assert.deepEqual([...parseOwnStories(good)],[['af0ab29f',{uk:'Карта 2027 року',en:'The card of 2027'}]]);assert.equal(parseOwnStories('x').size,0);
+ let calls=0;const load=async()=>{calls++;return {ok:true,text:async()=>JSON.stringify(good)};},t0=1e12;
+ const [a,b]=await Promise.all([ownStories(load,t0),ownStories(load,t0)]);assert.equal(calls,1);assert.ok(a.has('af0ab29f')&&b.has('af0ab29f'));
+ assert.ok((await ownStories(async()=>{throw Error('offline');},t0+7e5)).has('af0ab29f'));
+ assert.ok((await ownStories(async()=>({ok:true,text:async()=>'{}'}),t0+14e5)).has('af0ab29f'));
+ const story='/uk/news/karta-2027-roku-spravedlyvist-iak-porakhuvaty-svoiu-af0ab29f';assert.equal(publicStoryPath(story),story);
+ for(const p of ['/uk/news','/uk/news/tarot','/uk/news/af0ab29f','/uk/news/A-af0ab29f',story+'?d=1995-01-02','/uk/passport/leo-af0ab29f','/uk/news/'+'a'.repeat(200)+'-af0ab29f'])assert.equal(publicStoryPath(p),null,p);
+});
