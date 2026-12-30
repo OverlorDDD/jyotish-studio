@@ -1,0 +1,19 @@
+name: 'Telegram: first post'
+# One-time access check. Runs only on this test branch and never on a re-run, so posts are not repeated.
+on:
+  push:
+    branches: [claude/telegram-access-test]
+    paths: ['.github/workflows/telegram-first-post.yml']
+permissions:
+  contents: read
+jobs:
+  post:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check both channels and post once
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 tools/social/telegram-first-post.py
