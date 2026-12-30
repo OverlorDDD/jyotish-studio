@@ -27,7 +27,7 @@ const T={
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {locale}=await params;if(!isPortalLocale(locale))return {};const t=T[locale],url='/'+locale+'/my-universe';
  return {title:t.title,description:t.desc,robots:indexRobots(),alternates:{canonical:url,languages:{uk:'/uk/my-universe',en:'/en/my-universe','x-default':'/en/my-universe'}},
-  openGraph:{type:'website',siteName:'Galaxiora',title:t.title,description:t.desc,url,locale:locale==='uk'?'uk_UA':'en_US'}};
+  openGraph:{images:['/'+locale+'/opengraph-image'],type:'website',siteName:'Galaxiora',title:t.title,description:t.desc,url,locale:locale==='uk'?'uk_UA':'en_US'}};
 }
 export default async function MyUniversePage({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();const lang=locale as PortalLocale,t=T[lang],base=publicSiteOrigin();

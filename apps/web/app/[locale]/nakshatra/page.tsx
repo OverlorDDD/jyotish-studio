@@ -20,7 +20,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   :'A reference to the 27 nakshatras of Jyotish: zodiac spans, Vimshottari rulers, deities and symbols. See which nakshatra the Moon is in now.';
  return {title:title+' | Galaxiora',description,robots:indexRobots(),
   alternates:{canonical,languages:{uk:'/uk/'+path,en:'/en/'+path,'x-default':'/en/'+path}},
-  openGraph:{title,description,type:'website',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
+  openGraph:{images:['/'+locale+'/opengraph-image'],title,description,type:'website',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
   twitter:{card:'summary_large_image',title,description}};
 }
 export default async function NakshatraHub({params}:Params){

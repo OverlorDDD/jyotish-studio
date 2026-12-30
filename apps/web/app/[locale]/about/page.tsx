@@ -51,7 +51,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  return {title:content.title,description:content.description,robots:indexRobots(),
   alternates:{canonical:'/'+locale+'/about',
    languages:{uk:'/uk/about',en:'/en/about','x-default':'/en/about'}},
-  openGraph:{type:'website',siteName:'Galaxiora',title:content.title,
+  openGraph:{images:['/'+locale+'/opengraph-image'],type:'website',siteName:'Galaxiora',title:content.title,
    description:content.description,url:'/'+locale+'/about',locale:locale==='uk'?'uk_UA':'en_US'}};
 }
 export default async function AboutPage({params}:Props){

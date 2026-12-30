@@ -120,9 +120,9 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  return {
   title:t.title+' | Galaxiora',description:t.description,robots:indexRobots(),
   alternates:{canonical:url,languages:{en:'/en/'+SLUG,uk:'/uk/'+SLUG,'x-default':'/en/'+SLUG}},
-  openGraph:{type:'article',siteName:'Galaxiora',title:t.title,description:t.description,
+  openGraph:{images:['/'+locale+'/astrology/jyotish/opengraph-image'],type:'article',siteName:'Galaxiora',title:t.title,description:t.description,
    url,locale:locale==='uk'?'uk_UA':'en_US'},
-  twitter:{card:'summary',title:t.title,description:t.description}
+  twitter:{card:'summary_large_image',title:t.title,description:t.description}
  };
 }
 export default async function MoonAndSunSignGuide({params}:Props){

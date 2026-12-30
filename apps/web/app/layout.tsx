@@ -30,8 +30,9 @@ export const metadata:Metadata={
    apple:[{url:'/apple-touch-icon.png',sizes:'180x180',type:'image/png'}]
   },
   manifest:'/site.webmanifest',
- openGraph:{siteName:BRAND.name,type:'website',title:BRAND.name+' — Jyotish, Tarot & Panchanga',description:'Vedic astrology, lunar calendar, Tarot and mindful living.'},
- twitter:{card:'summary_large_image',title:BRAND.name,description:'Jyotish, Tarot, Panchanga and Yoga in one space.'},
+ openGraph:{siteName:BRAND.name,type:'website'},
+ // No titles here: Telegram and X would show it on every page instead of the page's own title.
+ twitter:{card:'summary_large_image'},
  robots:{index:false,follow:true}, // Root / is a duplicate; localized pages opt in explicitly.
  ...(siteUrl&&/^https:\/\//.test(siteUrl)?{metadataBase:new URL(siteUrl)}:{})
 };

@@ -79,7 +79,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const c=COPY[locale],p='/'+locale+'/'+PATH;
  return {title:c.title,description:c.desc,robots:indexRobots(),
   alternates:{canonical:p,languages:{en:'/en/'+PATH,uk:'/uk/'+PATH,'x-default':'/en/'+PATH}},
-  openGraph:{type:'article',title:c.title,description:c.desc,url:p,siteName:'Galaxiora'}};
+  openGraph:{images:['/'+locale+'/astrology/jyotish/opengraph-image'],type:'article',title:c.title,description:c.desc,url:p,siteName:'Galaxiora'}};
 }
 export default async function DivisionalCharts({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();
