@@ -67,7 +67,7 @@ test('legacy astrology paths redirect permanently to the same language',async({r
 test('both GalaxiNews hubs advertise the existing social preview',async({page})=>{
  for(const locale of ['en','uk']){
   await page.goto('/'+locale+'/news');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/\/opengraph-image$/);
-  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',/\/opengraph-image$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/\/(en|uk)\/news\/opengraph-image(\?|$)/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',/\/(en|uk)\/news\/opengraph-image(\?|$)/);
  }
 });

@@ -22,7 +22,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   :name+' is nakshatra '+guide.number+' of 27 ('+nakshatraSpan(guide,locale)+'). Ruler '+nakshatraRuler(guide,locale)+', deity, symbol, four padas and the meaning of the Moon in this nakshatra.';
  return {title:title+' | Galaxiora',description,robots:indexRobots(),
   alternates:{canonical,languages:{uk:'/uk/'+path,en:'/en/'+path,'x-default':'/en/'+path}},
-  openGraph:{title,description,type:'article',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
+  openGraph:{images:['/'+locale+'/opengraph-image'],title,description,type:'article',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
   twitter:{card:'summary_large_image',title,description}};
 }
 export default async function NakshatraPage({params}:Params){

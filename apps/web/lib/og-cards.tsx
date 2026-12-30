@@ -13,7 +13,7 @@ export const OG_SIZE={width:1200,height:630};
 const EL:Record<string,string>={fire:'#F0A06B',earth:'#B8C98A',air:'#9EC1F0',water:'#7FD3D9'};
 type Font={name:string;data:Buffer;weight:500|700;style:'normal'};
 let fontsPromise:Promise<Font[]>|null=null;
-function fonts(){
+export function ogFonts(){
  if(!fontsPromise){
   const dir=path.join(process.cwd(),'assets','og');
   fontsPromise=Promise.all([
@@ -121,7 +121,7 @@ export async function passportImage(locale:string,code:string,kind:'preview'|'st
 }
 
 async function image(el:React.ReactElement,size=OG_SIZE){
- try{return new ImageResponse(el,{...size,fonts:await fonts()});}
+ try{return new ImageResponse(el,{...size,fonts:await ogFonts()});}
  catch{
   // Fonts unavailable: a plain branded card is better than a broken preview.
   return new ImageResponse(<div style={{display:'flex',width:'100%',height:'100%',alignItems:'center',justifyContent:'center',background:'#0F1A35',color:'#E7BD72',fontSize:96,fontWeight:700}}>Galaxiora</div>,size);

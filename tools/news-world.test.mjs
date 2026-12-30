@@ -239,7 +239,8 @@ test('every rubric period has its own original picture, reused each year',()=>{
  assert.equal(rubricArt('week','2027-11-22').src,rubricArt('week','2026-11-16').src,'same week next year → same picture');
  assert.match(rubricArt('month','2026-11').caption.uk,/Дівалі/);
  const og=readFileSync(new URL('../apps/web/app/[locale]/news/[slug]/opengraph-image.tsx',import.meta.url),'utf8');
- assert.match(og,/rubricPicture\(slug\)/);
+ assert.match(og,/rubricPicture\(item\.rubric\)/);
+ assert.match(og,/title:auto\[locale\]\.title/,'an article is shared under its own title');
 });
 
 

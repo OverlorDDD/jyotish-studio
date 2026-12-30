@@ -53,12 +53,12 @@ test('landing pages communicate available services without outdated coming-soon 
  await expect(page.getByText('транзити й місячний календар — у планах')).toHaveCount(0);
 });
 
-test('Open Graph share artwork is served as a valid public PNG',async({request})=>{
+test('Open Graph share artwork is served as a valid public JPEG',async({request})=>{
  const res=await request.get('/opengraph-image');
  expect(res.status()).toBe(200);
- expect(res.headers()['content-type']).toMatch(/image\/png/);
+ expect(res.headers()['content-type']).toMatch(/image\/jpeg/);
  const data=await res.body();
  expect(data.length).toBeGreaterThan(1500);
- // PNG signature: avoids passing with an HTML error document.
- expect([...data.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
+ // JPEG signature: avoids passing with an HTML error document.
+ expect([...data.subarray(0,3)]).toEqual([255,216,255]);
 });

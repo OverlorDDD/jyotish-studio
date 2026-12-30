@@ -54,7 +54,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const c=COPY[locale],p='/'+locale+'/methodology';
  return {title:c.title+' | Galaxiora',description:c.description,robots:indexRobots(),
   alternates:{canonical:p,languages:{uk:'/uk/methodology',en:'/en/methodology','x-default':'/en/methodology'}},
-  openGraph:{type:'website',title:c.title,description:c.description,url:p,siteName:'Galaxiora'}};
+  openGraph:{images:['/'+locale+'/opengraph-image'],type:'website',title:c.title,description:c.description,url:p,siteName:'Galaxiora'}};
 }
 export default async function Methodology({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();

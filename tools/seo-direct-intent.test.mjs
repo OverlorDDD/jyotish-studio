@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('Intent-specific Tarot and natal pages have distinct UK/EN metadata and canonical deep links',()=>{
@@ -56,16 +56,25 @@ test('unlocalized natal route redirects permanently to the English canonical',as
  });
 });
 
-test('localized natal previews use the existing branded OG image',()=>{
- const natal=source('apps/web/app/[locale]/astrology/jyotish/page.tsx');
- assert.match(natal,/openGraph:[\s\S]*images:\['\/opengraph-image'\]/);
+test('key pages have their own share picture and no page pins the generic one',()=>{
+ for(const page of ['panchanga','news','astrology/jyotish','tarot/cards','[section]'])
+  assert.match(source('apps/web/app/[locale]/'+page+'/opengraph-image.tsx'),/pageCard\(/,page);
+ for(const page of ['panchanga','news','astrology/jyotish'])
+  assert.doesNotMatch(source('apps/web/app/[locale]/'+page+'/page.tsx'),/images:/,page+' would override its own picture');
+ for(const page of ['partners','about','nakshatra','nakshatra/[slug]','methodology','my-universe','horoscope/my-sign','eclipses/2027','panchanga/[city]'])
+  assert.match(source('apps/web/app/[locale]/'+page+'/page.tsx'),/images:\['\/'\+locale\+'[a-z/]*\/opengraph-image'\]/,page);
 });
 
-test('Panchanga and Partners provide a branded Open Graph preview in both locales',()=>{
- for(const page of ['panchanga','partners']){
-  const code=source('apps/web/app/[locale]/'+page+'/page.tsx');
-  assert.match(code,/openGraph:[\s\S]*?images:\['\/opengraph-image'\]/);
- }
+test('the root layout sets no share title, so every page shows its own in Telegram and X',()=>{
+ const code=source('apps/web/app/layout.tsx');
+ assert.match(code,/openGraph:\{siteName:BRAND\.name,type:'website'\}/);
+ assert.match(code,/twitter:\{card:'summary_large_image'\}/);
+});
+
+test('share cards: pictures exist, long titles shrink, no network',()=>{
+ const code=source('apps/web/lib/share-cards.tsx');
+ for(const m of code.matchAll(/'(\/(?:news|tarot)\/[^']+\.webp)'/g))assert.ok(existsSync(new URL('../apps/web/public'+m[1],import.meta.url)),m[1]);
+ assert.doesNotMatch(code,/fetch\(/);
 });
 
 test('bilingual public privacy disclosure names Oracle Cloud',()=>{

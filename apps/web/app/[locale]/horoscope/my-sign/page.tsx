@@ -14,7 +14,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const description=uk?'Дізнайтеся свій західний знак, ведичний знак Сонця й Місяця та накшатру за датою народження — і чому вони різні.':'Find your Western sign, Vedic Sun and Moon signs and nakshatra from your birth date — and why they differ.';
  return {title:title+' | Galaxiora',description,robots:indexRobots(),
   alternates:{canonical:'/'+locale+'/horoscope/my-sign',languages:{uk:'/uk/horoscope/my-sign',en:'/en/horoscope/my-sign','x-default':'/en/horoscope/my-sign'}},
-  openGraph:{type:'website',siteName:'Galaxiora',title,description,url:'/'+locale+'/horoscope/my-sign'}};
+  openGraph:{images:['/'+locale+'/opengraph-image'],type:'website',siteName:'Galaxiora',title,description,url:'/'+locale+'/horoscope/my-sign'}};
 }
 export default async function MySignPage({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();
