@@ -271,9 +271,9 @@ export default function HoroscopeHub({locale}:{locale:PortalLocale}){
   {mode==='mine'&&synthesisOpen&&<AstrologicalSynthesisPanel locale={locale} period={period}/>}
   {mode==='mine'&&!synthesisOpen&&<div className={styles.personal} data-testid="personal-horoscope-panel" data-system={tradition}>
    {!personal?<div className={styles.empty}><h2>{uk?'Твій особистий гороскоп':'Your personal horoscope'}</h2>
-    <p>{uk?'Збережи перевірену натальну карту і зроби її основною в «Моєму Всесвіті». Для західного режиму потрібен точний натальний знак Сонця, для ведичного — Місяць і Лагна.':
+    <p>{uk?'Збережи перевірену натальну карту і зроби її основною в «Моєму всесвіті». Для західного режиму потрібен точний натальний знак Сонця, для ведичного — Місяць і Лагна.':
      'Save and select a verified natal chart in Your Universe. Western mode needs your exact natal Sun; Vedic mode uses your natal Moon and Ascendant.'}</p>
-    <Link href={'/'+locale+'/personal'}>{uk?'Перейти до «Мого Всесвіту»':'Open Your Universe'} <ArrowRight size={16}/></Link></div>:
+    <Link href={'/'+locale+'/my-universe'}>{uk?'Перейти до «Мого всесвіту»':'Open Your Universe'} <ArrowRight size={16}/></Link></div>:
     <>
      <div className={styles.personalHeading}>
       <h2>{tradition==='western'?(uk?'Мій західний гороскоп':'My Western horoscope'):
@@ -342,8 +342,8 @@ export default function HoroscopeHub({locale}:{locale:PortalLocale}){
        </article>)}
       </section>}
      </>}
-     <Link href={'/'+locale+'/personal'} className={styles.toPersonal}>
-      {uk?'Мій Всесвіт: натальна карта та всі три знаки':'Your Universe: natal chart and all three signs'} <ArrowRight size={16}/>
+     <Link href={'/'+locale+'/my-universe'} className={styles.toPersonal}>
+      {uk?'Мій всесвіт: ваш день і всі три знаки':'Your Universe: natal chart and all three signs'} <ArrowRight size={16}/>
      </Link>
     </>}
   </div>}

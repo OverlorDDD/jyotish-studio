@@ -31,7 +31,8 @@ export default function YourDay({lang,system,sign,onForget}:{lang:'uk'|'en';syst
 /** Where to go after the reading. */
 export function NextSteps({lang,nakshatra}:{lang:'uk'|'en';nakshatra?:{name:string;slug:string}|null}){
  const uk=lang==='uk',channel=uk?'https://t.me/galaxiora_ua':'https://t.me/galaxiora_en';
- const items=[{href:'/'+lang+'/panchanga',title:uk?'Панчанга на сьогодні':'Panchanga for today',text:uk?'Який сьогодні місячний день і коли краще братися до справ.':'Today’s lunar day and the better hours for your tasks.'},
+ const items=[{href:'/'+lang+'/my-universe',title:uk?'Мій всесвіт':'My Universe',text:uk?'Ваш тиждень наперед, важливі дати й настрій близьких.':'Your week ahead, important dates and the mood of your people.'},
+  {href:'/'+lang+'/panchanga',title:uk?'Панчанга на сьогодні':'Panchanga for today',text:uk?'Який сьогодні місячний день і коли краще братися до справ.':'Today’s lunar day and the better hours for your tasks.'},
   ...(nakshatra?[{href:'/'+lang+'/nakshatra/'+nakshatra.slug,title:(uk?'Ваша накшатра: ':'Your nakshatra: ')+nakshatra.name,text:uk?'Місячна стоянка, під якою ви народилися.':'The lunar mansion you were born under.'}]:[]),
   {href:'/'+lang+'/horoscope/compatibility',title:uk?'Порівняти знаки з кимось':'Compare signs with someone',text:uk?'Оберіть два знаки й подивіться, що каже традиція.':'Pick two signs and see what the tradition says.'}];
  return <nav className={styles.next} data-testid="next-steps" aria-labelledby="next-steps-title" onClick={e=>{if((e.target as Element).closest('a'))reportGrowthEvent('natal_next_clicked');}}>

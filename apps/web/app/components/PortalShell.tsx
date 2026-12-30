@@ -14,8 +14,8 @@ import CourseStrip from './CourseStrip';
 
 type Props={locale:PortalLocale;children:React.ReactNode;active?:string;languagePath?:string};
 const LABELS={
- en:{home:'Home',aboutMe:'About Me',astrology:'Astrology',tarot:'Tarot',experts:'Expert readings',yoga:'Yoga & mindfulness',learn:'GalaxiPedia',news:'News',community:'Community',horoscope:'Horoscopes',panchanga:'Panchanga',personal:'Personal',language:'Language',caption:'A place for celestial wisdom and mindful practice',disclaimer:'Discover Jyotish, Tarot, lunar calendars and mindful living.'},
- uk:{home:'Головна',aboutMe:'Про мене',astrology:'Астрологія',tarot:'Таро',experts:'Консультації',yoga:'Йога та медитація',learn:'GalaxiPedia',news:'Новини',community:'Форум',horoscope:'Гороскопи',panchanga:'Панчанга',personal:'Мій Всесвіт',language:'Мова',caption:'Простір астрології, Таро та живих практик',disclaimer:'Джйотіш, Таро, місячний календар та щоденні практики.'}
+ en:{home:'Home',aboutMe:'About Me',astrology:'Astrology',tarot:'Tarot',experts:'Expert readings',yoga:'Yoga & mindfulness',learn:'GalaxiPedia',news:'News',community:'Community',horoscope:'Horoscopes',panchanga:'Panchanga',personal:'My Universe',language:'Language',caption:'A place for celestial wisdom and mindful practice',disclaimer:'Discover Jyotish, Tarot, lunar calendars and mindful living.'},
+ uk:{home:'Головна',aboutMe:'Про мене',astrology:'Астрологія',tarot:'Таро',experts:'Консультації',yoga:'Йога та медитація',learn:'GalaxiPedia',news:'Новини',community:'Форум',horoscope:'Гороскопи',panchanga:'Панчанга',personal:'Мій всесвіт',language:'Мова',caption:'Простір астрології, Таро та живих практик',disclaimer:'Джйотіш, Таро, місячний календар та щоденні практики.'}
 } as const;
 const SECTIONS=['astrology','tarot','yoga','learn','news','community'] as const;
 export default function PortalShell({locale,children,active='',languagePath}:Props){
@@ -34,7 +34,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
      <Link href={portalPath(locale,'horoscope')} aria-current={active==='horoscope'?'page':undefined}>{t.horoscope}</Link>
      <Link href={portalPath(locale,'panchanga')} aria-current={active==='panchanga'?'page':undefined}>{t.panchanga}</Link>
      {SECTIONS.map(s=><Link key={s} href={portalPath(locale,s)} aria-current={active===s?'page':undefined}>{t[s]}</Link>)}
-     <Link href={portalPath(locale,'personal')} className="as-personal-link" aria-current={active==='personal'?'page':undefined}>{t.personal}</Link>
+     <Link href={'/'+locale+'/my-universe'} className="as-personal-link" aria-current={active==='my-universe'?'page':undefined}>{t.personal}</Link>
      {process.env.GAURA_PREVIEW_ENABLED==='1'?<PartnerMenu locale={locale} academy={academyNavigationEnabled()}/>:<Link href={portalPath(locale,'about-me')} aria-current={active==='about-me'?'page':undefined}>{t.aboutMe}</Link>}
     </HeaderNav>
     <GlobalAccount locale={locale}/>

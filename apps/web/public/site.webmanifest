@@ -21,5 +21,15 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Мій всесвіт",
+      "url": "/uk/my-universe"
+    },
+    {
+      "name": "My Universe",
+      "url": "/en/my-universe"
+    }
   ]
 }

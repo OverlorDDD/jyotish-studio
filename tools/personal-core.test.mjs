@@ -27,14 +27,13 @@ test('astrological source is Swiss/Lahiri and sampled transit is not misrepresen
 test('saved chart ownership, private practices and active news/horoscope sections survive new Personal routes',()=>{
  const schema=read('apps/api/prisma/schema.prisma');
  const controller=read('apps/api/src/personal.ts');
- const frontend=read('apps/web/app/components/personal/PersonalDashboard.tsx');
+ const frontend=read('apps/web/app/components/universe/MyUniverse.tsx');
  assert.match(schema,/model PersonalProfile/);
  assert.match(schema,/model PersonalPracticeSession/);
  assert.match(controller,/ownerId:uid/);
  assert.match(controller,/userId:uid/);
  assert.match(controller,/sameOrigin/);
  assert.match(controller,/news:\{status:'available'/);
- assert.match(frontend,/GALAXIHOROSCOPE/);
- assert.match(frontend,/PERSONAL NEWS/);
- assert.match(frontend,/ga[laxiora]*:auth-changed|galaxiora:auth-changed/);
+ assert.match(frontend,/personal\/overview/);
+ assert.match(frontend,/galaxiora:auth-changed/);
 });
