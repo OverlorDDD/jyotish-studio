@@ -44,7 +44,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   :'Today’s Panchanga for '+name+': tithi, nakshatra, Nitya Yoga, karana, sunrise, sunset and Rahu Kalam in local time. Swiss Ephemeris with Lahiri ayanamsha.';
  return {title:title+' | Galaxiora',description,robots:indexRobots(isIndexable(path)),
   alternates:{canonical,languages:{uk:'/uk/'+path,en:'/en/'+path,'x-default':'/en/'+path}},
-  openGraph:{title,description,type:'website',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
+  openGraph:{images:['/'+locale+'/panchanga/opengraph-image'],title,description,type:'website',locale:uk?'uk_UA':'en_US',url:canonical,siteName:'Galaxiora'},
   twitter:{card:'summary_large_image',title,description}};
 }
 export default async function PanchangaCityPage({params}:Params){

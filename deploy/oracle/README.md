@@ -124,3 +124,5 @@ Profile `article-reads` is paired, has no database step and needs `d60-chapter` 
 Profile `varga-guide` is web-only, after `d60-chapter`. The public guide `/astrology/divisional-charts` is rewritten for readers: what each of the 16 charts shows, how to read it and a calculated example. Return: the same command with `-Mode Rollback`.
 
 Profile `my-universe` is web-only, after `varga-guide`. The public page `/my-universe` replaces the private dashboard; `/personal` redirects to it. The journal is removed from the interface; its entries and API stay untouched. Return: the same command with `-Mode Rollback`.
+
+Profile `share-cards` is web-only, after `my-universe`. A link to any page or article now shows its own picture and title in Telegram, X and messengers instead of two generic drawings. Messengers keep old previews for a while; Telegram's @WebpageBot refreshes a link. Return: the same command with `-Mode Rollback`.

@@ -25,7 +25,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const t=T[locale],url='/'+locale+'/eclipses/2027';
  return {title:t.title+' | Galaxiora',description:t.description,robots:indexRobots(),
   alternates:{canonical:url,languages:{uk:'/uk/eclipses/2027',en:'/en/eclipses/2027','x-default':'/en/eclipses/2027'}},
-  openGraph:{type:'article',siteName:'Galaxiora',title:t.title,description:t.description,url,locale:locale==='uk'?'uk_UA':'en_US'}};
+  openGraph:{images:['/'+locale+'/news/opengraph-image'],type:'article',siteName:'Galaxiora',title:t.title,description:t.description,url,locale:locale==='uk'?'uk_UA':'en_US'}};
 }
 export default async function EclipseCalendar2027({params}:Props){
  const {locale}=await params;if(!isPortalLocale(locale))notFound();
