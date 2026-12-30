@@ -1,0 +1,48 @@
+name: 'Telegram: daily posts'
+# Morning: Panchanga. Evening: one of our articles. Both channels. See docs/telegram-posts.md.
+# To stop: set the repository variable TELEGRAM_POSTS to off, or disable this workflow.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'morning: Панчанга; evening: стаття'
+        type: choice
+        options: [morning, evening]
+        default: evening
+      dry:
+        description: 'Лише показати тексти, нічого не публікувати'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: social-data
+  cancel-in-progress: false
+jobs:
+  post:
+    if: github.ref == 'refs/heads/main' && vars.TELEGRAM_POSTS != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SLOT: ${{ inputs.slot || (github.event.schedule == '41 5 * * *' && 'morning' || 'evening') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 -m pip install -q --break-system-packages pillow
+      - name: Open the articles and the record of posts
+        run: |
+          bash tools/news-writer/data-branch.sh open
+          DATA_BRANCH=social-data bash tools/news-writer/data-branch.sh open
+      - name: Post
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+        run: node --experimental-strip-types tools/social/post.mjs "$RUNNER_TEMP/social-data" "$RUNNER_TEMP/news-data" "$SLOT" $DRY
+      - name: Remember what was posted
+        if: always()
+        run: DATA_BRANCH=social-data bash tools/news-writer/data-branch.sh save "Telegram $(date -u +%FT%H:%M)"
