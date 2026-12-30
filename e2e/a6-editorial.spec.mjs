@@ -116,8 +116,8 @@ test('ED2 admin article without quiz, image, link, topic, live edit and archive'
   await page.getByLabel('Текст статті (абзаци через порожній рядок)').fill('## Заголовок\n\n[ORACLASTRA]('+href+')');
   await page.getByLabel('Завантажити JPEG, PNG або WebP').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWOosJqAFTEMLQkAbplQgacqEv4AAAAASUVORK5CYII=','base64')});
   await page.getByLabel('Alt (UK)').fill('Обкладинка');
-  await page.getByLabel('Alt (EN)').fill('Cover');
   await page.getByRole('button',{name:'🇬🇧 English'}).click();
+  await page.getByLabel('Alt (EN)').fill('Cover');
   await page.getByLabel('Title',{exact:true}).fill('A new article about constellations');
   await page.getByLabel('Short description').fill('Summary');
   await page.getByLabel('Article (paragraphs separated by blank lines)').fill('## Heading\n\n'+href);
