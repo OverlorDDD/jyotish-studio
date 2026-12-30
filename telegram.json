@@ -1,1 +1,19 @@
-{"v":1,"posted":[{"id":"af0ab29f","topic":"tarot","date":"2026-12-29"}],"sent":{}}
+{
+ "v": 1,
+ "posted": [
+  {
+   "id": "af0ab29f",
+   "topic": "tarot",
+   "date": "2026-12-29"
+  },
+  {
+   "id": "cff13ab7",
+   "topic": "meditation",
+   "date": "2026-12-31"
+  }
+ ],
+ "sent": {
+  "2026-12-31 evening uk": 41,
+  "2026-12-31 evening en": 39
+ }
+}
