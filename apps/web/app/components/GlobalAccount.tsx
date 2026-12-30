@@ -204,7 +204,7 @@ export default function GlobalAccount({locale}:{locale:PortalLocale}){
    {!loaded?<p>{uk?'Завантаження…':'Loading…'}</p>:user?<div className="as-account-signed">
     <strong>{user.email}</strong>
     <small>{user.role} · {user.subscription?.tier==='PREMIUM'?'Premium':'Free'}</small>
-    <Link href={portalPath(locale,'personal')} onClick={()=>setOpen(false)}>{uk?'Galaxiora Personal — Мій Всесвіт':'Galaxiora Personal — My Universe'}</Link>
+    <Link href={'/'+locale+'/my-universe'} onClick={()=>setOpen(false)}>{uk?'Мій всесвіт':'My Universe'}</Link>
      <Link href={portalPath(locale,'account')} onClick={()=>setOpen(false)}>{uk?'Акаунт і запитання':'Account & questions'}</Link>
     {(social.google||social.apple)&&<div className="as-social-connections">
      <span>{uk?'Способи входу (необов’язково)':'Optional sign-in methods'}</span>

@@ -11,7 +11,7 @@ import {TarotBack,TarotFace} from './TarotArt';
 import styles from './TarotHub.module.css';
 
 const IDS=TAROT_LIBRARY.map(c=>c.id);
-export default function TarotDailyCard({locale}:{locale:'uk'|'en'}){
+export default function TarotDailyCard({locale,embedded=false}:{locale:'uk'|'en';embedded?:boolean}){
  const uk=locale==='uk';
  const [journey,setJourney]=useState<TarotJourney|null>(null);
  const [today,setToday]=useState('');
@@ -80,7 +80,7 @@ export default function TarotDailyCard({locale}:{locale:'uk'|'en'}){
      <div><b>{uk?'Порада':'Advice'}</b>{t.a}</div>
     </div>
     <p className={styles.links}><Link href={'/'+locale+'/tarot/cards/'+card.slug}>{uk?'Усе про карту ':'All about '}{card.name[locale]} →</Link>
-     <a href="#spreads" onClick={e=>{e.preventDefault();guideTo('spreads-choose',{block:'start'});}}>{uk?'Поставити питання картам →':'Ask the cards a question →'}</a></p>
+     <a href={embedded?'/'+locale+'/tarot':'#spreads'} onClick={e=>{if(embedded)return;e.preventDefault();guideTo('spreads-choose',{block:'start'});}}>{uk?'Поставити питання картам →':'Ask the cards a question →'}</a></p>
     <p className={styles.small}>{uk?'Наступна карта дня — завтра. Повертайтеся щоранку.':'Your next card of the day comes tomorrow. Come back every morning.'}</p>
    </div>:<>
     <h2 id="tarot-daily-heading">{uk?'Ваша карта дня чекає':'Your card of the day is waiting'}</h2>

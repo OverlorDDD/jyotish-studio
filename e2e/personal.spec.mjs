@@ -3,14 +3,12 @@ import {test,expect,request as apiRequest} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 const birth={date:'1996-03-27',time:'12:58',timeZone:'Europe/Kyiv',latitude:47.9105,longitude:33.3918,place:'Kryvyi Rih'};
 const unique=()=>randomUUID().slice(0,14);
-test('Personal guest sees onboarding instead of private information',async({page})=>{
- await page.goto('/uk/personal');
- await expect(page.getByRole('heading',{name:/Твій Всесвіт/})).toBeVisible();
- await expect(page.getByTestId('personal-sign-in')).toBeVisible();
- await expect(page.locator('header.as-header')).toHaveCount(1);
- await expect(page.locator('[data-testid="current-dasha"]')).toHaveCount(0);
- await page.goto('/en/personal');
- await expect(page.getByRole('heading',{name:/Your Universe/})).toBeVisible();
+test('the former private address opens the public page and shows a guest nothing private',async({page})=>{
+ for(const [locale,title] of [['uk','Мій всесвіт'],['en','My Universe']]){
+  await page.goto('/'+locale+'/personal');await expect(page).toHaveURL(new RegExp('/'+locale+'/my-universe$'));
+  await expect(page.getByRole('heading',{level:1,name:title})).toBeVisible();await expect(page.getByTestId('universe-start')).toBeVisible();
+  await expect(page.locator('header.as-header')).toHaveCount(1);await expect(page.getByTestId('universe-period')).toHaveCount(0);
+ }
 });
 test('Personal: primary chart ownership, private calendar, local journal editing, retries and isolation',async({page})=>{
  test.setTimeout(110000);
@@ -84,23 +82,13 @@ test('Personal: primary chart ownership, private calendar, local journal editing
  const exportResponse=await page.request.get('/api/v1/account/journal/export');
  expect(exportResponse.status()).toBe(200);
  expect((await exportResponse.json()).entries.some(n=>n.id===note.id&&n.title==='Новий заголовок')).toBe(true);
- await page.goto('/uk/personal');
- await expect(page.getByTestId('personal-dashboard')).toBeVisible();
- await expect(page.getByTestId('current-dasha')).toBeVisible();
- await expect(page.getByTestId('personal-calendar')).toBeVisible();
- await expect(page.getByTestId('astrological-path')).toBeVisible();
- await expect(page.getByTestId('journey-period')).toBeVisible();
- await expect(page.getByTestId('journey-daily')).toBeVisible();
- await expect(page.getByTestId('daily-advice')).toBeVisible();
- await expect(page.getByTestId('week-highlights')).toBeVisible();
- await expect(page.getByTestId('week-today-link')).toHaveCount(1);
- await expect(page.getByText('Що зробити сьогодні',{exact:true})).toHaveCount(1);
- await expect(page.getByTestId('week-today-link').getByRole('link')).toHaveAttribute('href','#astrological-path');
- await expect(page.getByText(/Обери одну навчальну програму|Сформулюй наставнику/i)).toHaveCount(0);
- await expect(page.getByTestId('personal-calendar').locator('[data-today="true"]')).toHaveCount(1);
- await expect(page.getByTestId('personal-calendar').locator('[data-today="true"]')).toContainText('Сьогодні');
- const periodHelp=page.getByTestId('current-dasha').getByRole('link',{name:/Як читати свій життєвий цикл/i});
- await expect(periodHelp).toHaveAttribute('href','/uk/learn/vimshottari-life-cycle');
+ await page.goto('/uk/my-universe');
+ await expect(page.getByTestId('universe-day')).toBeVisible({timeout:20000});
+ await expect(page.getByTestId('universe-day').getByRole('group').getByRole('button')).toHaveCount(7);
+ await expect(page.getByTestId('universe-period')).toContainText('лишилося');
+ await expect(page.getByTestId('universe-dates').locator('li[data-kind="star"]')).toHaveCount(1);
+ await expect(page.getByTestId('universe-dates').locator('li[data-kind="period"]')).toHaveCount(1);
+ await expect(page.getByText(/щоденник|журнал/i)).toHaveCount(0);
  await page.goto('/uk/learn/vimshottari-life-cycle');
  await expect(page.getByRole('heading',{name:'Як читати свій життєвий цикл у Джйотіш'})).toBeVisible();
  await page.goto('/en/learn/vimshottari-life-cycle');
