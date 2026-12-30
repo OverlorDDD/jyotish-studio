@@ -80,7 +80,7 @@ test('G3 consented collection validates actual tool route, never sends whole det
  assert.match(code,/pedia/);
  assert.match(code,/from_section:from\.split\('\/'\)\[2\]/);
  assert.match(code,/send_page_view:false/);
- assert.match(code,/page_location:'https:\/\/galaxiora\.com'\+safe/);
+ assert.match(code,/page_location:'https:\/\/galaxiora\.com'\+page/);
 });
 
 test('G3 Jyotish and Tarot send completion only after verified live responses',()=>{

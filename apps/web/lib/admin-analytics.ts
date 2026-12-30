@@ -12,7 +12,8 @@ type Tools=Record<string,{starts:number;successes:number;failures:number;authReq
 export type OwnGrowth={start:string;end:string;firstObserved:string|null;liveDate?:string;liveObserved?:boolean;observedDays?:number;totals:Counts;live:Counts;daily:{date:string;values:Counts|null}[];bySection:Record<string,number>;liveBySection?:Record<string,number>;tools:Tools;liveTools?:Tools;
  audience?:{unique:number|null;today:number|null;daily:{date:string;unique:number|null}[]};hourly?:{date:string;hours:{hour:number;views:number|null;entries:number|null;navigations:number|null}[]}};
 export type VisitorTraffic={days?:number;generatedAt:string;totals:Record<string,number>;bySection:Record<string,number>;daily?:{date:string;count:number}[];bySource?:Record<string,number>;unattributedHistoricCount?:number;
- today?:{totals:Record<string,number>;bySection:Record<string,number>;bySource:Record<string,number>};observatory?:OwnGrowth};
+ today?:{totals:Record<string,number>;bySection:Record<string,number>;bySource:Record<string,number>};observatory?:OwnGrowth;
+ stories?:{key:string;count:number;today:number;uk:string;en:string}[]};
 export type Traffic={status:'ok'|'not_configured'|'unavailable';activeUsers30m:number|null};
 export const SECTION_NAMES:Record<string,[string,string]>={
  home:['Головна','Home'],astrology:['Астрологія','Astrology'],jyotish:['Натальна карта','Birth chart'],tarot:['Таро','Tarot'],tarot_cards:['Карти Таро','Tarot cards'],panchanga:['Панчанга','Panchanga'],

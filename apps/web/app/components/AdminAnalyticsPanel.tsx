@@ -87,7 +87,7 @@ export default function AdminAnalyticsPanel({locale}:{locale:'uk'|'en'}){
   if(!today)points=dayPoints((seen?.daily||[]).map(d=>({date:d.date,value:d.count})));
   shown='html';
   const origins=Object.entries(box?.bySource||{}).map(([k,v])=>[pick(SOURCE_NAMES,k),v] as [string,number]);
-  extra=<div className={styles.duo}>{ranking(t('Які розділи відкривають','Which sections are opened'),t('запити','requests'),Object.entries(box?.bySection||{}).map(([k,v])=>[pick(SECTION_NAMES,k),v]))}{ranking(t('Звідки приходять','Where they come from'),t('запити','requests'),origins)}</div>;
+  extra=<div className={styles.duo}>{ranking(t('Які розділи відкривають','Which sections are opened'),t('запити','requests'),Object.entries(box?.bySection||{}).map(([k,v])=>[pick(SECTION_NAMES,k),v]))}{ranking(t('Звідки приходять','Where they come from'),t('запити','requests'),origins)}{ranking(t('Які статті читають','Which articles people read'),t('відкриття статті','article opens'),(seen?.stories||[]).map(s=>[uk?s.uk:s.en,today?s.today:s.count]))}</div>;
  }
  if(source==='search'){
   const v=today?gsc?.live as Record<string,number>|null|undefined:gsc?.totals;

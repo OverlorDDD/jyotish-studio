@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {safeGrowthCampaign,safeGrowthEvent,safeGrowthPath,safeGrowthToolForPath,safePublicToolEvent,safePublicTool,safeAiSearchSource} from '../../lib/growth-metrics';
+import {safeGrowthCampaign,safeGrowthEvent,safeGrowthPath,publicStoryPath,safeGrowthToolForPath,safePublicToolEvent,safePublicTool,safeAiSearchSource} from '../../lib/growth-metrics';
 
 import {ownerBrowser} from '../../lib/first-party-analytics';
 const CONSENT_KEY='galaxiora-analytics-choice-v1';
@@ -116,8 +116,9 @@ export default function GrowthConsent(){
   const routeKey=pathname==='/'?'/en':pathname;
   if(window.__galaxioraLastPageView===routeKey)return;
   window.__galaxioraLastPageView=routeKey;
+  const page=publicStoryPath(pathname||'')||safe;
   const debug=new URLSearchParams(window.location.search).get('ga4_debug')==='1';
-  window.gtag?.('event','page_view',{page_path:safe,page_location:'https://galaxiora.com'+safe,
+  window.gtag?.('event','page_view',{page_path:page,page_location:'https://galaxiora.com'+page,
    page_title:'Galaxiora',page_referrer:first?externalReferrer():'',send_to:measurementId,...(debug?{debug_mode:true}:{})});
   // G4: only after existing affirmative consent. One coarse allowlisted event
   // per public landing; NEVER include raw referrer, UTM query, URL or birth data.
