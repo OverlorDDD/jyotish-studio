@@ -20,7 +20,7 @@ for(const locale of ['uk','en']){
   const button=page.getByTestId('menu-button'),nav=page.locator('#site-menu');
   await expect(button).toBeEnabled();await expect(nav).toBeHidden();
   await button.click();await expect(nav).toBeVisible();await expect(button).toHaveAttribute('aria-expanded','true');
-  for(const path of ['horoscope','panchanga','astrology','tarot','yoga','learn','news','community','personal'])await expect(nav.locator('a[href="/'+locale+'/'+path+'"],a[href="/'+locale+'/'+({astrology:'astrology/jyotish',learn:'pedia'}[path]||path)+'"]')).toBeVisible();
+  for(const path of ['horoscope','panchanga','astrology','tarot','yoga','learn','news','community','my-universe'])await expect(nav.locator('a[href="/'+locale+'/'+path+'"],a[href="/'+locale+'/'+({astrology:'astrology/jyotish',learn:'pedia'}[path]||path)+'"]')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await page.keyboard.press('Escape');await expect(nav).toBeHidden();await expect(button).toBeFocused();
   await button.click();await page.mouse.click(200,800);await expect(nav).toBeHidden();

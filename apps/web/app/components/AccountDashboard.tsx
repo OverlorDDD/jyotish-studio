@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import PersonalJournal from './PersonalJournal';
+import PersonalSettings from './universe/PersonalSettings';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {Trash2} from 'lucide-react';
@@ -46,7 +46,7 @@ export default function AccountDashboard({locale}:{locale:PortalLocale}){
     <p>{uk?'Підписка':'Subscription'}: <strong>{user.subscription?.tier==='PREMIUM'?'Premium':(uk?'Безкоштовна (Free)':'Free')}</strong></p>
     {user.subscription?.tier==='PREMIUM'&&user.subscription.currentPeriodEnd&&<p>{uk?'Активна до':'Active until'}: {new Date(user.subscription.currentPeriodEnd).toLocaleDateString(uk?'uk-UA':'en-US')}</p>}
     <p className="as-muted">{uk?'Підписка не змінює права адміністратора або експерта. Оплата підписки ще не підключена.':'Subscription is separate from staff roles. Subscription checkout has not launched yet.'}</p>
-    <Link className="as-button as-button-primary" href={portalPath(locale,'personal')}>{uk?'Перейти до Galaxiora Personal':'Open Galaxiora Personal'}</Link>
+    <Link className="as-button as-button-primary" href={'/'+locale+'/my-universe'}>{uk?'Мій всесвіт':'My Universe'}</Link>
      <Link className="as-button as-button-secondary" href={portalPath(locale,'astrology/jyotish')}>{uk?'Мої натальні карти — відкрити Джйотіш':'Saved birth charts — open Jyotish'}</Link>
     {user.role==='ADMIN'&&<Link className="as-button as-button-primary" href={portalPath(locale,'admin')}>{uk?'Панель адміністратора':'Administrator dashboard'}</Link>}
     <MyConsultations locale={locale}/>
@@ -59,7 +59,7 @@ export default function AccountDashboard({locale}:{locale:PortalLocale}){
      </div>
      <button type="button" disabled={busy} onClick={()=>removeDraft(d.id)} aria-label={uk?'Видалити запитання':'Delete question'}><Trash2 size={18}/></button>
     </article>):<p className="as-muted">{uk?'Запитань поки немає.':'No questions yet.'}</p>}
-    <PersonalJournal locale={locale}/>
+    <PersonalSettings locale={locale}/>
     {error&&<p role="alert" className="as-account-error">{error}</p>}
    </div>}
  </section>;

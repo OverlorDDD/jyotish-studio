@@ -72,6 +72,6 @@ export function todayNotes(date:string,now=kyivInstant(date,12)):TodayNote[]{
   {topic:'vedic',kicker:l('Місячний день','Lunar day'),title:l('Тітхі '+tithi,'Tithi '+tithi),text:TITHI_NOTE[tithi-1],href:'panchanga',link:l('Панчанга дня','Panchanga of the day')},
   {topic:'yoga',kicker:l('Практика дня','Practice of the day'),title:yoga.title,text:l(dot(yoga.subtitle.uk),dot(yoga.subtitle.en)),href:'yoga/'+yoga.slug,link:l('Почати практику','Start the practice')},
   {topic:'meditation',kicker:l('Тиша дня','Stillness of the day'),title:n%2?calm.title:breath.title,text:n%2?l(dot(calm.subtitle.uk),dot(calm.subtitle.en)):l(dot(breath.summary.uk),dot(breath.summary.en)),href:n%2?'yoga/'+calm.slug:'yoga/gentle-breath',link:l('Сісти на кілька хвилин','Sit for a few minutes')},
-  {topic:'self-development',kicker:l('Питання вечора','Question for the evening'),title:QUESTIONS[n%QUESTIONS.length],text:l('Запишіть відповідь одним реченням. Завтра буде інше питання.','Write the answer in one sentence. Tomorrow brings another question.'),href:'personal',link:l('Записати в щоденник','Write it in the journal')}
+  {topic:'self-development',kicker:l('Питання вечора','Question for the evening'),title:QUESTIONS[n%QUESTIONS.length],text:l('Дайте відповідь одним реченням, хоч би подумки. Завтра буде інше питання.','Answer in one sentence, even silently. Tomorrow brings another question.'),href:'my-universe',link:l('Відкрити мій всесвіт','Open My Universe')}
  ];
 }

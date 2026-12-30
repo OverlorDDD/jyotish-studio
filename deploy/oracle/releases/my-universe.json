@@ -1,0 +1,519 @@
+{
+ "version": 1,
+ "base": "f0af850670e15cb5f1081062632db535cc6711bc",
+ "files": [
+  {
+   "path": "apps/web/app/[locale]/my-universe/page.tsx",
+   "before": null,
+   "after": "ea53265508ed7e8b552db2f2b20dfbda4497ecaa"
+  },
+  {
+   "path": "apps/web/app/[locale]/personal/page.tsx",
+   "before": "3a8d9d6a5cda34e335dcfc9862ca6e571b343899",
+   "after": "15f579b3b4533016430ecfe87d3e06fa42acb620"
+  },
+  {
+   "path": "apps/web/app/[locale]/yoga/[slug]/page.tsx",
+   "before": "cee958da061af56b4633c1ca961194894c26deaa",
+   "after": "c8a365de96fba9e04905fe7ebcdb042c216dce45"
+  },
+  {
+   "path": "apps/web/app/components/AccountDashboard.tsx",
+   "before": "31aa3b9f4108a417bfcdc93f7d7fece075cbbc89",
+   "after": "9c71391549a9f8f0107cd5576649a5a27075b6cb"
+  },
+  {
+   "path": "apps/web/app/components/GlobalAccount.tsx",
+   "before": "0d14e0b40e5a3de4f73d2875738bbe7e48684a32",
+   "after": "a62c3d90b3f2254e42b3f546a2095d34bdafd48f"
+  },
+  {
+   "path": "apps/web/app/components/HoroscopeHub.tsx",
+   "before": "8578e84474e4a2725dbeaa09dd8ff9d71845d24f",
+   "after": "dfaec5faa7f291c63e7c77636a58bec2320a3ac9"
+  },
+  {
+   "path": "apps/web/app/components/PersonalJournal.tsx",
+   "before": "de4127c792c2da9367ab05d42183843d96b461bb",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/PortalShell.tsx",
+   "before": "be312da1a4808a2e136746cb52b0ba4ebca2f105",
+   "after": "767195de64956f00588bcb3bfb00990008557cf2"
+  },
+  {
+   "path": "apps/web/app/components/YourDay.tsx",
+   "before": "62bc3505984eb0392315682bff404e6a09edf428",
+   "after": "150229c0fdf5556c9f456ea0306781a578561a16"
+  },
+  {
+   "path": "apps/web/app/components/personal/PersonalDashboard.module.css",
+   "before": "304b7ea8c64db24d0c1979fe8fba97a447d2b6bb",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/personal/PersonalDashboard.tsx",
+   "before": "fff96ce034557aa71c3000f7f3e849563137ea9c",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/personal/PersonalNewsPreview.module.css",
+   "before": "de5e488ad6fb34ea4488ee518949dfef565c7f4e",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/personal/PersonalNewsPreview.tsx",
+   "before": "dd1776cec9ceb13585cecfe6ffd9c5c3422ffc3a",
+   "after": null
+  },
+  {
+   "path": "apps/web/app/components/tarot/TarotDailyCard.tsx",
+   "before": "901889da3c82310e8599890b786610022015fbd1",
+   "after": "ce6a8028fc7efa1cf4196a5bdd0f0a00f8883046"
+  },
+  {
+   "path": "apps/web/app/components/universe/MoonForm.tsx",
+   "before": null,
+   "after": "77ce2ee0ed8639eb7b0a50bf7a62924c0d6de5fa"
+  },
+  {
+   "path": "apps/web/app/components/universe/MyCircle.tsx",
+   "before": null,
+   "after": "1e2ac3165cce794bc58bc04417337e98a938a727"
+  },
+  {
+   "path": "apps/web/app/components/universe/MyUniverse.module.css",
+   "before": null,
+   "after": "37cb4ab730ed8774304ad639f1a48ffe692916e3"
+  },
+  {
+   "path": "apps/web/app/components/universe/MyUniverse.tsx",
+   "before": null,
+   "after": "c0ba171350055ded8003ab2256c42693c31574c3"
+  },
+  {
+   "path": "apps/web/app/components/universe/PersonalSettings.tsx",
+   "before": null,
+   "after": "6f744480052431181dc03c2c1eeb772b45e243ab"
+  },
+  {
+   "path": "apps/web/app/globals.css",
+   "before": "3ba5f0572f35b1fc8e6b5391ef9174b815e74c3c",
+   "after": "62d4d5c8309d7185056dd74a389a5b73096274d8"
+  },
+  {
+   "path": "apps/web/lib/my-universe.ts",
+   "before": null,
+   "after": "3d2aad37b3e092033499d269567eef6d413a2480"
+  },
+  {
+   "path": "apps/web/lib/personal-date-label.ts",
+   "before": "97d736eb2aa433efea031867557b40adec9ef828",
+   "after": null
+  },
+  {
+   "path": "apps/web/lib/site-indexing.ts",
+   "before": "ab37f72d55b576d547ab9662dec22e6c9e9e6009",
+   "after": "cd73e4d93825a64589ab1b2ab86643442ff5e41d"
+  },
+  {
+   "path": "apps/web/lib/today-notes.ts",
+   "before": "ec919d810db740221f42ab5fdd8b7f72ba906d13",
+   "after": "cb1af9ebb42dfbbcb42a2687bd5fbf6a68cf8dc1"
+  },
+  {
+   "path": "apps/web/public/site.webmanifest",
+   "before": "4fadb781c5e4e9c844e920ff8445839ff98fe95c",
+   "after": "5cfc30c1a0514d35d464cf44593256f8e7b5b074"
+  }
+ ],
+ "checks": [
+  {
+   "path": "/sitemap.xml",
+   "html": [
+    "<urlset",
+    "<lastmod>",
+    "/uk/news<",
+    "/uk/panchanga/kyiv<",
+    "/uk/eclipses/2027<",
+    "/uk/yoga<",
+    "/uk/my-universe<"
+   ],
+   "absent": [
+    "/community<",
+    "/passport/",
+    "/horoscope/leo/2027<",
+    "/vedic/leo/2027<",
+    "/panchanga/lviv<",
+    "/yoga/gentle-breath<"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\""
+   ]
+  },
+  {
+   "path": "/uk/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Новини астрології та неба"
+   ]
+  },
+  {
+   "path": "/en/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Astrology and sky news"
+   ]
+  },
+  {
+   "path": "/uk/horoscope",
+   "bundle": [
+    "consent-bar"
+   ]
+  },
+  {
+   "path": "/uk/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Безкоштовний калькулятор натальної карти Джйотіш",
+    "Джйотіш — індійська традиція астрології.",
+    "Чи зберігаєте ви мої дані?",
+    "Ось чотири речі, які допоможуть її зрозуміти.",
+    "Безкоштовні уроки українською"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/en/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\""
+   ],
+   "text": [
+    "Free Vedic Birth Chart Calculator",
+    "Jyotish is the Indian tradition of astrology.",
+    "Do you keep my details?",
+    "Here are four things that help you understand it."
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/uk/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/en/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+   ]
+  },
+  {
+   "path": "/uk/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/uk/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Тітхі й накшатра сьогодні",
+    "Панчанга — індійський місячний календар."
+   ],
+   "absent": [
+    "Визначаємо місто"
+   ]
+  },
+  {
+   "path": "/en/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/en/pedia/panchanga-time-by-city\""
+   ],
+   "text": [
+    "Tithi and nakshatra today",
+    "Panchang is the Indian lunar calendar."
+   ],
+   "absent": [
+    "Finding your city"
+   ]
+  },
+  {
+   "path": "/uk/privacy",
+   "text": [
+    "Замовлення, консультації та партнерські посилання"
+   ]
+  },
+  {
+   "path": "/en/privacy",
+   "text": [
+    "Orders, consultations and partner links"
+   ]
+  },
+  {
+   "path": "/uk/courses",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/offer",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/academy",
+   "absent": [
+    "Усі рівні й ціни"
+   ],
+   "text": [
+    "Перевірити диплом"
+   ]
+  },
+  {
+   "path": "/uk/partners",
+   "text": [
+    "Партнери Galaxiora",
+    "Стати партнером",
+    "Напишіть нам",
+    "Для редакцій"
+   ],
+   "absent": [
+    "Партнерські інтеграції",
+    "Партнерська програма: "
+   ]
+  },
+  {
+   "path": "/en/partners",
+   "text": [
+    "Galaxiora partners",
+    "Become a partner",
+    "For editors"
+   ]
+  },
+  {
+   "path": "/uk/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Євгенія"
+   ]
+  },
+  {
+   "path": "/en/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\""
+   ],
+   "absent": [
+    "human-readings",
+    "Yevheniia"
+   ]
+  },
+  {
+   "path": "/uk/report",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/about",
+   "text": [
+    "усіма 16 картами"
+   ]
+  },
+  {
+   "path": "/en/about",
+   "text": [
+    "all 16 charts"
+   ]
+  },
+  {
+   "path": "/uk/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Усі 16 карт в одній таблиці",
+    "Венера на 14°12′ Діви у D9 потрапляє до Тельця."
+   ],
+   "absent": [
+    "Варга N4"
+   ]
+  },
+  {
+   "path": "/en/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "All 16 charts in one table",
+    "Venus at 14°12′ Virgo falls in Taurus in D9."
+   ],
+   "absent": [
+    "N4 division"
+   ]
+  },
+  {
+   "path": "/uk/my-universe",
+   "html": [
+    "content=\"index, follow",
+    "data-testid=\"my-universe\""
+   ],
+   "text": [
+    "Мій всесвіт",
+    "Звідки береться порада дня"
+   ]
+  },
+  {
+   "path": "/en/my-universe",
+   "html": [
+    "content=\"index, follow",
+    "data-testid=\"my-universe\""
+   ],
+   "text": [
+    "My Universe",
+    "Where the advice of the day comes from"
+   ]
+  }
+ ],
+ "preserve": [
+  "/uk/yoga",
+  "/uk/pedia",
+  "/uk/tarot",
+  "/uk/nakshatra",
+  "/uk/about",
+  "/uk/horoscope/my-sign",
+  "/uk/horoscope/compatibility",
+  "/uk/editorial",
+  "/en/yoga",
+  "/en/pedia",
+  "/en/tarot",
+  "/en/nakshatra",
+  "/en/about",
+  "/en/horoscope/my-sign",
+  "/en/horoscope/compatibility",
+  "/en/editorial"
+ ]
+}
