@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "e7409acc",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "uk": {
+  "title": "Розклад на Новий рік: чотири карти й жодної на кожен місяць",
+  "lead": "Дванадцять карт на дванадцять місяців забуваються до лютого. Чотири можна запам’ятати.",
+  "sections": [
+   {
+    "heading": "Коли й з чим сідати",
+    "paragraphs": [
+     "Вечір 31 грудня або будь-який тихий вечір на початку січня. Знадобляться колода, папір і чверть години. Якщо колоди немає, витягніть карти на нашому сайті по одній.",
+     "Перетасуйте й розкладіть чотири в ряд, зліва направо."
+    ]
+   },
+   {
+    "heading": "Що означає кожне місце",
+    "paragraphs": [
+     "Перша карта: що я лишаю у 2026-му. Дивіться, що на малюнку ви робите востаннє.",
+     "Друга: що беру із собою. Це вміння, яке вже ваше, навіть якщо ви його не помічаєте.",
+     "Третя: де рік упреться. Не лякайтеся тут похмурих карт, вони на своєму місці.",
+     "Четверта: перший крок. Його роблять у січні, а не колись."
+    ]
+   },
+   {
+    "heading": "Приклад",
+    "paragraphs": [
+     "Випали Десятка Жезлів, Паж Кубків, Четвірка Мечів, Трійка Пентаклів. Людина лишає чужу ношу. Бере цікавість, бо Паж дивиться на рибу в чаші й не лякається. Рік зупинить її на відпочинок, хоче вона чи ні. А починати треба вдвох або втрьох: на Трійці Пентаклів каменяр радиться з тими, хто тримає креслення."
+    ]
+   },
+   {
+    "heading": "Що зробити потім",
+    "paragraphs": [
+     "Запишіть чотири назви й одне речення про кожну. Сфотографуйте. Поверніться до запису навесні й подивіться, яка карта вже справдилася. Перетягувати не треба, навіть якщо третя вам не сподобалась."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A New Year spread: four cards, and not one for each month",
+  "lead": "Twelve cards for twelve months are forgotten by February. Four you can remember.",
+  "sections": [
+   {
+    "heading": "When to sit down, and with what",
+    "paragraphs": [
+     "The evening of 31 December or any quiet evening in early January. You need a deck, paper and a quarter of an hour. If you have no deck, draw the cards one by one on our site.",
+     "Shuffle and lay out four in a row, from left to right."
+    ]
+   },
+   {
+    "heading": "What each place means",
+    "paragraphs": [
+     "The first card: what I leave in 2026. Look at what the picture shows you doing for the last time.",
+     "The second: what I take with me. It is a skill you already have, even if you do not notice it.",
+     "The third: where the year will run into a wall. Do not be afraid of gloomy cards here, they are in the right place.",
+     "The fourth: the first step. It is taken in January, not some day."
+    ]
+   },
+   {
+    "heading": "An example",
+    "paragraphs": [
+     "Say you draw the Ten of Wands, the Page of Cups, the Four of Swords and the Three of Pentacles. This person leaves somebody else’s load behind. They take curiosity, because the Page looks at a fish in his cup and is not scared. The year will stop them for a rest, like it or not. And the beginning needs two or three people: on the Three of Pentacles the mason talks to those who hold the drawing."
+    ]
+   },
+   {
+    "heading": "What to do afterwards",
+    "paragraphs": [
+     "Write down the four names and one sentence about each. Take a photo. Come back to it in spring and see which card has already come true. Do not draw again, even if you disliked the third one."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Зробити розклад",
+    "en": "Draw the cards"
+   }
+  }
+ ],
+ "indexable": true,
+ "key": "desk:new-year-spread",
+ "publishedAt": "2026-12-30T14:53:24.367Z",
+ "status": "live"
+}

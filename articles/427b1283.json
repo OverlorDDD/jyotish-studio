@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "427b1283",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "uk": {
+  "title": "«Джеймс Вебб», схоже, побачив світло найперших зір",
+  "lead": "У маленькій хмарі Геба немає нічого, крім водню й гелію. Саме таким Всесвіт був до того, як зорі взялися до роботи.",
+  "sections": [
+   {
+    "heading": "Що знайшли",
+    "paragraphs": [
+     "Геба світиться поруч із яскравою галактикою GN-z11. Телескоп бачить її такою, якою вона була через 440 мільйонів років після Великого вибуху.",
+     "Прилад NIRSpec розклав її світло на кольори. Є лінія гелію, є водень. А кисню й неону, які лишає по собі кожне покоління зір, дослідники не побачили зовсім."
+    ]
+   },
+   {
+    "heading": "Чому це важливо",
+    "paragraphs": [
+     "Кисень, яким ми дихаємо, і залізо в крові зробили зорі. Отже, мали бути перші, зліплені з чистого водню та гелію. Астрономи називають їх Третім населенням і шукають десятиліттями.",
+     "За розрахунками, такі зорі були велетнями, у середньому понад сто сонячних мас. Вони згоряли швидко, вибухали й засівали простір першим вуглецем і киснем. Тому поруч із нами їх уже немає."
+    ]
+   },
+   {
+    "heading": "Це вже доказ?",
+    "paragraphs": [
+     "Ще ні, і самі автори кажуть обережно: найімовірніше пояснення. Команда перевірила інші. Звичайніші зорі не дають такого світла, а чорну діру як головне джерело майже відкинули.",
+     "Окремої зорі ніхто не роздивився, видно лише сяйво газу довкола них. Потрібні довші спостереження, і їх уже планують для околиць інших яскравих галактик."
+    ]
+   },
+   {
+    "heading": "Звідки ім’я",
+    "paragraphs": [
+     "Геба в грецьких міфах богиня юності. На бенкетах вона наливала богам нектар. Для хмари, яка застала дитинство Всесвіту, краще не вигадати."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "James Webb seems to have seen the light of the very first stars",
+  "lead": "There is nothing in the small cloud called Hebe but hydrogen and helium. That is what the Universe was like before stars got to work.",
+  "sections": [
+   {
+    "heading": "What was found",
+    "paragraphs": [
+     "Hebe glows next to the bright galaxy GN-z11. The telescope sees it as it was 440 million years after the Big Bang.",
+     "The NIRSpec instrument split its light into colours. There is a line of helium, and there is hydrogen. Of oxygen and neon, which every generation of stars leaves behind, the researchers saw nothing at all."
+    ]
+   },
+   {
+    "heading": "Why it matters",
+    "paragraphs": [
+     "Stars made the oxygen we breathe and the iron in our blood. So there must have been first ones, put together from pure hydrogen and helium. Astronomers call them Population III and have been looking for decades.",
+     "Calculations say they were giants, on average more than a hundred times the mass of the Sun. They burned fast, exploded and seeded space with the first carbon and oxygen. That is why none are left near us."
+    ]
+   },
+   {
+    "heading": "Is it proof?",
+    "paragraphs": [
+     "Not yet, and the authors themselves are careful: the most likely explanation. The team tested others. More ordinary stars do not give such light, and a black hole as the main source has been all but ruled out.",
+     "Nobody has made out a single star, only the glow of the gas around them. Longer observations are needed, and the surroundings of other bright galaxies are next on the list."
+    ]
+   },
+   {
+    "heading": "Where the name comes from",
+    "paragraphs": [
+     "In Greek myth Hebe is the goddess of youth. She poured nectar for the gods at their feasts. It is hard to think of a better name for a cloud that saw the childhood of the Universe."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Hebe: A Glimpse of the Universe’s First Stars",
+   "url": "https://www.mpg.de/27062329/261030-hebe-a-glimpse-of-the-universe-s-first-stars",
+   "publisher": "mpg.de"
+  },
+  {
+   "title": "Webb Finds Hebe, a Pristine Galaxy Next to GN-z11 That Looks Packed With Population III Stars",
+   "url": "https://cosmicherald.com/article/webb-hebe-population-iii-stars-gn-z11-december-2026",
+   "publisher": "cosmicherald.com"
+  },
+  {
+   "title": "Hebe and GN-z11 in GOODS North Field",
+   "url": "https://science.nasa.gov/asset/webb/hebe-and-gn-z11-in-goods-north-field-nircam-image/",
+   "publisher": "science.nasa.gov"
+  }
+ ],
+ "links": [],
+ "indexable": true,
+ "key": "desk:webb-hebe",
+ "publishedAt": "2026-12-30T14:56:24.367Z",
+ "status": "live"
+}

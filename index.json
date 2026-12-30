@@ -2,6 +2,95 @@
  "v": 1,
  "items": [
   {
+   "id": "427b1283",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-30T14:56:24.367Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "«Джеймс Вебб», схоже, побачив світло найперших зір",
+    "lead": "У маленькій хмарі Геба немає нічого, крім водню й гелію. Саме таким Всесвіт був до того, як зорі взялися до роботи."
+   },
+   "en": {
+    "title": "James Webb seems to have seen the light of the very first stars",
+    "lead": "There is nothing in the small cloud called Hebe but hydrogen and helium. That is what the Universe was like before stars got to work."
+   },
+   "urls": [
+    "https://www.mpg.de/27062329/261030-hebe-a-glimpse-of-the-universe-s-first-stars",
+    "https://cosmicherald.com/article/webb-hebe-population-iii-stars-gn-z11-december-2026",
+    "https://science.nasa.gov/asset/webb/hebe-and-gn-z11-in-goods-north-field-nircam-image/"
+   ],
+   "key": "desk:webb-hebe"
+  },
+  {
+   "id": "8df78438",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-30T14:55:24.367Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Чужа планета вперше озвалася на радіо",
+    "lead": "Сигнал ішов до нас 64 роки. Це не інопланетяни, це полярне сяйво, якому позаздрив би Юпітер."
+   },
+   "en": {
+    "title": "A planet beyond the Solar System speaks on the radio for the first time",
+    "lead": "The signal took 64 years to reach us. It is not aliens. It is an aurora that Jupiter would envy."
+   },
+   "urls": [
+    "https://universemagazine.com/en/scientists-detect-direct-radio-signal-from-an-exoplanet-for-the-first-time",
+    "https://www.ibtimes.co.uk/radio-signal-traced-beta-pictoris-b-exoplanet-1841016"
+   ],
+   "key": "desk:beta-pictoris-radio"
+  },
+  {
+   "id": "b70496b0",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-30T14:54:24.367Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Опівночі 31 грудня гляньте на південь: там Сіріус",
+    "lead": "Найяскравіша зоря неба щороку піднімається найвище саме тоді, коли б’є дванадцята. У Києві цього разу о 00:03."
+   },
+   "en": {
+    "title": "At midnight on 31 December look south: Sirius is there",
+    "lead": "The brightest star in the sky climbs highest every year just as the clock strikes twelve. In Kyiv this time it happens at 00:03."
+   },
+   "urls": [],
+   "key": "desk:new-year-sky-2027"
+  },
+  {
+   "id": "e7409acc",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-30T14:53:24.367Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Розклад на Новий рік: чотири карти й жодної на кожен місяць",
+    "lead": "Дванадцять карт на дванадцять місяців забуваються до лютого. Чотири можна запам’ятати."
+   },
+   "en": {
+    "title": "A New Year spread: four cards, and not one for each month",
+    "lead": "Twelve cards for twelve months are forgotten by February. Four you can remember."
+   },
+   "urls": [],
+   "key": "desk:new-year-spread"
+  },
+  {
    "id": "4d480d8d",
    "kind": "rubric",
    "topic": "meditation",
@@ -2007,5 +2096,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-30T11:54:50.156Z"
+ "updatedAt": "2026-12-30T14:56:24.410Z"
 }

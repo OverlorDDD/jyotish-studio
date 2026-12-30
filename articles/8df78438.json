@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "8df78438",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "uk": {
+  "title": "Чужа планета вперше озвалася на радіо",
+  "lead": "Сигнал ішов до нас 64 роки. Це не інопланетяни, це полярне сяйво, якому позаздрив би Юпітер.",
+  "sections": [
+   {
+    "heading": "Хто говорить",
+    "paragraphs": [
+     "Планета зветься Бета Живописця b. Це газовий гігант, удесятеро важчий за Юпітер. Його відкрили 2008 року біля молодої гарячої зорі.",
+     "Радіотелескоп MeerKAT у Південній Африці слухав її чотири рази у 2025 і 2026 роках. Почув короткі сплески, які повторюються, і рівний фон під ними."
+    ]
+   },
+   {
+    "heading": "Чому не зоря",
+    "paragraphs": [
+     "Раніше подібні сигнали вже ловили, але ніхто не міг сказати, хто саме шумить: планета чи її зоря. Цього разу астрономи звірили положення за далекими квазарами й показали точно на планету.",
+     "Допоміг і характер хвиль. Вони закручені так, як це буває в полярних сяйвах Землі та Юпітера. Зорі такого типу шуміти так не вміють."
+    ]
+   },
+   {
+    "heading": "Що ми дізналися",
+    "paragraphs": [
+     "Доба там триває вісім або дев’ять годин. Магнітне поле, за оцінкою авторів, у тисячі разів сильніше за земне. Раніше його в далеких планет лише припускали, а тепер уперше виміряли за сигналом.",
+     "Магнітне поле важить багато. Земне, наприклад, прикриває нас від сонячного вітру."
+    ]
+   },
+   {
+    "heading": "Що далі",
+    "paragraphs": [
+     "Робота поки викладена як препринт, незалежні рецензенти її ще не перевірили. Команда вже має список: сім інших гігантів у п’яти сусідніх системах. Щоб почути їх, знадобляться телескопи, у 5–7 разів чутливіші."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A planet beyond the Solar System speaks on the radio for the first time",
+  "lead": "The signal took 64 years to reach us. It is not aliens. It is an aurora that Jupiter would envy.",
+  "sections": [
+   {
+    "heading": "Who is talking",
+    "paragraphs": [
+     "The planet is called Beta Pictoris b. It is a gas giant ten times heavier than Jupiter, discovered in 2008 beside a young hot star.",
+     "The MeerKAT radio telescope in South Africa listened to it four times in 2025 and 2026. It heard short bursts that repeat and a steady hum beneath them."
+    ]
+   },
+   {
+    "heading": "Why it is not the star",
+    "paragraphs": [
+     "Signals like this had been caught before, but nobody could say who was making the noise, the planet or its star. This time astronomers checked the position against distant quasars and pointed straight at the planet.",
+     "The waves themselves helped. They are twisted the way it happens in the auroras of the Earth and Jupiter. Stars of this type cannot make such noise."
+    ]
+   },
+   {
+    "heading": "What we have learned",
+    "paragraphs": [
+     "A day there lasts eight or nine hours. The authors estimate the magnetic field to be thousands of times stronger than ours. For distant planets it had only been assumed, and now it has been measured from a signal for the first time.",
+     "A magnetic field matters a lot. Ours, for example, shields us from the solar wind."
+    ]
+   },
+   {
+    "heading": "What comes next",
+    "paragraphs": [
+     "For now the work is a preprint, and independent reviewers have not checked it yet. The team already has a list: seven other giants in five nearby systems. To hear them, telescopes will have to be 5 to 7 times more sensitive."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Scientists detect direct radio signal from an exoplanet for the first time",
+   "url": "https://universemagazine.com/en/scientists-detect-direct-radio-signal-from-an-exoplanet-for-the-first-time",
+   "publisher": "universemagazine.com"
+  },
+  {
+   "title": "First Direct Radio Signal From an Exoplanet Detected 64 Light-Years Away",
+   "url": "https://www.ibtimes.co.uk/radio-signal-traced-beta-pictoris-b-exoplanet-1841016",
+   "publisher": "ibtimes.co.uk"
+  }
+ ],
+ "links": [],
+ "indexable": true,
+ "key": "desk:beta-pictoris-radio",
+ "publishedAt": "2026-12-30T14:55:24.367Z",
+ "status": "live"
+}

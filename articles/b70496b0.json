@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "b70496b0",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "uk": {
+  "title": "Опівночі 31 грудня гляньте на південь: там Сіріус",
+  "lead": "Найяскравіша зоря неба щороку піднімається найвище саме тоді, коли б’є дванадцята. У Києві цього разу о 00:03.",
+  "sections": [
+   {
+    "heading": "Зоря, що приходить на свято",
+    "paragraphs": [
+     "Сіріус стоятиме точно на півдні, невисоко, десь на чверть шляху від обрію до зеніту. Він білий і мерехтить усіма кольорами, бо світло продирається крізь товсте зимове повітря.",
+     "У Львові він буде найвище о 00:29, в Одесі о 00:02. Причина збігу проста: вісь Землі й календар домовилися так, що на початку січня ця зоря навпроти Сонця. Через кілька тисяч років свято дістанеться іншій."
+    ]
+   },
+   {
+    "heading": "Хто ще прийде",
+    "paragraphs": [
+     "Праворуч угорі над Сіріусом стоїть Оріон, три зорі його пояса вказують просто на Сіріус.",
+     "Ліворуч, на південному сході, дві планети. Вище і яскравіше сяє Юпітер, нижче червоніє Марс. Місяця не буде: він зійде майже о другій ночі, менший за половину."
+    ]
+   },
+   {
+    "heading": "Для тих, хто не ляже до ранку",
+    "paragraphs": [
+     "О пів на сьому подивіться на південний схід. Там сяє Венера, така яскрава, що її часто плутають із літаком. Трохи вище й праворуч буде Місяць."
+    ]
+   },
+   {
+    "heading": "Що для цього треба",
+    "paragraphs": [
+     "Вікно або балкон на південь. Яскравішої зорі на небі немає, а Юпітер, який сяє сильніше, стоїть осторонь, ліворуч."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "At midnight on 31 December look south: Sirius is there",
+  "lead": "The brightest star in the sky climbs highest every year just as the clock strikes twelve. In Kyiv this time it happens at 00:03.",
+  "sections": [
+   {
+    "heading": "The star that comes to the party",
+    "paragraphs": [
+     "Sirius will stand exactly in the south, not very high, about a quarter of the way from the horizon to the zenith. It is white and flickers in every colour, because its light has to push through thick winter air.",
+     "In Lviv it is highest at 00:29, in Odesa at 00:02. The reason is simple: the Earth’s axis and the calendar have agreed that in early January this star stands opposite the Sun. In a few thousand years the party will go to another one."
+    ]
+   },
+   {
+    "heading": "Who else is coming",
+    "paragraphs": [
+     "To the upper right of Sirius stands Orion, and the three stars of his belt point straight at it.",
+     "To the left, in the south-east, there are two planets. The higher and brighter one is Jupiter, the lower and reddish one is Mars. There will be no Moon: it rises at almost two in the morning, less than half full."
+    ]
+   },
+   {
+    "heading": "For those who stay up till morning",
+    "paragraphs": [
+     "At half past six look south-east. Venus shines there, so bright that people often take it for a plane. The Moon will be a little higher and to the right."
+    ]
+   },
+   {
+    "heading": "What you need",
+    "paragraphs": [
+     "A window or a balcony facing south. No star in the sky is brighter, and Jupiter, which does shine more strongly, stands well off to the left."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "indexable": true,
+ "key": "desk:new-year-sky-2027",
+ "publishedAt": "2026-12-30T14:54:24.367Z",
+ "status": "live"
+}
