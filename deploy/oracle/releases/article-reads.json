@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "base": "f0af850670e15cb5f1081062632db535cc6711bc",
+  "files": [
+    {
+      "path": "apps/web/app/components/AdminAnalyticsPanel.tsx",
+      "before": "9a5687b2a48685e784e2551df90a5e84c40feae8",
+      "after": "f7638f4560f1b19108761ffae16a663f99ee7866"
+    },
+    {
+      "path": "apps/web/app/components/GrowthConsent.tsx",
+      "before": "d7437166d7dff012f00d2467e3830fc5c397cc47",
+      "after": "01ff41d70c266cb2928536f6a2779f535807b6d1"
+    },
+    {
+      "path": "apps/web/lib/admin-analytics.ts",
+      "before": "fabe489cea20c2eb220bf378f4a48100fce0210b",
+      "after": "8ae88f59b4b7babaa95d5a50a7af0efafb1167ce"
+    },
+    {
+      "path": "apps/web/lib/growth-metrics.ts",
+      "before": "d534c360554cfb2b609ae78d2944973efc77b881",
+      "after": "95cf743e4be58c598d296203220f193611b94a59"
+    }
+  ],
+  "apiFiles": [
+    {
+      "path": "apps/api/src/admin.ts",
+      "before": "0ba70b9d0e7fd50ddc44e515fda752817ade3456",
+      "after": "69060fc8b2efcb141188a487f5634df8d6733fdb"
+    },
+    {
+      "path": "apps/api/src/own-stories.ts",
+      "before": null,
+      "after": "27381cad5ad661835268f1d7585929f96673eba7"
+    },
+    {
+      "path": "apps/api/src/visitor-analytics.ts",
+      "before": "ffe2c34e9256842e2733e0f3901fc8f3b89709b5",
+      "after": "395c1d50e2820ffe67dff737ef554702bc68d807"
+    }
+  ],
+  "checks": [
+    {
+      "path": "/uk/horoscope/leo",
+      "html": [
+        "data-testid=\"day-head\"",
+        "data-testid=\"course-strip\""
+      ]
+    },
+    {
+      "path": "/uk/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Новини астрології та неба"
+      ]
+    },
+    {
+      "path": "/en/news",
+      "html": [
+        "data-testid=\"today-notes\"",
+        "data-testid=\"day-card\"",
+        "data-testid=\"news-lead\"",
+        "data-testid=\"news-signs\"",
+        "/news/covers/",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Astrology and sky news"
+      ]
+    },
+    {
+      "path": "/uk/privacy",
+      "text": [
+        "Замовлення, консультації та партнерські посилання"
+      ]
+    },
+    {
+      "path": "/uk/about",
+      "text": [
+        "усіма 16 картами"
+      ]
+    },
+    {
+      "path": "/uk/astrology/divisional-charts",
+      "html": [
+        "id=\"d60\"",
+        "content=\"index, follow"
+      ],
+      "text": [
+        "Усі 16 карт в одній таблиці",
+        "Венера на 14°12′ Діви у D9 потрапляє до Тельця."
+      ],
+      "absent": [
+        "Варга N4"
+      ]
+    }
+  ],
+  "preserve": [
+    "/uk/yoga",
+    "/uk/pedia",
+    "/uk/tarot",
+    "/uk/nakshatra",
+    "/uk/about",
+    "/uk/horoscope/my-sign",
+    "/uk/horoscope/compatibility",
+    "/uk/editorial",
+    "/en/yoga",
+    "/en/pedia",
+    "/en/tarot",
+    "/en/nakshatra",
+    "/en/about",
+    "/en/horoscope/my-sign",
+    "/en/horoscope/compatibility",
+    "/en/editorial"
+  ]
+}

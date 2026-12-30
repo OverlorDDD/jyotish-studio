@@ -99,6 +99,11 @@ export function safeGrowthPath(pathname:string):string|null{
  if(/^yoga\/[a-z-]+$/.test(section))return '/'+parts[0]+'/yoga';
  return null;
 }
+/** The address of one of our published stories. It is public text ending in the story code, so the
+ * report can tell articles apart; anything else keeps the coarse section path. */
+export function publicStoryPath(pathname:string):string|null{
+ return pathname.length<=160&&/^\/(?:uk|en)\/news\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$/.test(pathname)?pathname:null;
+}
 export function safeGrowthEvent(name:string):name is GrowthEvent{
  return ['jyotish_chart_completed','article_to_tool_click','public_resource_share','tarot_spread_started','tarot_spread_completed','panchanga_calculation_completed',...NATAL_STEPS].includes(name)||safePublicToolEvent(name);
 }
