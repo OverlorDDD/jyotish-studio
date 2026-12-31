@@ -80,7 +80,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
    store.reject({topic,kind:brief.kind,at:new Date(now).toISOString(),problems:out.problems,marks:out.marks,uk:out.rejected||null});
    report.push(`${topic}: ${name} rejected: ${out.problems.join('; ').slice(0,700)}`);log(report.at(-1));return false;
   }
-  const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8),live=!draftOnly&&(x||own==='live');
+  const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8),live=!draftOnly&&(x||own==='live'||own==='news'&&!brief.key.startsWith('own:'));
   store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:x?.publishAt?new Date(x.publishAt).toISOString():new Date(now+report.length*1000).toISOString(),status:live?'live':'preview',indexable:false,uk:out.draft.uk,en:out.draft.en,sources:brief.sources,links:brief.links,key:brief.key,model:active,quality:{marks:out.marks,cost:out.cost,...(mark?{headline:mark}:{})}});
   used[brief.key]=new Date(now).toISOString();store.flush();
   report.push(`${topic}: ${x?'approved ':'own '}${name} ${id} «${out.draft.uk.title}», critic ${out.marks.join('/')}${mark?', headline '+mark:''}, remarks ${out.cost.uk}/${out.cost.en}`);log(report.at(-1));
@@ -132,7 +132,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(!morphology('у неділя','')?.length){console.log('::error::The Ukrainian dictionary is missing. Nothing was written.');process.exit(2);}
  const trial=['draft','own'].includes(process.env.NEWS_WRITER_TRIAL)?process.env.NEWS_WRITER_TRIAL:undefined;
  const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',strong:process.env.NEWS_STRONG_MODEL==='none'?[]:process.env.NEWS_STRONG_MODEL?[process.env.NEWS_STRONG_MODEL]:STRONG_MODELS,mode:trial});
- const OWN={live:'робот сам пише й публікує',draft:'робот пише лише чернетки',off:'робот нічого не пише'};
+ const OWN={live:'робот сам пише й публікує',news:'робот публікує лише новини й події, решта чернетки',draft:'робот пише лише чернетки',off:'робот нічого не пише'};
  const summary=`### Статті\n\n${out.report.map(r=>'- '+r.replace(/[<>`]/g,'')).join('\n')}\n\nЗапитів сьогодні: ${out.calls} з ${MAX_CALLS}. Токенів: ${out.tokens}. Без схвалених тем ${OWN[out.own]}.${out.waiting.length?' Схвалені теми в черзі: '+out.waiting.join(', ')+'.':' Схвалених тем у черзі немає.'}${out.byHand.length?' Роботові не вдалося, треба написати вручну: '+out.byHand.join(', ')+'.':''}${out.quiet.length?' Сьогодні без статті: '+out.quiet.join(', ')+'.':''}\n\nПрибрати статтю із сайту: Actions → News: review → hide і її код.\n`;
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);
  // Articles already written are saved by the next step; the red mark tells the owner to look.

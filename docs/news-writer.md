@@ -10,7 +10,7 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 - The list is `approved.json` in the `news-data` branch: `{"v":1,"own":"live","items":[{"id","topic","title","facts" or "sources","angle","link","publishAt"}]}`. Only a topic he said yes to goes into `items`. `title` becomes the Ukrainian headline word for word. A wrong entry is skipped with a warning.
 - Without `publishAt` the article goes out as soon as it is written, one per category a run. With it the article is written at once and the site shows it at that time: `validRow` opens a row one hour before its `publishedAt`, and the copy of the index lives ten minutes, so 09:55 in the field means about 09:00 on the site.
 - After three failures a topic waits for a person; the run summary names it, and the category goes over to the robot's choice.
-- `own`: `live` (also when absent), `draft`, `off`. A broken file or an unknown word counts as `off`.
+- `own`: `live` (also when absent), `news` (reports and dated events go out, newcomer's questions stay drafts), `draft`, `off`. A broken file or an unknown word counts as `off`.
 - Own choice, in this order: a report by two independent sources; a near event of the sky or the calendar; a question of a newcomer. For the last one the model gets four packs of facts from our own pages and proposes questions, a second request marks them with a stranger's eye, and only 7 of 10 and more goes on. A pack rests for 45 days.
 - Own articles need higher marks (`strict` in `desk.mjs`), and their headline is chosen apart: six variants, the same stranger's marks and a check that the text really says so (8 of 10); without a good and honest one the article is not printed.
 - What no check can promise: a wrong fact inside a source that two sites repeat, a clumsy but correct sentence, a topic the owner simply does not like. Own articles are closed to Google until he opens them.
@@ -50,6 +50,8 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 **Owner's decisions.** `News: review` with article codes: `google-yes`, `google-no`, `publish`, `hide`.
 
 **Switching off.** `"own":"off"` stops the robot's own choice; disabling the `News: write` workflow stops everything. GitHub itself disables schedules in public repositories after 60 days without activity.
+
+**Trials with the real model, 31 December 2026.** Eight of eight approved topics came out, even and sometimes dry. Of the robot's own choice about half of the categories got an article; reports were the best, questions the weakest, two of the last three were skeletons after the critic's cuts. Hence the rule on short paragraphs, the honest headline, the remark on intensifiers and `own: news`.
 
 **First real run, 25 December 2026.** Seven articles for eight topics: the prose was generic, one word was misspelled, dates were written as «today». Astronomy was rejected four times: its facts were too thin. GDELT answered HTTP 429 or not at all from GitHub, so all seven were columns. The direct feeds, the library and the style remarks answer these findings.
 

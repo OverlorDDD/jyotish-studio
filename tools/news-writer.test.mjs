@@ -251,6 +251,7 @@ test('run: `own` stops the robot’s own choice, a broken list stops everything,
  }
  const off=set(temp(t),{v:1,own:'off',items:[topicOf('tarot')]});await run({...opt,dir:off});assert.deepEqual(index(off).map(i=>i.status),['live'],'the owner’s topic still goes out');
  const draft=set(temp(t),{v:1,own:'draft',items:[topicOf('tarot')]});await run({...opt,dir:draft});assert.equal(index(draft).filter(i=>i.status==='live').length,1);assert.equal(index(draft).length,8);
+ const news=set(temp(t),{v:1,own:'news',items:[topicOf('tarot')]});await run({...opt,dir:news});assert.ok(index(news).filter(i=>i.key.startsWith('own:')).every(i=>i.status==='preview'));assert.ok(index(news).filter(i=>!i.key.startsWith('own:')).every(i=>i.status==='live'));
  const trial=set(temp(t),{v:1,items:[topicOf('tarot'),topicOf('yoga',0,{publishAt:'2027-01-05T07:55:00Z'})]});await run({...opt,dir:trial,mode:'draft'});assert.ok(index(trial).length>=8&&index(trial).every(i=>i.status==='preview'));
  const alone=set(temp(t),{v:1,own:'off',items:[topicOf('tarot')]});await run({...opt,dir:alone,mode:'own'});assert.ok(index(alone).length===8&&index(alone).every(i=>i.status==='preview'&&!i.key.startsWith('approved:')));
 });
@@ -262,6 +263,10 @@ test('run: the robot’s own article needs higher marks and a headline a strange
  const swap=await go({titles:()=>({titles:[{uk:'Чому вам знову випадає та сама карта',en:'Why the same card keeps coming back to you'}]}),open:args=>({marks:args[0].map((x,i)=>({n:i+1,clear:9,open:/та сама карта/.test(x)?10:8}))})});
  assert.equal(swap.rows.filter(r=>r.uk.title==='Чому вам знову випадає та сама карта').length,1,'the best headline wins, once');
  const loud=await go({honest:args=>({marks:args[1].map((_,i)=>({n:i+1,honest:5}))})});assert.equal(loud.rows.length,0,'a headline that promises too much stops the article');
+});
+test('gate: a text cut to pieces is not printed',()=>{
+ const a=good().uk,brief={topic:'tarot',kind:'rubric',facts:'',sourceTexts:[]};assert.ok(!checkOne(a,'uk',brief).join().includes('pieces'));
+ a.sections=[1,2,3].map(i=>({heading:'Розділ '+'абв'[i-1],paragraphs:['Людина рано дорослішає й тонко відчуває справедливість у всьому.']}));assert.match(checkOne(a,'uk',brief).join(),/cut to pieces/);
 });
 test('ideas: facts come from our pages, a pack rests, riddles and repeated headlines do not pass',async()=>{
  for(const topic of TOPICS){const all=packs(topic,'2026-12-26');assert.equal(new Set(all.map(p=>p.id)).size,all.length);
