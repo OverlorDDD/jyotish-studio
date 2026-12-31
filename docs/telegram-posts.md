@@ -1,6 +1,6 @@
 # Telegram posts
 
-`Telegram: daily posts` publishes to @galaxiora_ua and @galaxiora_en as @GalaxioraPublisherBot. The owner approved daily posts on 30 December 2026. On 31 December he asked for posts that a person who knows nothing about astrology wants to read.
+`Telegram: daily posts` publishes to @galaxiora_ua and @galaxiora_en as @GalaxioraPublisherBot. The owner approved daily posts on 30 December 2026. On 31 December they asked for posts that a person who knows nothing about astrology wants to read.
 
 | Kyiv time | Post | Skipped after |
 | --- | --- | --- |
