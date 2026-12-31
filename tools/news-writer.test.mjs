@@ -252,6 +252,7 @@ test('run: `own` stops the robot’s own choice, a broken list stops everything,
  const off=set(temp(t),{v:1,own:'off',items:[topicOf('tarot')]});await run({...opt,dir:off});assert.deepEqual(index(off).map(i=>i.status),['live'],'the owner’s topic still goes out');
  const draft=set(temp(t),{v:1,own:'draft',items:[topicOf('tarot')]});await run({...opt,dir:draft});assert.equal(index(draft).filter(i=>i.status==='live').length,1);assert.equal(index(draft).length,8);
  const trial=set(temp(t),{v:1,items:[topicOf('tarot'),topicOf('yoga',0,{publishAt:'2027-01-05T07:55:00Z'})]});await run({...opt,dir:trial,mode:'draft'});assert.ok(index(trial).length>=8&&index(trial).every(i=>i.status==='preview'));
+ const alone=set(temp(t),{v:1,own:'off',items:[topicOf('tarot')]});await run({...opt,dir:alone,mode:'own'});assert.ok(index(alone).length===8&&index(alone).every(i=>i.status==='preview'&&!i.key.startsWith('approved:')));
 });
 test('run: the robot’s own article needs higher marks and a headline a stranger would open',async t=>{
  assert.ok(strict([7,6,6,6])&&!strict([6,6,6,6])&&!strict([9,9,9,5]));

@@ -39,7 +39,7 @@ export function packs(topic,date){
 /** The same day gives the same order, another day another one. */
 const roll=(id,seed)=>{let h=2166136261;for(const c of seed+'|'+id)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return (h^h>>>13)>>>0;};
 /** A pack rests for six weeks: the same page can answer another question later. */
-export const free=(topic,date,used,now,n=4)=>packs(topic,date).filter(p=>!(now-Date.parse(used[OWN+topic+':'+p.id])<REST*864e5)).sort((a,b)=>roll(a.id,date)-roll(b.id,date)).slice(0,topic==='astronomy'?5:n);
+export const free=(topic,date,used,now,n=4,skip=0)=>packs(topic,date).filter(p=>!(now-Date.parse(used[OWN+topic+':'+p.id])<REST*864e5)).sort((a,b)=>roll(a.id,date)-roll(b.id,date)).slice(skip,skip+n);
 /** Words a newcomer does not know may stand in a headline only when the next words explain them. */
 const TERMS=/(тітхі|накшатр|екадаш|панчанг|амавас|прадош|джйотіш|дхарм|лагн|аянамш|даш[аіуи](?!\p{L})|асцендент|десцендент|тратак|джап|шавасан|асан[аиуі]|аркан|пентакл)\p{L}*(.?)/iu;
 export const riddle=title=>{const m=TERMS.exec(title);return !!m&&!/[,:(]/.test(m[2]);};
@@ -54,22 +54,27 @@ export async function rate(titles,call){
  return out;
 }
 /** The best question for the free packs, or null: a day without a good one stays without an article. */
-export async function idea(topic,date,{call,used={},known=[],now,liked=[]}){
- const pool=free(topic,date,used,now);if(!pool.length)return null;
- const r=await call('ideas',[topic,pool.map(p=>p.facts.slice(0,2500)),{date,liked,known:known.slice(0,25)}]);
- const list=(Array.isArray(r?.ideas)?r.ideas:[]).filter(x=>pool[x?.pack-1]&&clean(x.title).length>=15&&clean(x.title).length<=100&&!riddle(x.title)&&!same(x.title,known)).slice(0,12);
- if(!list.length)return null;
- const marks=await rate(list.map(x=>clean(x.title)),call),best=list.map((x,i)=>({...x,mark:marks[i]})).sort((a,b)=>b.mark-a.mark)[0];
- if(best.mark<GOOD)return null;
- const p=pool[best.pack-1],title=clean(best.title);
- return {kind:'rubric',topic,day:null,rubric:NAME,facts:p.facts,links:p.links,sources:[],sourceTexts:[],key:OWN+topic+':'+p.id,headline:title,
-  angle:`Тема: «${title}». Дайте відповідь на це запитання у вступі, далі поясніть новачкові. ${String(best.angle||'').slice(0,300)} ${p.extra||''} Незнайоме слово поясніть одразу.`};
+export async function idea(topic,date,{call,used={},known=[],now,liked=[],log=()=>{}}){
+ // When four packs give no question worth opening, the next four get a chance.
+ for(let round=0;round<2;round++){
+  const pool=free(topic,date,used,now,4,round*4);if(!pool.length)break;
+  const r=await call('ideas',[topic,pool.map(p=>p.facts.slice(0,2500)),{date,liked,known:known.slice(0,25)}]);
+  const list=(Array.isArray(r?.ideas)?r.ideas:[]).filter(x=>pool[x?.pack-1]&&clean(x.title).length>=15&&clean(x.title).length<=100&&!riddle(x.title)&&!same(x.title,known)).slice(0,12);
+  const marks=list.length?await rate(list.map(x=>clean(x.title)),call):[],best=list.map((x,i)=>({...x,mark:marks[i]})).sort((a,b)=>b.mark-a.mark)[0];
+  log(topic+' ideas: '+(list.map((x,i)=>marks[i]+' «'+clean(x.title)+'»').join(' | ')||'none'));
+  if(!best||best.mark<GOOD)continue;
+  const p=pool[best.pack-1],title=clean(best.title);
+  return {kind:'rubric',topic,day:null,rubric:NAME,facts:p.facts,links:p.links,sources:[],sourceTexts:[],key:OWN+topic+':'+p.id,headline:title,
+   angle:`Тема: «${title}». Дайте відповідь на це запитання у вступі, далі поясніть новачкові. ${String(best.angle||'').slice(0,300)} ${p.extra||''} Незнайоме слово поясніть одразу.`};
+ }
+ return null;
 }
 /** The headline decides whether anybody opens the text, so it is chosen apart from it. Null: none is good enough. */
-export async function headline(draft,brief,{call,known=[]}){
+export async function headline(draft,brief,{call,known=[],log=()=>{}}){
  const r=await call('titles',[brief,draft,known.slice(0,10)]),pairs=[{uk:draft.uk.title,en:draft.en.title},...(Array.isArray(r?.titles)?r.titles:[])].map(t=>({uk:clean(t?.uk),en:clean(t?.en)}))
   .filter(t=>!riddle(t.uk)&&!same(t.uk,known)&&['uk','en'].every(k=>!checkOne({...draft[k],title:t[k]},k,brief).length)).slice(0,8);
  if(!pairs.length)return null;
  const marks=await rate(pairs.map(t=>t.uk),call),i=marks.indexOf(Math.max(...marks));
+ log(brief.topic+' headlines: '+pairs.map((t,k)=>marks[k]+' «'+t.uk+'»').join(' | '));
  return marks[i]<GOOD?null:{uk:{...draft.uk,title:pairs[i].uk},en:{...draft.en,title:pairs[i].en},mark:marks[i]};
 }

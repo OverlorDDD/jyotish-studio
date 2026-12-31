@@ -16,7 +16,7 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 - What no check can promise: a wrong fact inside a source that two sites repeat, a clumsy but correct sentence, a topic the owner simply does not like. Own articles are closed to Google until he opens them.
 - `suggest.mjs <topic>` prints fresh reports and near events as material for the next ten.
 - The index holds 400 rows, as many as the site reads. Old previews leave first, then the robot's own articles; approved ones and those open to Google stay.
-- Trial: start `News: write` from another branch. It writes drafts into a file of the run and touches nothing.
+- Trial: start `News: write` from another branch. It prints drafts in the log of the run and touches nothing; `trial: own` leaves the list aside and shows what the robot chooses itself.
 
 **Topics** (`TOPICS.md`, `topics.mjs`; 31 December 2026). The owner liked the texts and not the subjects: «108 beads: well explained, but who needs it now?». The cause was the plan itself. Two articles per topic a day had to be found for yoga, tarot, meditation and self-development, where nothing happens daily, so the date picked a random pose, card or scene; 17 of the 31 articles on the site had no reason to appear that week. Now:
 - No reason and no question, no article.

@@ -59,7 +59,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
    }
   }
  };
- const {own,items:list}=approved(dir,log),refused=state.refused??={},used=state.used??={},draftOnly=mode==='draft';
+ const {own,items:list}=mode==='own'?{own:'live',items:[]}:approved(dir,log),refused=state.refused??={},used=state.used??={},draftOnly=!!mode;
  const done=x=>index.items.some(i=>i.key===KEY+x.id)||!!used[KEY+x.id],open=x=>!done(x)&&(refused[x.id]||0)<TRIES;
  const today=()=>index.items.filter(i=>kyiv(Date.parse(i.publishedAt))===date),count=topic=>today().filter(i=>i.topic===topic).length;
  let world;leads??=(topic,at)=>findLeads(topic,at,{index:()=>world??=worldIndex(at),log});
@@ -73,7 +73,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
   if(out.draft&&x)out.draft.uk={...out.draft.uk,title:x.title};
   else if(out.draft){
    if(brief.headline)out.draft.uk={...out.draft.uk,title:brief.headline};
-   const best=await headline(out.draft,b,{call,known:known()});
+   const best=await headline(out.draft,b,{call,known:known(),log});
    if(best){out.draft={uk:best.uk,en:best.en};mark=best.mark;}else{out.rejected=out.draft.uk;out.draft=null;out.problems=['no headline a stranger would open'];}
   }
   if(!out.draft){
@@ -95,7 +95,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
   const recent=index.items.map(i=>({title:i.en.title,lead:i.en.lead,urls:i.urls,at:i.publishedAt}));
   if((state.failures[topic]||0)<3)for(const g of pick(await leads(topic,now),recent,now).slice(0,3)){const b=await newsBrief(topic,g.items,null,{},read);if(b&&!used[b.key])yield b;}
   for(const o of occasions(topic,date))if(!used[o.key]&&!covered(o,index.items,now))yield rubricBrief(topic,date,0,o);
-  for(let i=0;i<2;i++){const b=await idea(topic,date,{call,used,known:known(),now,liked:list.slice(-8).map(x=>x.title)});if(!b)return;yield b;}
+  for(let i=0;i<2;i++){const b=await idea(topic,date,{call,used,known:known(),now,log,liked:list.slice(-8).map(x=>x.title)});if(!b)return;yield b;}
  };
  try{
   // A date set by the owner comes first: the article has to be ready before it.
@@ -127,7 +127,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(!key){console.log('::notice::GEMINI_API_KEY is not set. Nothing was written.');process.exit(0);}
  // Without the dictionary nobody would notice «у неділя»: better no articles than such ones.
  if(!morphology('у неділя','')?.length){console.log('::error::The Ukrainian dictionary is missing. Nothing was written.');process.exit(2);}
- const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',strong:process.env.NEWS_STRONG_MODEL==='none'?[]:process.env.NEWS_STRONG_MODEL?[process.env.NEWS_STRONG_MODEL]:STRONG_MODELS,mode:process.env.NEWS_WRITER_TRIAL==='1'?'draft':undefined});
+ const trial=['draft','own'].includes(process.env.NEWS_WRITER_TRIAL)?process.env.NEWS_WRITER_TRIAL:undefined;
+ const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',strong:process.env.NEWS_STRONG_MODEL==='none'?[]:process.env.NEWS_STRONG_MODEL?[process.env.NEWS_STRONG_MODEL]:STRONG_MODELS,mode:trial});
+ // A trial is read in the log of the run: nothing of it is saved.
+ if(trial){const s=openStore(dir);for(const i of s.index.items.filter(i=>i.status==='preview'&&out.report.some(r=>r.includes(' '+i.id+' ')))){const a=s.get(i.id);for(const k of ['uk','en'])console.log('TRIAL '+k+' '+JSON.stringify(a[k]));}}
  const OWN={live:'робот сам пише й публікує',draft:'робот пише лише чернетки',off:'робот нічого не пише'};
  const summary=`### Статті\n\n${out.report.map(r=>'- '+r.replace(/[<>`]/g,'')).join('\n')}\n\nЗапитів сьогодні: ${out.calls} з ${MAX_CALLS}. Токенів: ${out.tokens}. Без схвалених тем ${OWN[out.own]}.${out.waiting.length?' Схвалені теми в черзі: '+out.waiting.join(', ')+'.':' Схвалених тем у черзі немає.'}${out.byHand.length?' Роботові не вдалося, треба написати вручну: '+out.byHand.join(', ')+'.':''}${out.quiet.length?' Сьогодні без статті: '+out.quiet.join(', ')+'.':''}\n\nПрибрати статтю із сайту: Actions → News: review → hide і її код.\n`;
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);
