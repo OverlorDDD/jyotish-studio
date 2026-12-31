@@ -12,6 +12,7 @@ import {kyivInstant,kyivParts,shiftDate} from '../../apps/web/lib/sky/day-sky.ts
 import {EVENT_KEY,autoPath,timely,validArticle,validRow} from '../../apps/web/lib/auto-news.ts';
 import {storyCover} from '../../apps/web/lib/news-cover.ts';
 import {dayText} from './day.mjs';
+import {HOLIDAYS,SPECIAL} from './special.mjs';
 
 const SITE='https://galaxiora.com',PUBLIC=fileURLToPath(new URL('../../apps/web/public',import.meta.url));
 export const CHANNELS={
@@ -59,7 +60,7 @@ const season=a=>/new year|last evening of december/i.test(a.en.title+' '+a.en.le
 const chosen=r=>/^(approved|own):/.test(r.key||''),suitable=r=>chosen(r)||timely(r),DAY=86400000;
 /** At midday the owner's topics that have just opened go first, in the evening the events of the next three days.
  * Then what opened on the site in the last day and a half, then older ones. A category seen in the last four posts waits
- * while others have something, unless its event is tomorrow. Nothing repeats. */
+ * while others have something, unless its event is tomorrow. On a holiday the evening follows the holiday. Nothing repeats. */
 export function choose(rows,state,now,{events=true}={}){
  const today=kyivDate(now),soon=kyivDate(now+3*DAY),used=new Set([...state.posted.map(p=>p.id),...(state.listed||[])]),recent=state.posted.slice(-4).map(p=>p.topic);
  const fresh=rows.filter(r=>validRow(r,now)&&Date.parse(r.publishedAt)<=now&&suitable(r)&&!used.has(r.id)).map(r=>({r,days:eventDays(r)})).filter(({r,days})=>{
@@ -70,7 +71,8 @@ export function choose(rows,state,now,{events=true}={}){
  const near=fresh.filter(x=>x.days.some(d=>d>today&&d<=soon||d===today&&today.endsWith('-12-31'))||/last evening of december/i.test(x.r.en.title));
  const other=list=>list.filter(x=>!recent.includes(x.r.topic)),young=r=>now-Date.parse(r.publishedAt)<1.5*DAY,next=kyivDate(now+DAY);
  const owner=other(fresh.filter(x=>young(x.r)&&x.r.key?.startsWith('approved:'))),last=near.filter(x=>x.days.some(d=>d===next||d===today));
- const pool=[...(events?[last,other(near),owner]:[owner,last,other(near)]),other(fresh),fresh].find(l=>l.length)||[];
+ const holiday=HOLIDAYS[today.slice(5)],feast=holiday?fresh.filter(x=>holiday.test(x.r.en.title+' '+x.r.en.lead)):[];
+ const pool=[...(events?[feast,last,other(near),owner]:[owner,last,other(near)]),other(fresh),fresh].find(l=>l.length)||[];
  return pool.map(x=>x.r).sort((a,b)=>Number(young(b))-Number(young(a))||b.publishedAt.localeCompare(a.publishedAt))[0]||null;
 }
 /** Up to three more headlines of the day for the evening post, one from a category. */
@@ -93,6 +95,11 @@ export function article(a,lang,more=[]){
  return {text:out.join('\n'),image:cover.src,card:cover.cards?.[0]};
 }
 
+/** A post written by hand for this date and time, or null. */
+export function special(date,at,lang){
+ const x=SPECIAL[date+' '+at];if(!x)return null;
+ return {text:x[lang]+'\n\n<a href="'+link('/'+lang+'/'+x.path,'holiday').replace(/&/g,'&amp;')+'">'+esc(x.label[lang])+'</a>',file:fileURLToPath(new URL('./pictures/'+x.picture,import.meta.url)),image:x.picture};
+}
 export function telegram(token,get=fetch){
  return async(chat,post,photo)=>{
   const form=new FormData();
@@ -106,6 +113,7 @@ export function telegram(token,get=fetch){
  };
 }
 export function picture(post){
+ if(post.file)return readFileSync(post.file);
  const out=join(mkdtempSync(join(tmpdir(),'social-')),'post.jpg');
  execFileSync('python3',[fileURLToPath(new URL('./picture.py',import.meta.url)),join(PUBLIC,post.image),out,...(post.card?[join(PUBLIC,post.card)]:[])]);
  return readFileSync(out);
@@ -116,8 +124,9 @@ const keyOf=(date,slot,lang)=>date+' '+slot.at+' '+lang;
 /** `sent` marks each post of each channel, so a second run on the same day adds nothing. */
 export async function run({dir,news,slot,now=Date.now(),send,day=fetchDay,render=picture,log=console.log,saved=()=>{}}){
  const state=load(dir),today=kyivDate(now),save=()=>{writeFileSync(join(dir,'telegram.json'),JSON.stringify(state,null,1)+'\n');saved();};
+ const own=!!special(today,slot.at,'uk');
  let story=null,more=[],failed=0;
- if(slot.kind==='article'){
+ if(slot.kind==='article'&&!own){
   const already=state.posted.find(p=>p.date===today&&p.slot===slot.at),rows=JSON.parse(readFileSync(join(news,'index.json'),'utf8')).items;
   const id=already?.id||choose(rows,state,now,{events:!!slot.more})?.id;
   if(!id){log('No suitable article for '+slot.at+'.');return 0;}
@@ -128,7 +137,7 @@ export async function run({dir,news,slot,now=Date.now(),send,day=fetchDay,render
  for(const lang of Object.keys(CHANNELS)){
   const key=keyOf(today,slot,lang);if(state.sent[key])continue;
   try{
-   const post=story?article(story,lang,more):morning(await day(CHANNELS[lang].city,now),lang,now),photo=render(post);
+   const post=own?special(today,slot.at,lang):story?article(story,lang,more):morning(await day(CHANNELS[lang].city,now),lang,now),photo=render(post);
    const id=send?await send(CHANNELS[lang].chat,post,photo):0;
    log((send?'Posted ':'DRY ')+CHANNELS[lang].chat+' '+id+'\n'+(send?'':post.text+'\n['+post.image+(post.card?' + '+post.card:'')+']\n'));
    if(send){state.sent[key]=id;

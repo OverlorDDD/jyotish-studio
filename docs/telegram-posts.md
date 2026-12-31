@@ -14,6 +14,8 @@
 
 **Articles.** Status `live` in `news-data` and already open on the site: news, dated columns, topics the owner approved (`approved:`) and the robot's own questions (`own:`). A category seen in the last four posts waits while others have something. Nothing repeats; headlines listed in the evening count as shown. A paragraph with a term a newcomer does not know is left out.
 
+**Holidays.** On New Year’s Eve, New Year, Valentine’s Day and Christmas the evening takes an article on the subject before any sky event (`HOLIDAYS` in `tools/social/special.mjs`). A post written by hand for a date and time (`SPECIAL`, same file) replaces the article of that slot in both channels; only texts the owner has approved go there.
+
 **Time.** GitHub starts our schedules five to ten hours late (seen on every scheduled workflow of this repository, December 2026). So runs are started early, wait on the runner for the right minute, five hours at most, and any run can take any post. A post that is too late is skipped, never sent at night. This keeps a runner waiting for several hours a day. A timer on our own server would do the same without it; that needs a release.
 
 **The record** is `telegram.json` in the `social-data` branch, saved after every post; each post of each channel is marked, so a second run adds nothing.
