@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "fca56de7",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-31T11:15:33.431Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Зірка з чорною дірою в животі: що знайшов телескоп Вебб у ранньому Всесвіті",
+  "lead": "Телескоп «Джеймс Вебб» виявив у далекому космосі загадкові червоні об’єкти, що поводяться одночасно як світила і як чорні діри. Астрономи назвали їх «маленькими червоними крапками», бо вони світяться вкрай яскраво, але майже не випускають рентгенівського випромінювання.",
+  "sections": [
+   {
+    "heading": "Снайперське влучання",
+    "paragraphs": [
+     "У щільних скупченнях раннього Всесвіту зірки часто стикалися з чорними дірами. Нові моделювання канадських астрономів показують: якщо чорна діра вагою від 5 до 100 мас Сонця влучає в центр зірки вагою у 100 Сонць на невеликій швидкості, вона не руйнує її. Діра гальмує всередині зірки та зупиняється в її центрі.",
+     "Якщо об’єкт летітиме занадто швидко, він просто прошиє зірку наскрізь. Якщо ж діра буде завеликою, вона розірве оболонку на частини. Коли ж умови ідеальні, виникає гібрид. Чорна діра всередині починає з’їдати зірку, але щільні шари газів не дають випромінюванню розсіятися. Це створює об’єкт із незвичним поєднанням світла, яке зафіксували прилади."
+    ]
+   },
+   {
+    "heading": "Маленькі червоні крапки",
+    "paragraphs": [
+     "Астрономи помітили ці об’єкти у 2022 році. На знімках телескопа вони виглядають крихітними, проте мають аномальний спектр: частина світла блакитна, частина червона, а водень усередині рухається на величезних швидкостях. Один із кандидатів у такі зірки — об’єкт MoM-BH*-1. Об’єкт MoM-BH*-1 бачать таким, яким він був через 660 мільйонів років після Великого вибуху.",
+     "Дослідники з Канадського інституту теоретичної астрофізики в Торонто вважають, що такі гібриди можуть бути ключем до розгадки того, як у юному Всесвіті так швидко виросли надмасивні чорні діри."
+    ]
+   },
+   {
+    "heading": "Чого ще не знають",
+    "paragraphs": [
+     "Поки що вчені мають лише комп’ютерні моделі та непрямі докази зі спектрального аналізу світла. Потрібно більше спостережень, аби остаточно підтвердити, що «червоні крапки» — це саме зірки з чорними дірами всередині, а не просто надзвичайно щільні зоряні скупчення."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A star with a black hole in its belly: what the Webb telescope found in the early universe",
+  "lead": "The James Webb Space Telescope spotted mysterious red objects in deep space that act as both stars and black holes. Astronomers call them little red dots because they shine brightly while emitting almost no X-ray radiation.",
+  "sections": [
+   {
+    "heading": "Direct hit",
+    "paragraphs": [
+     "In the dense clusters of the early universe, stars frequently collided with black holes. New simulations by Canadian astronomers show that if a black hole weighing 5 to 100 solar masses hits a 100-solar-mass star at low speed, it doesn't destroy it. The hole slows down inside the star and stops at its core.",
+     "If the object travels too fast, it shoots right through the star. If the hole is too big, it tears the envelope apart. When conditions are ideal, a hybrid forms. The inner black hole starts consuming the star, but dense gas layers prevent the radiation from escaping, creating an unusual mix of light captured by instruments."
+    ]
+   },
+   {
+    "heading": "Little red dots",
+    "paragraphs": [
+     "Astronomers noticed these objects in 2022. In telescope images they look tiny, yet they feature an anomalous spectrum: part of the light is blue, part is red, and hydrogen inside moves at enormous speeds. One candidate is the object MoM-BH*-1, seen as it was 660 million years after the Big Bang.",
+     "Researchers from the Canadian Institute for Theoretical Astrophysics in Toronto suggest such hybrids could explain how supermassive black holes grew so fast in the young universe."
+    ]
+   },
+   {
+    "heading": "What remains unknown",
+    "paragraphs": [
+     "For now, scientists have only computer models and indirect evidence from light spectrum analysis. More observations are needed to confirm that the red dots are actually stars with black holes inside, rather than extremely dense star clusters."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Black Holes Could Burrow Into The Bellies of Giant Stars And Form'Black Hole Stars'",
+   "url": "https://www.sciencealert.com/black-holes-could-burrow-into-the-bellies-of-giant-stars-and-form-black-hole-stars",
+   "publisher": "sciencealert.com"
+  },
+  {
+   "title": "Violent Cosmic Collisions Could Create Stars with Black Holes at Their Centers",
+   "url": "https://www.sci.news/astronomy/black-hole-stars-15294.html",
+   "publisher": "sci.news"
+  }
+ ],
+ "links": [],
+ "key": "https://www.sci.news/astronomy/black-hole-stars-15294.html https://www.sciencealert.com/black-holes-could-burrow-into-the-bellies-of-giant-stars-and-form-black-hole-stars",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  }
+ }
+}

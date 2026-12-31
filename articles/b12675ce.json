@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "b12675ce",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-31T11:15:34.431Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Екадаші: день Вішну та відмови від зерна",
+  "lead": "Спадний Місяць двічі на місяць приносить час для легкої їжі та чистоти розуму.",
+  "sections": [
+   {
+    "heading": "День Вішну та заборона на злаки",
+    "paragraphs": [
+     "Одинадцята місячна доба носить назву екадаші та повністю присвячена шануванню бога Вішну. За давнім міфом, саме в цей день усі людські гріхи вирішили сховатися всередині зерна. Через таку загрозу традиція суворо забороняє вживати будь-які злаки та бобові продукти протягом цього періоду. Люди свідомо обирають легку їжу, яка допомагає підтримувати ясність думки та спокій увесь день.",
+     "Двічі на місяць люди утримуються від звичного важкого харчування заради тілесного очищення. Однак такий суворий піст створений зовсім не для кожного дорослого. Хворим, вагітним і дітям постити не радять. Мудрість традиції полягає в тому, щоб дбати про здоров'я тіла, а не шкодити йому обмеженнями."
+    ]
+   },
+   {
+    "heading": "Що робити вдома",
+    "paragraphs": [
+     "Перегляньте домашнє меню. Повністю заберіть із полиць та шаф усі страви, які містять зернові інгредієнти чи боби. Замініть їх свіжими овочами або іншими легкими продуктами згідно з правилами дня. Такий простий домашній крок ефективно розвантажує тіло та прибирає зайву метушню з голови.",
+     "Приділіть час молитві. Зосередьтеся на стані, повністю відклавши убік звичні гаджети та побутові розмови. Проведіть вечір у спокої, спостерігаючи за власними думками без поспіху. Дотримання цих дій повертає ясність розуму."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Ekadashi: Vishnu's day and the ban on grains",
+  "lead": "The waning Moon brings a time twice a month for light food and a clear mind.",
+  "sections": [
+   {
+    "heading": "Vishnu's day and the ban on grains",
+    "paragraphs": [
+     "The eleventh lunar day is Ekadashi, dedicated to the god Vishnu. An old myth says all human sins hid inside grain on this day. Because of that risk, tradition strictly bans any grains and pulses during this period. People pick light food to keep a clear head and calm all day.",
+     "Twice a month, people skip heavy food to clean the body. Still, strict fasting is not for everyone. The sick, pregnant women, and children should not fast. The tradition cares for bodily health rather than harming it with limits."
+    ]
+   },
+   {
+    "heading": "What to do at home",
+    "paragraphs": [
+     "Check your kitchen. Remove all dishes with grains or beans from the shelves. Swap them for fresh vegetables or other light foods according to the rules of the day. This simple step unloads the body and clears the head.",
+     "Spend time on prayer. Put away gadgets and household chatter. Spend the evening in quiet, watching your thoughts without rush. These actions bring back a clear mind."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:ekadashi:2027-01-03",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 1.5
+  }
+ }
+}

@@ -90,6 +90,50 @@
    "key": "approved:dark-mornings"
   },
   {
+   "id": "b12675ce",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Місячний день",
+    "en": "The lunar day"
+   },
+   "publishedAt": "2026-12-31T11:15:34.431Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Екадаші: день Вішну та відмови від зерна",
+    "lead": "Спадний Місяць двічі на місяць приносить час для легкої їжі та чистоти розуму."
+   },
+   "en": {
+    "title": "Ekadashi: Vishnu's day and the ban on grains",
+    "lead": "The waning Moon brings a time twice a month for light food and a clear mind."
+   },
+   "urls": [],
+   "key": "vedic:ekadashi:2027-01-03"
+  },
+  {
+   "id": "fca56de7",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-31T11:15:33.431Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Зірка з чорною дірою в животі: що знайшов телескоп Вебб у ранньому Всесвіті",
+    "lead": "Телескоп «Джеймс Вебб» виявив у далекому космосі загадкові червоні об’єкти, що поводяться одночасно як світила і як чорні діри. Астрономи назвали їх «маленькими червоними крапками», бо вони світяться вкрай яскраво, але майже не випускають рентгенівського випромінювання."
+   },
+   "en": {
+    "title": "A star with a black hole in its belly: what the Webb telescope found in the early universe",
+    "lead": "The James Webb Space Telescope spotted mysterious red objects in deep space that act as both stars and black holes. Astronomers call them little red dots because they shine brightly while emitting almost no X-ray radiation."
+   },
+   "urls": [
+    "https://www.sciencealert.com/black-holes-could-burrow-into-the-bellies-of-giant-stars-and-form-black-hole-stars",
+    "https://www.sci.news/astronomy/black-hole-stars-15294.html"
+   ],
+   "key": "https://www.sci.news/astronomy/black-hole-stars-15294.html https://www.sciencealert.com/black-holes-could-burrow-into-the-bellies-of-giant-stars-and-form-black-hole-stars"
+  },
+  {
    "id": "1b9f9226",
    "kind": "rubric",
    "topic": "vedic",
@@ -2339,5 +2383,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T10:17:25.645Z"
+ "updatedAt": "2026-12-31T11:18:48.242Z"
 }
