@@ -77,6 +77,15 @@ test('share cards: pictures exist, long titles shrink, no network',()=>{
  assert.doesNotMatch(code,/fetch\(/);
 });
 
+test('horoscope hubs and sign pages have a share picture in the common style',()=>{
+ for(const page of ['','vedic/'])
+  assert.match(source('apps/web/app/[locale]/horoscope/'+page+'opengraph-image.tsx'),/pageCard\(/,page+' hub');
+ for(const page of ['[sign]','[sign]/[period]','vedic/[sign]','vedic/[sign]/[period]'])
+  assert.match(source('apps/web/app/[locale]/horoscope/'+page+'/opengraph-image.tsx'),/share-cards'[\s\S]*signCard\(/,page);
+ for(const m of source('apps/web/lib/horoscope-signs.ts').matchAll(/slug:'([a-z]+)'/g))
+  assert.ok(existsSync(new URL('../apps/web/public/news/covers/sign-'+m[1]+'.webp',import.meta.url)),m[1]);
+});
+
 test('bilingual public privacy disclosure names Oracle Cloud',()=>{
  const code=source('apps/web/app/[locale]/privacy/page.tsx');
  assert.match(code,/Хостинг — Oracle Cloud/);

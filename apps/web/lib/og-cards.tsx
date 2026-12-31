@@ -1,10 +1,10 @@
-/** 1200×630 share images for horoscope and compatibility pages.
+/** 1200×630 share images for compatibility pages and the Star Passport; every other page uses share-cards.
  * Fonts are bundled subsets (assets/og, OFL / DejaVu licences) because the
  * default next/og font has no Cyrillic. No network, no personal data. */
 import {ImageResponse} from 'next/og';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {HORO_YEAR,SIGNS,glyph,signBySlug,type HoroPeriod,type HoroSystem,type SignInfo} from './horoscope-signs';
+import {SIGNS,glyph,type SignInfo} from './horoscope-signs';
 import {bandLabel,parsePair,westernScores} from './compatibility';
 import {TAGLINE} from './compatibility-texts';
 import {parsePassportCode} from './passport-code';
@@ -42,30 +42,10 @@ function Frame({children,accent}:{children:React.ReactNode;accent:string}){
  </div>;
 }
 
-/** Sign page card: «Скорпіон — гороскоп на 2027 рік». */
-export async function signCard(locale:string,system:HoroSystem,slug:string,period:HoroPeriod){
- const s=signBySlug(slug)||SIGNS[0],uk=locale!=='en';
- const when:Record<HoroPeriod,string>=uk?{today:'на сьогодні',tomorrow:'на завтра',week:'на тиждень',month:'на місяць',year:'на '+HORO_YEAR+' рік'}:
-  {today:'for today',tomorrow:'for tomorrow',week:'for the week',month:'for the month',year:'for '+HORO_YEAR};
- const kind=system==='vedic'?(uk?'Ведичний гороскоп':'Vedic horoscope'):(uk?'Гороскоп':'Horoscope');
- const sub=system==='western'&&(period==='today'||period==='tomorrow'||period==='week')?(uk?'День за годинами · точний час подій Місяця':'The day by the hour · exact lunar times'):period==='year'?(uk?'Тема року · найкращі місяці · затемнення':'Theme of the year · best months · eclipses'):(uk?'Кохання · робота · гроші · здоров’я':'Love · work · money · health');
- const accent=EL[s.element.en];
- return image(<Frame accent={accent}>
-  <div style={{display:'flex',alignItems:'center',gap:64,width:'100%',paddingBottom:40}}>
-   <Medal s={s} size={300}/>
-   <div style={{display:'flex',flexDirection:'column',flex:1}}>
-    <div style={{display:'flex',fontSize:30,fontWeight:500,color:'#E7BD72'}}>{kind+' '+when[period]}</div>
-    <div style={{display:'flex',fontSize:118,fontWeight:700,letterSpacing:-3,lineHeight:1.05,marginTop:8}}>{uk?s.uk:s.en}</div>
-    <div style={{display:'flex',fontSize:30,fontWeight:500,color:'#CED6E6',marginTop:18}}>{sub}</div>
-   </div>
-  </div>
- </Frame>);
-}
-
 /** Pair card: two medals, the score and the pair's own line. */
 export async function pairCard(locale:string,slug:string){
  const p=parsePair(slug),uk=locale!=='en';
- if(!p)return signCard(locale,'western',SIGNS[0].slug,'today');
+ if(!p)return compatCard(locale);
  const w=westernScores(p.a,p.b),tag=TAGLINE[p.slug];
  return image(<Frame accent={EL[p.a.element.en]}>
   <div style={{display:'flex',flexDirection:'column',width:'100%',paddingBottom:40,justifyContent:'center'}}>
