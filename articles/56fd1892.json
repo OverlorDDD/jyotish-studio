@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "56fd1892",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Полярне сяйво над Україною: як не проспати наступне",
+  "lead": "У травні 2024 року небо стало багряним від Волині до Одеси. Хто ліг спати о десятій, дізнався про це з чужих фотографій.",
+  "sections": [
+   {
+    "heading": "Чому тоді ніхто не чекав",
+    "paragraphs": [
+     "На ту ніч, з 10 на 11 травня, в Україні прогнозували магнітну бурю силою 5–6 балів. Прийшла найсильніша, дев’ять із дев’яти.",
+     "Так буває, коли Сонце викидає хмару часток і вона летить просто до нас. Що дужча буря, то далі на південь спускається сяйво."
+    ]
+   },
+   {
+    "heading": "Хто попередить",
+    "paragraphs": [
+     "Викид видно одразу, а летить він добу або дві. Тому перший натяк з’являється за день чи два, а впевнений прогноз лише приблизно за годину: хмара саме минає супутники перед Землею.",
+     "Дивіться на індекс Kp. Для Норвегії вистачає трьох, а для нас цікаве починається приблизно із семи. Поставте безплатний застосунок зі сповіщенням на Kp 7, і він сам вас розбудить. Дані такі програми зазвичай беруть у американської служби космічної погоди NOAA."
+    ]
+   },
+   {
+    "heading": "Що робити вночі",
+    "paragraphs": [
+     "Станьте там, де на півночі немає ліхтарів, а обрій відкритий. Найкращий час від десятої вечора до другої ночі.",
+     "Не бачите нічого? Сфотографуйте північний бік неба в нічному режимі. Камера ловить слабке світло краще за око, і сірувата хмарка на екрані може виявитися рожевою.",
+     "І пам’ятайте про комендантську годину: з темного балкона видно теж."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Northern lights over Ukraine: how not to sleep through the next ones",
+  "lead": "In May 2024 the sky turned crimson from Volyn to Odesa. Those who went to bed at ten learned about it from other people’s photos.",
+  "sections": [
+   {
+    "heading": "Why nobody expected it",
+    "paragraphs": [
+     "For that night, 10 to 11 May, the forecast in Ukraine was a magnetic storm of strength 5 to 6. The strongest kind arrived, nine out of nine.",
+     "It happens when the Sun throws out a cloud of particles and it flies straight at us. The stronger the storm, the farther south the lights come down."
+    ]
+   },
+   {
+    "heading": "Who will warn you",
+    "paragraphs": [
+     "The outburst is seen at once, and it takes a day or two to get here. So the first hint appears a day or two ahead, and a confident forecast only about an hour before, when the cloud passes the satellites in front of the Earth.",
+     "Look at the Kp index. For Norway three is enough, while for Ukraine it gets interesting at about seven. Install a free app with an alert at Kp 7 and it will wake you up. Such apps usually take their data from NOAA, the American space weather service."
+    ]
+   },
+   {
+    "heading": "What to do at night",
+    "paragraphs": [
+     "Stand where there are no street lamps to the north and the horizon is open. The best time is from ten in the evening to two in the morning.",
+     "You see nothing? Photograph the northern sky in night mode. A camera catches faint light better than the eye, and a greyish cloud may turn out pink on the screen.",
+     "And remember the curfew: a dark balcony will do as well."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Місяць і Сонце сьогодні",
+    "en": "The Moon and the Sun today"
+   }
+  }
+ ],
+ "key": "approved:aurora-over-ukraine"
+}

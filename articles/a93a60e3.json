@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "a93a60e3",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Кому медитація може зашкодити і коли краще зупинитися",
+  "lead": "Її радять від усього, як колись чай із малиною. Проте приблизно у 8 людей зі 100 після неї ставало гірше.",
+  "sections": [
+   {
+    "heading": "Звідки ця цифра",
+    "paragraphs": [
+     "У 2020 році вчені з університету Ковентрі перечитали 83 наукові роботи про медитацію. У 55 із них згадано неприємні наслідки, найчастіше тривогу й пригнічений настрій.",
+     "Траплялося це й з тими, хто раніше ні на що таке не скаржився. Тож якщо вам від медитації зле, справа не у вашій слабкості й не в тому, що ви «неправильно сиділи»."
+    ]
+   },
+   {
+    "heading": "Кому спершу спитати лікаря",
+    "paragraphs": [
+     "Тим, хто переживає свіже горе або пережив травму. Тим, хто лікується в психіатра. Для них тиша із заплющеними очима буває не відпочинком, а кімнатою, де нікуди відвернутися. І нікому з новачків не варто починати з виїзду на десять днів мовчання."
+    ]
+   },
+   {
+    "heading": "Знаки, що пора припинити",
+    "paragraphs": [
+     "Серце калатає й не вщухає. Лізуть страшні спогади. Світ здається несправжнім. Після вправи гірше, ніж до неї, і так кілька разів поспіль.",
+     "Розплющте очі, назвіть уголос п’ять речей навколо, встаньте й пройдіться. Подзвоніть комусь. Не минає, зверніться до лікаря.",
+     "Кинути медитацію не поразка. Прогулянка без навушників теж заспокоює, і очі під час неї розплющені."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Who can be harmed by meditation, and when it is better to stop",
+  "lead": "It is recommended for everything, as raspberry tea once was. Yet about 8 people in 100 felt worse after it.",
+  "sections": [
+   {
+    "heading": "Where the figure comes from",
+    "paragraphs": [
+     "In 2020 researchers at Coventry University went through 83 scientific papers on meditation. In 55 of them unpleasant effects are mentioned, most often anxiety and low mood.",
+     "It happened even to people who had never complained of anything like it. So if meditation makes you feel bad, it is not weakness, and you were not “sitting wrong”."
+    ]
+   },
+   {
+    "heading": "Who should ask a doctor first",
+    "paragraphs": [
+     "Those in fresh grief or with a trauma behind them. Those being treated by a psychiatrist. For them silence with closed eyes can be less of a rest than a room where there is nowhere to turn away.",
+     "And no beginner should start with a ten-day silent retreat."
+    ]
+   },
+   {
+    "heading": "Signs that it is time to stop",
+    "paragraphs": [
+     "Your heart pounds and will not settle. Frightening memories push in. The world seems unreal. You feel worse after the exercise than before it, several times in a row.",
+     "Open your eyes, name five things around you aloud, get up and walk about. Call someone. If it does not pass, see a doctor.",
+     "Giving up meditation is no defeat. A walk without headphones calms you too, and your eyes are open all the way."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "approved:when-meditation-hurts"
+}

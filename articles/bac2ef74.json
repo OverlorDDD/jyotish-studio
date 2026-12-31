@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "bac2ef74",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Що подарувати Козорогу, який каже «мені нічого не треба»",
+  "lead": "Він не кокетує: потрібне він давно купив собі сам, ще й порівняв три магазини. Дні народження Козорогів тривають до 20 січня, час подумати є.",
+  "sections": [
+   {
+    "heading": "Чому з ним так важко",
+    "paragraphs": [
+     "Козорогом керує Сатурн, планета терпіння. Людина під ним звикла покладатися на себе й не любить, коли гроші пішли на дурницю. Свічка у формі кактуса засмутить його двічі: спершу сама, а потім думкою, скільки ви за неї віддали."
+    ]
+   },
+   {
+    "heading": "Поставте інше запитання",
+    "paragraphs": [
+     "Не питайте, що він хоче, почуєте «нічого». Спитайте, яка з його речей от-от розвалиться. Відповідь буде миттєва й докладна.",
+     "У дослідах Стенфордського університету люди більше раділи подарункам, про які самі сказали, ніж сюрпризам. Дарувальники щоразу були певні, що навпаки."
+    ]
+   },
+   {
+    "heading": "Що спрацює",
+    "paragraphs": [
+     "Річ на роки: добрий ніж, вовняний шарф, шкіряний гаманець замість того, що тримається на чесному слові. Улюблена стара річ, тільки нова й кращої якості.",
+     "Година майстра, на якого він шкодує грошей: полагодити годинник, нагострити все, що є на кухні, почистити пальто.",
+     "І найдорожче, що не купиш у магазині. Вечір, де все вирішили за нього: квитки взято, діти прилаштовані, його обов’язок лише прийти."
+    ]
+   },
+   {
+    "heading": "Чого не робити",
+    "paragraphs": [
+     "Гучна вечірка-несподіванка, дрібнички на полицю й усе, до чого треба докупити ще три деталі. Він подякує. І пам’ятатиме."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "What to give a Capricorn who says “I don’t need anything”",
+  "lead": "This is no pose: whatever they needed they bought long ago, after comparing three shops. Capricorn birthdays run until 20 January, so there is time to think.",
+  "sections": [
+   {
+    "heading": "Why it is so hard",
+    "paragraphs": [
+     "Capricorn is ruled by Saturn, the planet of patience. People born under it are used to relying on themselves and dislike seeing money spent on nonsense. A candle shaped like a cactus will upset them twice: first by itself, then by the thought of what you paid."
+    ]
+   },
+   {
+    "heading": "Ask a different question",
+    "paragraphs": [
+     "Do not ask what they want, you will hear “nothing”. Ask: “What do you have that is wearing out?” The answer will be instant and detailed.",
+     "In experiments at Stanford University people were happier with gifts they had named themselves than with surprises. Each time the givers were sure it was the other way round."
+    ]
+   },
+   {
+    "heading": "What will work",
+    "paragraphs": [
+     "Something for years: a good knife, a wool scarf, a leather wallet to replace the one that is falling apart. A favourite old thing, only new and better made.",
+     "An hour of the repairer they begrudge the money for: fixing the watch, sharpening every knife in the kitchen, cleaning the coat.",
+     "And the most precious thing, which no shop sells. An evening where everything has been decided for them: tickets bought, children looked after, their only duty is to turn up."
+    ]
+   },
+   {
+    "heading": "What not to do",
+    "paragraphs": [
+     "A loud surprise party, trinkets for the shelf and anything that needs three more parts to work. They will thank you. And remember."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "approved:gift-for-capricorn"
+}

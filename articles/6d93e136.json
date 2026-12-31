@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "6d93e136",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Що було б із нами, якби зник Місяць",
+  "lead": "Завтра новий Місяць, і вночі його не видно зовсім. Уявімо, що він більше не повернеться.",
+  "sections": [
+   {
+    "heading": "Перша ніч",
+    "paragraphs": [
+     "Темно, як за містом у молодик, і так щоночі. Найяскравішою точкою після заходу Сонця ставала б то Венера, то Юпітер. Зорі було б видно краще, ніж будь-коли, а сови лишилися б голодні: полювати наосліп їм важко.",
+     "Затемнення скасовано. Затуляти Сонце більше нікому."
+    ]
+   },
+   {
+    "heading": "Перший місяць",
+    "paragraphs": [
+     "Слово, до речі, довелося б пояснювати дітям. Море на березі ходило б туди-сюди втричі слабше: решту припливу робить Сонце. Смуга, яку вода двічі на день відкриває й ховає, майже зникла б, а з нею краби, мідії й птахи, які там обідають."
+    ]
+   },
+   {
+    "heading": "Мільйони років по тому",
+    "paragraphs": [
+     "Місяць тримає Землю, щоб вона не перехилялася. Зараз її вісь нахилена приблизно на 23 градуси, і тому зима в нас схожа на зиму.",
+     "Французький астроном Жак Ласкар порахував, що без Місяця вісь могла б хитатися від нуля до понад 85 градусів. Земля часом лежала б на боці, і полюси пеклися б на сонці по пів року.",
+     "Він і справді від нас тікає, на 3,8 сантиметра за рік. Приблизно з такою швидкістю ростуть нігті, тож попрощатися ще встигнемо."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "What would happen to us if the Moon disappeared",
+  "lead": "Tomorrow is the new moon, and at night it cannot be seen at all. Let us imagine it never comes back.",
+  "sections": [
+   {
+    "heading": "The first night",
+    "paragraphs": [
+     "It is as dark as the countryside at new moon, and it stays so every night. The brightest dot after sunset would be Venus or, at times, Jupiter. Stars would be seen better than ever, and owls would go hungry: hunting blind is hard for them.",
+     "Eclipses are cancelled. There is nothing left to cover the Sun."
+    ]
+   },
+   {
+    "heading": "The first month",
+    "paragraphs": [
+     "The word itself would need explaining to children. On the shore the sea would move in and out with a third of its present strength, since the rest of the tide is the Sun’s work. The strip that water uncovers and hides twice a day would almost vanish, and with it the crabs, the mussels and the birds that dine there."
+    ]
+   },
+   {
+    "heading": "Millions of years later",
+    "paragraphs": [
+     "The Moon keeps the Earth from tipping over. Now the axis is tilted by about 23 degrees, and that is why our winters look like winters.",
+     "The French astronomer Jacques Laskar worked out that without the Moon the axis could swing from zero to more than 85 degrees. At times the Earth would lie on its side, and the poles would bake in the sun for half a year.",
+     "It really is running away from us, by 3.8 centimetres a year. Fingernails grow at about that speed, so there is time to say goodbye."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Місяць і Сонце сьогодні",
+    "en": "The Moon and the Sun today"
+   }
+  }
+ ],
+ "key": "approved:without-the-moon"
+}

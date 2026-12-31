@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "80080da4",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Поганий гороскоп: чи можна його «виправити»",
+  "lead": "Карту народження не перепишеш, планети вже стояли там, де стояли. Проте в Індії на важке місце в карті мають відповідь, і найчастіше вона безплатна.",
+  "sections": [
+   {
+    "heading": "Погода, а не вирок",
+    "paragraphs": [
+     "Індійські астрологи дивляться на карту приблизно як на прогноз. Обіцяє дощ, то берете парасольку, а не плачете під дверима.",
+     "Цілком поганих карт вони не знають. У кожній щось дається легко, а чогось доведеться вчитися. Друге і звуть «поганим»."
+    ]
+   },
+   {
+    "heading": "Що радять робити",
+    "paragraphs": [
+     "Засоби від важкої планети звуть упая. Це мантра, піст у її день, милостиня, а часто й просто інша поведінка.",
+     "Допекає Сатурн: допоможіть комусь старшому, донесіть сумки, полагодьте кран бабусі з третього поверху. Розбурханий Марс зайнятий, коли ви на тренуванні, і на сварки йому бракує сил. Меркурієві подобається, коли ви чогось навчаєтеся.",
+     "Навіть якщо планетам байдуже, кран у бабусі вже не тече."
+    ]
+   },
+   {
+    "heading": "Коли встати й піти",
+    "paragraphs": [
+     "Вам кажуть про прокляття на роді й тут-таки називають ціну обряду. Або перстень із каменем треба купити сьогодні, і саме тут. Дякуйте й виходьте: налякати перед продажем уміють не лише астрологи.",
+     "Хвороба, борги й суд теж не для обрядів. Із ними йдуть до лікаря та юриста."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A bad horoscope: can you “fix” it?",
+  "lead": "A birth chart cannot be rewritten, the planets stood where they stood. But India has an answer for a hard spot in a chart, and most often it is free.",
+  "sections": [
+   {
+    "heading": "Weather and no verdict",
+    "paragraphs": [
+     "Indian astrologers look at a chart roughly as at a forecast. If it promises rain, you take an umbrella and do not weep at the door.",
+     "They know of no chart that is bad all through. In each one something comes easily and something has to be learned. The second part is what gets called “bad”."
+    ]
+   },
+   {
+    "heading": "What they advise",
+    "paragraphs": [
+     "Remedies for a difficult planet are called upaya. They are a mantra, a fast on its day, giving to those in need, and often simply different behaviour.",
+     "Saturn is wearing you down: help someone older, carry the bags, mend the tap for the old lady on the third floor. A restless Mars is busy while you are training and has no strength left for quarrels. Mercury likes it when you learn something.",
+     "Even if the planets do not care, the old lady’s tap no longer drips."
+    ]
+   },
+   {
+    "heading": "When to get up and leave",
+    "paragraphs": [
+     "You are told of a curse on your family and given the price of the ritual in the same breath. Or a ring with a stone has to be bought today, and right here. Say thank you and go: astrologers are not the only ones who can frighten people before a sale.",
+     "Illness, debts and court are not for rituals either. Take those to a doctor and a lawyer."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "astrology/jyotish",
+   "label": {
+    "uk": "Побудувати індійську карту",
+    "en": "Draw your Indian chart"
+   }
+  }
+ ],
+ "key": "approved:fix-a-bad-horoscope"
+}

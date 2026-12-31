@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "d97bff62",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чоловіки й йога: чому колись нею займалися майже лише вони",
+  "lead": "У 1938 році жінку не хотіли брати на йогу, бо вона жінка, та ще й іноземка. Сьогодні чоловік заглядає в зал і питає, чи він тут не один.",
+  "sections": [
+   {
+    "heading": "Школа при палаці",
+    "paragraphs": [
+     "У 1933 році магараджа Майсура дав учителеві Крішнамачар’ї залу у своєму палаці. Займалися там хлопці, і виглядало це радше як гімнастика, ніж як відпочинок.",
+     "За рік туди потрапив підліток Айєнгар, який без кінця хворів. Згодом за його книжками вчитимуться йоги далеко за межами Індії."
+    ]
+   },
+   {
+    "heading": "Гостя з Риги",
+    "paragraphs": [
+     "1938 року в двері постукала Євгенія Петерсон, яка народилася в Ризі. Учитель відмовив. Вона поскаржилася магараджі, той заступився, і Крішнамачар’я неохоче погодився.",
+     "Поблажок не було. Вона впоралася, узяла ім’я Індра Деві, а в 1948 році відкрила студію в Голлівуді. Йога в Америці поступово стала справою, куди ходять переважно жінки, і за кілька десятиліть усі забули, що починалося навпаки."
+    ]
+   },
+   {
+    "heading": "Якщо ви чоловік і йдете вперше",
+    "paragraphs": [
+     "Скоріш за все, не гнутимуться стегна й тягнутиме під колінами. Зігніть коліна, підкладіть під долоню товсту книжку, і поза одразу стане можливою.",
+     "Дивитися на сусідку, яка склалася навпіл, не треба. Вона ходить сюди шостий рік. Заболіло гостро, зупиніться."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Men and yoga: why almost nobody else used to practise it",
+  "lead": "In 1938 a woman was refused yoga lessons because she was a woman, and a foreigner too. Today a man looks into the studio and asks whether he is the only one.",
+  "sections": [
+   {
+    "heading": "A school in a palace",
+    "paragraphs": [
+     "In 1933 the Maharaja of Mysore gave the teacher Krishnamacharya a hall in his palace. The pupils were boys, and it looked more like gymnastics than like a rest.",
+     "A year later a sickly teenager called Iyengar came there. In time people far beyond India would learn yoga from his books."
+    ]
+   },
+   {
+    "heading": "A guest from Riga",
+    "paragraphs": [
+     "In 1938 Eugenie Peterson, born in Riga, knocked on the door. The teacher refused. She complained to the Maharaja, he put in a word, and Krishnamacharya reluctantly agreed.",
+     "She was given no concessions. She managed, took the name Indra Devi and in 1948 opened a studio in Hollywood. Yoga in America gradually became something mostly women go to, and in a few decades everyone forgot that it had begun the other way round."
+    ]
+   },
+   {
+    "heading": "If you are a man going for the first time",
+    "paragraphs": [
+     "Your hips will probably refuse to bend and the backs of your knees will pull. Bend the knees, put a thick book under your palm, and the pose becomes possible at once.",
+     "Do not look at the woman next to you who has folded in half. She has been coming here for six years. If there is sharp pain, stop."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:men-and-yoga"
+}

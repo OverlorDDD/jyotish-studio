@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "062ec3e0",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Прокручуєте в голові розмову о третій ночі? Як вийти з цього кола",
+  "lead": "У цій розмові ви нарешті дотепні, а він мовчить і червоніє. Шкода, що будильник о сьомій.",
+  "sections": [
+   {
+    "heading": "Дайте цьому назву",
+    "paragraphs": [
+     "Удень незакінчену розмову перебивають справи. Уночі перебити нічим, от вона й крутиться.",
+     "Щойно помітили, що сперечаєтеся зі стелею, скажіть подумки одне слово: «розмова». Або «план», якщо репетируєте завтрашнє. Відповідати співрозмовникові не треба, його тут немає."
+    ]
+   },
+   {
+    "heading": "Віддайте думку паперу",
+    "paragraphs": [
+     "У сонній лабораторії університету Бейлора 57 студентів п’ять хвилин писали перед сном. Одні про те, що вже зробили, інші про те, що треба зробити. Заснули швидше другі.",
+     "Тож запишіть одне речення, яке справді хочете сказати цій людині, і коли саме скажете. Телефон не вмикайте, вистачить ручки й світла з коридору."
+    ]
+   },
+   {
+    "heading": "Спустіться від голови до стоп",
+    "paragraphs": [
+     "Почніть зі стоп: відчуйте їх і зробіть два подихи. Потім литки, коліна, стегна, і так до маківки. Збилися на розмову, скажіть «розмова» й почніть знову зі стоп.",
+     "Минуло хвилин двадцять, а сну немає? Встаньте, посидьте в іншій кімнаті при тьмяному світлі й поверніться, коли почнуть злипатися очі.",
+     "Якщо так щоночі кілька тижнів, поговоріть із лікарем. Якщо від вправи тривожніше, зупиніться."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Replaying a conversation at three in the morning? How to get off the loop",
+  "lead": "In this conversation you are witty at last, and the other person blushes and says nothing. A pity the alarm is set for seven.",
+  "sections": [
+   {
+    "heading": "Give it a name",
+    "paragraphs": [
+     "By day an unfinished conversation is interrupted by errands. At night there is nothing to interrupt it, so it keeps going round.",
+     "As soon as you notice you are arguing with the ceiling, say one word in your mind: “conversation”. Or “plan”, if you are rehearsing tomorrow. There is no need to reply, the other person is not here."
+    ]
+   },
+   {
+    "heading": "Hand the thought to paper",
+    "paragraphs": [
+     "In a sleep laboratory at Baylor University 57 students wrote for five minutes before bed. Some wrote about what they had already done, others about what they had to do. The second group fell asleep faster.",
+     "So write down one sentence that you truly want to say to this person, and when you will say it. Leave the phone off, a pen and the light from the corridor will do."
+    ]
+   },
+   {
+    "heading": "Go down from the head to the feet",
+    "paragraphs": [
+     "Start with the feet: feel them and take two breaths. Then calves, knees, thighs and so on up to the crown. If you slip back into the conversation, say “conversation” and start again from the feet.",
+     "Twenty minutes have passed and you are still awake? Get up, sit in another room in dim light and come back when your eyes begin to close.",
+     "If it is like this every night for weeks, talk to a doctor. If the exercise makes you more anxious, stop."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "approved:three-am-talk"
+}

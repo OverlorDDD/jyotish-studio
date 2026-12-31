@@ -2,6 +2,182 @@
  "v": 1,
  "items": [
   {
+   "id": "6d93e136",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-06T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Що було б із нами, якби зник Місяць",
+    "lead": "Завтра новий Місяць, і вночі його не видно зовсім. Уявімо, що він більше не повернеться."
+   },
+   "en": {
+    "title": "What would happen to us if the Moon disappeared",
+    "lead": "Tomorrow is the new moon, and at night it cannot be seen at all. Let us imagine it never comes back."
+   },
+   "urls": [],
+   "key": "approved:without-the-moon"
+  },
+  {
+   "id": "a93a60e3",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-06T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Кому медитація може зашкодити і коли краще зупинитися",
+    "lead": "Її радять від усього, як колись чай із малиною. Проте приблизно у 8 людей зі 100 після неї ставало гірше."
+   },
+   "en": {
+    "title": "Who can be harmed by meditation, and when it is better to stop",
+    "lead": "It is recommended for everything, as raspberry tea once was. Yet about 8 people in 100 felt worse after it."
+   },
+   "urls": [],
+   "key": "approved:when-meditation-hurts"
+  },
+  {
+   "id": "062ec3e0",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Прокручуєте в голові розмову о третій ночі? Як вийти з цього кола",
+    "lead": "У цій розмові ви нарешті дотепні, а він мовчить і червоніє. Шкода, що будильник о сьомій."
+   },
+   "en": {
+    "title": "Replaying a conversation at three in the morning? How to get off the loop",
+    "lead": "In this conversation you are witty at last, and the other person blushes and says nothing. A pity the alarm is set for seven."
+   },
+   "urls": [],
+   "key": "approved:three-am-talk"
+  },
+  {
+   "id": "56fd1892",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Полярне сяйво над Україною: як не проспати наступне",
+    "lead": "У травні 2024 року небо стало багряним від Волині до Одеси. Хто ліг спати о десятій, дізнався про це з чужих фотографій."
+   },
+   "en": {
+    "title": "Northern lights over Ukraine: how not to sleep through the next ones",
+    "lead": "In May 2024 the sky turned crimson from Volyn to Odesa. Those who went to bed at ten learned about it from other people’s photos."
+   },
+   "urls": [],
+   "key": "approved:aurora-over-ukraine"
+  },
+  {
+   "id": "761663fa",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Як просити про допомогу, коли звикли все робити самі",
+    "lead": "Ви думаєте, що треба спитати десятьох, щоб погодився один. Дослідники порахували: люди помиляються в цьому десь у півтора раза, і завжди в гірший бік."
+   },
+   "en": {
+    "title": "How to ask for help when you are used to doing everything yourself",
+    "lead": "You think you have to ask ten people to get one yes. Researchers measured it: people are off by about half, and always on the gloomy side."
+   },
+   "urls": [],
+   "key": "approved:ask-for-help"
+  },
+  {
+   "id": "d97bff62",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Чоловіки й йога: чому колись нею займалися майже лише вони",
+    "lead": "У 1938 році жінку не хотіли брати на йогу, бо вона жінка, та ще й іноземка. Сьогодні чоловік заглядає в зал і питає, чи він тут не один."
+   },
+   "en": {
+    "title": "Men and yoga: why almost nobody else used to practise it",
+    "lead": "In 1938 a woman was refused yoga lessons because she was a woman, and a foreigner too. Today a man looks into the studio and asks whether he is the only one."
+   },
+   "urls": [],
+   "key": "approved:men-and-yoga"
+  },
+  {
+   "id": "80080da4",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Поганий гороскоп: чи можна його «виправити»",
+    "lead": "Карту народження не перепишеш, планети вже стояли там, де стояли. Проте в Індії на важке місце в карті мають відповідь, і найчастіше вона безплатна."
+   },
+   "en": {
+    "title": "A bad horoscope: can you “fix” it?",
+    "lead": "A birth chart cannot be rewritten, the planets stood where they stood. But India has an answer for a hard spot in a chart, and most often it is free."
+   },
+   "urls": [],
+   "key": "approved:fix-a-bad-horoscope"
+  },
+  {
+   "id": "bac2ef74",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Що подарувати Козорогу, який каже «мені нічого не треба»",
+    "lead": "Він не кокетує: потрібне він давно купив собі сам, ще й порівняв три магазини. Дні народження Козорогів тривають до 20 січня, час подумати є."
+   },
+   "en": {
+    "title": "What to give a Capricorn who says “I don’t need anything”",
+    "lead": "This is no pose: whatever they needed they bought long ago, after comparing three shops. Capricorn birthdays run until 20 January, so there is time to think."
+   },
+   "urls": [],
+   "key": "approved:gift-for-capricorn"
+  },
+  {
    "id": "259d9974",
    "kind": "rubric",
    "topic": "tarot",
@@ -2999,5 +3175,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T14:59:07.317Z"
+ "updatedAt": "2026-12-31T15:02:15.451Z"
 }

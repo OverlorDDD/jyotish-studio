@@ -1,0 +1,70 @@
+{
+ "v": 1,
+ "id": "761663fa",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як просити про допомогу, коли звикли все робити самі",
+  "lead": "Ви думаєте, що треба спитати десятьох, щоб погодився один. Дослідники порахували: люди помиляються в цьому десь у півтора раза, і завжди в гірший бік.",
+  "sections": [
+   {
+    "heading": "Чому здається, що відмовлять",
+    "paragraphs": [
+     "Психологи Френк Флінн і Ванесса Бонс просили учасників угадати, скількох незнайомців доведеться спитати, перш ніж хтось допоможе. Потім відправляли питати насправді. Погоджувалися значно охочіше, ніж чекали.",
+     "Коли просите, ви думаєте про свою незручність. А тому, кого просять, так само незручно сказати «ні»."
+    ]
+   },
+   {
+    "heading": "Натяк не працює",
+    "paragraphs": [
+     "«От би хтось допоміг із переїздом» чують усі, і кожен думає про когось іншого. Назвіть людину, справу, день і скільки це забере. «Олю, прийдеш у суботу о десятій потримати двері? Це на годину». Тепер Оля знає, на що погоджується, а таке «так» легше сказати."
+    ]
+   },
+   {
+    "heading": "Залиште двері відчиненими",
+    "paragraphs": [
+     "Додайте: «Не вийде, то нічого, я спитаю ще когось». Тоді згода буде щира, а відмова нікого не посварить. Починати краще з дрібного. Попросіть сьогодні про щось на п’ять хвилин: підказати, перевірити, позичити.",
+     "А потім розкажіть, що з того вийшло: «Той майстер, якого порадила Оля, усе зробив». Людям приємно знати, що вони допомогли недарма."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to ask for help when you are used to doing everything yourself",
+  "lead": "You think you have to ask ten people to get one yes. Researchers measured it: people are off by about half, and always on the gloomy side.",
+  "sections": [
+   {
+    "heading": "Why it seems they will refuse",
+    "paragraphs": [
+     "Psychologists Francis Flynn and Vanessa Bohns asked people to guess how many strangers they would have to approach before someone helped. Then they sent them out to ask for real. Strangers agreed far more readily than expected.",
+     "When you ask, you think of your own awkwardness. For the person being asked, it is just as awkward to say no."
+    ]
+   },
+   {
+    "heading": "Hints do not work",
+    "paragraphs": [
+     "“If only someone could help with the move” is heard by everybody, and each of them thinks of somebody else.",
+     "Name the person, the job, the day and how long it takes. “Olha, could you come on Saturday at ten and hold the door? It’s about an hour.” Now Olha knows what she is agreeing to, and such a yes is easier to say."
+    ]
+   },
+   {
+    "heading": "Leave the door open",
+    "paragraphs": [
+     "Add: “If you can’t, just say so and I’ll ask someone else.” Then a yes is sincere and a no hurts nobody.",
+     "It is better to begin small. Today ask for something that takes five minutes: a tip, a check, a loan of a ladder.",
+     "And later tell them how it turned out: “The repairman Olha suggested has fixed everything.” People like to know that their help was of use."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "key": "approved:ask-for-help"
+}
