@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "c754028b",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Скільки треба медитувати, щоб щось відчути: що показали дослідження",
+  "lead": "13 хвилин на день і 8 тижнів. На четвертому тижні ще нічого не буде, і саме тоді більшість здається.",
+  "sections": [
+   {
+    "heading": "Подкаст проти медитації",
+    "paragraphs": [
+     "У Нью-Йорку зібрали 42 людини від 18 до 45 років, які ніколи не медитували. Половина щодня 13 хвилин слухала медитацію з підказками. Друга половина стільки ж слухала подкаст.",
+     "Через місяць порівняли. Різниці не було жодної."
+    ]
+   },
+   {
+    "heading": "Що сталося на восьмому тижні",
+    "paragraphs": [
+     "Перевірили ще раз за місяць, і тепер групи розійшлися. Ті, хто медитував, менше тривожилися, менше втомлювалися, краще тримали увагу й запам’ятовували.",
+     "Група мала, тому залізним законом це не назвеш. Проте дослід пояснює, чому стільки людей каже «я пробував, не працює». Вони чесно пробували. Тижнів зо два."
+    ]
+   },
+   {
+    "heading": "Як дотягнути до восьмого",
+    "paragraphs": [
+     "Причепіть вправу до того, що вже робите щодня: почистили зуби, сіли. Окремий час у календарі забудеться до середи.",
+     "Першого тижня вистачить і 5 хвилин, потім додавайте. Пропустили день, просто сядьте наступного. Якщо замість спокою щоразу стає гірше, зупиніться: вправа підходить не всім.",
+     "Почнете сьогодні, 3 січня, і восьмий тиждень скінчиться 27 лютого. Запишіть собі цю дату й до неї висновків не робіть."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How long do you have to meditate to feel anything? What research shows",
+  "lead": "13 minutes a day for 8 weeks. By week four there is still nothing, and that is when most people give up.",
+  "sections": [
+   {
+    "heading": "A podcast against meditation",
+    "paragraphs": [
+     "In New York 42 people aged 18 to 45 who had never meditated were brought together. Half of them listened to a guided meditation for 13 minutes a day. The other half spent the same time on a podcast.",
+     "After a month they were compared. There was no difference at all."
+    ]
+   },
+   {
+    "heading": "What happened in week eight",
+    "paragraphs": [
+     "A month later they were tested again, and now the groups had parted. Those who meditated were less anxious and less tired, held their attention better and remembered more.",
+     "The group was small, so this is no iron law. Yet it explains why so many people say “I tried, it doesn’t work”. They honestly did try. For about two weeks."
+    ]
+   },
+   {
+    "heading": "How to get to week eight",
+    "paragraphs": [
+     "Hook the exercise to something you already do daily: teeth brushed, sit down. A separate slot in the calendar will be forgotten by Wednesday.",
+     "In the first week 5 minutes will do, then add more. Missed a day, simply sit down the next. If you feel worse every time and not calmer, stop: it does not suit everyone.",
+     "Start today, 3 January, and week eight ends on 27 February. Write the date down and draw no conclusions before it."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "approved:how-much-meditation"
+}

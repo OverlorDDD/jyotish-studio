@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "bb5de71d",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чому Місяць завжди повернутий до нас одним боком",
+  "lead": "Він крутиться, просто дуже влучно: один оберт навколо себе триває рівно стільки, скільки одне коло навколо Землі, 27,3 доби.",
+  "sections": [
+   {
+    "heading": "Перевірте зі стільцем",
+    "paragraphs": [
+     "Поставте стілець посеред кімнати й обійдіть його обличчям до сидіння. Коли замкнете коло, виявиться, що ви по черзі бачили всі чотири стіни. Отже, ви й самі один раз обернулися.",
+     "Стілець при цьому вашої спини не бачив жодного разу. Ми з вами живемо на стільці."
+    ]
+   },
+   {
+    "heading": "Як він до такого дійшов",
+    "paragraphs": [
+     "Колись Місяць обертався швидше. Земля тяжінням трохи розтягувала його, як тісто, і це гальмувало оберт за обертом, доки він не став до нас одним боком назавжди.",
+     "Він не винятковий. Усі великі круглі супутники Сонячної системи так само дивляться на свої планети."
+    ]
+   },
+   {
+    "heading": "Темного боку немає",
+    "paragraphs": [
+     "Сонце світить на зворотний бік не менше, ніж на наш. Сьогодні вранці на небі тонкий серп: з нашого боку освітлено п’яту частину диска. А там, де нам не видно, майже скрізь день. 7 січня, у молодик, зворотний бік освітлено повністю.",
+     "Уперше люди побачили його в жовтні 1959 року на розмитих знімках станції «Луна-3». Великих темних плям, із яких ми складаємо обличчя чи зайця, там майже не виявилося, самі кратери."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why the Moon always shows us the same side",
+  "lead": "It does spin, only with great precision: one turn on its axis takes exactly as long as one lap around the Earth, 27.3 days.",
+  "sections": [
+   {
+    "heading": "Test it with a chair",
+    "paragraphs": [
+     "Put a chair in the middle of the room and walk around it facing the seat. When you close the circle, you will find you have seen all four walls in turn. So you have turned around once yourself.",
+     "The chair, meanwhile, never saw your back. You and I live on the chair."
+    ]
+   },
+   {
+    "heading": "How it came to this",
+    "paragraphs": [
+     "The Moon used to spin faster. The Earth’s gravity stretched it a little, like dough, and that slowed it turn after turn until it faced us with one side for good.",
+     "It is no exception. All the large round moons of the Solar System look at their planets in the same way."
+    ]
+   },
+   {
+    "heading": "There is no dark side",
+    "paragraphs": [
+     "The Sun shines on the far side no less than on ours. This morning we see a thin crescent with only a fifth of the disc lit. Over there, out of our sight, it is day almost everywhere. On 7 January, at new moon, the far side is lit completely.",
+     "People first saw it in October 1959 in blurred pictures from the Luna 3 probe. The big dark patches in which we see a face or a hare were almost missing there. It was craters all over."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Місяць і Сонце сьогодні",
+    "en": "The Moon and the Sun today"
+   }
+  }
+ ],
+ "key": "approved:one-side-of-the-moon"
+}

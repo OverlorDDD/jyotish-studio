@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "e9ce2d4b",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "«Карма наздожене»: що це слово означає насправді",
+  "lead": "Санскритом «карма» це просто «дія». Ви помили чашку: карма. Нагрубили касирці: теж карма.",
+  "sections": [
+   {
+    "heading": "Ніхто ні за ким не женеться",
+    "paragraphs": [
+     "У нас карму уявляють як поліцію: хтось підрізав вас на дорозі, а за рогом його чекає штраф. В індійській думці все повільніше, радше як на городі. Посіяли квасолю, виросте квасоля, і лаятися з нею марно.",
+     "Кожен учинок лишає слід і колись дає плід. Добрий так само, як поганий, про це чомусь згадують рідше."
+    ]
+   },
+   {
+    "heading": "Частина, яку в нас загубили",
+    "paragraphs": [
+     "Плід не мусить з’явитися до п’ятниці. Він може дозріти аж у наступному житті, тож карма в Індії пов’язана з переродженням. Нею пояснювали, чому один народився в палаці, а другий у хатині.",
+     "Вироком її при цьому не вважають. Старе достигає, а людина щодня сіє нове, і вибір тут за нею."
+    ]
+   },
+   {
+    "heading": "Карма для зайнятих",
+    "paragraphs": [
+     "У «Бгаґавадґіті», одній із найвідоміших книжок Індії, воїн Арджуна не хоче йти в бій. Крішна радить йому робити своє й не чіплятися за нагороду: учинок належить йому, а плоди ні.",
+     "Це назвали карма-йогою. Килимок для неї не потрібен. Помийте посуд у спільній кухні й нікому не кажіть, що це були ви."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "“Karma will catch up with you”: what the word really means",
+  "lead": "In Sanskrit karma is simply “action”. You washed a cup: karma. You were rude to the cashier: karma as well.",
+  "sections": [
+   {
+    "heading": "Nobody is chasing anybody",
+    "paragraphs": [
+     "We picture karma as the police: someone cut you off on the road, and a fine is waiting for him round the corner. In Indian thought it is slower, more like a vegetable garden. Sow beans and beans come up, and there is no point in arguing with them.",
+     "Every act leaves a trace and one day bears fruit. A good one just as much as a bad one, which for some reason gets mentioned less."
+    ]
+   },
+   {
+    "heading": "The part we lost on the way",
+    "paragraphs": [
+     "The fruit need not appear by Friday. It may ripen only in the next life, so in India karma goes together with rebirth. It was used to explain why one person is born in a palace and another in a hut.",
+     "It is not seen as a sentence, though. The old ripens, and every day a person sows something new, and that choice is theirs."
+    ]
+   },
+   {
+    "heading": "Karma for busy people",
+    "paragraphs": [
+     "In the Bhagavad Gita, one of India’s best-known books, the warrior Arjuna does not want to go into battle. Krishna advises him to do his work and not cling to the reward: the act is yours, the fruits are not yours to command.",
+     "This came to be called karma yoga. It needs no mat. Wash the dishes in a shared kitchen and tell nobody it was you."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:karma-meaning"
+}

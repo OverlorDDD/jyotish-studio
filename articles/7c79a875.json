@@ -1,0 +1,71 @@
+{
+ "v": 1,
+ "id": "7c79a875",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як сказати «ні» і не виправдовуватися пів години",
+  "lead": "77% опитаних зізналися, що ходили туди, куди не хотіли, бо боялися образити відмовою. Дарма боялися.",
+  "sections": [
+   {
+    "heading": "Вони засмутяться менше, ніж ви думаєте",
+    "paragraphs": [
+     "Американські психологи провели п’ять дослідів, у яких узяли участь понад 2000 людей. Одні відмовлялися від запрошення, другим відмовляли.",
+     "Ті, хто казав «ні», чекали на образу й холод. Ті, хто його чув, засмучувалися помітно менше. Навіть у пар, які прожили разом понад п’ять років, вийшло так само."
+    ]
+   },
+   {
+    "heading": "Чому довге пояснення шкодить",
+    "paragraphs": [
+     "Скажете «не можу, бо немає з ким лишити собаку», і вам порадять узяти собаку. Кожна причина це двері, у які зайдуть із корисною порадою. Коротка відмова таких дверей не має: «Дякую, що покликали. Цього разу не прийду»."
+    ]
+   },
+   {
+    "heading": "Готові фрази",
+    "paragraphs": [
+     "Просять одразу відповісти: «Мені треба подумати, напишу завтра». І напишіть. Просять удруге: повторіть те саме речення тими самими словами. Нових причин не додавайте, інакше все почнеться спочатку. Допомогти хочеться, але не так: «Цілий день не зможу, а годину в суботу так».",
+     "Потренуйтеся на дрібному. Завтра в магазині запропонують пакет або бонусну картку, скажіть «ні, дякую» й не пояснюйте чому."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to say no without explaining yourself for half an hour",
+  "lead": "77% of those asked admitted they had gone somewhere they did not want to go, for fear that a refusal would offend. They need not have worried.",
+  "sections": [
+   {
+    "heading": "They will mind less than you think",
+    "paragraphs": [
+     "American psychologists ran five experiments with more than 2,000 people. Some turned an invitation down, others were turned down.",
+     "Those who said no expected hurt and coldness. Those who heard it were noticeably less upset. It was the same even for couples who had been together for over five years."
+    ]
+   },
+   {
+    "heading": "Why a long explanation does harm",
+    "paragraphs": [
+     "Say “I can’t, there is nobody to leave the dog with” and you will be told to bring the dog. Every reason is a door through which helpful advice walks in.",
+     "A short refusal has no such door: “Thank you for asking. I won’t come this time.”"
+    ]
+   },
+   {
+    "heading": "Ready-made phrases",
+    "paragraphs": [
+     "They want an answer at once: “I need to think, I’ll write tomorrow.” And do write.",
+     "They ask again: repeat the same sentence in the same words. Do not add new reasons, or it will start all over.",
+     "You want to help, but not like this: “I can’t do the whole day, but an hour on Saturday, yes.”",
+     "Practise on small things. Tomorrow a shop will offer you a bag or a loyalty card. Say “no, thank you” and do not explain why."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "key": "approved:say-no"
+}

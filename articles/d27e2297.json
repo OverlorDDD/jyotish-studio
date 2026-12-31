@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "d27e2297",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Дві планети, яких не існує, але вони є в кожному індійському гороскопі",
+  "lead": "Вам 18, 37 або 56? Тоді приблизно зараз вони повертаються туди, де стояли в день вашого народження.",
+  "sections": [
+   {
+    "heading": "Порожні місця на небі",
+    "paragraphs": [
+     "Їх звуть Раху й Кету. Наведіть туди телескоп, і нічого не побачите: це два перехрестя, де шлях Місяця перетинається зі шляхом Сонця.",
+     "Астрономи теж ними користуються й називають місячними вузлами. Біля них стаються всі затемнення. Найближче сонячне, 6 лютого, через це й буде."
+    ]
+   },
+   {
+    "heading": "Дев’ять планет замість семи",
+    "paragraphs": [
+     "Індійський астролог лічить Сонце, Місяць, п’ять планет, які видно оком, і ці дві порожні точки. Виходить дев’ять, і порожні важать не менше за справжні.",
+     "Раху кажуть про те, чого людині весь час мало. Кету про те, що їй легко дається й через це нудне. У карті вони стоять одна навпроти одної, наче два кінці гойдалки."
+    ]
+   },
+   {
+    "heading": "Чому 18, 37 і 56",
+    "paragraphs": [
+     "Решта планет майже весь час іде вперед, а ці дві задкують. Повне коло забирає 18,6 року.",
+     "Тож уперше вони стають на своє місце, коли людина закінчила школу й вирішує, куди далі. Удруге близько 37, утретє близько 56. Астрологи радять у такий рік переглянути, чого ви досі хочете, а що робите за звичкою.",
+     "Де вони стоять у вас, покаже карта, а для неї знайдіть дату, час і місце народження."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Two planets that do not exist, yet sit in every Indian horoscope",
+  "lead": "Are you 18, 37 or 56? Then about now they are coming back to where they stood on the day you were born.",
+  "sections": [
+   {
+    "heading": "Empty places in the sky",
+    "paragraphs": [
+     "They are called Rahu and Ketu. Point a telescope there and you will see nothing: these are two crossings where the Moon’s path meets the path of the Sun.",
+     "Astronomers use them too and call them the lunar nodes. All eclipses happen near them. The next solar one, on 6 February, will come about for this reason."
+    ]
+   },
+   {
+    "heading": "Nine planets and not seven",
+    "paragraphs": [
+     "An Indian astrologer counts the Sun, the Moon, the five planets visible to the eye and these two empty points. That makes nine, and the empty ones weigh as much as the real ones.",
+     "Rahu is said to show what a person never has enough of. Ketu shows what comes easily and is boring for that very reason. In a chart they face each other like the two ends of a seesaw."
+    ]
+   },
+   {
+    "heading": "Why 18, 37 and 56",
+    "paragraphs": [
+     "The other planets move forward nearly all the time, while these two walk backwards. A full circle takes 18.6 years.",
+     "So they first come back to their place when a person has left school and is deciding where to go. The second time is at about 37, the third at about 56. In such a year astrologers suggest looking at what you still want and what you do out of habit.",
+     "A chart shows where yours stand: it takes the date, time and place of birth."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "astrology/jyotish",
+   "label": {
+    "uk": "Побудувати індійську карту",
+    "en": "Draw your Indian chart"
+   }
+  }
+ ],
+ "key": "approved:two-invisible-planets"
+}

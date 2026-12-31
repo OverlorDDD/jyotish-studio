@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "16ee26c5",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Є 13-й знак, Змієносець. Чи змінився тепер ваш?",
+  "lead": "Ні, ви досі Скорпіон, Стрілець або хто там був учора. А ось сузір’їв на шляху Сонця справді тринадцять, і це не новина.",
+  "sections": [
+   {
+    "heading": "Хто такий Змієносець",
+    "paragraphs": [
+     "Так зветься сузір’я між Скорпіоном і Стрільцем: чоловік, що тримає змію. Сонце проходить крізь нього щороку, приблизно з 30 листопада до 18 грудня.",
+     "У самому Скорпіоні воно затримується лише на тиждень. Якби знаки роздавали за сузір’ями, Скорпіонів майже не лишилося б."
+    ]
+   },
+   {
+    "heading": "Чому знаків однаково дванадцять",
+    "paragraphs": [
+     "Знак це рівна дванадцята частина кола, як година на циферблаті. Відлік починають від точки, де Сонце стоїть у день весняного рівнодення, і далі відміряють порівну.",
+     "Так зробили у Вавилоні близько 2500 років тому. Імена відрізкам дали за сузір’ями, що були поруч. Меж ніхто не переносив. Сузір’я різні, одне величезне, інше ледь помітне, а частини кола однакові."
+    ]
+   },
+   {
+    "heading": "Звідки взялася паніка",
+    "paragraphs": [
+     "У 2016 році NASA у дописі для дітей згадало про тринадцяте сузір’я. Мережа прочитала це як «NASA змінило знаки зодіаку». У липні 2020-го все повторилося, і агентство вдруге пояснювало, що займається астрономією, а зодіаку не чіпало.",
+     "А знак, інший від звичного, у вас справді може бути, тільки не через Змієносця. В Індії коло відлічують від зір, і більшість людей там виявляється на один знак раніше."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "There is a 13th sign, Ophiuchus. Has yours changed?",
+  "lead": "No, you are still a Scorpio, a Sagittarius or whoever you were yesterday. The Sun does pass through thirteen constellations, though, and that is old news.",
+  "sections": [
+   {
+    "heading": "Who Ophiuchus is",
+    "paragraphs": [
+     "It is a constellation between Scorpius and Sagittarius: a man holding a snake. The Sun crosses it every year, from about 30 November to 18 December.",
+     "In Scorpius itself the Sun spends only a week. If signs were handed out by constellation, there would be hardly any Scorpios left."
+    ]
+   },
+   {
+    "heading": "Why there are still twelve signs",
+    "paragraphs": [
+     "A sign is an equal twelfth of a circle, like an hour on a clock face. The count starts at the point where the Sun stands on the spring equinox, and the rest is measured out evenly.",
+     "Babylon did it this way about 2,500 years ago. The slices were named after constellations nearby. Nobody moved any borders: constellations differ in size, and parts of a circle do not."
+    ]
+   },
+   {
+    "heading": "Where the panic came from",
+    "paragraphs": [
+     "In 2016 NASA mentioned the thirteenth constellation in a post for children. The internet read it as “NASA has changed the zodiac”. In July 2020 it happened again, and the agency explained once more that it does astronomy and had left the zodiac alone.",
+     "You may well have a different sign, only not because of Ophiuchus. India counts the circle from the stars, and most people turn out to be one sign earlier there."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "approved:thirteenth-sign"
+}

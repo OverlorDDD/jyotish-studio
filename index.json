@@ -24,6 +24,160 @@
    "key": "approved:are-you-a-match"
   },
   {
+   "id": "d27e2297",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Дві планети, яких не існує, але вони є в кожному індійському гороскопі",
+    "lead": "Вам 18, 37 або 56? Тоді приблизно зараз вони повертаються туди, де стояли в день вашого народження."
+   },
+   "en": {
+    "title": "Two planets that do not exist, yet sit in every Indian horoscope",
+    "lead": "Are you 18, 37 or 56? Then about now they are coming back to where they stood on the day you were born."
+   },
+   "urls": [],
+   "key": "approved:two-invisible-planets"
+  },
+  {
+   "id": "c754028b",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T16:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Скільки треба медитувати, щоб щось відчути: що показали дослідження",
+    "lead": "13 хвилин на день і 8 тижнів. На четвертому тижні ще нічого не буде, і саме тоді більшість здається."
+   },
+   "en": {
+    "title": "How long do you have to meditate to feel anything? What research shows",
+    "lead": "13 minutes a day for 8 weeks. By week four there is still nothing, and that is when most people give up."
+   },
+   "urls": [],
+   "key": "approved:how-much-meditation"
+  },
+  {
+   "id": "7c79a875",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Як сказати «ні» і не виправдовуватися пів години",
+    "lead": "77% опитаних зізналися, що ходили туди, куди не хотіли, бо боялися образити відмовою. Дарма боялися."
+   },
+   "en": {
+    "title": "How to say no without explaining yourself for half an hour",
+    "lead": "77% of those asked admitted they had gone somewhere they did not want to go, for fear that a refusal would offend. They need not have worried."
+   },
+   "urls": [],
+   "key": "approved:say-no"
+  },
+  {
+   "id": "6d463c08",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Карта випала догори дриґом: це погано?",
+    "lead": "Ні. Десятка Мечів, наприклад, догори дриґом навіть приємніша: найгірше вже позаду."
+   },
+   "en": {
+    "title": "The card came out upside down: is that bad?",
+    "lead": "No. The Ten of Swords, for one, is even nicer upside down: the worst is over."
+   },
+   "urls": [],
+   "key": "approved:reversed-card"
+  },
+  {
+   "id": "e9ce2d4b",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "«Карма наздожене»: що це слово означає насправді",
+    "lead": "Санскритом «карма» це просто «дія». Ви помили чашку: карма. Нагрубили касирці: теж карма."
+   },
+   "en": {
+    "title": "“Karma will catch up with you”: what the word really means",
+    "lead": "In Sanskrit karma is simply “action”. You washed a cup: karma. You were rude to the cashier: karma as well."
+   },
+   "urls": [],
+   "key": "approved:karma-meaning"
+  },
+  {
+   "id": "16ee26c5",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T09:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Є 13-й знак, Змієносець. Чи змінився тепер ваш?",
+    "lead": "Ні, ви досі Скорпіон, Стрілець або хто там був учора. А ось сузір’їв на шляху Сонця справді тринадцять, і це не новина."
+   },
+   "en": {
+    "title": "There is a 13th sign, Ophiuchus. Has yours changed?",
+    "lead": "No, you are still a Scorpio, a Sagittarius or whoever you were yesterday. The Sun does pass through thirteen constellations, though, and that is old news."
+   },
+   "urls": [],
+   "key": "approved:thirteenth-sign"
+  },
+  {
+   "id": "bb5de71d",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-03T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Чому Місяць завжди повернутий до нас одним боком",
+    "lead": "Він крутиться, просто дуже влучно: один оберт навколо себе триває рівно стільки, скільки одне коло навколо Землі, 27,3 доби."
+   },
+   "en": {
+    "title": "Why the Moon always shows us the same side",
+    "lead": "It does spin, only with great precision: one turn on its axis takes exactly as long as one lap around the Earth, 27.3 days."
+   },
+   "urls": [],
+   "key": "approved:one-side-of-the-moon"
+  },
+  {
    "id": "e3a8ca02",
    "kind": "rubric",
    "topic": "yoga",
@@ -2691,5 +2845,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T14:55:21.671Z"
+ "updatedAt": "2026-12-31T14:57:16.349Z"
 }

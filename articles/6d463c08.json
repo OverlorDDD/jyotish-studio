@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "6d463c08",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Карта випала догори дриґом: це погано?",
+  "lead": "Ні. Десятка Мечів, наприклад, догори дриґом навіть приємніша: найгірше вже позаду.",
+  "sections": [
+   {
+    "heading": "Звідки береться перевернута",
+    "paragraphs": [
+     "Ви тасуєте, кілька карт у руках розвертаються, одна з них лягає на стіл головою вниз. Ото й уся таємниця.",
+     "Окремі значення для таких карт записав французький ворожбит Еттейла в книжці 1770 року. Писав він про звичайні гральні карти, а таролога з нього зробили пізніше."
+    ]
+   },
+   {
+    "heading": "Що змінюється",
+    "paragraphs": [
+     "Тема карти лишається. Найчастіше кажуть, що вона слабша, запізнюється або відбувається у вас усередині, а не перед людьми.",
+     "Блазень прямо ступає в дорогу з вузликом за плечем. Перевернутий він або стрибає не глянувши, або стоїть на краю й боїться зрушити. Вежа прямо: усе міняється за один день. Перевернута: стіни давно тріщать, а ви кажете, що то протяг."
+    ]
+   },
+   {
+    "heading": "Домовтеся з собою до того, як тягнути",
+    "paragraphs": [
+     "Багато хто перевернутих не читає зовсім: повертає карту як слід і дивиться далі. Так теж можна, і новачкові так легше, бо замість 78 значень не доводиться вчити 156.",
+     "Одна умова: вирішуйте до розкладу. Якщо повертати лише ті карти, які не сподобалися, колода швидко навчиться казати вам тільки приємне."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The card came out upside down: is that bad?",
+  "lead": "No. The Ten of Swords, for one, is even nicer upside down: the worst is over.",
+  "sections": [
+   {
+    "heading": "Where a reversed card comes from",
+    "paragraphs": [
+     "You shuffle, a few cards turn around in your hands, and one of them lands on the table head down. That is the whole mystery.",
+     "Separate meanings for such cards were written down by the French fortune-teller Etteilla in a book of 1770. He was writing about ordinary playing cards, and Tarot came to him later."
+    ]
+   },
+   {
+    "heading": "What changes",
+    "paragraphs": [
+     "The subject of the card stays. Most often readers say it is weaker, late, or happening inside you and not in front of people.",
+     "Upright, the Fool sets out with a bundle on his shoulder. Reversed, he either jumps without looking or stands at the edge, afraid to move. The Tower upright: everything changes in a day. Reversed: the walls have been cracking for ages, and you say it is the draught."
+    ]
+   },
+   {
+    "heading": "Agree with yourself before you draw",
+    "paragraphs": [
+     "Many readers ignore reversals altogether: they turn the card the right way up and go on. That is fine too, and easier for a beginner, since you learn 78 meanings and not 156.",
+     "There is one condition: decide before the reading. If you turn only the cards you dislike, the deck will soon learn to tell you nothing but nice things."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:reversed-card"
+}
