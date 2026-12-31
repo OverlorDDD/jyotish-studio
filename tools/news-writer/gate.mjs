@@ -36,6 +36,7 @@ export function checkOne(a,k,brief){
  const out=[],t=textOf(a),facts=brief.facts+'\n'+brief.sourceTexts.join('\n'),n=words(t).length;
  if(n<150||n>700)out.push(k+': '+n+' words, need 150–700');
  for(const [re,why] of BAD)if(re.test(t))out.push(k+': '+why);
+ if(brief.name&&!brief.name[k].test(a.title))out.push(k+': the title «'+a.title+'» does not name the event; say it plainly');
  const have=new Set(numbers(facts)),odd=[...new Set(numbers(t))].filter(x=>!have.has(x));if(odd.length)out.push(k+': numbers absent from the facts: '+odd.slice(0,6).join(', '));
  if(k==='uk'){
   const letters=t.match(/\p{L}/gu)||[],cyrillic=t.match(/[а-яіїєґ]/gi)||[];

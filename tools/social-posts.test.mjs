@@ -29,7 +29,7 @@ test('days are read from the article itself',()=>{
  assert.deepEqual(eventDays(row('00000002','astronomy','The solar eclipse of 2 August 2027')),['2027-08-02']);
 });
 test('near events first, past ones never, no repeats, topics take turns',()=>{
- const rows=[row('0000000a','yoga','Savasana'),row('0000000b','astrology','Mars turns back on 10 January'),row('0000000c','tarot','Death in a spread')];
+ const rows=[row('0000000a','yoga','A yoga calendar for 2027'),row('0000000b','astrology','Mars turns back on 10 January'),row('0000000c','tarot','The card of 2027')];
  assert.equal(choose(rows,state(),Date.parse('2027-01-08T16:20:00Z')).id,'0000000b');
  assert.equal(choose(rows,state({id:'0000000a',topic:'yoga'}),Date.parse('2027-01-10T16:20:00Z')).id,'0000000c');
  assert.equal(choose([rows[0]],state({id:'0000000a',topic:'yoga'}),NOW),null);
@@ -39,13 +39,22 @@ test('near events first, past ones never, no repeats, topics take turns',()=>{
  assert.equal(choose([rows[0],eve],state(),Date.parse('2026-12-31T16:20:00Z')).id,'0000000d');
  assert.equal(choose([eve],state(),Date.parse('2027-01-01T16:20:00Z')),null);
 });
+test('a column without a reason is not posted: 108 beads, the cat and the cow',()=>{
+ const beads={...row('0000000a','meditation','Why a string of prayer beads has 108 of them'),key:'column:why-108'},cat={...row('0000000b','yoga','Cat and cow: the spine wakes up one bone at a time'),key:'column:cat-cow'};
+ assert.equal(choose([beads,cat],state(),NOW),null);
+ const moon={...row('0000000c','jyotish','The New Moon among the waters'),key:'jyotish:lunation:2027-01-07'};
+ assert.deepEqual(eventDays(moon),['2027-01-07']);
+ assert.equal(choose([beads,cat,moon],state(),NOW).id,'0000000c');
+ assert.equal(choose([moon],state(),Date.parse('2027-01-08T16:20:00Z')),null,'the event has passed');
+ assert.equal(choose([{...beads,kind:'news'}],state(),NOW).id,'0000000a','a report needs no date');
+});
 test('evening post escapes markup and links to the article',()=>{
  const p=evening(full(row('0000000a','tarot','Death in a spread')),'uk');
  assert.match(p.text,/Перший &lt;абзац&gt; &amp; далі\./);assert.match(p.text,/galaxiora\.com\/uk\/news\/nazva-0000000a-0000000a\?utm_source=telegram/);
  assert.match(p.card,/major-death\.webp$/);
 });
 test('a second run adds nothing, and one failed channel is repeated alone',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'s-')),news=mkdtempSync(join(tmpdir(),'n-')),a=full(row('0000000a','yoga','Savasana'));
+ const dir=mkdtempSync(join(tmpdir(),'s-')),news=mkdtempSync(join(tmpdir(),'n-')),a=full(row('0000000a','yoga','Yoga in 2027'));
  mkdirSync(join(news,'articles'));writeFileSync(join(news,'index.json'),JSON.stringify({items:[a]}));writeFileSync(join(news,'articles','0000000a.json'),JSON.stringify(a));
  const calls=[];let broken=true;
  const send=async chat=>{calls.push(chat);if(chat===CHANNELS.en.chat&&broken)throw Error('Telegram: down');return 7;};

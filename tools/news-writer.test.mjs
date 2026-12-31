@@ -12,6 +12,7 @@ import {check,checkOne,numbers,longestRun} from './news-writer/gate.mjs';
 import {lint,morphology,echoes} from './news-writer/lint.mjs';
 import {SAMPLES,SAMPLE_EN,samplesFor} from './news-writer/samples.mjs';
 import {COLUMNS} from './news-writer/columns.mjs';
+import {dull as weak,occasions,covered} from './news-writer/topics.mjs';
 import {PICTURE} from './news-writer/cards.mjs';
 import {TAROT_LIBRARY} from '../apps/web/lib/tarot-meanings.ts';
 import {produce,passes,FIT} from './news-writer/desk.mjs';
@@ -19,7 +20,7 @@ import {applyPatches,metric,orphans,dedupe} from './news-writer/patch.mjs';
 import {ask,prompts,verdict,grounded,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
 import {review} from './news-writer/review.mjs';
-import {validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
+import {EVENT_KEY,validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
 const ROUTES=new Set(['horoscope','horoscope/vedic','nakshatra','panchanga','tarot','tarot/cards','yoga','astrology/jyotish']);
 const now=Date.parse('2026-12-26T12:23:00Z'),temp=t=>{const d=mkdtempSync(join(tmpdir(),'news-'));t.after(()=>rmSync(d,{recursive:true,force:true}));return d;};
@@ -47,7 +48,7 @@ test('leads: closed subjects, old, foreign and unsafe addresses are dropped',()=
 });
 test('leads: one event told in other words is one story, a covered event does not return',()=>{
  const g=cluster(normalize([lead('First Direct Radio Signal From an Exoplanet Detected 64 Light-Years Away','a.com'),lead('Astronomers Have Detected Radio Signals Coming Directly From an Exoplanet','b.org',2)],'astronomy',now));
- assert.equal(g.length,1);const towns=['Christmas Eve supermoon shines over Gwent in rare event','Supermoon lights up Christmas Eve skies above Texas','Rare Christmas Eve supermoon photographed by readers'].map((t,i)=>lead(t,`t${i}.com`,i+1));
+ assert.equal(g.length,1);const towns=['Christmas Eve supermoon is the closest of the decade','Supermoon on Christmas Eve raises tides in Wales','Rare Christmas Eve supermoon explained by astronomers'].map((t,i)=>lead(t,`t${i}.com`,i+1));
  const moon=cluster(normalize(towns,'astronomy',now));assert.ok(moon.length&&theme(moon[0]).includes('supermoon'));
  assert.equal(pick(moon,[{title:'The Christmas Eve supermoon was the closest of 2026',urls:[]}],now).length,0);assert.equal(pick(g,[{title:'The Christmas supermoon',urls:[]}],now).length,1);
 });
@@ -122,8 +123,10 @@ test('desk: Ukrainian cases and agreement',t=>{
 let seed=1;const rnd=n=>{seed=(seed*48271)%2147483647;return seed%n;};
 const text=(k,n)=>{const v=k==='uk'?['ба','ку','ли','мо','не','по','ру','со','та','жи']:['ba','cu','li','mo','ne','po','ru','so','ta','zi'],w=()=>Array.from({length:3},()=>v[rnd(10)]).join('');return Array.from({length:n},()=>{const s=Array.from({length:3+rnd(15)},w).join(' ');return s[0].toUpperCase()+s.slice(1)+'.';}).join(' ');};
 const piece=k=>({title:text(k,1).slice(0,60).padEnd(20,k==='uk'?'о':'o'),lead:text(k,3).slice(0,200).padEnd(60,k==='uk'?'о':'o')+(k==='uk'?' Болить, зупиніться.':''),sections:[2,1,1].map(n=>({heading:text(k,1).slice(0,24).padEnd(8,k==='uk'?'о':'o'),paragraphs:Array.from({length:n},()=>text(k,7))}))});
+/** An obedient author: the headline of an event names it. */
+const named=(a,k,brief)=>{const w=brief?.name&&'Венера Меркурій Марс Юпітер Сатурн Повня Молодик Екадаші Venus Mercury Mars Jupiter Saturn Ekadashi'.split(' ').concat('Full Moon','New Moon').find(x=>brief.name[k].test(x));return w?{...a,title:w+': '+a.title}:a;};
 const praise={claims:[],weak:[],concrete:8,useful:8,natural:8,fresh:8};
-const roles=(over={})=>async(role,args)=>{const f=over[role];return {value:f?await f(args):role==='judge'?praise:role.startsWith('patch')?{changes:[]}:piece(role==='english'?'en':'uk'),tokens:100};};
+const roles=(over={})=>async(role,args)=>{const f=over[role];return {value:f?await f(args):role==='judge'?praise:role.startsWith('patch')?{changes:[]}:named(piece(role==='english'?'en':'uk'),role==='english'?'en':'uk',args[0]),tokens:100};};
 const desk=(over,brief=rubricBrief('tarot','2026-12-26'))=>{const log=[],r=roles(over);return produce(brief,{call:async(role,args)=>{log.push(role);return (await r(role,args)).value;},words:()=>[],samples:samplesFor('tarot',1)}).then(out=>({...out,log}));};
 const junk='Енергія, гармонія, баланс, унікальна глибина внутрішнього простору і справжній сенс.',dull=()=>{const a=piece('uk');a.sections[0].paragraphs[1]+=' '+junk;return a;};
 test('desk: sentences are mended in place and nothing else moves',()=>{
@@ -177,36 +180,81 @@ test('model: rules, sample and forms reach the model, the key does not reach the
  assert.match(prompts.patch(brief,piece('uk'),['зауваження-1']),/зауваження-1/);
  for(const f of ['run','gemini','store','desk'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
 });
+const story=(topic,i)=>cluster(normalize([lead('Researchers discover '+topic+' manuscript number '+i+' in a mountain archive','a'+i+'.com'),lead('Mountain archive: '+topic+' manuscript number '+i+' discovered by researchers team','b'+i+'.org',2)],topic,now));
 const fake={leads:async topic=>topic==='astronomy'?cluster(normalize([lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],topic,now)):[],
- read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{},shelf:[]};
-test('run: one article per topic in the morning, two by the evening, never indexable, news first',async t=>{
+ read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{}};
+/** Every topic has something to tell. */
+const busyDay={...fake,leads:async topic=>story(topic,TOPICS.indexOf(topic)+1)};
+test('topics: a report needs substance; forecasts, town notices, galleries and guides for elsewhere do not pass',()=>{
+ const no={astrology:['Free Will Astrology: Week of Dec. 30','The Last Word in Astrology: TUESDAY, DECEMBER 29, 2026'],yoga:['Free Yoga Classes Start January 7th at St. Cloud COP House','Free yoga classes start Jan. 10 at Lake Eola Park','Yoga brings calm to the new year'],
+  tarot:['January 2027 Tarot Horoscope: Love, Career, Finance & Health Predictions for All Zodiac Signs','2027 Forecast Tarot Reading'],
+  astronomy:['Stunning supermoon lights up Christmas Eve sky','Quadrantid meteor shower 2027: Best way to see shooting stars in Ireland',"The Quadrantid meteor shower is happening now. Here's how to see it"]};
+ const yes={astronomy:['First Direct Radio Signal From an Exoplanet Detected 64 Light-Years Away','NASA’s Curiosity Mars Rover Becomes Longest-Operating Surface Mission','Webb Telescope Brings Hidden Stars to Light','First photograph of a planet being born','Hubble confirms a new class of exoplanets'],
+  tarot:['Oldest Tarot deck goes on display at a museum in Milan'],vedic:['Scholars restore a Sanskrit manuscript found in Kerala']};
+ for(const [t,list] of Object.entries(no))for(const x of list){assert.ok(weak(x,t),x);assert.equal(normalize([lead(x,'a.com')],t,now).length,0,x);}
+ for(const [t,list] of Object.entries(yes))for(const x of list){assert.equal(weak(x,t),null,x);assert.equal(normalize([lead(x,'a.com')],t,now).length,1,x);}
+});
+test('topics: the same event under a new headline is not written again for three weeks',()=>{
+ const at=new Date(now-3*864e5).toISOString(),old=(title,text='')=>[{title,lead:text,urls:[],at}];
+ const hebe=cluster(normalize([lead('Hebe galaxy gives a glimpse of the earliest stars','a.com'),lead('Webb finds the earliest stars in the Hebe galaxy','b.org',2)],'astronomy',now));assert.equal(hebe.length,1);
+ assert.equal(pick(hebe,old('James Webb telescope finds the earliest stars','Traces were spotted in the Hebe system.'),now).length,0);
+ assert.equal(pick(hebe,old('A planet speaks on the radio for the first time'),now).length,1);
+ assert.equal(pick(hebe,[{...old('x','The Hebe system.')[0],at:new Date(now-30*864e5).toISOString()}],now).length,1);
+ const shower=cluster(normalize([lead('First major meteor shower of 2027 is coming next week','a.com'),lead('Major meteor shower to open the year 2027, says NASA','b.org',2)],'astronomy',now));assert.equal(shower.length,1);
+ assert.equal(pick(shower,old('The Quadrantids: the first shooting stars of the year'),now).length,0);
+});
+test('topics: columns appear only for a near event, on its true day',()=>{
+ const year=Array.from({length:365},(_,i)=>shiftDate('2026-12-26',i)),found={};
+ for(const t of TOPICS){const items=[];
+  for(const d of year){const at=Date.parse(d+'T10:00:00Z');for(const o of occasions(t,d)){
+   assert.ok(o.date>=d&&o.date<=shiftDate(d,3),o.key);assert.match(o.key,/^[a-z]+:[a-z0-9-]+:\d{4}-\d\d-\d\d$/);
+   if(covered(o,items,at))continue;items.push({key:o.key,publishedAt:new Date(at).toISOString()});
+   const b=rubricBrief(t,d,0,o);assert.equal(b.key,o.key);assert.ok(b.facts.includes(o.why));assert.doesNotMatch(b.facts,/undefined|NaN/);
+  }}
+  found[t]=items.map(i=>i.key);}
+ for(const t of ['tarot','yoga','meditation','self-development'])assert.equal(found[t].length,0,t);
+ for(const t of ['astrology','jyotish','vedic','astronomy'])assert.ok(found[t].length>=10&&found[t].length<=60,t+' '+found[t].length);
+ // Venus enters tropical Sagittarius on 7 January; New Moon at 22:24 the same evening.
+ assert.ok(found.astrology.includes('astrology:venus-9:2027-01-07'));assert.ok(found.jyotish.includes('jyotish:lunation:2027-01-07'));
+ assert.match(rubricBrief('astrology','2027-01-05',0,occasions('astrology','2027-01-05')[0]).facts,/Sagittarius/);
+});
+test('gate: the headline of an event names the event, a riddle does not pass',()=>{
+ const why=occasions('astrology','2027-01-05')[0],brief={...rubricBrief('astrology','2027-01-05',0,why),facts:'In 2027'};
+ const say=(uk,en)=>{const d=good();d.uk.title=uk;d.en.title=en;return check(d,brief).join('|');};
+ assert.equal(say('Венера переходить у Стрільця: що зміниться','Venus moves into Sagittarius: what changes'),'');
+ assert.match(say('Перлина на долоні небесного зодчого','Venus moves into Sagittarius: what changes'),/uk: the title .* does not name the event/);
+ assert.match(say('Венера переходить у Стрільця: що зміниться','A pearl in the palm of the builder'),/en: the title/);
+});
+test('run: an article only with a reason, never indexable, news first',async t=>{
  const dir=temp(t),opt={dir,key:'k',model:'m',mode:undefined,now,...fake};
- const a=await run({...opt,target:1});const first=a.calls;assert.ok(first>=24,a.report.join('\n'));assert.deepEqual(a.missing,[]);
- const b=await run({...opt,now:now+3e6,target:2});const both=b.calls;assert.deepEqual(b.missing,[]);
- assert.equal((await run({...opt,now:now+4e6,target:2})).calls,both,'a repeated run adds nothing');
+ const a=await run({...opt,target:1});assert.ok(a.calls>=3,a.report.join('\n'));
+ for(const x of ['tarot','yoga','meditation','self-development'])assert.ok(a.quiet.includes(x),x);
+ const b=await run({...opt,now:now+3e6,target:2});
+ assert.equal((await run({...opt,now:now+4e6,target:2})).calls,b.calls,'a repeated run adds nothing');
  const index=JSON.parse(readFileSync(join(dir,'index.json'),'utf8'));
- assert.equal(index.items.length,16);assert.ok(index.items.every(i=>i.status==='preview'&&i.indexable===false));
+ assert.ok(index.items.length<8);assert.ok(index.items.every(i=>i.status==='preview'&&i.indexable===false));
  const news=index.items.filter(i=>i.kind==='news');assert.equal(news.length,1);assert.equal(news[0].topic,'astronomy');
+ assert.ok(index.items.filter(i=>i.kind==='rubric').every(i=>EVENT_KEY.test(i.key)));
  assert.doesNotMatch(readFileSync(join(dir,'articles',news[0].id+'.json'),'utf8'),/public note/,'source text is not stored');
  assert.match(readFileSync(join(dir,'README.md'),'utf8'),/Автоматичні статті/);
 });
 test('run: bad drafts are never saved, the daily limit holds and a closed key stops at once',async t=>{
- const bad=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,asker:async()=>({value:{},tokens:10})});
- assert.ok(bad.calls<=MAX_CALLS);assert.equal(bad.missing.length,8);
+ const bad=await run({dir:temp(t),key:'k',model:'m',now,...busyDay,target:2,asker:async()=>({value:{},tokens:10})});
+ assert.ok(bad.calls<=MAX_CALLS);assert.equal(bad.quiet.length,8);
  const closed=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,asker:async()=>{throw Error('Gemini HTTP 403');}});
  assert.equal(closed.calls,1);assert.equal(closed.stopped,true);
 });
 test('run: drafts go round the free strong models, a spent one is replaced without blaming the text',async t=>{
- let time=0;const used=[],ok=roles(),base={key:'k',model:'lite',now,...fake,leads:async()=>[],target:1,clock:()=>time};
+ let time=0;const used=[],ok=roles(),base={key:'k',model:'lite',now,...busyDay,target:1,clock:()=>time};
  const out=await run({...base,dir:temp(t),strong:['s1','s2'],asker:async(role,args,{model})=>{used.push(role+':'+model);time+=1000;if(model==='s1')throw new QuotaError('spent');if(model==='s2'&&used.length>8)throw Error('Gemini HTTP 404');return ok(role,args);}});
- assert.deepEqual(out.missing,[]);assert.deepEqual(used.slice(0,2),['write:s1','write:s2']);assert.ok(used.includes('judge:lite'));assert.ok(used.includes('write:lite'));
+ assert.deepEqual(out.quiet,[]);assert.deepEqual(used.slice(0,2),['write:s1','write:s2']);assert.ok(used.includes('judge:lite'));assert.ok(used.includes('write:lite'));
  assert.ok(used.filter(x=>x.endsWith(':s1')).length<=3);assert.equal(used.filter(x=>/^(judge|english|patch)/.test(x)&&!x.endsWith('lite')).length,0);
  const busy=[],over=await run({...base,dir:temp(t),asker:async(role,args,{model})=>{busy.push(model);if(model==='lite')throw Error('Gemini HTTP 503');return ok(role,args);}});
- assert.deepEqual(over.missing,[]);assert.deepEqual(busy.slice(0,4),['lite','lite','lite',SPARE_MODEL]);
+ assert.deepEqual(over.quiet,[]);assert.deepEqual(busy.slice(0,4),['lite','lite','lite',SPARE_MODEL]);
 });
 test('run: refused drafts are kept with reasons for the next improvement',async t=>{
- const dir=temp(t),out=await run({dir,key:'k',model:'m',now,...fake,leads:async()=>[],target:1,asker:roles({write:dull})});
- assert.equal(out.missing.length,8);const kept=JSON.parse(readFileSync(join(dir,'rejected.json'),'utf8'));assert.ok(kept.length>8&&kept[0].problems.length&&kept[0].uk.title);
+ const dir=temp(t),out=await run({dir,key:'k',model:'m',now,...busyDay,target:1,asker:roles({write:dull})});
+ assert.equal(out.quiet.length,8);const kept=JSON.parse(readFileSync(join(dir,'rejected.json'),'utf8'));assert.ok(kept.length>=8&&kept[0].problems.length&&kept[0].uk.title);
 });
 test('shelf: finished columns pass the same desk, link to real cards and tell the author what is drawn',()=>{
  const past={uk:[],en:[]},seen=new Set();
@@ -218,14 +266,6 @@ test('shelf: finished columns pass the same desk, link to real cards and tell th
    assert.deepEqual(checkOne(x[k],k,brief),[],x.id);const r=lint(x[k],k,{facts:brief.facts,past:past[k]});assert.ok(r.cost<=FIT,x.id+' '+k+': '+r.notes.join('; '));past[k].push(x[k]);}
  }
  assert.deepEqual(TAROT_LIBRARY.map(c=>c.slug).filter(s=>!PICTURE[s]),[]);assert.match(rubricBrief('tarot','2026-12-26').facts,/На малюнку: \S/);
-});
-test('run: the shelf fills a failed topic once a day and never repeats',async t=>{
- const dir=temp(t),opt={dir,key:'k',model:'m',...fake,shelf:COLUMNS,leads:async()=>[],asker:roles({write:dull})};
- const morning=await run({...opt,now,target:1});assert.equal(morning.missing.length,8,'the morning leaves Gemini a second try');
- const one=await run({...opt,now:now+1e6,target:2});assert.equal(one.report.filter(r=>r.includes('from the shelf')).length,7);assert.equal(one.shelf.tarot,3);
- assert.equal((await run({...opt,now:now+2e6,target:2})).shelf.tarot,3);
- for(let i=1;i<6;i++)await run({...opt,now:now+i*864e5,target:2});
- const keys=JSON.parse(readFileSync(join(dir,'index.json'),'utf8')).items.map(i=>i.key);assert.equal(keys.length,COLUMNS.length);assert.equal(new Set(keys).size,keys.length);
 });
 test('review: only the owner’s action opens an article to Google; the site checks every field',async t=>{
  const dir=temp(t);await run({dir,key:'k',model:'m',mode:'live',now,...fake,target:1});

@@ -1,5 +1,5 @@
 name: 'News: write'
-# Writes our own articles twice a day and stores them in the news-data branch.
+# Looks for topics twice a day and stores the articles in the news-data branch. No reason, no article: tools/news-writer/TOPICS.md.
 # It never touches main, the server or the database. See docs/news-writer.md.
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Articles per topic today (2 is the plan, 3-4 for a trial)
+        description: At most so many articles per topic today
         type: choice
         options: ['1', '2', '3', '4']
         default: '1'

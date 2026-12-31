@@ -1,10 +1,17 @@
 # News writer
 
-Writes our own articles twice a day, in Ukrainian and English, at least two per topic. The owner approved the plan on 25 December 2026: readers see everything, Google sees only what he approves.
+Writes our own articles twice a day, in Ukrainian and English, only when there is something to tell (see **Topics** below). The owner approved the plan on 25 December 2026: readers see everything, Google sees only what he approves.
 
 **Where it runs.** GitHub Actions, `News: write`, 03:23 and 12:23 UTC. It never touches main, Oracle, the API or the database. Articles are JSON files in the `news-data` branch; the site reads them (`apps/web/lib/auto-news.ts`), checks every field and keeps the last good copy for ten minutes and longer if GitHub is down.
 
-**Steps.** World news index (`world.mjs`: GDELT's open 15-minute files for the last 72 hours, no key; its search service refuses GitHub), our source list and direct feeds → grouping by event → at least two publishers with their own text → opening paragraphs, only where robots.txt allows. No fresh event: a column from our own library and calculations. Then the desk (`desk.mjs`): up to three drafts of different build → the code picks the best → the editor names weak sentences and their replacements, the code puts them in place (`patch.mjs`) and drops a change that makes things worse → the critic checks every claim: invented facts are cut out, advice stays → English version → last gate. A text that does not become good is not printed; it is kept with the reasons in `rejected.json` of the `news-data` branch. After two refusals a topic waits for the next run.
+**Steps.** World news index (`world.mjs`: GDELT's open 15-minute files for the last 72 hours, no key; its search service refuses GitHub), our source list and direct feeds → grouping by event → at least two publishers with their own text → opening paragraphs, only where robots.txt allows. No fresh event: a column, but only about a near event of the sky or the calendar. Then the desk (`desk.mjs`): up to three drafts of different build → the code picks the best → the editor names weak sentences and their replacements, the code puts them in place (`patch.mjs`) and drops a change that makes things worse → the critic checks every claim: invented facts are cut out, advice stays → English version → last gate. A text that does not become good is not printed; it is kept with the reasons in `rejected.json` of the `news-data` branch. After two refusals a topic waits for the next run.
+
+**Topics** (`TOPICS.md`, `topics.mjs`; 31 December 2026). The owner liked the texts and not the subjects: «108 beads: well explained, but who needs it now?». The cause was the plan itself. Two articles per topic a day had to be found for yoga, tarot, meditation and self-development, where nothing happens daily, so the date picked a random pose, card or scene; 17 of the 31 articles on the site had no reason to appear that week. Now:
+- `target` is a ceiling. No reason, no article.
+- Reports: forecasts of other sites, notices of one town, galleries and viewing guides for other countries are dropped (`dull`); outside astronomy a headline must tell of something found, studied, restored or opened; the same event is not taken twice in three weeks (`repeats`).
+- Columns: Mercury, Venus or Mars enters a sign, New or Full Moon and its nakshatra, Ekadashi (once a month), the Moon near a bright planet, all within the next three days (`occasions`, `covered`).
+- The headline of a column must name its event (`gate.mjs`); `EDITOR.md` has a section on headlines. The rest of the voice is unchanged.
+- `timely()` in `apps/web/lib/auto-news.ts` tells news from evergreen columns. Telegram posts only timely ones. The news front page shows only timely ones after the next web release; topic pages keep everything.
 
 **Gate** (`gate.mjs`). Structure and length, numbers and names present in the facts, no nine-word run from a source and no six-word run from the voice sample, Ukrainian without Russian letters, address «ви», no promises, medical claims or links, no repeated title.
 
@@ -20,7 +27,7 @@ Writes our own articles twice a day, in Ukrainian and English, at least two per 
 
 **After a cut.** `orphans()` finds sentences that leaned on a removed one («this constellation») and asks the editor to make them stand alone. A claim made mostly of the facts' own words is not an invention, whatever the critic says.
 
-**The shelf** (`columns-1.mjs`, `columns-2.mjs`, `columns.mjs`). 28 finished columns without dates, four for each topic except astronomy, in both languages, written by AI in the desk's voice and passed through the same gate. When the models fail a topic, the evening run puts one there, at most one a day per topic, each once (`state.columns`). The run summary shows how many are left. In the worst case, one every evening, the shelf lasts four days.
+**The shelf** (`columns-1.mjs`, `columns-2.mjs`, `columns.mjs`). 28 finished columns without dates, four for each topic except astronomy, in both languages, written by AI in the desk's voice and passed through the same gate. Since 31 December 2026 the run no longer takes from it: a column without a date is not news. It stays for topic pages, by hand.
 
 **Where the rules come from.** Google's guidance on generated content, helpful content and scaled content abuse; Wikipedia's «Signs of AI writing» and the MIT-licensed `blader/humanizer` skill (ideas, no text copied); common Ukrainian editing advice. The aim is a useful text, not deceiving detectors: each article still says that AI prepared it.
 

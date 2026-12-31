@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {cityClock,cityDayMatches,cityCivilDate,cityLimbAt} from '../../apps/web/lib/panchanga-city-day.ts';
 import {hourPlan} from '../../apps/web/lib/panchanga-today.ts';
-import {autoPath,validArticle,validRow} from '../../apps/web/lib/auto-news.ts';
+import {EVENT_KEY,autoPath,timely,validArticle,validRow} from '../../apps/web/lib/auto-news.ts';
 import {storyCover} from '../../apps/web/lib/news-cover.ts';
 
 const SITE='https://galaxiora.com',PUBLIC=fileURLToPath(new URL('../../apps/web/public',import.meta.url));
@@ -47,9 +47,9 @@ export function morning(day,lang){
 }
 
 const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
-/** The days an article talks about, read from its English title and lead. */
+/** The days an article talks about: the day of its event, and the dates in its English title and lead. */
 export function eventDays(a){
- const t=(a.en.title+' '+a.en.lead).toLowerCase(),at=new Date(a.publishedAt),out=[];
+ const t=(a.en.title+' '+a.en.lead).toLowerCase(),at=new Date(a.publishedAt),out=[EVENT_KEY.exec(a.key||'')?.[1]].filter(Boolean);
  for(const m of t.matchAll(new RegExp('(\\d{1,2}) ('+MONTHS.join('|')+')(?: (\\d{4}))?','g'))){
   let year=Number(m[3])||at.getUTCFullYear();const month=MONTHS.indexOf(m[2]);
   if(!m[3]&&month<at.getUTCMonth()-1)year++;
@@ -59,10 +59,11 @@ export function eventDays(a){
  return out.sort();
 }
 const season=a=>/new year|last evening of december/i.test(a.en.title+' '+a.en.lead);
-/** Near events first, then the newest article on a topic the channel has not just seen. */
+/** Only news and dated columns: an evening without them stays without an article.
+ * Near events first, then the newest article on a topic the channel has not just seen. */
 export function choose(rows,state,now){
  const today=kyivDate(now),soon=kyivDate(now+3*86400000),used=new Set(state.posted.map(p=>p.id)),recent=state.posted.slice(-3).map(p=>p.topic);
- const fresh=rows.filter(r=>validRow(r,now)&&!used.has(r.id)).map(r=>({r,days:eventDays(r)})).filter(({r,days})=>{
+ const fresh=rows.filter(r=>validRow(r,now)&&timely(r)&&!used.has(r.id)).map(r=>({r,days:eventDays(r)})).filter(({r,days})=>{
   if(/last evening of december/i.test(r.en.title))return today.endsWith('-12-31');
   if(season(r)&&!(today.endsWith('-12-31')||today.slice(5)<='01-02'||today.slice(5,7)==='12'))return false;
   return !days.length||days.at(-1)>today;

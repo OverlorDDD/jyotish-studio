@@ -17,7 +17,7 @@ import {plainEvent} from '../../../lib/event-plain';
 import {cover,eventCover,reportCover,storyCover,type Cover} from '../../../lib/news-cover';
 import {SIGNS,glyph} from '../../../lib/horoscope-signs';
 import {cardOfDay,todayNotes,type TodayNote} from '../../../lib/today-notes';
-import {autoPath,fetchAutoIndex,type AutoRow} from '../../../lib/auto-news';
+import {autoPath,fetchAutoIndex,timely,type AutoRow} from '../../../lib/auto-news';
 import {TAROT_DECK_BACK,tarotDeckArt} from '../../../lib/tarot-art';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
@@ -132,8 +132,10 @@ export async function TodayPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now)),uk=locale==='uk',sky=!topic||SKY_TOPICS.includes(topic);
- const [rows,own,all,popular]=await Promise.all([fetchAutoIndex(),fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),sky?fetchSkyEvents(kyivDate(new Date(now-2*DAY)),30):Promise.resolve([] as SkyEvent[]),topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)]);
+ const [autos,own,all,popular]=await Promise.all([fetchAutoIndex(),fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),sky?fetchSkyEvents(kyivDate(new Date(now-2*DAY)),30):Promise.resolve([] as SkyEvent[]),topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)]);
  const events=all.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon')),items=own.items.filter(isOwn),used=new Set<string>();
+ // The front page is for news; columns without a date wait on their topic pages.
+ const rows=topic?autos:autos.filter(timely);
  // On the front page topics take turns: the newest of each, then the second newest of each.
  const turn=(r:AutoRow)=>rows.filter(x=>x.topic===r.topic).indexOf(r),picked=topic?rows.filter(r=>r.topic===topic).slice(0,24):rows.slice(0,64).map((r,i)=>({r,i,n:turn(r)})).sort((x,y)=>x.n-y.n||x.i-y.i).map(x=>x.r);
  const fresh=picked.map(r=>autoStory(r,locale,used));
