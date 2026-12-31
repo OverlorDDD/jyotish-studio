@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "296b7d92",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "День уже довшає. Чому ж уранці досі так темно?",
+  "lead": "Найдовша ніч минула 21 грудня, але найпізніший схід у Києві припав на 31-ше: о 07:58. Увесь виграний час поки що забирає вечір.",
+  "sections": [
+   {
+    "heading": "Куди поділися хвилини",
+    "paragraphs": [
+     "З 21 до 31 грудня день у Києві подовшав майже на 5 хвилин. Сонце сідало вже о 16:03, а не о 15:56, тож вечір виграв 7 хвилин. Ранок за ті самі десять днів став темнішим майже на 3 хвилини.",
+     "У перші дні січня схід стоїть на місці. 10 січня він буде о 07:56, лише на дві з половиною хвилини раніше."
+    ]
+   },
+   {
+    "heading": "Полудень запізнюється",
+    "paragraphs": [
+     "Годинник ділить добу на рівні 24 години. Від одного сонячного полудня до наступного наприкінці грудня минає майже на пів хвилини більше. Земля в ці дні найближче до Сонця, біжить орбітою швидше, а її вісь нахилена, тому щоразу мусить трохи довернутися.",
+     "За десять днів набігає близько п’яти хвилин. На них пізніше настає полудень, а разом із ним схід і захід. Увечері це видно як подарунок, уранці як борг."
+    ]
+   },
+   {
+    "heading": "Коли стане світліше",
+    "paragraphs": [
+     "20 січня Сонце в Києві зійде о 07:48, 31 січня о 07:34, 5 лютого о 07:27. Якщо ви прокидаєтеся о сьомій, перше світло на вулиці застанете наприкінці січня, а саме Сонце аж 21 лютого.",
+     "У Харкові ранок починається на 25 хвилин раніше, ніж у Києві, у Львові на 23 хвилини пізніше. Точний час для свого міста дивіться в нашому календарі."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The days are getting longer. So why are the mornings still so dark?",
+  "lead": "The longest night passed on 21 December, yet the latest sunrise in Kyiv fell on the 31st, at 07:58. For now the evening keeps all the extra time.",
+  "sections": [
+   {
+    "heading": "Where the minutes went",
+    "paragraphs": [
+     "Between 21 and 31 December the day in Kyiv grew by almost 5 minutes. The Sun set at 16:03 instead of 15:56, so the evening won 7 minutes. Over the same ten days the morning lost nearly 3.",
+     "In the first days of January sunrise stands still. On 10 January it comes at 07:56, only two and a half minutes earlier."
+    ]
+   },
+   {
+    "heading": "Noon runs late",
+    "paragraphs": [
+     "A clock cuts the day into an even 24 hours. In late December it takes almost half a minute longer than that to get from one solar noon to the next. The Earth is at its closest to the Sun, moves faster along its orbit and has a tilted axis, so each time it has to turn a little further.",
+     "In ten days that adds up to about five minutes. Noon comes later by that much, and sunrise and sunset go with it. In the evening it looks like a present, in the morning like a debt."
+    ]
+   },
+   {
+    "heading": "When it gets lighter",
+    "paragraphs": [
+     "In Kyiv the Sun rises at 07:48 on 20 January, at 07:34 on the 31st and at 07:27 on 5 February. If you get up at seven, you will meet the first light at the end of January and the Sun itself only on 21 February.",
+     "Kharkiv sees the Sun 25 minutes before Kyiv, and Lviv 23 minutes after it. Our calendar has the exact time for your city."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Схід і захід Сонця щодня",
+    "en": "Sunrise and sunset every day"
+   }
+  }
+ ],
+ "key": "approved:dark-mornings"
+}

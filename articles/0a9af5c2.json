@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "0a9af5c2",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Ви Лев, а ваша пара Рак. Чи зійдетеся?",
+  "lead": "Знак, який ви про себе знаєте, показує лише, де в день вашого народження було Сонце. Для стосунків астрологи дивляться ще щонайменше на три світила.",
+  "sections": [
+   {
+    "heading": "Чому знака замало",
+    "paragraphs": [
+     "За Сонцем читають характер: чого людина хоче й чим пишається. Удома вас частіше зустрічає Місяць. Він показує, що вас заспокоює, а що ображає без видимої причини.",
+     "Венера каже, як ви любите й чого чекаєте у відповідь. Марс показує, як ви сваритеся. Лев і Рак за Сонцем різні, але якщо в обох Місяць у тому самому знаку, відпочивати їм буде легко вдвох."
+    ]
+   },
+   {
+    "heading": "Індійський рахунок: 36 балів",
+    "paragraphs": [
+     "В Індії перед весіллям порівнюють Місяці двох людей за вісьмома ознаками. Найбільше можна набрати 36 балів, а мінімумом для шлюбу вважають 18.",
+     "Для точного рахунку потрібен час народження. Від нього залежить, під якою із 27 зір стояв Місяць, а це 21 бал із 36."
+    ]
+   },
+   {
+    "heading": "Чого бали не скажуть",
+    "paragraphs": [
+     "Для індійського астролога це лише перше сито. Далі він порівнює дві карти цілком. Низький бал пари не забороняє, високий не миє посуд.",
+     "До 14 лютого встигнете перевірити свою. Оберіть два знаки на нашій сторінці сумісності або введіть дві дати народження, тоді порахуємо всі 36."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "You are a Leo and your partner is a Cancer. Will it work?",
+  "lead": "The sign you know yourself by only shows where the Sun was on the day you were born. For relationships astrologers look at three more lights at least.",
+  "sections": [
+   {
+    "heading": "Why the sign is not enough",
+    "paragraphs": [
+     "The Sun is read for character: what a person wants and takes pride in. At home you are more often met by the Moon. It shows what calms you and what hurts you for no visible reason.",
+     "Venus tells how you love and what you expect in return. Mars shows how you quarrel. Leo and Cancer differ by the Sun, but if both have the Moon in the same sign, resting together will come easily."
+    ]
+   },
+   {
+    "heading": "The Indian count: 36 points",
+    "paragraphs": [
+     "In India, before a wedding, the Moons of two people are compared by eight marks. The most a couple can score is 36 points, and 18 is taken as the minimum for marriage.",
+     "An exact count needs the time of birth. It decides which of the 27 stars the Moon stood under, and that is worth 21 points out of 36."
+    ]
+   },
+   {
+    "heading": "What the points will not say",
+    "paragraphs": [
+     "For an Indian astrologer this is only the first sieve. Then the two charts are compared as a whole. A low score does not forbid a couple, and a high one does not do the dishes.",
+     "You have time to check yours before 14 February. Choose two signs on our compatibility page, or enter two dates of birth and we will count all 36."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/compatibility",
+   "label": {
+    "uk": "Перевірити свою пару",
+    "en": "Check your match"
+   }
+  }
+ ],
+ "key": "approved:are-you-a-match"
+}

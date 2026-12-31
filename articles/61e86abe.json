@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "61e86abe",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чому вам знову випадає та сама карта Таро",
+  "lead": "Тягніть по одній карті щоранку, і вже за 11 днів повтор стане імовірнішим, ніж його відсутність. Таролог скаже, що дивитися треба на інше.",
+  "sections": [
+   {
+    "heading": "Що каже рахунок",
+    "paragraphs": [
+     "У колоді 78 карт, і здається, що збігів має бути мало. Насправді, якщо щодня тягнути одну карту й повертати її назад, за тиждень якась повториться приблизно в одного з чотирьох людей. За місяць повтор побачать майже всі.",
+     "Інша річ, якщо ви наперед назвали карту. Скажімо, Вежа за тиждень хоч раз випаде десь одному з дванадцяти.",
+     "Буває й проста причина: колоду погано перетасували. Карта, яку щойно поклали назад, лежить близько до верху й знову потрапляє під руку."
+    ]
+   },
+   {
+    "heading": "Що каже таролог",
+    "paragraphs": [
+     "У традиції Таро повтор читають як незакриту тему. Дивляться при цьому на те, що змінилося: яка карта лягла поруч, чи стоїть вона прямо, про що ви питали.",
+     "Часто з’ясовується, що запитання те саме. Людина третій ранок питає про одну й ту саму розмову, і колода їй не заважає."
+    ]
+   },
+   {
+    "heading": "Перевірте за два тижні",
+    "paragraphs": [
+     "Тасуйте довше, ніж звикли, і щоразу знімайте колоду. Записуйте три речі: дату, запитання, карту.",
+     "Коли карта прийде вдруге, відкрийте обидва записи. Якщо запитання різні, вам трапився звичайний збіг. Якщо однакові, спробуйте цього разу зробити те, про що питаєте, а колоду відкладіть до наступного тижня."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why the same Tarot card keeps turning up",
+  "lead": "Draw one card every morning and after 11 days a repeat is more likely than not. A Tarot reader will tell you to look at something else.",
+  "sections": [
+   {
+    "heading": "What the numbers say",
+    "paragraphs": [
+     "A deck has 78 cards, so repeats ought to be rare. In fact, if you draw one card a day and put it back, some card will come up twice within a week for about one person in four. Within a month nearly everyone will see it happen.",
+     "It is different if you name the card first. The Tower, say, turns up at least once in a week for roughly one person in twelve.",
+     "Sometimes the reason is simple: the deck was poorly shuffled. The card you have just put back lies near the top and comes to hand again."
+    ]
+   },
+   {
+    "heading": "What the reader says",
+    "paragraphs": [
+     "In the Tarot tradition a repeat is read as unfinished business. The reader looks at what has changed: which card fell beside it, whether it is upright, what you asked.",
+     "Often it turns out the question is the same. Someone asks about one and the same conversation for the third morning running, and the deck does not object."
+    ]
+   },
+   {
+    "heading": "Test it for two weeks",
+    "paragraphs": [
+     "Shuffle longer than you usually do and cut the deck every time. Write down three things: the date, the question, the card.",
+     "When the card comes back, open both notes. If the questions differ, you have met an ordinary coincidence. If they match, try doing the thing you keep asking about, and put the deck away until next week."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:same-card"
+}

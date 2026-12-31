@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "e3a8ca02",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-03T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Не спиться? Дихайте так п’ять хвилин",
+  "lead": "Вдих на 3 рахунки, видих на 5. Затримувати дихання не треба, рахувати вголос теж.",
+  "sections": [
+   {
+    "heading": "Як дихати",
+    "paragraphs": [
+     "Ляжте так, як зазвичай засинаєте. Вдихайте носом, поки рахуєте до трьох, і видихайте, поки рахуєте до п’яти. Рахуйте в темпі секундної стрілки, без зусилля: вдих звичайний, видих просто довший.",
+     "Одне коло триває 8 секунд, за п’ять хвилин їх набереться близько 38. Лічити кола не треба. Збилися чи задумалися про завтра, почніть з найближчого вдиху."
+    ]
+   },
+   {
+    "heading": "Що показали досліди",
+    "paragraphs": [
+     "У дослідженні 2015 року люди, які скаржилися на безсоння, 20 хвилин повільно дихали перед сном. Вони швидше засинали й рідше прокидалися вночі. Група була невелика, а п’ятихвилинну вправу там не перевіряли, тож вважайте її спробою, а не ліками.",
+     "У йозі довгий видих здавна ставлять наприкінці заняття, перед відпочинком лежачи."
+    ]
+   },
+   {
+    "heading": "Коли зупинитися",
+    "paragraphs": [
+     "Запаморочилося або бракує повітря, дихайте як завжди. Довгий видих незручний, зробіть вдих і видих однаковими, на 4 рахунки.",
+     "Якщо погано спите тижнями, зверніться до лікаря. А цієї ночі, коли п’ять хвилин минули, а сну немає, не змушуйте себе: просто лежіть і слухайте звичайне дихання."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Can’t sleep? Breathe like this for five minutes",
+  "lead": "Breathe in for a count of 3 and out for a count of 5. No holding your breath and no counting aloud.",
+  "sections": [
+   {
+    "heading": "How to breathe",
+    "paragraphs": [
+     "Lie the way you usually fall asleep. Breathe in through the nose while you count to three, and out while you count to five. Count at the pace of a second hand and without effort: an ordinary breath in, a longer breath out.",
+     "One round takes 8 seconds, so five minutes hold about 38 of them. Do not count the rounds. If you lose track or start thinking about tomorrow, begin again with the next breath in."
+    ]
+   },
+   {
+    "heading": "What the studies found",
+    "paragraphs": [
+     "In a 2015 study people who complained of insomnia breathed slowly for 20 minutes before bed. They fell asleep sooner and woke less often in the night. The group was small and nobody tested a five-minute version, so take it as something to try, not as a treatment.",
+     "Yoga has long put the long breath out at the end of a class, before the rest lying down."
+    ]
+   },
+   {
+    "heading": "When to stop",
+    "paragraphs": [
+     "If you feel dizzy or short of air, breathe as you always do. If the long breath out is uncomfortable, make both breaths equal, a count of 4 each.",
+     "If you sleep badly for weeks, see a doctor. And tonight, if five minutes have passed and sleep has not come, do not force it: just lie there and listen to your ordinary breathing."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Дихальні вправи з таймером",
+    "en": "Breathing exercises with a timer"
+   }
+  }
+ ],
+ "key": "approved:breath-for-sleep"
+}
