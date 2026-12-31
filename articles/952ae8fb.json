@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "952ae8fb",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Весілля на тисячу гостей і вогонь посередині: як одружуються в Індії",
+  "lead": "Наречений шукає власне ім’я на долонях нареченої, а головний свідок на весіллі горить.",
+  "sections": [
+   {
+    "heading": "За день до весілля",
+    "paragraphs": [
+     "Нареченій розмальовують руки хною, від пальців до ліктів. У візерунку ховають ім’я нареченого, і він має його знайти. Кажуть, що темніший вийде малюнок, то міцніше кохання, тому хну тримають якнайдовше.",
+     "Гостей буває кілька сотень, на великих весіллях і тисяча, а святкують часто не один день."
+    ]
+   },
+   {
+    "heading": "Він приїздить із музикою",
+    "paragraphs": [
+     "Нареченого веде гучна процесія: барабани, танці просто посеред вулиці, родичі, які перекрили рух. На місці молоді вдягають одне одному квіткові гірлянди.",
+     "Далі стає тихіше. Усі сідають довкола вогню. Це не прикраса: вогонь у традиції вважають богом Аґні, і він тут за свідка."
+    ]
+   },
+   {
+    "heading": "Сім кроків",
+    "paragraphs": [
+     "Пара обходить вогонь або робить поруч сім кроків, і кожен крок це обіцянка: годувати дім, берегти сили, разом розпоряджатися грошима, бути друзями до старості.",
+     "У багатьох родинах шлюб вважають укладеним саме після сьомого кроку. Так записано й в індійському законі, якщо обряд цього вимагає. Після шостого, виходить, ще можна передумати.",
+     "Індія велика, і на півдні часто обходяться без семи кроків: там наречений зав’язує дружині на шиї шнурок із підвіскою."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A thousand guests and a fire in the middle: how people marry in India",
+  "lead": "The groom looks for his own name on the bride’s palms, and the chief witness at the wedding is burning.",
+  "sections": [
+   {
+    "heading": "The day before",
+    "paragraphs": [
+     "The bride’s hands are painted with henna from the fingers to the elbows. The groom’s name is hidden in the pattern, and he has to find it. They say the darker the design comes out, the stronger the love, so the henna is kept on as long as possible.",
+     "There may be several hundred guests, a thousand at a big wedding, and the celebration often lasts more than a day."
+    ]
+   },
+   {
+    "heading": "He arrives with music",
+    "paragraphs": [
+     "The groom is led by a loud procession: drums, dancing in the middle of the street, relatives who have blocked the traffic. On the spot the couple put flower garlands on each other.",
+     "Then it grows quieter. Everyone sits down around a fire. It is no decoration: in the tradition fire is the god Agni, and he is here as a witness."
+    ]
+   },
+   {
+    "heading": "Seven steps",
+    "paragraphs": [
+     "Hand in hand, the couple walk round the fire or take seven steps beside it, and each step is a promise: to feed the home, to keep up their strength, to manage money together, to be friends into old age.",
+     "In many families the marriage counts as made only after the seventh step. Indian law says the same where the rite calls for it. After the sixth, it seems, you can still change your mind.",
+     "India is large, and in the south people often do without the seven steps: there the groom ties a cord with a pendant around his wife’s neck."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:indian-wedding"
+}

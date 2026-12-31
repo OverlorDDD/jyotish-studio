@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "259d9974",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Відповідь карт не сподобалась: чи можна тягнути ще раз",
+  "lead": "Можна, ніхто по руках не дасть. Тільки друга карта відповість уже на інше запитання: чим вам не вгодила перша.",
+  "sections": [
+   {
+    "heading": "Приємна карта знайдеться завжди",
+    "paragraphs": [
+     "Добрих карт у колоді багато: Сонце, Зірка, Туз Кубків. Тягніть доти, доки випаде одна з них, і вона випаде. Питання лише в тому, чи надовго вистачить терпіння.",
+     "Тож остання карта з п’яти розповість хіба що про вашу впертість."
+    ]
+   },
+   {
+    "heading": "Подивіться, що саме вас зачепило",
+    "paragraphs": [
+     "Скажімо, випала П’ятірка Кубків. Людина в чорному плащі стоїть над трьома розлитими чашами. Настрій зіпсовано, рука вже тягнеться по нову карту.",
+     "А тепер гляньте їй за спину. Там стоять ще дві чаші, повні, і вона їх не бачить. Половину відповіді ви мало не змішали назад у колоду."
+    ]
+   },
+   {
+    "heading": "Коли повертатися до теми",
+    "paragraphs": [
+     "Тарологи зазвичай радять правило: одне запитання, один розклад. Удруге питають, коли щось змінилося, або щонайменше за тиждень.",
+     "Дуже кортить зараз? Витягніть одну карту на уточнення, але спершу назвіть уголос, про що вона. Наприклад: «Що мені з цим робити до п’ятниці?» І вже її не міняйте."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Didn’t like what the cards said: can you draw again?",
+  "lead": "You can, nobody will slap your hand. But the second card answers a different question: what was wrong with the first one.",
+  "sections": [
+   {
+    "heading": "There is always a nice card",
+    "paragraphs": [
+     "Plenty of cards in the deck are good: the Sun, the Star, the Ace of Cups. Keep drawing until one of them comes, and it will. The only question is how long your patience lasts.",
+     "So the last card of five can tell you little except how stubborn you are."
+    ]
+   },
+   {
+    "heading": "Look at what exactly stung",
+    "paragraphs": [
+     "Say the Five of Cups came up. A person in a black cloak stands over three spilled cups. The mood is ruined, the hand is already reaching for a new card.",
+     "Now look behind that person. Two more cups are standing there, full and unnoticed. You nearly shuffled half of the answer back into the deck."
+    ]
+   },
+   {
+    "heading": "When to come back to the subject",
+    "paragraphs": [
+     "Tarot readers usually suggest a rule: one question, one reading. Ask again when something has changed, or after a week at the earliest.",
+     "Can’t wait? Draw one card to clarify, but first say aloud what it is about. For instance: “What do I do about this before Friday?” And do not swap that one."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:ask-again"
+}

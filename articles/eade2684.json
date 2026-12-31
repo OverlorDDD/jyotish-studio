@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "id": "eade2684",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як пережити день, коли все валиться з рук",
+  "lead": "Розлили каву, запізнилися, надіслали листа не тому. Ще немає одинадцятої. Рятувати треба вже не ранок, а решту дня.",
+  "sections": [
+   {
+    "heading": "Перше: не прискорюйтеся",
+    "paragraphs": [
+     "Після третьої невдачі хочеться все надолужити, і в поспіху падає четверта. Сядьте на дві хвилини й випийте води. Справді сядьте, стоячи не рахується."
+    ]
+   },
+   {
+    "heading": "Друге: викиньте половину списку",
+    "paragraphs": [
+     "Візьміть список справ і викресліть усе, що доживе до завтра. Лишіть одну, без якої сьогодні не можна.",
+     "Потім зробіть щось таке просте, що зіпсувати неможливо: вимийте одну тарілку, винесіть сміття. Мозкові потрібен доказ, що сьогодні щось іще виходить."
+    ]
+   },
+   {
+    "heading": "Третє: нічого не підписуйте",
+    "paragraphs": [
+     "Не звільняйтеся, не з’ясовуйте стосунків і не купуйте дорогого. У такий день усе здається або жахливим, або останнім шансом. Листа з довгим поясненням покладіть у чернетки. Завтра він стане вдвічі коротшим."
+    ]
+   },
+   {
+    "heading": "Четверте: розкажіть комусь",
+    "paragraphs": [
+     "Подзвоніть тому, хто вміє сміятися разом із вами, і перелічіть усе по порядку, від кави. На третьому пункті стане смішно вам самим.",
+     "А перед сном запишіть три речі, які таки вдалися. «Дожив до вечора» рахується за одну."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to get through a day when everything goes wrong",
+  "lead": "You spilled the coffee, came late and sent a letter to the wrong person. It is not even eleven. What needs saving now is the rest of the day, the morning is gone.",
+  "sections": [
+   {
+    "heading": "First: do not speed up",
+    "paragraphs": [
+     "After the third failure you want to make up for everything, and in the rush the fourth one happens. Sit down for two minutes and drink some water. Really sit down, standing does not count."
+    ]
+   },
+   {
+    "heading": "Second: throw out half the list",
+    "paragraphs": [
+     "Take your to-do list and cross out all that will survive until tomorrow. Leave one thing that today cannot do without.",
+     "Then do something so simple that it cannot be spoiled: wash one plate, take out the rubbish. The brain needs proof that something still works today."
+    ]
+   },
+   {
+    "heading": "Third: sign nothing",
+    "paragraphs": [
+     "Do not quit your job, have it out with anyone or buy anything expensive. On such a day everything looks either dreadful or like a last chance.",
+     "Put the letter with the long explanation in drafts. Tomorrow it will be half as long."
+    ]
+   },
+   {
+    "heading": "Fourth: tell somebody",
+    "paragraphs": [
+     "Call the person who can laugh with you and list it all in order, starting with the coffee. By item three you will find it funny yourself.",
+     "And before sleep write down three things that did work out. “Made it to the evening” counts as one."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "key": "approved:day-falls-apart"
+}

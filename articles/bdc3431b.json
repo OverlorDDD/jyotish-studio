@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "bdc3431b",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "П’ять помилок новачка, через які болять коліна й зап’ястки",
+  "lead": "Після першого заняття мають гудіти м’язи. Суглоби мають мовчати. Якщо в них болить, пошукайте себе в цьому списку.",
+  "sections": [
+   {
+    "heading": "Помилки 1 і 2: руки та випад",
+    "paragraphs": [
+     "Уся вага падає на зап’ястки, коли стоїте на руках і колінах або в позі собаки. Розчепірте пальці й притисніть до підлоги подушечки, особливо біля великого та вказівного. Не допомагає, станьте на передпліччя.",
+     "У випаді переднє коліно завалюється всередину. Гляньте вниз: воно має дивитися туди ж, куди пальці стопи, і стояти над кісточкою."
+    ]
+   },
+   {
+    "heading": "Помилки 3 і 4: дерево та сидіння навхрест",
+    "paragraphs": [
+     "Стоячи на одній нозі, новачки впирають другу стопу просто в коліно. Воно згинається вперед і назад, а тиску збоку не любить. Поставте стопу нижче, на литку, або вище, на стегно.",
+     "Навхрест сідають через силу, і коліна стирчать угору. Підкладіть під таз складену ковдру, щоб він став вище за коліна. Незручно й так, сядьте на стілець, заняття від цього не зіпсується."
+    ]
+   },
+   {
+    "heading": "Помилка 5: терпіти",
+    "paragraphs": [
+     "Розтяг відчувають посередині м’яза, і він тупий. Гострий біль у суглобі каже одне: виходьте з пози зараз.",
+     "Перевірте заодно килимок. Якщо він тонкий, коліна в кожній позі відчувають підлогу, і складений рушник рятує ціле заняття. Набрякло або болить довше за кілька днів, покажіть лікареві."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Five beginner’s mistakes that make your knees and wrists hurt",
+  "lead": "After a first class your muscles should be humming. Your joints should be silent. If they hurt, look for yourself in this list.",
+  "sections": [
+   {
+    "heading": "Mistakes 1 and 2: hands and the lunge",
+    "paragraphs": [
+     "All the weight drops into the wrists when you are on hands and knees or in downward dog. Spread your fingers and press the pads into the floor, especially near the thumb and index finger. If that does not help, go down on your forearms.",
+     "In a lunge the front knee falls inwards. Look down: it should point the same way as your toes and stand above the ankle."
+    ]
+   },
+   {
+    "heading": "Mistakes 3 and 4: the tree and sitting cross-legged",
+    "paragraphs": [
+     "Standing on one leg, beginners press the other foot straight into the knee. A knee bends forward and back and dislikes pressure from the side. Put the foot lower, on the calf, or higher, on the thigh.",
+     "People force themselves to sit cross-legged, and their knees stick up. Slide a folded blanket under your hips so that they are higher than the knees. Still uncomfortable? Sit on a chair, the class will not suffer."
+    ]
+   },
+   {
+    "heading": "Mistake 5: putting up with it",
+    "paragraphs": [
+     "A stretch is felt in the middle of a muscle, and it is dull. A sharp pain in a joint says one thing: come out of the pose now.",
+     "Check the mat while you are at it. On a thin one the knees feel the floor in every pose, and a folded towel under them saves the whole class.",
+     "If there is swelling, or it hurts for more than a few days, see a doctor."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:beginner-mistakes"
+}

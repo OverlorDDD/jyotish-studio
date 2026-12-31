@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "0dc63f69",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як заспокоїтися, коли розлютилися: п’ять видихів до відповіді",
+  "lead": "«Іди пробіжися, попустить». Дослідники перевірили: біг частіше додає злості, ніж забирає.",
+  "sections": [
+   {
+    "heading": "Пар випускати марно",
+    "paragraphs": [
+     "Учені з Університету штату Огайо зібрали 154 дослідження, у яких брали участь понад 10 000 людей. Крики в подушку й груша злості не зменшували. Пробіжка нерідко її навіть збільшувала.",
+     "Допомагало все, що гальмує тіло: повільне дихання, розслаблення м’язів, медитація, спокійна йога й звичайна пауза."
+    ]
+   },
+   {
+    "heading": "П’ять видихів",
+    "paragraphs": [
+     "Видихайте довго, ніби крізь соломинку. Вдих прийде сам, про нього не думайте. На першому видиху опустіть плечі. На другому розтисніть зуби. На третьому кулаки. На четвертому відчуйте підлогу під стопами. На п’ятому вирішіть, чи треба відповідати просто зараз. Усе разом триває менше ніж хвилину. Запаморочилося, зупиніться й дихайте як завжди."
+    ]
+   },
+   {
+    "heading": "Якщо на вас дивляться й чекають",
+    "paragraphs": [
+     "Скажіть: «Дайте мені хвилину, я відповім». Мало хто заперечить, а перше речення, яке крутилося на язиці, за цю хвилину втратить половину слів. Лист або повідомлення напишіть, якщо кортить, тільки не вписуйте адресата. Перечитаєте за десять хвилин.",
+     "Злість від цього не зникає, і ковтати її не треба. Скажете те саме, просто так, щоб вас дослухали."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to calm down when you are furious: five breaths before you answer",
+  "lead": "“Go for a run, it will pass.” Researchers checked: running more often adds anger than takes it away.",
+  "sections": [
+   {
+    "heading": "Letting off steam does not work",
+    "paragraphs": [
+     "Scientists at Ohio State University gathered 154 studies with more than 10,000 people. Screaming into a pillow and hitting a punchbag did not reduce anger. Jogging often even increased it.",
+     "What helped was anything that slows the body down: slow breathing, relaxing the muscles, meditation, calm yoga and an ordinary pause."
+    ]
+   },
+   {
+    "heading": "Five breaths out",
+    "paragraphs": [
+     "Breathe out for a long time, as if through a straw. The breath in will come by itself, do not think about it.",
+     "On the first one, drop your shoulders. On the second, unclench your teeth. On the third, your fists. On the fourth, feel the floor under your feet. On the fifth, decide whether you have to answer right now. All of it takes less than a minute.",
+     "If you feel dizzy, stop and breathe as usual."
+    ]
+   },
+   {
+    "heading": "If they are looking at you and waiting",
+    "paragraphs": [
+     "Say: “Give me a minute and I’ll answer.” Few will object, and the first sentence on the tip of your tongue will lose half its words in that minute.",
+     "Write the letter or the message if you must, but leave the address blank. Read it again in ten minutes.",
+     "The anger does not vanish, and you need not swallow it. You will say the same thing, only in a way that people hear to the end."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "approved:angry-five-breaths"
+}

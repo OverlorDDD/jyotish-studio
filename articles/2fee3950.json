@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "2fee3950",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "У якому періоді життя ви зараз: індійський рахунок на 120 років",
+  "lead": "Двоє народилися одного року. В одного зараз 20 років Венери, у другого 18 років Раху, і живуть вони наче в різних фільмах.",
+  "sections": [
+   {
+    "heading": "Дев’ять розділів",
+    "paragraphs": [
+     "Індійський астролог ділить життя на періоди, і кожним керує одна планета. Разом вони тривають 120 років, а порядок ніколи не змінюється.",
+     "Кету 7 років, Венера 20, Сонце 6, Місяць 10, Марс 7, Раху 18, Юпітер 16, Сатурн 19, Меркурій 17. Потім усе спочатку, якщо пощастить дожити."
+    ]
+   },
+   {
+    "heading": "Чому в однолітків різні розділи",
+    "paragraphs": [
+     "Починають не з першого рядка. Усе вирішує Місяць: біля якої із 27 груп зір він стояв, коли ви народилися, та планета й відкриває ваш рахунок.",
+     "Візьмімо дитину, у якої щойно почався період Місяця. До 10 років у неї Місяць, до 17 Марс, до 35 Раху, до 51 Юпітер, а далі аж до 70 Сатурн."
+    ]
+   },
+   {
+    "heading": "Що означає ваш",
+    "paragraphs": [
+     "Венера приносить кохання й бажання жити зручно. Сатурн дає багато роботи й учить терпіти. Роки Юпітера відводять навчанню та дітям. За Раху людину часто заносить туди, де вона не планувала бути.",
+     "Період називає тему років, а події пишете ви. Сатурна не бійтеся: за нього часто нарешті доробляють те, що кидали тричі.",
+     "Щоб дізнатися свій, потрібна дата народження, місце і точний час."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Which period of life are you in? The Indian count of 120 years",
+  "lead": "Two people were born in the same year. One is in the 20 years of Venus, the other in the 18 years of Rahu, and they seem to live in different films.",
+  "sections": [
+   {
+    "heading": "Nine chapters",
+    "paragraphs": [
+     "An Indian astrologer divides life into periods, each run by one planet. Together they last 120 years, and the order never changes.",
+     "Ketu 7 years, Venus 20, the Sun 6, the Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17. Then it starts again, if you are lucky enough to get there."
+    ]
+   },
+   {
+    "heading": "Why people of one age are in different chapters",
+    "paragraphs": [
+     "You do not start from line one. The Moon decides: the planet of the star group, one of 27, where it stood when you were born opens your count.",
+     "Take a child whose Moon period has just begun. Until the age of 10 it is the Moon, until 17 Mars, until 35 Rahu, until 51 Jupiter, and then all the way to 70 Saturn."
+    ]
+   },
+   {
+    "heading": "What yours means",
+    "paragraphs": [
+     "Venus brings relationships, beauty and a wish to live comfortably. Saturn gives work, patience and responsibility. Jupiter is for study, children and good teachers. In Rahu’s years people often end up where they never planned to be.",
+     "The period names the theme of the years, and you write the events. Do not fear Saturn: in its time people often finish at last what they dropped three times.",
+     "To find yours you need the date and place of birth and the exact time."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "astrology/jyotish",
+   "label": {
+    "uk": "Порахувати свій період",
+    "en": "Find your period"
+   }
+  }
+ ],
+ "key": "approved:period-of-life"
+}

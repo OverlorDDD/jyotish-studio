@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "f3237ecf",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Астероїд пролетить ближче за деякі супутники: чи боятися 13 квітня 2029 року",
+  "lead": "Так, це п’ятниця, 13-те. Ні, боятися не треба: зіткнення відкинули щонайменше на 100 років.",
+  "sections": [
+   {
+    "heading": "Хто до нас летить",
+    "paragraphs": [
+     "Апофіс завбільшки приблизно з Ейфелеву вежу. Повз Землю він пройде за 32 000 кілометрів. Супутники, з яких дивляться телебачення, висять вище, на 36 000, а Місяць удесятеро далі.",
+     "Астрономи не пригадають випадку, щоб про такий близький проліт такого великого астероїда знали заздалегідь."
+    ]
+   },
+   {
+    "heading": "Як він налякав учених",
+    "paragraphs": [
+     "Його відкрили в червні 2004 року, і перші розрахунки дали на 2029-й шанс зіткнення до 2,7%. За шкалою небезпеки вищої оцінки не мав жоден астероїд.",
+     "Потім за ним стежили далі, і загроза танула. Останню крапку поставив радар у березні 2021 року: найближчі сто років Апофіс нас не зачепить."
+    ]
+   },
+   {
+    "heading": "Що побачите ви",
+    "paragraphs": [
+     "Точку, схожу на зорю, яка помітно пливе по небу. Телескоп не потрібен. Видно буде недовго, з частини Європи, Африки й Азії, вночі.",
+     "З Місяцем пощастило: того вечора він новий, тож небо буде темне. Лишається погода й ліхтарі, тому місце за містом пригляньте заздалегідь, часу вистачає.",
+     "Апофіс зустріне й техніка. Європейський апарат Ramses має летіти поруч під час прольоту, а американський OSIRIS-APEX наздожене астероїд одразу після нього."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "An asteroid will pass closer than some satellites: should you fear 13 April 2029?",
+  "lead": "Yes, it is a Friday the 13th. No, there is nothing to fear: an impact has been ruled out for at least 100 years.",
+  "sections": [
+   {
+    "heading": "Who is coming",
+    "paragraphs": [
+     "Apophis is about the size of the Eiffel Tower. It will pass 32,000 kilometres from the Earth. The satellites that bring us television hang higher, at 36,000, and the Moon is ten times farther.",
+     "Astronomers know of no other case when so close a pass by so large an asteroid was known in advance."
+    ]
+   },
+   {
+    "heading": "How it scared the scientists",
+    "paragraphs": [
+     "It was discovered in June 2004, and the first calculations gave up to a 2.7% chance of an impact in 2029. No asteroid has ever had a higher danger rating.",
+     "Then they went on watching, and the threat melted away. Radar settled it in March 2021: for the next hundred years Apophis will not touch us."
+    ]
+   },
+   {
+    "heading": "What you will see",
+    "paragraphs": [
+     "A dot like a star that visibly drifts across the sky. No telescope is needed. It will be visible for a short time, at night, from parts of Europe, Africa and Asia.",
+     "We are lucky with the Moon: it is new that evening, so the sky will be dark. That leaves the weather and the street lamps, so pick a spot outside the city beforehand. There is time.",
+     "Spacecraft will meet Apophis as well. Europe’s Ramses is to fly beside it during the pass, and the American OSIRIS-APEX will catch up with it right afterwards."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Місяць і Сонце сьогодні",
+    "en": "The Moon and the Sun today"
+   }
+  }
+ ],
+ "key": "approved:apophis-2029"
+}
