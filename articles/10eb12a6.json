@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "10eb12a6",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2026-12-31T19:59:10.447Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Перфекціонізм краде ваш час: як відрізнити розвиток від пустої рутини",
+  "lead": "Перфекціонізм марнує час, коли замість реальної дії ви перероблюєте одне й те саме завдання. Старанність дає результат, а страх помилки змушує роками шліфувати те, що вже давно готове до здачі.",
+  "sections": [
+   {
+    "heading": "Що намальовано на карті",
+    "paragraphs": [
+     "У колоді Таро є Вісімка Пентаклів, яка описує ремесло, навчання та щоденну старанність. На малюнку ремісник зосереджено сидить на дерев'яній лаві та карбує нову монету. Готові вироби акуратно висять на високому стовпі поруч із ним. Місто далеко позаду.",
+     "Сумлінна праця допомагає деталь за деталлю набувати нових навичок і зрештою стати профі у своїй галузі. Проте перевернуте положення цієї ж карти відкриває інший бік процесу. У такому положенні вона говорить про рутину без реального розвитку або про руйнівний перфекціонізм. Тоді людина витрачає години на дрібниці, замість того щоб рухатися далі до нових цілей."
+    ]
+   },
+   {
+    "heading": "Як відрізнити розвиток від рутини",
+    "paragraphs": [
+     "У коханні карта показує стосунки, які будують крок за кроком щодня. У роботі чи навчанні вона означає підвищення кваліфікації, здобуття нових знань та ретельну працю. Проте тонка межа між корисною старанністю та страхом стирається тоді, коли завдання перетворюється на самоціль. Ви боїтеся показати результат світові, бо вважаєте його недостатньо досконалим.",
+     "Зробіть просту вправу прямо зараз і чесно запитайте себе, що саме ви відкладаєте через страх критики, а не від втоми. Нове навчання розширює ваші навички, а не тримає на одному місці роками заради ідеального завитка букви чи зайвої коми. Присвятіть сьогодні годину реальному навчанню своєї справи або створенню нового продукту замість нескінченного виправлення старого."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why do you work for hours yet nothing changes?",
+  "lead": "Perfectionism wastes time when, instead of taking real action, you rework the same task over and over. Diligence brings results, while the fear of mistakes forces you to spend years polishing what is long ready to be handed in.",
+  "sections": [
+   {
+    "heading": "What the card shows",
+    "paragraphs": [
+     "The Tarot deck contains the Eight of Pentacles, which describes craft, learning, and daily diligence. The image shows a craftsman sitting intently on a wooden bench, minting a new coin. Finished items hang neatly on a tall post beside him. The city is far behind.",
+     "Conscientious work helps you gain new skills detail by detail and eventually become a pro in your field. Yet the reversed position of this same card reveals another side of the process. In that position, it speaks of routine without real growth or destructive perfectionism. Then a person spends hours on trivial details instead of moving on to new goals."
+    ]
+   },
+   {
+    "heading": "How to tell growth from routine",
+    "paragraphs": [
+     "In love, the card shows relationships built step by step every day. At work or in study, it means upskilling, gaining new knowledge, and careful work. Yet the thin line between useful diligence and fear blurs when a task becomes an end in itself. You are afraid to show the result to the world because you think it is not good enough.",
+     "Do a simple exercise right now and ask yourself honestly what you put off out of fear of criticism rather than tiredness. New study expands your skills rather than holding you in one place for years for the sake of a perfect letter loop or an extra comma. Dedicate an hour today to actually learning your craft or creating a new product instead of endlessly fixing the old one."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/eight-of-pentacles",
+   "label": {
+    "uk": "Вісімка Пентаклів",
+    "en": "Eight of Pentacles"
+   }
+  }
+ ],
+ "key": "own:self-development:question-15",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   7,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 0
+  },
+  "headline": 7
+ }
+}

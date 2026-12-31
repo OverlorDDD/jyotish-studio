@@ -970,6 +970,72 @@
    "key": "approved:dark-mornings"
   },
   {
+   "id": "8a8a44b3",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-31T19:59:14.447Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Сиділи за комп’ютером весь день? Чому спина прокидається не одразу",
+    "lead": "Долоні стоять під плечима, а коліна спираються на підлогу. Позиція розминає затиснуті м’язи. Зробіть кілька повільних повторів, щоб розімкнути затиснуті від нерухомості м’язи."
+   },
+   "en": {
+    "title": "Spent all day at the computer? Why your back wakes up slowly",
+    "lead": "Plant your palms under your shoulders and your knees on the floor. Take a few slow repetitions to loosen muscles stiffened by sitting still."
+   },
+   "urls": [],
+   "key": "own:yoga:pose-cat-and-cow"
+  },
+  {
+   "id": "e164b08b",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-31T19:59:13.447Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Постійно думаєте про втрачену роботу чи минулі стосунки: як помітити те, що залишилося",
+    "lead": "Людина в чорному плащі дивиться на три розлиті чаші й не бачить двох інших, які стоять позаду. П’ятірка Кубків означає сум за втраченим і жаль за минулим. Вона показує, що не все зникло, варто лише обернутися й помітити те, що досі підтримує вас."
+   },
+   "en": {
+    "title": "Job loss and the Five of Cups: what the Tarot card shows",
+    "lead": "A figure in a black cloak stares at three spilled cups and misses the two full ones standing behind them. The Five of Cups brings sorrow for what is lost and regret for the past. It shows that not everything is gone, if you only turn around and spot what still supports you."
+   },
+   "urls": [],
+   "key": "own:tarot:card-five-of-cups"
+  },
+  {
+   "id": "10eb12a6",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2026-12-31T19:59:10.447Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Перфекціонізм краде ваш час: як відрізнити розвиток від пустої рутини",
+    "lead": "Перфекціонізм марнує час, коли замість реальної дії ви перероблюєте одне й те саме завдання. Старанність дає результат, а страх помилки змушує роками шліфувати те, що вже давно готове до здачі."
+   },
+   "en": {
+    "title": "Why do you work for hours yet nothing changes?",
+    "lead": "Perfectionism wastes time when, instead of taking real action, you rework the same task over and over. Diligence brings results, while the fear of mistakes forces you to spend years polishing what is long ready to be handed in."
+   },
+   "urls": [],
+   "key": "own:self-development:question-15"
+  },
+  {
    "id": "b12675ce",
    "kind": "rubric",
    "topic": "vedic",
@@ -3263,5 +3329,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T15:02:17.968Z"
+ "updatedAt": "2026-12-31T20:28:39.512Z"
 }

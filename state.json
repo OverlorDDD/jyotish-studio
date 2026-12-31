@@ -1,7 +1,7 @@
 {
  "date": "2026-12-31",
- "calls": 119,
- "tokens": 521217,
+ "calls": 228,
+ "tokens": 1051857,
  "failures": {
   "astrology": 0,
   "astronomy": 0,
@@ -23,5 +23,14 @@
   "rahu-ketu",
   "savasana",
   "why-108"
- ]
+ ],
+ "refused": {},
+ "used": {
+  "own:self-development:question-8": "2026-12-31T19:59:09.447Z",
+  "own:self-development:question-15": "2026-12-31T19:59:09.447Z",
+  "own:jyotish:star-jyeshtha": "2026-12-31T19:59:09.447Z",
+  "own:jyotish:star-mrigashira": "2026-12-31T19:59:09.447Z",
+  "own:tarot:card-five-of-cups": "2026-12-31T19:59:09.447Z",
+  "own:yoga:pose-cat-and-cow": "2026-12-31T19:59:09.447Z"
+ }
 }

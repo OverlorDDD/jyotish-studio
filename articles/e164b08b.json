@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "e164b08b",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2026-12-31T19:59:13.447Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Постійно думаєте про втрачену роботу чи минулі стосунки: як помітити те, що залишилося",
+  "lead": "Людина в чорному плащі дивиться на три розлиті чаші й не бачить двох інших, які стоять позаду. П’ятірка Кубків означає сум за втраченим і жаль за минулим. Вона показує, що не все зникло, варто лише обернутися й помітити те, що досі підтримує вас.",
+  "sections": [
+   {
+    "heading": "Що зображено на малюнку",
+    "paragraphs": [
+     "На малюнку намічено три розлиті посудини на землі та дві повні позаду них. За ними тече річка, через яку перекинуто міст, а вдалині видніється замок. Це знак смутку та втрати. Ви дивитеся лише на те, що розлили, і не помічаєте того, що лишилося.",
+     "У коханні це розчарування чи жаль за минулим. У роботі це невдача, з якої варто винести урок. Проте дві чаші нікуди не поділися, і вони чекають, поки ви повернетеся до них обличчям. Відгорюйте цей біль і винесіть із ситуації урок."
+    ]
+   },
+   {
+    "heading": "Як рухатися далі",
+    "paragraphs": [
+     "Перевернута карта означає прийняття і поступове зцілення від старих невдач. Ви більше не тримаєтеся за те, що неможливо повернути, і готуєтеся до нових кроків. Він настає, коли ви готові рухатися далі. Перегорніть сторінку без зайвих докорів.",
+     "Знайдіть сьогодні те, що досі тримає вас на плаву, і спирайтеся на це. Перейдіть через міст до замку, який видніється на задньому плані малюнка. Минуле вже не змінити, але робота й життя тривають за межами розлитих чаш. Озирніться навколо прямо зараз і зафіксуйте те, що працює."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Job loss and the Five of Cups: what the Tarot card shows",
+  "lead": "A figure in a black cloak stares at three spilled cups and misses the two full ones standing behind them. The Five of Cups brings sorrow for what is lost and regret for the past. It shows that not everything is gone, if you only turn around and spot what still supports you.",
+  "sections": [
+   {
+    "heading": "What the picture shows",
+    "paragraphs": [
+     "Three spilled vessels sit on the ground while two full ones stand behind them. A river flows past with a bridge across it, and a castle appears in the distance. This is a sign of loss and grief. You look only at what you spilled and miss what remains.",
+     "In love, this is disappointment or regret about the past. At work, it is a setback worth learning from. Yet two cups stay put, waiting for you to face them. Give yourself time to grieve and take the lesson from the situation."
+    ]
+   },
+   {
+    "heading": "How to move on",
+    "paragraphs": [
+     "A reversed card means acceptance and gradual healing from old setbacks. You no longer hold onto what you cannot change, and you prepare for new steps. This happens when you are ready to move on. Turn the page without self-blame.",
+     "Notice today what still keeps you afloat and lean on it. Cross the bridge to the castle in the background. The past does not change, but work and life continue past the spilled cups. Look around right now and spot what works."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/five-of-cups",
+   "label": {
+    "uk": "П’ятірка Кубків",
+    "en": "Five of Cups"
+   }
+  }
+ ],
+ "key": "own:tarot:card-five-of-cups",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 1
+  },
+  "headline": 8
+ }
+}

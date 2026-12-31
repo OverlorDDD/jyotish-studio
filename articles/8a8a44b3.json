@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "8a8a44b3",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2026-12-31T19:59:14.447Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Сиділи за комп’ютером весь день? Чому спина прокидається не одразу",
+  "lead": "Долоні стоять під плечима, а коліна спираються на підлогу. Позиція розминає затиснуті м’язи. Зробіть кілька повільних повторів, щоб розімкнути затиснуті від нерухомості м’язи.",
+  "sections": [
+   {
+    "heading": "Як працює рух",
+    "paragraphs": [
+     "Станьте на руки й коліна у відому позу кішка-корова. Вигинайте спину вгору на видиху, а на вдиху м’яко розкривайте груди вперед. Рухайтеся повільно.",
+     "Кожна частина спини прокидається у певній послідовності. Нижня частина починає рухатися найпершою, поступово передаючи імпульс далі. Ділянка між лопатками зазвичай залишається найтугішою і розминається останньою, коли інші м’язи вже розігрілися."
+    ]
+   },
+   {
+    "heading": "Помилки з шиєю",
+    "paragraphs": [
+     "Головна поширена помилка полягає в тому, що люди різко закидають голову назад замість того, щоб гнути хребет. Шия бере на себе зайве навантаження через загальну скутість у грудному відділі. Стежте, щоб шия продовжувала лінію спини.",
+     "У такому разі просто перенесіть вагу тіла на передпліччя. Підкладіть м’яку складену ковдру під коліна, щоб захистити суглоби від зайвого тертя."
+    ]
+   },
+   {
+    "heading": "Сигнал зупинитися",
+    "paragraphs": [
+     "Відчули біль — зупиняйтеся. Не робіть вправу крізь біль. Поява гострого дискомфорту означає повне завершення вправи."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Spent all day at the computer? Why your back wakes up slowly",
+  "lead": "Plant your palms under your shoulders and your knees on the floor. Take a few slow repetitions to loosen muscles stiffened by sitting still.",
+  "sections": [
+   {
+    "heading": "How the movement works",
+    "paragraphs": [
+     "Get on your hands and knees into the cat and cow pose. Round your back upward on the exhale, then open your chest forward on the inhale. Move slowly.",
+     "Each part of the back wakes up in a specific order. The lower back moves first, passing the impulse along step by step. The area between your shoulder blades stays the tightest and wakes up last once the other muscles warm up."
+    ]
+   },
+   {
+    "heading": "Neck mistakes",
+    "paragraphs": [
+     "The main mistake is throwing your head back instead of moving the spine. Your neck takes on extra load because of overall stiffness in the upper back. Keep your neck in line with the spine.",
+     "If your wrists hurt, rest your weight on your forearms. Slip a folded blanket under your knees to protect your joints from friction."
+    ]
+   },
+   {
+    "heading": "The stop signal",
+    "paragraphs": [
+     "Feel pain? Stop right there. Do not push through the discomfort. Sharp pain means the exercise is done."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "own:yoga:pose-cat-and-cow",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   8,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  },
+  "headline": 7
+ }
+}
