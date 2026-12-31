@@ -16,7 +16,7 @@ import {TITHI_LORE} from './tithis.mjs';
 import {rubricBrief} from './rubrics.mjs';
 import {checkOne} from './gate.mjs';
 const both=x=>x.uk+' / '+x.en,link=(path,uk,en)=>[{path,label:{uk,en}}];
-export const OWN='own:',REST=45,GOOD=7;
+export const OWN='own:',REST=45,GOOD=7,HONEST=8;
 const NAME={uk:'Колонка',en:'Column'};
 const sign=s=>`${both(s)}: born ${both(s.western)}; element ${both(s.element)}; ruler ${both(s.ruler)}; ${both(s.traits)}.`;
 const card=c=>[both(c.name),'На малюнку: '+PICTURE[c.slug]+'.',...['k','u','r','l','w','a'].map(k=>both({uk:String(c.uk[k]),en:String(c.en[k])}))].join('\n');
@@ -69,12 +69,14 @@ export async function idea(topic,date,{call,used={},known=[],now,liked=[],log=()
  }
  return null;
 }
-/** The headline decides whether anybody opens the text, so it is chosen apart from it. Null: none is good enough. */
+/** The headline decides whether anybody opens the text, so it is chosen apart from it, and it may not promise
+ * more than the text says. Null: none is good enough. */
 export async function headline(draft,brief,{call,known=[],log=()=>{}}){
  const r=await call('titles',[brief,draft,known.slice(0,10)]),pairs=[{uk:draft.uk.title,en:draft.en.title},...(Array.isArray(r?.titles)?r.titles:[])].map(t=>({uk:clean(t?.uk),en:clean(t?.en)}))
   .filter(t=>!riddle(t.uk)&&!same(t.uk,known)&&['uk','en'].every(k=>!checkOne({...draft[k],title:t[k]},k,brief).length)).slice(0,8);
  if(!pairs.length)return null;
- const marks=await rate(pairs.map(t=>t.uk),call),i=marks.indexOf(Math.max(...marks));
- log(brief.topic+' headlines: '+pairs.map((t,k)=>marks[k]+' «'+t.uk+'»').join(' | '));
- return marks[i]<GOOD?null:{uk:{...draft.uk,title:pairs[i].uk},en:{...draft.en,title:pairs[i].en},mark:marks[i]};
+ const marks=await rate(pairs.map(t=>t.uk),call),asked=await call('honest',[draft.uk,pairs.map(t=>t.uk)]);
+ const honest=pairs.map((_,i)=>Number((Array.isArray(asked?.marks)?asked.marks:[]).find(m=>m?.n===i+1)?.honest)||0),fit=marks.map((m,i)=>honest[i]>=HONEST?m:0),i=fit.indexOf(Math.max(...fit));
+ log(brief.topic+' headlines: '+pairs.map((t,k)=>marks[k]+'/'+honest[k]+' «'+t.uk+'»').join(' | '));
+ return fit[i]<GOOD?null:{uk:{...draft.uk,title:pairs[i].uk},en:{...draft.en,title:pairs[i].en},mark:fit[i]};
 }

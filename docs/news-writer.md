@@ -12,7 +12,7 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 - After three failures a topic waits for a person; the run summary names it, and the category goes over to the robot's choice.
 - `own`: `live` (also when absent), `draft`, `off`. A broken file or an unknown word counts as `off`.
 - Own choice, in this order: a report by two independent sources; a near event of the sky or the calendar; a question of a newcomer. For the last one the model gets four packs of facts from our own pages and proposes questions, a second request marks them with a stranger's eye, and only 7 of 10 and more goes on. A pack rests for 45 days.
-- Own articles need higher marks (`strict` in `desk.mjs`), and their headline is chosen apart: six variants, the same stranger's marks, below 7 the article is not printed.
+- Own articles need higher marks (`strict` in `desk.mjs`), and their headline is chosen apart: six variants, the same stranger's marks and a check that the text really says so (8 of 10); without a good and honest one the article is not printed.
 - What no check can promise: a wrong fact inside a source that two sites repeat, a clumsy but correct sentence, a topic the owner simply does not like. Own articles are closed to Google until he opens them.
 - `suggest.mjs <topic>` prints fresh reports and near events as material for the next ten.
 - The index holds 400 rows, as many as the site reads. Old previews leave first, then the robot's own articles; approved ones and those open to Google stay.

@@ -50,7 +50,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
    try{const r=await asker(role,args,{key,model:used});state.tokens+=r.tokens;if(role==='write')written[used]=(written[used]||0)+1;await sleep(pause);return r.value;}
    catch(e){
     const gone=/HTTP (400|401|403|404)/.test(e.message),spent=e instanceof QuotaError;
-    if(author){const minutes=gone?1e6:spent?(author.spent=(author.spent||0)+1)>2?1e6:2:10;author.from=clock()+minutes*60000;log(author.name+': '+e.message+(minutes>1e5?', not used again in this run':', back in '+minutes+' min'));continue;}
+    if(author){const minutes=gone?1e6:spent?(author.spent=(author.spent||0)+1)>2?1e6:2:(author.slow=(author.slow||0)+1)>2?1e6:10;author.from=clock()+minutes*60000;log(author.name+': '+e.message+(minutes>1e5?', not used again in this run':', back in '+minutes+' min'));continue;}
     if(spent&&!rested){rested=true;await sleep(65000);continue;}
     if(spent||gone)throw new Stop(e.message);
     if(++busy>6)throw new Stop(e.message);
@@ -74,7 +74,7 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
   else if(out.draft){
    if(brief.headline)out.draft.uk={...out.draft.uk,title:brief.headline};
    const best=await headline(out.draft,b,{call,known:known(),log});
-   if(best){out.draft={uk:best.uk,en:best.en};mark=best.mark;}else{out.rejected=out.draft.uk;out.draft=null;out.problems=['no headline a stranger would open'];}
+   if(best){out.draft={uk:best.uk,en:best.en};mark=best.mark;}else{out.rejected=out.draft.uk;out.draft=null;out.problems=['no honest headline a stranger would open'];}
   }
   if(!out.draft){
    store.reject({topic,kind:brief.kind,at:new Date(now).toISOString(),problems:out.problems,marks:out.marks,uk:out.rejected||null});
@@ -83,7 +83,10 @@ export async function run({dir,key,model,strong=[],mode,now=Date.now(),leads,rea
   const id=createHash('sha256').update(brief.key).digest('hex').slice(0,8),live=!draftOnly&&(x||own==='live');
   store.put({v:1,id,kind:brief.kind,topic,rubric:brief.rubric,publishedAt:x?.publishAt?new Date(x.publishAt).toISOString():new Date(now+report.length*1000).toISOString(),status:live?'live':'preview',indexable:false,uk:out.draft.uk,en:out.draft.en,sources:brief.sources,links:brief.links,key:brief.key,model:active,quality:{marks:out.marks,cost:out.cost,...(mark?{headline:mark}:{})}});
   used[brief.key]=new Date(now).toISOString();store.flush();
-  report.push(`${topic}: ${x?'approved ':'own '}${name} ${id} «${out.draft.uk.title}», critic ${out.marks.join('/')}${mark?', headline '+mark:''}, remarks ${out.cost.uk}/${out.cost.en}`);log(report.at(-1));return true;
+  report.push(`${topic}: ${x?'approved ':'own '}${name} ${id} «${out.draft.uk.title}», critic ${out.marks.join('/')}${mark?', headline '+mark:''}, remarks ${out.cost.uk}/${out.cost.en}`);log(report.at(-1));
+  // A trial is read in the log of the run: nothing of it is saved.
+  if(mode)for(const k of ['uk','en'])log('TRIAL '+k+' '+JSON.stringify(out.draft[k]));
+  return true;
  };
  const ordered=async x=>{
   const brief=x.sources?await newsBrief(x.topic,x.sources,KEY+x.id,{links:links(x),angle:x.angle||''},read):columnBrief(x);
@@ -129,8 +132,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(!morphology('у неділя','')?.length){console.log('::error::The Ukrainian dictionary is missing. Nothing was written.');process.exit(2);}
  const trial=['draft','own'].includes(process.env.NEWS_WRITER_TRIAL)?process.env.NEWS_WRITER_TRIAL:undefined;
  const out=await run({dir,key,model:process.env.NEWS_WRITER_MODEL||'gemini-3.5-flash-lite',strong:process.env.NEWS_STRONG_MODEL==='none'?[]:process.env.NEWS_STRONG_MODEL?[process.env.NEWS_STRONG_MODEL]:STRONG_MODELS,mode:trial});
- // A trial is read in the log of the run: nothing of it is saved.
- if(trial){const s=openStore(dir);for(const i of s.index.items.filter(i=>i.status==='preview'&&out.report.some(r=>r.includes(' '+i.id+' ')))){const a=s.get(i.id);for(const k of ['uk','en'])console.log('TRIAL '+k+' '+JSON.stringify(a[k]));}}
  const OWN={live:'робот сам пише й публікує',draft:'робот пише лише чернетки',off:'робот нічого не пише'};
  const summary=`### Статті\n\n${out.report.map(r=>'- '+r.replace(/[<>`]/g,'')).join('\n')}\n\nЗапитів сьогодні: ${out.calls} з ${MAX_CALLS}. Токенів: ${out.tokens}. Без схвалених тем ${OWN[out.own]}.${out.waiting.length?' Схвалені теми в черзі: '+out.waiting.join(', ')+'.':' Схвалених тем у черзі немає.'}${out.byHand.length?' Роботові не вдалося, треба написати вручну: '+out.byHand.join(', ')+'.':''}${out.quiet.length?' Сьогодні без статті: '+out.quiet.join(', ')+'.':''}\n\nПрибрати статтю із сайту: Actions → News: review → hide і її код.\n`;
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);

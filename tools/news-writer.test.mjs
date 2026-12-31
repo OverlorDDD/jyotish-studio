@@ -130,7 +130,7 @@ const piece=k=>({title:text(k,1).slice(0,60).padEnd(20,k==='uk'?'о':'o'),lead:t
 /** An obedient author: the headline of an event names it. */
 const named=(a,k,brief)=>{const w=brief?.name&&'Венера Меркурій Марс Юпітер Сатурн Повня Молодик Екадаші Venus Mercury Mars Jupiter Saturn Ekadashi'.split(' ').concat('Full Moon','New Moon').find(x=>brief.name[k].test(x));return w?{...a,title:w+': '+a.title}:a;};
 const praise={claims:[],weak:[],concrete:8,useful:8,natural:8,fresh:8};
-const reader={open:args=>({marks:args[0].map((_,i)=>({n:i+1,clear:9,open:8}))}),titles:()=>({titles:[]}),ideas:args=>({ideas:args[1].map((_,i)=>({pack:i+1,title:text('uk',1).slice(0,60).padEnd(20,'о'),angle:'Поясніть.'}))})};
+const reader={open:args=>({marks:args[0].map((_,i)=>({n:i+1,clear:9,open:8}))}),honest:args=>({marks:args[1].map((_,i)=>({n:i+1,honest:9}))}),titles:()=>({titles:[]}),ideas:args=>({ideas:args[1].map((_,i)=>({pack:i+1,title:text('uk',1).slice(0,60).padEnd(20,'о'),angle:'Поясніть.'}))})};
 const roles=(over={})=>async(role,args)=>{const f=over[role]||reader[role];return {value:f?await f(args):role==='judge'?praise:role.startsWith('patch')?{changes:[]}:named(piece(role==='english'?'en':'uk'),role==='english'?'en':'uk',args[0]),tokens:100};};
 const desk=(over,brief=rubricBrief('tarot','2026-12-26'))=>{const log=[],r=roles(over);return produce(brief,{call:async(role,args)=>{log.push(role);return (await r(role,args)).value;},words:()=>[],samples:samplesFor('tarot',1)}).then(out=>({...out,log}));};
 const junk='Енергія, гармонія, баланс, унікальна глибина внутрішнього простору і справжній сенс.',dull=()=>{const a=piece('uk');a.sections[0].paragraphs[1]+=' '+junk;return a;};
@@ -261,6 +261,7 @@ test('run: the robot’s own article needs higher marks and a headline a strange
  const dull=await go({open:args=>({marks:args[0].map((_,i)=>({n:i+1,clear:9,open:5}))})});assert.equal(dull.rows.length,0);
  const swap=await go({titles:()=>({titles:[{uk:'Чому вам знову випадає та сама карта',en:'Why the same card keeps coming back to you'}]}),open:args=>({marks:args[0].map((x,i)=>({n:i+1,clear:9,open:/та сама карта/.test(x)?10:8}))})});
  assert.equal(swap.rows.filter(r=>r.uk.title==='Чому вам знову випадає та сама карта').length,1,'the best headline wins, once');
+ const loud=await go({honest:args=>({marks:args[1].map((_,i)=>({n:i+1,honest:5}))})});assert.equal(loud.rows.length,0,'a headline that promises too much stops the article');
 });
 test('ideas: facts come from our pages, a pack rests, riddles and repeated headlines do not pass',async()=>{
  for(const topic of TOPICS){const all=packs(topic,'2026-12-26');assert.equal(new Set(all.map(p=>p.id)).size,all.length);

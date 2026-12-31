@@ -21,7 +21,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && 'news-data' || 'news-trial' }}
+  group: ${{ github.ref == 'refs/heads/main' && 'news-data' || format('news-trial-{0}', inputs.trial) }}
   cancel-in-progress: false
 jobs:
   write:
