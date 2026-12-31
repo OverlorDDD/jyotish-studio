@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "723ad6d7",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Дві карти поруч",
+  "en": "Two cards together"
+ },
+ "publishedAt": "2026-12-30T23:45:55.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Що означає поява Помірності та Четвірки Кубків поруч у розкладі?",
+  "lead": "Ангел переливає воду між двох чаш і пропонує повільний шлях, а юнак під деревом сидить зі схрещеними руками й ігнорує нову пропозицію. Поява цих двох карт поруч вказує на зупинку через нудьгу там, де потрібні терпіння та компроміс.",
+  "sections": [
+   {
+    "heading": "Від відмови до спокою",
+    "paragraphs": [
+     "На малюнку Помірності ангел тримає одну ногу в ставку, а другу ставить на берег. Стежка за ним веде до сяйва між горами, що обіцяє зцілення через поєднання протилежностей. Поруч сидить юнак, який не дивиться на четверту чашу з хмари й перебуває в стані апатії. Перша карта закликає шукати золоту середину, а друга демонструє невдоволення тим, що вже є. Нудьга заважає помітити нову пропозицію.",
+     "Помірність дає спокійні й врівноважені стосунки, де панує згода. Проте Четвірка Кубків перетворює цей спокій на апатію й байдужість до партнера. Щоб зберегти зв'язок, партнерам треба свідомо внести у свої стосунки щось нове."
+    ]
+   },
+   {
+    "heading": "Робота та рішення",
+    "paragraphs": [
+     "У роботі ці карти сигналізують про втрату мотивації на тлі стабільного прогресу. Помірність обіцяє вдале поєднання потрібних ідей і людей для ділового зростання. Натомість Четвірка Кубків заважає побачити нові варіанти розвитку, які пропонує життя. Людина сидить зі схрещеними руками й пропускає хороші можливості. Придивіться до робочих пропозицій поруч, поки вони ще залишаються відкритими.",
+     "Знайдіть чітку межу між робочим часом та відпочинком. Не квапте події й рухайтеся вперед поступово, дотримуючись золотої середини. Озирніться навколо та відшукайте три конкретні речі, за які ви вдячні зараз. Це допоможе подолати пересит і помітити простягнуту з хмари чашу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "What it means when Temperance and the Four of Cups appear together",
+  "lead": "An angel pours water between two cups and offers a slow path, while a young man under a tree sits with crossed arms and ignores a new offer. These two cards together point to a standstill caused by boredom where patience and compromise are needed.",
+  "sections": [
+   {
+    "heading": "From rejection to calm",
+    "paragraphs": [
+     "On the Temperance card, an angel keeps one foot in a pond and puts the other on the bank. The path behind leads to a glow between mountains, promising healing by blending opposites. Nearby sits a young man who does not look at the fourth cup coming from a cloud and feels apathetic. The first card calls for the middle path, while the second shows discontent with what is already there. Boredom gets in the way of noticing a new offer.",
+     "Temperance brings calm, balanced relationships with agreement. Yet the Four of Cups turns this calm into apathy and indifference toward a partner. To keep the bond, partners need to bring something new into the relationship consciously."
+    ]
+   },
+   {
+    "heading": "Work and decisions",
+    "paragraphs": [
+     "At work, these cards signal a loss of motivation against steady progress. Temperance promises a successful mix of needed ideas and people for business growth. Instead, the Four of Cups blocks the new development options life offers. A person sits with crossed arms and misses good opportunities. Look closely at work offers nearby while they stay open.",
+     "Find a clear line between work time and rest. Do not rush events and move forward step by step, keeping to the middle path. Look around and find three specific things you are grateful for right now. This helps beat surfeit and notice the cup stretched out from the cloud."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot/cards/temperance",
+   "label": {
+    "uk": "Помірність",
+    "en": "Temperance"
+   }
+  },
+  {
+   "path": "tarot/cards/four-of-cups",
+   "label": {
+    "uk": "Четвірка Кубків",
+    "en": "Four of Cups"
+   }
+  }
+ ],
+ "key": "tarot:2026-12-31:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   7,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 1
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "4804488c",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Зоря дня",
+  "en": "Star of the day"
+ },
+ "publishedAt": "2026-12-30T23:45:53.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Перлина на долоні зодчого: як Чітра формує 1 січня",
+  "lead": "Сяйлива перлина лежить на долоні небесного зодчого Тваштара. 1 січня 2027 року Місяць у накшатрі Чітра фокусує увагу на обрисах речей та їхній довершеності.",
+  "sections": [
+   {
+    "heading": "Час для точних ліній",
+    "paragraphs": [
+     "Чітра у перекладі означає «блискуча» або «картина», а її головна зоря Спіка сяє на небі найяскравіше. Саме тут абстрактні ідеї виходять із голови та набувають остаточного втілення. Половина накшатри перебуває у Діві, а половина — у Терезах. Завдяки цьому точність інженерного креслення поєднується з природним відчуттям пропорцій та ладу. Тваштар, божество цього дня, колись викував зброю для богів і самі контури навколишнього світу.",
+     "Марс дає сміливість творити. Перший день року сприяє дружбі, коханню та слуханню музики у приємній компанії. Одягніть нові речі або займіться малюванням чи облаштуванням свого житла. Тонка робота 1 січня дає якісний результат. Відкладіть рутинні справи, що не мають стосунку до створення краси чи впорядкування речей."
+    ]
+   },
+   {
+    "heading": "Майстри характерного стилю",
+    "paragraphs": [
+     "Людина із Місяцем у Чітрі має власну манеру вдягатися та спілкуватися. Вона миттєво помічає дрібниці, на які інші навіть не звернуть своєї уваги. Вольовий характер і естетичний смак дозволяють їй створювати об’єкти, що притягують погляди. Таким людям підходять архітектура, ювелірна справа або графічний дизайн. Вони прагнуть залишити після себе щось візуально досконале та впізнаване.",
+     "Важливий урок для таких особистостей полягає у вмінні розрізняти зовнішній лоск і дійсний зміст. Довершена оболонка ніколи не повинна ставати важливішою за суть предмета чи розмови. Кожна лінія чи деталь мають підсилювати головну думку, а не просто приховувати її відсутність. Зосередьтеся на тому, щоб ваша праця приносила користь і мала стійке підґрунтя. Чистий блиск виникає тоді, коли форма та ідея стають одним цілим."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "A jewel on the architect's palm: how Chitra shapes 1 January",
+  "lead": "A shining jewel rests on the palm of the celestial architect Tvashtar. On 1 January 2027, the Moon in the nakshatra Chitra focuses attention on the outlines of things and their perfection.",
+  "sections": [
+   {
+    "heading": "Time for precise lines",
+    "paragraphs": [
+     "Chitra means brilliant or picture, and its main star Spica shines brightest. Here abstract ideas take final form. Half the nakshatra sits in Virgo and half in Libra, so engineering precision meets a sense of proportion and order. Tvashtar, the deity of the day, forged the weapons of the gods and the outlines of the world.",
+     "Mars gives the courage to create. The first day of the year favours friendship, love and music in good company. Wear new clothes, draw or arrange your living space. Fine work on 1 January yields quality results. Put aside routine tasks unrelated to making beauty or ordering things."
+    ]
+   },
+   {
+    "heading": "Masters of signature style",
+    "paragraphs": [
+     "A person with the Moon in Chitra has a distinct way of dressing and speaking. They spot small details others miss. Strong will and aesthetic taste let them create eye-catching objects. Architecture, jewelry and graphic design suit such people. They aim to leave behind something visually perfect and recognisable.",
+     "An important lesson for these personalities lies in telling surface gloss from real substance. A perfect shell must never matter more than the core of an object or conversation. Every line or detail must reinforce the main thought rather than hide its absence. Focus on making your work useful and grounded. Pure brilliance appears when form and idea become one."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/chitra",
+   "label": {
+    "uk": "Усе про накшатру Чітра",
+    "en": "All about Chitra"
+   }
+  }
+ ],
+ "key": "jyotish:2026-12-31:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2.5,
+   "en": 3.5
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "88c45d55",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Практика до дня",
+  "en": "Practice for the day"
+ },
+ "publishedAt": "2026-12-30T23:45:56.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Як виконувати бгуджангасану без навантаження на поперек",
+  "lead": "Підйом у позі кобри, або бгуджангасані, роблять силою м'язів спини, а не руками. Долоні лежать біля ребер. Виконуйте цей рух м'яко, щоб зберегти здорове положення тіла й уникнути зайвого тиску.",
+  "sections": [
+   {
+    "heading": "Як лягти та підняти тулуб",
+    "paragraphs": [
+     "Ляжте на живіт і розташуйте долоні на підлозі поруч із ребрами. Повільно підніміть грудну клітку, задіявши м'язи спини та залишаючи лікті зігнутими. Підйом має бути зовсім невеликим, а ключиці при цьому помітно розкриваються в боки. Подібне положення вмикає верхню частину тулуба без залучення сили рук.",
+     "Найпоширеніша помилка під час виконання — випрямляти руки повністю й затискати поперек. Якщо виникає біль, це чіткий сигнал негайно зупинити практику. Пропустіть цю вправу під час вагітності або у разі гострих проблем зі спиною. Безпека завжди залишається головною умовою будь-якого руху."
+    ]
+   },
+   {
+    "heading": "Як правильно вийти з пози",
+    "paragraphs": [
+     "Виходити з пози кобри треба так само плавно, як і заходити в неї. Повільно опустіть грудну клітку назад на килимок і розслабте м'язи плечей. Покладіть голову на підлогу й дайте тілу кілька секунд для відпочинку. Не робіть жодних різких рухів одразу після опускання.",
+     "Після цього обережно змініть положення та сядьте на підлогу чи стілець. Тримайте хребет рівним і не поспішайте вставати на ноги. Тільки в положенні сидячи заходьте у наступний етап практики. Дихальні вправи завжди виконують окремо від самого руху."
+    ]
+   },
+   {
+    "heading": "Як дихати після виконання",
+    "paragraphs": [
+     "Сядьте і дихайте. Зробіть вдих тривалістю 3 секунди, а потім виконайте подовжений видих на 5 секунд. Не робіть затримок подиху між вдихом і видихом. Повторіть цей цикл кілька разів.",
+     "Стежте за власним самопочуттям під час кожного видиху. Якщо довший видих викликає незручність, одразу повертайтеся до свого звичайного ритму дихання."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to do Cobra pose without pinching your lower back",
+  "lead": "Lifting into Cobra pose relies on the back muscles instead of the arms, with your palms placed beside your ribs.",
+  "sections": [
+   {
+    "heading": "How to lift the torso",
+    "paragraphs": [
+     "Lie on your front and place your hands on the floor beside your ribs. Lift your chest a little using your back, and keep your elbows bent. Your collarbones spread, and the upper body works without the arms.",
+     "Straightening your arms fully pinches the lower back. Pain is a signal to stop immediately. Skip this exercise during pregnancy or with an acute back problem."
+    ]
+   },
+   {
+    "heading": "How to exit the pose",
+    "paragraphs": [
+     "Lower your chest back to the mat and relax your shoulders. Put your head on the floor and rest for a few seconds. Do not make sharp movements.",
+     "Move carefully and sit on the floor or a chair. Keep your spine straight and stay seated before the next part of the practice."
+    ]
+   },
+   {
+    "heading": "How to breathe",
+    "paragraphs": [
+     "Sit and breathe. Inhale for 3 seconds and exhale for 5 seconds. Do not hold your breath between the inhale and the exhale. Repeat the cycle.",
+     "Watch how you feel during the exhale. If it feels uncomfortable, return to your usual breathing."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "yoga:2026-12-31:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   7,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 4
+  }
+ }
+}

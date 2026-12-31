@@ -2,6 +2,161 @@
  "v": 1,
  "items": [
   {
+   "id": "1b9f9226",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Місячний день",
+    "en": "The lunar day"
+   },
+   "publishedAt": "2026-12-30T23:45:58.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Десята місячна доба: дхарма, суддя Яма та робота з інструментами",
+    "lead": "1 січня 2027 року місяць спадає і настає десята доба, яка повністю присвячена дхармі. Цей день належить Ямі, який стежить за справедливістю та діє як суддя."
+   },
+   "en": {
+    "title": "The tenth lunar day: dharma, Judge Yama and tools",
+    "lead": "On 1 January 2027 the waning moon brings the tenth lunar day, which belongs to dharma. This day belongs to Yama, who acts as a judge and watches over fairness."
+   },
+   "urls": [],
+   "key": "vedic:2026-12-31:0"
+  },
+  {
+   "id": "5ea600b8",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "П’ять тихих хвилин",
+    "en": "Five quiet minutes"
+   },
+   "publishedAt": "2026-12-30T23:45:57.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Як порахувати десять видихів поспіль і не збитися з думки?",
+    "lead": "Ви втратите рахунок задовго до кінця вправи."
+   },
+   "en": {
+    "title": "How to count ten exhales in a row without losing count",
+    "lead": "You will lose count long before the end of the exercise."
+   },
+   "urls": [],
+   "key": "meditation:2026-12-31:0"
+  },
+  {
+   "id": "88c45d55",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Практика до дня",
+    "en": "Practice for the day"
+   },
+   "publishedAt": "2026-12-30T23:45:56.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Як виконувати бгуджангасану без навантаження на поперек",
+    "lead": "Підйом у позі кобри, або бгуджангасані, роблять силою м'язів спини, а не руками. Долоні лежать біля ребер. Виконуйте цей рух м'яко, щоб зберегти здорове положення тіла й уникнути зайвого тиску."
+   },
+   "en": {
+    "title": "How to do Cobra pose without pinching your lower back",
+    "lead": "Lifting into Cobra pose relies on the back muscles instead of the arms, with your palms placed beside your ribs."
+   },
+   "urls": [],
+   "key": "yoga:2026-12-31:0"
+  },
+  {
+   "id": "723ad6d7",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Дві карти поруч",
+    "en": "Two cards together"
+   },
+   "publishedAt": "2026-12-30T23:45:55.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Що означає поява Помірності та Четвірки Кубків поруч у розкладі?",
+    "lead": "Ангел переливає воду між двох чаш і пропонує повільний шлях, а юнак під деревом сидить зі схрещеними руками й ігнорує нову пропозицію. Поява цих двох карт поруч вказує на зупинку через нудьгу там, де потрібні терпіння та компроміс."
+   },
+   "en": {
+    "title": "What it means when Temperance and the Four of Cups appear together",
+    "lead": "An angel pours water between two cups and offers a slow path, while a young man under a tree sits with crossed arms and ignores a new offer. These two cards together point to a standstill caused by boredom where patience and compromise are needed."
+   },
+   "urls": [],
+   "key": "tarot:2026-12-31:0"
+  },
+  {
+   "id": "1d8d3e10",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2026-12-30T23:45:54.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Вісімдесят спалахів за годину: де шукати метеори в січні",
+    "lead": "Метеорний потік Квадрантиди досягне піка в нічному небі північної півкулі в ніч на 4 січня 2027 року. Потік триває з 28 грудня по 12 січня. Астрофізики очікують до 80 метеорів на годину, а старий серп Місяця майже не заважатиме спостереженням через слабке світло."
+   },
+   "en": {
+    "title": "Eighty meteors an hour: where to watch the January shower",
+    "lead": "The Quadrantid meteor shower reaches its peak in the Northern Hemisphere's night sky on the night of 4 January 2027. The shower runs from 28 December to 12 January. Astrophysicists expect up to 80 meteors per hour, and the waning crescent Moon barely interferes due to its dim light."
+   },
+   "urls": [
+    "https://www.irishmirror.ie/news/quadrantid-meteor-shower-2027-best-38024706",
+    "https://www.kjzz.org/the-show/2026-12-30/the-quadrantid-meteor-shower-is-happening-now-heres-how-to-see-it"
+   ],
+   "key": "https://www.irishmirror.ie/news/quadrantid-meteor-shower-2027-best-38024706 https://www.kjzz.org/the-show/2026-12-30/the-quadrantid-meteor-shower-is-happening-now-heres-how-to-see-it"
+  },
+  {
+   "id": "4804488c",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Зоря дня",
+    "en": "Star of the day"
+   },
+   "publishedAt": "2026-12-30T23:45:53.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Перлина на долоні зодчого: як Чітра формує 1 січня",
+    "lead": "Сяйлива перлина лежить на долоні небесного зодчого Тваштара. 1 січня 2027 року Місяць у накшатрі Чітра фокусує увагу на обрисах речей та їхній довершеності."
+   },
+   "en": {
+    "title": "A jewel on the architect's palm: how Chitra shapes 1 January",
+    "lead": "A shining jewel rests on the palm of the celestial architect Tvashtar. On 1 January 2027, the Moon in the nakshatra Chitra focuses attention on the outlines of things and their perfection."
+   },
+   "urls": [],
+   "key": "jyotish:2026-12-31:0"
+  },
+  {
+   "id": "af3bded3",
+   "kind": "news",
+   "topic": "astrology",
+   "rubric": null,
+   "publishedAt": "2026-12-30T23:45:52.315Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Один корінь на цілий ліс: як будувати зв’язки у 2027 році",
+    "lead": "Астролог Роб Брезні у виданні Bohemian назвав спільну кореневу систему найбільших осик світу головною моделлю поведінки на 2027 рік. Ці дерева не ростуть поодинці, а утворюють гаї, що є одним живим організмом."
+   },
+   "en": {
+    "title": "One root for the whole forest: building connections in 2027",
+    "lead": "Astrologer Rob Brezsny points to the shared root system of the world's largest aspens as the primary behavioral model for 2027. These trees do not grow alone, forming groves that act as a single living organism."
+   },
+   "urls": [
+    "https://bohemian.com/free-will-astrology-week-of-dec-30/",
+    "https://www.memphisflyer.com/free-will-astrology-week-of-12-31-26-1-6-2027/",
+    "https://www.yumasun.com/features/the-last-word-in-astrology-tuesday-december-29-2026/article_554c00d0-d547-44ba-a941-7752c5668d3e.html"
+   ],
+   "key": "https://bohemian.com/free-will-astrology-week-of-dec-30/ https://www.memphisflyer.com/free-will-astrology-week-of-12-31-26-1-6-2027/ https://www.yumasun.com/features/the-last-word-in-astrology-tuesday-december-29-2026/article_554c00d0-d547-44ba-a941-7752c5668d3e.html"
+  },
+  {
    "id": "427b1283",
    "kind": "news",
    "topic": "astronomy",
@@ -2096,5 +2251,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-30T14:56:24.410Z"
+ "updatedAt": "2026-12-31T00:25:43.081Z"
 }

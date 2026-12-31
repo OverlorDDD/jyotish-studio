@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "1b9f9226",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Місячний день",
+  "en": "The lunar day"
+ },
+ "publishedAt": "2026-12-30T23:45:58.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Десята місячна доба: дхарма, суддя Яма та робота з інструментами",
+  "lead": "1 січня 2027 року місяць спадає і настає десята доба, яка повністю присвячена дхармі. Цей день належить Ямі, який стежить за справедливістю та діє як суддя.",
+  "sections": [
+   {
+    "heading": "Що робити",
+    "paragraphs": [
+     "Приділіть час розмові з учителем або наставником, щоб обговорити важливі життєві правила. Десятий день вважається днем дхарми, коли добрі справи приносять найбільшу користь. У цей час перегляньте свої плани та звірте їх із чесністю перед собою. Оберіть одну добру справу і зробіть її без зайвих слів.",
+     "Огляньте свої інструменти праці, від паперових книжок до складних приладів і машин. У традиції десятого дня прийнято дякувати цим речам за службу. Візьміть книгу чи робочий пристрій і очистьте його від пилу. Така дія повертає повагу до праці та предметів, які допомагають вам щодня."
+    ]
+   },
+   {
+    "heading": "Чого не робити",
+    "paragraphs": [
+     "Не порушуйте правила та уникайте нечесних вчинків у будь-яких справах. Десята доба перебуває під наглядом Ями, який діє як суддя й охоронець дхарми. Не затівайте суперечок із наставниками і не намагайтеся довести правоту за допомогою тиску.",
+     "Не кидайте робочі інструменти де попало і не ставтеся до них недбало. Неповага до інструментів суперечить вдячності цього дня. Забудьте про порожні розмови, які не ведуть до жодних корисних дій чи рішень. Зважуйте кожне слово під час розмов із людьми."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The tenth lunar day: dharma, Judge Yama and tools",
+  "lead": "On 1 January 2027 the waning moon brings the tenth lunar day, which belongs to dharma. This day belongs to Yama, who acts as a judge and watches over fairness.",
+  "sections": [
+   {
+    "heading": "What to do",
+    "paragraphs": [
+     "Talk with a teacher or mentor about important life rules. Good deeds bring the most benefit now. Check your plans and choose one good deed to do without extra words.",
+     "Inspect your work tools, from paper books to complex machines. The tradition of the tenth day thanks these things for their service. Take a book or a device and clean it from dust. This brings back respect for labor."
+    ]
+   },
+   {
+    "heading": "What not to do",
+    "paragraphs": [
+     "Do not break rules or do dishonest things. The tenth day is under the watch of Yama, the judge and guardian of dharma. Do not start arguments with mentors or try to prove your point by force.",
+     "Do not throw work tools around or treat them carelessly. Disrespect for tools goes against the gratitude of this day. Forget empty talks that lead to no useful actions. Weigh every word in conversations."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Панчанга дня",
+    "en": "Panchanga of the day"
+   }
+  }
+ ],
+ "key": "vedic:2026-12-31:0",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   6,
+   5
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 2
+  }
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "af3bded3",
+ "kind": "news",
+ "topic": "astrology",
+ "rubric": null,
+ "publishedAt": "2026-12-30T23:45:52.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Один корінь на цілий ліс: як будувати зв’язки у 2027 році",
+  "lead": "Астролог Роб Брезні у виданні Bohemian назвав спільну кореневу систему найбільших осик світу головною моделлю поведінки на 2027 рік. Ці дерева не ростуть поодинці, а утворюють гаї, що є одним живим організмом.",
+  "sections": [
+   {
+    "heading": "Спільне коріння замість самотності",
+    "paragraphs": [
+     "Міф про самотнього вовка втрачає сенс. Успіх принесе визнання невидимих зв’язків із вчителями, колегами та друзями. Належність до живої мережі стає фундаментом для справжньої незалежності. Ваші плани реалізуються швидше, якщо ви спиратиметеся на підтримку спільноти.",
+     "Успіх залежатиме від поєднання інтелекту з деталями та гнучкістю. Не гайте час на ситуації, де мало шансів на результат, або на людей, які не можуть ухвалити рішення. Письмові зобов’язання та контракти допоможуть зменшити тривогу й зосередитися на роботі."
+    ]
+   },
+   {
+    "heading": "Традиції та приховані ресурси",
+    "paragraphs": [
+     "Шукайте приховані скарби в історії роду. Memphis Flyer радить звернутися до традицій предків, щоб розширити розуміння власного спадку. Це спосіб знайти нові точки опори через досвід тих, хто жив до вас.",
+     "Водночас варто переглянути старі звички. Видання Yuma Sun наголошує на важливості оновлення щоденних справ. Позбутися негативу та завдань, що не приносять користі, краще до початку січня. Реорганізація рутини допоможе звільнити час для важливих цілей."
+    ]
+   },
+   {
+    "heading": "Гроші, плани та коло спілкування",
+    "paragraphs": [
+     "Обмежте витрати й наведіть лад у документах до кінця року. Використовуйте свій час, щоб випередити обставини, а не підлаштовуватися під них.",
+     "29 грудня святкують дні народження Джуд Лоу, якому виповнюється 54 роки, Патриція Кларксон, їй 67, та Тед Денсон — йому буде 79. Джон Войт святкує 88 років. Їхній досвід доводить, що увага до деталей і активність дозволяють залишатися в професії десятиліттями."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "One root for the whole forest: building connections in 2027",
+  "lead": "Astrologer Rob Brezsny points to the shared root system of the world's largest aspens as the primary behavioral model for 2027. These trees do not grow alone, forming groves that act as a single living organism.",
+  "sections": [
+   {
+    "heading": "Shared roots over solitude",
+    "paragraphs": [
+     "The myth of the lone wolf loses its meaning. Success emerges when you recognize invisible connections with teachers, colleagues, and friends. Belonging to a living network forms the foundation for true independence. Plans materialize faster when you rely on a community.",
+     "Mix intellect with detail and agility. Avoid situations with low chances of results or people who cannot make decisions. Written commitments and contracts reduce anxiety and focus attention on work."
+    ]
+   },
+   {
+    "heading": "Ancestral history and daily routines",
+    "paragraphs": [
+     "Look for buried treasures in family history. Memphis Flyer advises turning to ancestral traditions to broaden your understanding of your own heritage. This offers a way to find new footing through the experience of past generations.",
+     "Update your daily tasks before January. Yuma Sun emphasizes cutting out negativity and useless tasks. Reorganizing your routine frees time for important goals. Limit spending and put documents in order before the year ends."
+    ]
+   },
+   {
+    "heading": "Birthdays and decades of work",
+    "paragraphs": [
+     "December 29 marks birthdays for Jude Law at 54, Patricia Clarkson at 67, Ted Danson at 79, and Jon Voight at 88. Their experience proves that attention to detail and activity keep professionals working for decades. Use your time to stay ahead of circumstances rather than reacting to them."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Free Will Astrology: Week of Dec. 30",
+   "url": "https://bohemian.com/free-will-astrology-week-of-dec-30/",
+   "publisher": "bohemian.com"
+  },
+  {
+   "title": "Free Will Astrology: Week of 12/31/26-1/6/2027",
+   "url": "https://www.memphisflyer.com/free-will-astrology-week-of-12-31-26-1-6-2027/",
+   "publisher": "memphisflyer.com"
+  },
+  {
+   "title": "The Last Word in Astrology: TUESDAY, DECEMBER 29, 2026",
+   "url": "https://www.yumasun.com/features/the-last-word-in-astrology-tuesday-december-29-2026/article_554c00d0-d547-44ba-a941-7752c5668d3e.html",
+   "publisher": "yumasun.com"
+  }
+ ],
+ "links": [],
+ "key": "https://bohemian.com/free-will-astrology-week-of-dec-30/ https://www.memphisflyer.com/free-will-astrology-week-of-12-31-26-1-6-2027/ https://www.yumasun.com/features/the-last-word-in-astrology-tuesday-december-29-2026/article_554c00d0-d547-44ba-a941-7752c5668d3e.html",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  }
+ }
+}

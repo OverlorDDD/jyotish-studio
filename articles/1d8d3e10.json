@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "1d8d3e10",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2026-12-30T23:45:54.315Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Вісімдесят спалахів за годину: де шукати метеори в січні",
+  "lead": "Метеорний потік Квадрантиди досягне піка в нічному небі північної півкулі в ніч на 4 січня 2027 року. Потік триває з 28 грудня по 12 січня. Астрофізики очікують до 80 метеорів на годину, а старий серп Місяця майже не заважатиме спостереженням через слабке світло.",
+  "sections": [
+   {
+    "heading": "Коли дивитися вгору",
+    "paragraphs": [
+     "Найкращий час для спостережень у Європі настане за кілька годин до світанку в понеділок. Доктор Едіта Стонкуте з Вільнюського університету повідомила виданню Irish Mirror, що максимальна активність очікується близько 03:25 за ірландським часом. Пік цього потоку короткий, тому наступної ночі кількість спалахів за межами міста різко зменшиться.",
+     "Даніель Гілласпі радить виїжджати з міста між 2 та 5 годинами. Тісна забудова та вуличні ліхтарі засліплюють, тому краще обрати поле, пагорб або берег озера з широким оглядом неба."
+    ]
+   },
+   {
+    "heading": "Де знайти радіант",
+    "paragraphs": [
+     "Потік отримав назву від сузір'я Стінний Квадрант, якого більше немає на офіційних картах. Зараз радіант — точка, з якої ніби вилітають метеори — розташований у сузір'ї Волопаса. Шукайте його поруч із ручкою Великого Воза. Звідти вилітатимуть метеори.",
+     "Найкоротші спалахи виникають саме біля радіанта, бо ці метеори летять прямо на вас. Щоб побачити довгі хвости, які тягнуться по небу кілька секунд, дивіться на 45 градусів убік від цієї точки. Обирайте найтемнішу частину горизонту."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Eighty meteors an hour: where to watch the January shower",
+  "lead": "The Quadrantid meteor shower reaches its peak in the Northern Hemisphere's night sky on the night of 4 January 2027. The shower runs from 28 December to 12 January. Astrophysicists expect up to 80 meteors per hour, and the waning crescent Moon barely interferes due to its dim light.",
+  "sections": [
+   {
+    "heading": "When to look up",
+    "paragraphs": [
+     "The best time for watching in Europe arrives in the hours before dawn on Monday. Dr Edita Stonkutė explained that maximum activity peaks at around 03:25 Irish time. The peak of this shower is short, so the next night the number of flashes outside the city drops sharply.",
+     "Daniel Gillaspia advises leaving the city between 2 and 5 o'clock. Dense buildings and streetlights blind the view, so it is better to pick a field, a hill or a lakeshore with a wide view of the sky."
+    ]
+   },
+   {
+    "heading": "Where to find the radiant",
+    "paragraphs": [
+     "The shower takes its name from a constellation which no longer exists on official maps. Now the radiant—the point where meteors seem to fly out from—sits in the constellation Boötes. Look for it next to the handle of the Big Dipper.",
+     "The shortest flashes happen right near the radiant, because these meteors fly straight at you. To see long tails that stretch across the sky for several seconds, look 45 degrees away from this point. Choose the darkest part of the horizon."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Quadrantid meteor shower 2027: Best way to see shooting stars in Ireland",
+   "url": "https://www.irishmirror.ie/news/quadrantid-meteor-shower-2027-best-38024706",
+   "publisher": "irishmirror.ie"
+  },
+  {
+   "title": "The Quadrantid meteor shower is happening now. Here's how to see it",
+   "url": "https://www.kjzz.org/the-show/2026-12-30/the-quadrantid-meteor-shower-is-happening-now-heres-how-to-see-it",
+   "publisher": "kjzz.org"
+  }
+ ],
+ "links": [],
+ "key": "https://www.irishmirror.ie/news/quadrantid-meteor-shower-2027-best-38024706 https://www.kjzz.org/the-show/2026-12-30/the-quadrantid-meteor-shower-is-happening-now-heres-how-to-see-it",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   8,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 1
+  }
+ }
+}
