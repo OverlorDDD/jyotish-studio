@@ -26,7 +26,7 @@ runtimes:
     warning: "in-memory preview, not production or DB-equivalent"
 modules:
   news_writer:
-    status: "articles only on topics the owner approved (approved.json in the news-data branch); on the site from publishAt, otherwise preview; noindex until the owner approves each"
+    status: "topics the owner approved first (approved.json in the news-data branch), then the robot's own choice, published without review unless own is draft or off; noindex until the owner approves each"
     docs: "docs/news-writer.md"
     topics: "tools/news-writer/TOPICS.md (rules, for people and chats too); tools/news-writer/topics.mjs; timely() in apps/web/lib/auto-news.ts"
     tools: "tools/news-writer/; .github/workflows/news-writer.yml; .github/workflows/news-review.yml"

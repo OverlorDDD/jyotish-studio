@@ -1,5 +1,6 @@
 name: 'News: write'
-# Twice a day writes articles on the topics the owner approved (approved.json in the news-data branch). An empty list: nothing is written.
+# Twice a day writes articles: first on the topics the owner approved (approved.json in the news-data branch), then on its own choice.
+# Started by hand from another branch it is a trial: drafts only, kept as a file of the run, nothing is saved or published.
 # It never touches main, the server or the database. See docs/news-writer.md.
 on:
   schedule:
@@ -15,7 +16,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: news-data
+  group: ${{ github.ref == 'refs/heads/main' && 'news-data' || 'news-trial' }}
   cancel-in-progress: false
 jobs:
   write:
@@ -41,3 +42,29 @@ jobs:
       - name: Save
         if: always()
         run: bash tools/news-writer/data-branch.sh save "Articles of $(date -u +%F)"
+  trial:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash tools/news-writer/data-branch.sh open
+      - run: python3 -m pip install -q --break-system-packages -r tools/news-writer/requirements.txt
+      - name: Write drafts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEWS_WRITER_MODEL: ${{ vars.NEWS_WRITER_MODEL }}
+          NEWS_STRONG_MODEL: ${{ inputs.author == 'none' && 'none' || vars.NEWS_STRONG_MODEL }}
+          NEWS_WRITER_TRIAL: '1'
+        run: node --experimental-strip-types tools/news-writer/run.mjs "$RUNNER_TEMP/news-data"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-trial
+          path: ${{ runner.temp }}/news-data
+          retention-days: 7

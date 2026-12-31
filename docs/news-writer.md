@@ -6,15 +6,20 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 
 **Steps.** World news index (`world.mjs`: GDELT's open 15-minute files for the last 72 hours, no key; its search service refuses GitHub), our source list and direct feeds → grouping by event → at least two publishers with their own text → opening paragraphs, only where robots.txt allows. No fresh event: a column, but only about a near event of the sky or the calendar. Then the desk (`desk.mjs`): up to three drafts of different build → the code picks the best → the editor names weak sentences and their replacements, the code puts them in place (`patch.mjs`) and drops a change that makes things worse → the critic checks every claim: invented facts are cut out, advice stays → English version → last gate. A text that does not become good is not printed; it is kept with the reasons in `rejected.json` of the `news-data` branch. After two refusals a topic waits for the next run.
 
-**Approved topics only** (`approved.mjs`, 31 December 2026). The owner's rule: he gets ten topics of one category, says which are good, gets ten more until there are enough; then the articles are written and published on a schedule. So the robot no longer chooses anything.
-- The list is `approved.json` in the `news-data` branch: `{"v":1,"items":[{"id","topic","title","facts" or "sources","angle","link","publishAt"}]}`. Only a topic he said yes to goes there. A wrong entry is skipped with a warning.
-- Each topic is written once. No list, an empty or a broken one: nothing is written, not a single model request.
-- `publishAt` puts the article on the site at that time by itself, because the site hides rows from the future; without it the article stays a preview in the branch.
-- After three failures a topic waits for a person; the run summary names it.
-- `suggest.mjs <topic>` prints fresh reports and near events as material for the next ten. The rules below decide what it offers.
+**The owner's topics first, then the robot's own** (`approved.mjs`, `ideas.mjs`, 31 December 2026). The owner gets ten topics of one category and says which are good; those are written first. When a category has none left, the robot chooses and publishes by itself. He asked for 6–12 articles a day: one per category a run, two a day, twelve in all.
+- The list is `approved.json` in the `news-data` branch: `{"v":1,"own":"live","items":[{"id","topic","title","facts" or "sources","angle","link","publishAt"}]}`. Only a topic he said yes to goes into `items`. `title` becomes the Ukrainian headline word for word. A wrong entry is skipped with a warning.
+- Without `publishAt` the article goes out as soon as it is written, one per category a run. With it the article is written at once and the site shows it at that time: `validRow` opens a row one hour before its `publishedAt`, and the copy of the index lives ten minutes, so 09:55 in the field means about 09:00 on the site.
+- After three failures a topic waits for a person; the run summary names it, and the category goes over to the robot's choice.
+- `own`: `live` (also when absent), `draft`, `off`. A broken file or an unknown word counts as `off`.
+- Own choice, in this order: a report by two independent sources; a near event of the sky or the calendar; a question of a newcomer. For the last one the model gets four packs of facts from our own pages and proposes questions, a second request marks them with a stranger's eye, and only 7 of 10 and more goes on. A pack rests for 45 days.
+- Own articles need higher marks (`strict` in `desk.mjs`), and their headline is chosen apart: six variants, the same stranger's marks, below 7 the article is not printed.
+- What no check can promise: a wrong fact inside a source that two sites repeat, a clumsy but correct sentence, a topic the owner simply does not like. Own articles are closed to Google until he opens them.
+- `suggest.mjs <topic>` prints fresh reports and near events as material for the next ten.
+- The index holds 400 rows, as many as the site reads. Old previews leave first, then the robot's own articles; approved ones and those open to Google stay.
+- Trial: start `News: write` from another branch. It writes drafts into a file of the run and touches nothing.
 
 **Topics** (`TOPICS.md`, `topics.mjs`; 31 December 2026). The owner liked the texts and not the subjects: «108 beads: well explained, but who needs it now?». The cause was the plan itself. Two articles per topic a day had to be found for yoga, tarot, meditation and self-development, where nothing happens daily, so the date picked a random pose, card or scene; 17 of the 31 articles on the site had no reason to appear that week. Now:
-- `target` is a ceiling. No reason, no article.
+- No reason and no question, no article.
 - Reports: forecasts of other sites, notices of one town, galleries and viewing guides for other countries are dropped (`dull`); outside astronomy a headline must tell of something found, studied, restored or opened; the same event is not taken twice in three weeks (`repeats`).
 - Columns: Mercury, Venus or Mars enters a sign, New or Full Moon and its nakshatra, Ekadashi (once a month), the Moon near a bright planet, all within the next three days (`occasions`, `covered`).
 - The headline of a column must name its event (`gate.mjs`); `EDITOR.md` has a section on headlines. The rest of the voice is unchanged.
@@ -40,11 +45,11 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 
 **Limits.** 400 requests a day. Drafts go round the strong models, each within its own free limit: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3-flash-preview` (about 20 requests a day each by users' reports, not confirmed by Google); then and for everything else `gemini-3.5-flash-lite` (about 500). `NEWS_STRONG_MODEL` names one strong model or `none`. A spent or overloaded model rests, the text is not blamed. After three rejected news drafts a topic uses only columns until the next day.
 
-**Settings on GitHub.** Secret `GEMINI_API_KEY`: only the owner enters it. Variable `NEWS_WRITER_MODEL` is optional. `NEWS_WRITER_MODE` is no longer read: only `publishAt` of an approved topic puts an article on the site.
+**Settings on GitHub.** Secret `GEMINI_API_KEY`: only the owner enters it. Variable `NEWS_WRITER_MODEL` is optional. `NEWS_WRITER_MODE` is no longer read: the switch is `own` in `approved.json`.
 
 **Owner's decisions.** `News: review` with article codes: `google-yes`, `google-no`, `publish`, `hide`.
 
-**Switching off.** Empty `approved.json`, or disable the `News: write` workflow. GitHub itself disables schedules in public repositories after 60 days without activity.
+**Switching off.** `"own":"off"` stops the robot's own choice; disabling the `News: write` workflow stops everything. GitHub itself disables schedules in public repositories after 60 days without activity.
 
 **First real run, 25 December 2026.** Seven articles for eight topics: the prose was generic, one word was misspelled, dates were written as «today». Astronomy was rejected four times: its facts were too thin. GDELT answered HTTP 429 or not at all from GitHub, so all seven were columns. The direct feeds, the library and the style remarks answer these findings.
 

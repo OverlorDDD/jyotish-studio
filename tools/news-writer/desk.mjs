@@ -8,8 +8,10 @@ export const FIT=4,DRAFTS=3;
 /** Marks: concrete, useful, natural, fresh. A small model gives 5 or 6 to good texts too, so the marks
  * only stop the plainly weak ones. Invented facts and the code's own remarks decide the rest. */
 export const passes=m=>m.length===4&&m.every(x=>x>=5)&&m.reduce((a,b)=>a+b,0)>=23;
+/** Nobody reads the robot's own choice before the readers do, so it has to be better than «passable». */
+export const strict=m=>passes(m)&&m.every(x=>x>=6)&&m.reduce((a,b)=>a+b,0)>=25;
 /** `call(role,args)` returns the model's value; it throws when the budget is spent. */
-export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''],samples=[],words}){
+export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''],samples=[],words,pass=passes}){
  const look=(raw,k)=>{const a=shaped(raw)?dedupe(raw):raw,hard=checkOne(a,k,{...brief,samples});if(!shaped(a))return {a,hard,notes:[],cost:99};
   return {a,hard,...lint(a,k,{facts:brief.facts+'\n'+brief.sourceTexts.join('\n'),past:past[k],day:brief.day,rubric:brief.rubric,...(words?{words}:{})})};};
  const worth=x=>x.hard.length*10+x.cost,fit=x=>!x.hard.length&&x.cost<=FIT;
@@ -38,7 +40,7 @@ export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''
    const v=verdict(await call('judge',[brief,x.a]),x.a,brief.facts);
    if(!v){log.push('critic gave no verdict');break;}
    marks=v.marks;
-   if(!v.lies.length&&passes(marks)){good=true;break;}
+   if(!v.lies.length&&pass(marks)){good=true;break;}
    log.push('critic '+marks.join('/'),...v.lies.map(c=>'not in the facts: '+c.quote.slice(0,120)));
    if(round===2)break;
    // False claims go first and without discussion; then the critic's own replacements, if they help.
@@ -51,7 +53,7 @@ export async function produce(brief,{call,past={uk:[],en:[]},recent=[],forms=[''
    }
    y=await mend(y,'uk','patch',1);
    if(!fit(y)){log.push(...y.hard,...y.notes);break;}
-   const clean=v.lies.length>0&&passes(marks);x=y;
+   const clean=v.lies.length>0&&pass(marks);x=y;
    if(clean){good=true;break;}
   }
   if(!good)continue;
