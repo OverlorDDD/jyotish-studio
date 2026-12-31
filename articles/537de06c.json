@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "537de06c",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-02-10T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чому вас тягне до тих самих людей: що астрологи шукають у карті",
+  "lead": "Нове ім’я, нова зачіска, а через пів року ви знову сваритеся про те саме. Астролог на це відкрив би вашу карту й подивився на захід.",
+  "sections": [
+   {
+    "heading": "Точка навпроти вас",
+    "paragraphs": [
+     "У мить вашого народження на сході підіймався один знак, а на заході сідав протилежний. Перший, кажуть астрологи, це ви для інших. Другий, десцендент, описує тих, хто вас чіпляє.",
+     "Вони завжди стоять навпроти. Тому й виходить, що в партнерові ми помічаємо те, чого не бачимо в собі."
+    ]
+   },
+   {
+    "heading": "Хто кого шукає",
+    "paragraphs": [
+     "Сходив Овен, то навпроти Терези. Людина, яка вирішує за секунду, закохується в тих, хто пів години обирає піцу й нікого при цьому не образив.",
+     "Сходив Козоріг, навпроти Рак: стриманого тягне туди, де обіймають і годують. Діві дістаються Риби, і той, хто миє чашку одразу, знову живе з мрійником, у якого їх п’ять біля ліжка. Потрібен час народження, бо цей знак змінюється приблизно кожні дві години."
+    ]
+   },
+   {
+    "heading": "Дослід без карти",
+    "paragraphs": [
+     "Випишіть трьох людей, у яких закохувалися, і по три риси кожного. Одна, найімовірніше, повториться.",
+     "А тепер спитайте себе, чи є вона у вас. Якщо ви щоразу обираєте сміливих, може, час самим зробити щось сміливе. До Дня закоханих лишилося чотири дні."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why you are drawn to the same kind of people: what astrologers look for in a chart",
+  "lead": "A new name, a new haircut, and half a year later you are quarrelling about the same thing. An astrologer would open your chart and look to the west.",
+  "sections": [
+   {
+    "heading": "The point across from you",
+    "paragraphs": [
+     "At the moment you were born one sign was rising in the east and the opposite one was setting in the west. The first, astrologers say, is you as others see you. The second, the descendant, describes the people who catch your eye.",
+     "The two always stand face to face. That is why we notice in a partner what we fail to see in ourselves."
+    ]
+   },
+   {
+    "heading": "Who looks for whom",
+    "paragraphs": [
+     "If Aries was rising, Libra is opposite. Someone who decides in a second falls for people who take half an hour to choose a pizza and offend nobody in the process.",
+     "Capricorn rising has Cancer across: a reserved person is drawn to where there are hugs and food. Virgo gets Pisces, and the one who washes a cup at once is living with a dreamer again, one with five of them by the bed.",
+     "You need the time of birth, because this sign changes about every two hours."
+    ]
+   },
+   {
+    "heading": "An experiment without a chart",
+    "paragraphs": [
+     "Write down three people you have fallen in love with, and three traits for each. One will most likely repeat.",
+     "Now ask yourself whether you have it. If you choose the brave ones every time, perhaps it is your turn to do something brave. There are four days left until Valentine’s Day."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/compatibility",
+   "label": {
+    "uk": "Перевірити свою пару",
+    "en": "Check your match"
+   }
+  }
+ ],
+ "key": "approved:same-kind-of-people"
+}

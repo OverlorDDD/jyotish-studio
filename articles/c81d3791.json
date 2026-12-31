@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "c81d3791",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-02-06T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Три карти про стосунки: простий розклад до 14 лютого",
+  "lead": "П’ятнадцять хвилин, три карти й одна справа на найближчий тиждень. Чи будете ви разом, він не скаже, зате підкаже, про що поговорити.",
+  "sections": [
+   {
+    "heading": "Три місця",
+    "paragraphs": [
+     "Домовтеся, за що відповідає кожна карта, ще до того, як торкнетеся колоди. Перша: що ви приносите в ці стосунки. Друга: що зараз заважає. Третя: один крок до 14 лютого.",
+     "Перетасуйте, зніміть і викладіть зліва направо. Удвох цікавіше: нехай кожен розповість, що бачить на малюнку, а потім звірте."
+    ]
+   },
+   {
+    "heading": "Як це читати",
+    "paragraphs": [
+     "Скажімо, перша Шістка Пентаклів: чоловік із терезами роздає монети. Хтось із вас дає більше, і добре б з’ясувати хто.",
+     "Друга Четвірка Кубків: юнак сидить під деревом, схрестивши руки, і не помічає чаші, яку йому простягають. Можливо, один уже кілька разів щось пропонував, а другий дивився в телефон.",
+     "Третя Паж Кубків, хлопець, у якого з чаші визирає риба. Це маленьке й трохи дивне послання від душі. Записка на холодильнику підійде."
+    ]
+   },
+   {
+    "heading": "Якщо ви самі",
+    "paragraphs": [
+     "Перше місце читайте як «що я принесу в майбутні стосунки», друге як «що заважає мені знайомитися». Третє лишається тим самим: один крок за вісім днів, наприклад відповісти на повідомлення, яке висить із грудня."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Three cards about love: a simple spread before 14 February",
+  "lead": "Fifteen minutes, three cards and one thing to do in the coming week. It will not say whether you stay together, but it will suggest what to talk about.",
+  "sections": [
+   {
+    "heading": "Three places",
+    "paragraphs": [
+     "Agree on what each card stands for before you touch the deck. The first: what you bring to this relationship. The second: what is in the way now. The third: one step before 14 February.",
+     "Shuffle, cut and lay them out from left to right. It is more fun with two: let each of you say what the picture shows, then compare."
+    ]
+   },
+   {
+    "heading": "How to read it",
+    "paragraphs": [
+     "Say the first is the Six of Pentacles: a man with scales hands out coins. One of you gives more, and it would be good to find out who.",
+     "The second is the Four of Cups: a young man sits under a tree with his arms crossed and does not notice the cup held out to him. Perhaps one of you has offered something several times while the other was looking at a phone.",
+     "The third is the Page of Cups, a boy with a fish peeping out of his cup. It is a small and slightly odd message from the heart. A note on the fridge will do."
+    ]
+   },
+   {
+    "heading": "If you are single",
+    "paragraphs": [
+     "Read the first place as “what I will bring to a future relationship” and the second as “what keeps me from meeting people”. The third stays the same: one step in eight days, for example answering the message that has been hanging there since December."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:three-cards-love"
+}

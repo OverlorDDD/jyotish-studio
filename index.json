@@ -2,6 +2,94 @@
  "v": 1,
  "items": [
   {
+   "id": "d016d32a",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-03-15T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Свято, де всі обкидаються фарбою: звідки воно взялося",
+    "lead": "За тиждень, 22 березня, начальника в Індії можна облити зеленою водою, а ображатися того дня не заведено."
+   },
+   "en": {
+    "title": "The festival where everyone throws paint: where it came from",
+    "lead": "In a week, on 22 March, you can pour green water over your boss in India, and nobody is supposed to take offence that day."
+   },
+   "urls": [],
+   "key": "approved:festival-of-colours"
+  },
+  {
+   "id": "537de06c",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-02-10T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Чому вас тягне до тих самих людей: що астрологи шукають у карті",
+    "lead": "Нове ім’я, нова зачіска, а через пів року ви знову сваритеся про те саме. Астролог на це відкрив би вашу карту й подивився на захід."
+   },
+   "en": {
+    "title": "Why you are drawn to the same kind of people: what astrologers look for in a chart",
+    "lead": "A new name, a new haircut, and half a year later you are quarrelling about the same thing. An astrologer would open your chart and look to the west."
+   },
+   "urls": [],
+   "key": "approved:same-kind-of-people"
+  },
+  {
+   "id": "c81d3791",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-02-06T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Три карти про стосунки: простий розклад до 14 лютого",
+    "lead": "П’ятнадцять хвилин, три карти й одна справа на найближчий тиждень. Чи будете ви разом, він не скаже, зате підкаже, про що поговорити."
+   },
+   "en": {
+    "title": "Three cards about love: a simple spread before 14 February",
+    "lead": "Fifteen minutes, three cards and one thing to do in the coming week. It will not say whether you stay together, but it will suggest what to talk about."
+   },
+   "urls": [],
+   "key": "approved:three-cards-love"
+  },
+  {
+   "id": "79f9c1c3",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-02-03T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "«Чи він мене кохає?» Як спитати карти, щоб відповідь допомогла",
+    "lead": "Це запитання колоді ставлять, мабуть, частіше за будь-яке інше. І саме на нього вона відповідає найгірше."
+   },
+   "en": {
+    "title": "“Does he love me?” How to ask the cards so that the answer helps",
+    "lead": "The deck probably hears this question more often than any other. And this is the one it answers worst."
+   },
+   "urls": [],
+   "key": "approved:does-he-love-me"
+  },
+  {
    "id": "6d93e136",
    "kind": "rubric",
    "topic": "astronomy",
@@ -3175,5 +3263,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T15:02:15.451Z"
+ "updatedAt": "2026-12-31T15:02:17.968Z"
 }

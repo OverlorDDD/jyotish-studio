@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "79f9c1c3",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-02-03T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "«Чи він мене кохає?» Як спитати карти, щоб відповідь допомогла",
+  "lead": "Це запитання колоді ставлять, мабуть, частіше за будь-яке інше. І саме на нього вона відповідає найгірше.",
+  "sections": [
+   {
+    "heading": "Чому карта мимрить",
+    "paragraphs": [
+     "На жодному з 78 малюнків не написано «так» чи «ні». Коли серце калатає, кожен можна повернути в той бік, у який хочеться або страшно.",
+     "До того ж карта не сидить у чужій голові. Вона лежить перед вами й може говорити хіба що про вас."
+    ]
+   },
+   {
+    "heading": "Переробіть запитання",
+    "paragraphs": [
+     "Спробуйте так: «Що я бачу в його вчинках, а що домислюю?» Або: «Чого я чекаю від цих стосунків?»",
+     "Якщо він мовчить третій день, замість «чому він мовчить» спитайте: «Що я хочу йому сказати?» На це відповідь є, і вона у вас."
+    ]
+   },
+   {
+    "heading": "Як це виглядає на столі",
+    "paragraphs": [
+     "Запишіть запитання одним реченням і витягніть одну карту. Спершу скажіть своїми словами, що намальовано, і лише тоді шукайте значення.",
+     "Ви спитали, що домислюєте, і випав Місяць. На карті ніч, стежка й собака, яка виє невідомо на кого. У темряві кущ схожий на людину. Підказка проста: увімкніть світло, тобто спитайте його прямо.",
+     "А якщо випала Двійка Кубків, де двоє підносять одне одному чаші, гляньте, чи обидві руки простягнуто. Свою ви знаєте точно."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "“Does he love me?” How to ask the cards so that the answer helps",
+  "lead": "The deck probably hears this question more often than any other. And this is the one it answers worst.",
+  "sections": [
+   {
+    "heading": "Why the card mumbles",
+    "paragraphs": [
+     "None of the 78 pictures says “yes” or “no”. With your heart pounding you can turn any of them towards what you want or what you dread.",
+     "Besides, the card is not sitting inside his head. It lies in front of you, and the only person it can speak about is you."
+    ]
+   },
+   {
+    "heading": "Rework the question",
+    "paragraphs": [
+     "Try this: “What do I see in his actions, and what am I making up?” Or: “What do I expect from this relationship?”",
+     "If he has been silent for three days, do not ask why he is silent. Ask: “What do I want to say to him?” That question has an answer, and you hold it."
+    ]
+   },
+   {
+    "heading": "How it looks on the table",
+    "paragraphs": [
+     "Write the question in one sentence and draw one card. Describe the picture in your own words before you look up any meanings.",
+     "You asked what you are making up, and the Moon came out. There is night on the card, a path and a dog howling at who knows whom. In the dark a bush looks like a person. The hint is simple: switch on the light, that is, ask him directly.",
+     "And if it is the Two of Cups, where two people raise their cups to each other, see whether both hands are held out. You know your own for certain."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:does-he-love-me"
+}

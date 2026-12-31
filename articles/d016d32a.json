@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "d016d32a",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-03-15T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Свято, де всі обкидаються фарбою: звідки воно взялося",
+  "lead": "За тиждень, 22 березня, начальника в Індії можна облити зеленою водою, а ображатися того дня не заведено.",
+  "sections": [
+   {
+    "heading": "Спершу вогонь",
+    "paragraphs": [
+     "Напередодні, 21-го ввечері, палять великі багаття. За легендою, цар вимагав, щоб усі молилися йому, а його син Прахлада молився Вішну.",
+     "Царева сестра Холіка мала плащ, який не горить. Вона сіла з хлопцем у вогонь, та плащ злетів на нього. Прахлада вийшов цілий, а тітка згоріла. Свято назвали на її честь: Холі."
+    ]
+   },
+   {
+    "heading": "Потім фарба",
+    "paragraphs": [
+     "За неї відповідає інша історія. Крішна мав темно-синю шкіру й переживав, що світлолиця Радха на нього й не гляне. Мати порадила: нехай розфарбує йому обличчя так, як їй подобається. Радха розфарбувала, і вони стали парою.",
+     "Відтоді всі роблять те саме: порошок у жменях, водяні пістолети, кульки з фарбою з балконів. Під фарбою не видно, хто багатий, а хто ні. У цей день заведено миритися."
+    ]
+   },
+   {
+    "heading": "Після обіду",
+    "paragraphs": [
+     "Усі миються, вдягають чисте й ходять у гості із солодощами. Когось іще тиждень видають фіолетові вуха.",
+     "Якщо потрапите туди, одягніть те, чого не шкода, намастіть волосся й шкіру олією, щоб фарба легше змилася, і візьміть окуляри. Дату перевірте на місці: у деяких містах гуляють на день пізніше."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The festival where everyone throws paint: where it came from",
+  "lead": "In a week, on 22 March, you can pour green water over your boss in India, and nobody is supposed to take offence that day.",
+  "sections": [
+   {
+    "heading": "First, fire",
+    "paragraphs": [
+     "The evening before, on the 21st, big bonfires are lit. According to legend a king demanded that everyone worship him, while his son Prahlada prayed to Vishnu.",
+     "The king’s sister Holika had a cloak that did not burn. She sat down in the fire with the boy, but the cloak flew over to him. Prahlada came out unharmed, and his aunt burned. The festival was named after her: Holi."
+    ]
+   },
+   {
+    "heading": "Then, paint",
+    "paragraphs": [
+     "Another story explains the paint. Krishna had dark blue skin and worried that fair Radha would not even look at him. His mother suggested that he ask her to colour his face any way she liked. Radha did, and they became a couple.",
+     "Everyone has been doing the same ever since: powder by the handful, water pistols, paint balloons from balconies. Under the paint you cannot tell who is rich and who is not. It is the custom to make peace on this day."
+    ]
+   },
+   {
+    "heading": "After lunch",
+    "paragraphs": [
+     "People wash, put on clean clothes and go visiting with sweets. Some are given away by their purple ears for another week.",
+     "If you find yourself there, wear something you do not mind losing, rub oil into your hair and skin so that the paint washes off, and take glasses. Check the date on the spot: some towns celebrate a day later."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:festival-of-colours"
+}
