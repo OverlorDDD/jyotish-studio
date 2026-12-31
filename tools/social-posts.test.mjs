@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {CHANNELS,SLOTS,alsoToday,article,attend,choose,duty,eventDays,moonCover,morning,run,telegram} from './social/post.mjs';
+import {CHANNELS,SLOTS,alsoToday,article,attend,choose,duty,eventDays,moonCover,morning,run,special,telegram} from './social/post.mjs';
+import {SPECIAL} from './social/special.mjs';
 import {STARS,WEEKDAYS,dayNumber,dayText,extra,starAt} from './social/day.mjs';
 import {NAKSHATRA_GUIDES} from '../apps/web/lib/nakshatra-guides.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
@@ -128,4 +129,18 @@ test('the workflow can be stopped and runs only from main',()=>{
  const y=read('.github/workflows/telegram-posts.yml');
  assert.match(y,/inputs\.dry \|\| \(github\.ref == 'refs\/heads\/main' && vars\.TELEGRAM_POSTS != 'off'\)/);assert.doesNotMatch(y,/pull_request/);
  assert.match(y,/TELEGRAM_BOT_TOKEN: \$\{\{ !inputs\.dry && secrets/,'a preview never sees the token');assert.match(y,/timeout-minutes: 330/);
+});
+test('a post written by hand takes the slot in both channels',async()=>{
+ for(const [when,x] of Object.entries(SPECIAL)){const [date,at]=when.split(' ');assert.ok(SLOTS.some(s=>s.at===at));assert.ok(Number.isFinite(Date.parse(date)));
+  for(const lang of ['uk','en']){const p=special(date,at,lang);assert.ok(plain(p.text).length<=1024);assert.match(p.text,new RegExp('galaxiora\\.com/'+lang+'/'+x.path+'\\?utm_source=telegram'));assert.ok(readFileSync(p.file).length>1000);}}
+ const o=folder(full(row('0000000a','astronomy','Look south at midnight on 31 December'))),texts=[];
+ const go=()=>run({...o,slot:EVENING,now:Date.parse('2026-12-31T19:00:00+02:00'),send:async(chat,post)=>{texts.push(post.text);return 1;},render:()=>Buffer.from('x'),log(){}});
+ assert.equal(await go(),0);await go();assert.equal(texts.length,2);assert.match(texts[0],/Що зараз робить кожен знак/);assert.match(texts[1],/What each sign is doing/);
+ assert.equal(special('2027-01-02','19:00','uk'),null);
+});
+test('on a holiday the evening follows the holiday, not the nearest or newest sky',()=>{
+ const sky=row('0000000a','astronomy','At midnight on 31 December look south','Sirius is there.','2026-12-30T15:00:00.000Z'),vow=row('0000000b','self-development','New Year promises: five days, not twelve months');
+ const at=Date.parse('2026-12-31T17:00:00Z');
+ assert.equal(choose([sky,vow],state(),at).id,'0000000b');assert.equal(choose([sky,vow],state({id:'1',topic:'self-development'}),at).id,'0000000b');
+ assert.equal(choose([sky],state(),at).id,'0000000a','without a holiday article the usual order stays');
 });
