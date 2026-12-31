@@ -34,7 +34,7 @@ export const PAGE_CARDS={
   en:{kicker:'Horoscope for today',title:'What kind of day is it for your sign?',action:'Choose a sign'}},
  vedic:{image:'/news/covers/moon-hills.webp',
   uk:{kicker:'Ведичний гороскоп на сьогодні',title:'В Індії ваш знак може бути іншим',action:'Дізнатися'},
-  en:{kicker:'Vedic horoscope for today',title:'Your sign may differ in India',action:'Find out'}}
+  en:{kicker:'Vedic horoscope for today',title:'Are you the same sign in India?',action:'Find out'}}
 } satisfies Record<string,{image:string;cards?:string[];uk:Omit<ShareCard,'image'>;en:Omit<ShareCard,'image'>}>;
 export type SharePage=keyof typeof PAGE_CARDS;
 const SECTION:Record<string,SharePage>={tarot:'tarot',news:'news',panchanga:'panchanga',astrology:'natal',horoscope:'horoscope'};
