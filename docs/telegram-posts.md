@@ -1,12 +1,23 @@
 # Telegram posts
 
-The owner approved the plan on 30 December 2026. `Telegram: daily posts` publishes to @galaxiora_ua and @galaxiora_en as @GalaxioraPublisherBot.
+`Telegram: daily posts` publishes to @galaxiora_ua and @galaxiora_en as @GalaxioraPublisherBot. The owner approved daily posts on 30 December 2026. On 31 December he asked for posts that a person who knows nothing about astrology wants to read.
 
-- **Morning, 05:41 UTC:** the Panchanga of the day, Kyiv and London, from our public `/api/v1/panchanga/day`.
-- **Evening, 16:17 UTC:** one article with status `live` from `news-data`: an event of the next three days first, otherwise the newest on a topic not shown in the last three posts. Articles about past dates and columns without a reason to appear now are skipped (`timely`, rules in `tools/news-writer/TOPICS.md`), nothing repeats. An evening without a suitable article has no post.
+| Kyiv time | Post | Skipped after |
+| --- | --- | --- |
+| 09:00 | The day: `tools/social/day.mjs` | 12:30 |
+| 13:00 | An article, the owner's fresh topic first | 17:00 |
+| 19:00 | An article, the nearest event first, and up to three more headlines of the day | 22:30 |
 
-GitHub may start a schedule late. The record is `telegram.json` in the `social-data` branch; each slot of each channel is marked, so a second run adds nothing.
+**Three a day, whatever the site publishes.** With 6–12 articles a day a post for each would make people mute the channel; the other articles get a line in the evening post.
 
-**Settings.** Secret `TELEGRAM_BOT_TOKEN`, entered by the owner. Variable `TELEGRAM_POSTS=off` stops everything. A manual run is a dry run unless `dry` is cleared.
+**The day.** The star beside which the Moon stands gives the headline and the advice (27 texts; what a day suits follows `STAR_WORK`, the pictures and gods follow `nakshatra-guides.ts`). When the star is the same two mornings running, the weekday's planet takes over. A New or Full Moon, a solar eclipse and New Year change the headline. Then come the hours from our public `/api/v1/panchanga/day`, rounded to five minutes, and one of four small things in turn: a Tarot card, four zodiac signs, a question, the Moon. No Sanskrit terms: the test fails on them.
+
+**Articles.** Status `live` in `news-data` and already open on the site: news, dated columns, topics the owner approved (`approved:`) and the robot's own questions (`own:`). A category seen in the last four posts waits while others have something. Nothing repeats; headlines listed in the evening count as shown. A paragraph with a term a newcomer does not know is left out.
+
+**Time.** GitHub starts our schedules five to ten hours late (seen on every scheduled workflow of this repository, December 2026). So runs are started early, wait on the runner for the right minute, five hours at most, and any run can take any post. A post that is too late is skipped, never sent at night. This keeps a runner waiting for several hours a day. A timer on our own server would do the same without it; that needs a release.
+
+**The record** is `telegram.json` in the `social-data` branch, saved after every post; each post of each channel is marked, so a second run adds nothing.
+
+**Settings.** Secret `TELEGRAM_BOT_TOKEN`, entered by the owner. Variable `TELEGRAM_POSTS=off` stops everything. A manual run is a preview unless `dry` is cleared; a preview works from any branch, takes a `date`, and never sees the token.
 
 **X.** Posts for @GalaxioraMedia are queued in Buffer, not here: the X API is paid.

@@ -1,17 +1,27 @@
 name: 'Telegram: daily posts'
-# Morning: Panchanga. Evening: one of our articles. Both channels. See docs/telegram-posts.md.
+# 09:00 the day, 13:00 and 19:00 an article, Kyiv time, both channels. See docs/telegram-posts.md.
 # To stop: set the repository variable TELEGRAM_POSTS to off, or disable this workflow.
 on:
+  # GitHub starts these five to ten hours late. Each run posts what is due and may wait up to five hours for the next post,
+  # so the first three are set about eight hours early; the other three help if GitHub is on time one day.
   schedule:
-    - cron: '41 5 * * *'
-    - cron: '17 16 * * *'
+    - cron: '37 22 * * *'
+    - cron: '37 2 * * *'
+    - cron: '37 8 * * *'
+    - cron: '37 5 * * *'
+    - cron: '7 10 * * *'
+    - cron: '37 15 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'morning: Панчанга; evening: стаття'
+        description: 'Який пост. on duty: що вже час, а далі чекати наступного'
         type: choice
-        options: [morning, evening]
-        default: evening
+        options: ['on duty', '09:00', '13:00', '19:00']
+        default: 'on duty'
+      date:
+        description: 'Лише для показу: дата РРРР-ММ-ДД разом із часом поста'
+        type: string
+        default: ''
       dry:
         description: 'Лише показати тексти, нічого не публікувати'
         type: boolean
@@ -19,15 +29,15 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: social-data
+  # A preview neither waits for the run on duty nor holds it up.
+  group: ${{ inputs.dry && format('social-preview-{0}', github.run_id) || 'social-data' }}
   cancel-in-progress: false
 jobs:
   post:
-    if: github.ref == 'refs/heads/main' && vars.TELEGRAM_POSTS != 'off'
+    # Outside main only a preview: it gets no token.
+    if: inputs.dry || (github.ref == 'refs/heads/main' && vars.TELEGRAM_POSTS != 'off')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      SLOT: ${{ inputs.slot || (github.event.schedule == '41 5 * * *' && 'morning' || 'evening') }}
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,9 +50,17 @@ jobs:
           DATA_BRANCH=social-data bash tools/news-writer/data-branch.sh open
       - name: Post
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          DRY: ${{ inputs.dry && '--dry' || '' }}
-        run: node --experimental-strip-types tools/social/post.mjs "$RUNNER_TEMP/social-data" "$RUNNER_TEMP/news-data" "$SLOT" $DRY
+          TELEGRAM_BOT_TOKEN: ${{ !inputs.dry && secrets.TELEGRAM_BOT_TOKEN || '' }}
+          SLOT: ${{ inputs.slot }}
+          DATE: ${{ inputs.date }}
+          DRY: ${{ inputs.dry && '1' || '' }}
+        run: |
+          args=("$RUNNER_TEMP/social-data" "$RUNNER_TEMP/news-data")
+          if [[ "$SLOT" == *:* ]];then args+=("$SLOT");fi
+          if [[ -n "$DRY" ]];then args+=(--dry);fi
+          if [[ -n "$DATE" ]];then args+=("--date=$DATE");fi
+          node --experimental-strip-types tools/social/post.mjs "${args[@]}"
+      # Every post is saved at once by the script; this catches what a failed push left behind.
       - name: Remember what was posted
-        if: always()
+        if: always() && !inputs.dry
         run: DATA_BRANCH=social-data bash tools/news-writer/data-branch.sh save "Telegram $(date -u +%FT%H:%M)"
