@@ -46,6 +46,160 @@
    "key": "approved:breath-for-sleep"
   },
   {
+   "id": "c06f84d0",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Порівнюєте себе з іншими в інстаграмі? Як перестати",
+    "lead": "У стрічці чуже море, чужий ремонт і чужі двійнята в однакових светрах. А у вас звичайна субота й непомитий посуд."
+   },
+   "en": {
+    "title": "Comparing yourself with others on Instagram? How to stop",
+    "lead": "In the feed there is someone’s sea, someone’s new kitchen and someone’s twins in matching jumpers. You have an ordinary Saturday and unwashed dishes."
+   },
+   "urls": [],
+   "key": "approved:compare-instagram"
+  },
+  {
+   "id": "e3a30f86",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T16:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Рука тягнеться до телефона? Вправа на десять секунд",
+    "lead": "Телефон уже в руці, екран ще темний. Один вдих, один видих і запитання: «Навіщо?»"
+   },
+   "en": {
+    "title": "Hand reaching for the phone? A ten-second exercise",
+    "lead": "The phone is already in your hand, the screen still dark. One breath in, one breath out and a question: “What for?”"
+   },
+   "urls": [],
+   "key": "approved:hand-to-phone"
+  },
+  {
+   "id": "4dda60b8",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Планета чи зоря? Як відрізнити за п’ять секунд",
+    "lead": "Мерехтить: зоря. Світить рівно, як далека лампа: планета. Сьогодні ввечері є на чому перевірити."
+   },
+   "en": {
+    "title": "Planet or star? How to tell in five seconds",
+    "lead": "It twinkles: a star. It shines steadily, like a distant lamp: a planet. This evening there is something to test it on."
+   },
+   "urls": [],
+   "key": "approved:planet-or-star"
+  },
+  {
+   "id": "88025f34",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Як сердиться кожен знак і кого краще не чіпати",
+    "lead": "Один грюкне дверима й за чверть години покличе вечеряти. Другий скаже «усе гаразд» і пригадає вам це через три роки."
+   },
+   "en": {
+    "title": "How each sign gets angry, and who is best left alone",
+    "lead": "One slams the door and calls you to dinner a quarter of an hour later. Another says “it’s fine” and reminds you of it in three years."
+   },
+   "urls": [],
+   "key": "approved:how-signs-get-angry"
+  },
+  {
+   "id": "cded0a8f",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Крапка на лобі в індійців: що вона означає",
+    "lead": "«Значить, заміжня», скаже більшість. Колись так і було. Сьогодні крапка може означати лише те, що вона пасує до сукні."
+   },
+   "en": {
+    "title": "The dot on the forehead in India: what it means",
+    "lead": "“So she is married,” most people will say. That used to be true. Today the dot may only mean that it goes with the dress."
+   },
+   "urls": [],
+   "key": "approved:dot-on-forehead"
+  },
+  {
+   "id": "aa753d74",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T09:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Затерпла шия від телефона? Три рухи, не встаючи зі стільця",
+    "lead": "Чотири хвилини, жодного килимка. Можна робити просто зараз, дочитуючи цей рядок."
+   },
+   "en": {
+    "title": "Stiff neck from your phone? Three moves without leaving the chair",
+    "lead": "Four minutes and no mat. You can do them right now, while finishing this line."
+   },
+   "urls": [],
+   "key": "approved:neck-and-phone"
+  },
+  {
+   "id": "d9c2fa00",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Півтори години на день, коли в Індії краще нічого не починати",
+    "lead": "Весілля не почнуть, машину не куплять, у дорогу не рушать. А за годину все це вже можна."
+   },
+   "en": {
+    "title": "An hour and a half a day when India would rather not start anything",
+    "lead": "No wedding begins, no car is bought, no journey is started. An hour later all of it is fine again."
+   },
+   "urls": [],
+   "key": "approved:hour-and-a-half"
+  },
+  {
    "id": "61e86abe",
    "kind": "rubric",
    "topic": "tarot",
@@ -2537,5 +2691,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T14:51:50.687Z"
+ "updatedAt": "2026-12-31T14:55:21.671Z"
 }

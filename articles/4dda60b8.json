@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "4dda60b8",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Планета чи зоря? Як відрізнити за п’ять секунд",
+  "lead": "Мерехтить: зоря. Світить рівно, як далека лампа: планета. Сьогодні ввечері є на чому перевірити.",
+  "sections": [
+   {
+    "heading": "Чому зорі тремтять",
+    "paragraphs": [
+     "Зоря така далека, що для ока це точка. Повітря над нами весь час рухається, і тонкий промінь смикається разом із ним.",
+     "Планета значно ближча. З Землі це крихітний диск, а не точка. Світло з одного його краю хитнулося ліворуч, з іншого праворуч, і в сумі виходить рівне сяйво."
+    ]
+   },
+   {
+    "heading": "Коли правило бреше",
+    "paragraphs": [
+     "Низько над дахами тремтить усе, навіть планета: там світло пробивається крізь товстий шар повітря. Дивіться на те, що вище.",
+     "Якщо точка блимає червоним і зеленим, це літак. Якщо пливе рівно й за кілька хвилин гасне, супутник."
+    ]
+   },
+   {
+    "heading": "Що знайти на небі в січні",
+    "paragraphs": [
+     "Щойно стемніє, на півдні світить Сатурн, жовтуватий і спокійний. Він сховається ближче до опівночі.",
+     "Близько восьмої вечора на сході підіймається Юпітер, яскравіший за всі нічні зорі. За годину під ним з’являється помаранчевий Марс. Порівняйте його з Юпітером за кольором, їх важко сплутати.",
+     "Найяскравіша чекає на тих, хто встає рано: Венера сходить о четвертій ранку й сяє на південному сході, доки не розвидниться."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Planet or star? How to tell in five seconds",
+  "lead": "It twinkles: a star. It shines steadily, like a distant lamp: a planet. This evening there is something to test it on.",
+  "sections": [
+   {
+    "heading": "Why stars tremble",
+    "paragraphs": [
+     "A star is so far away that to the eye it is a point. The air above us never stops moving, and the thin ray jerks along with it.",
+     "A planet is much closer. From Earth it is a tiny disc and not a point. Light from one edge sways left, light from the other sways right, and the sum is a steady glow."
+    ]
+   },
+   {
+    "heading": "When the rule lies",
+    "paragraphs": [
+     "Low above the roofs everything trembles, even a planet, because there the light pushes through a thick layer of air. Look at what is higher up.",
+     "If the dot blinks red and green, it is a plane. If it glides evenly and fades after a few minutes, a satellite."
+    ]
+   },
+   {
+    "heading": "What to find in the January sky",
+    "paragraphs": [
+     "As soon as it gets dark, Saturn shines in the south, yellowish and calm. It will be gone towards midnight.",
+     "Around eight in the evening Jupiter climbs in the east, brighter than any star of the night. An hour later orange Mars appears below it. Compare the colours of the two and you will not mix them up.",
+     "The brightest one waits for early risers: Venus rises at four in the morning and glows in the south-east until daylight."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Місяць і Сонце сьогодні",
+    "en": "The Moon and the Sun today"
+   }
+  }
+ ],
+ "key": "approved:planet-or-star"
+}

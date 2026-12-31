@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "aa753d74",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Затерпла шия від телефона? Три рухи, не встаючи зі стільця",
+  "lead": "Чотири хвилини, жодного килимка. Можна робити просто зараз, дочитуючи цей рядок.",
+  "sections": [
+   {
+    "heading": "Справа не лише в нахилі",
+    "paragraphs": [
+     "Голова важить близько 5 кілограмів. Коли ви хилите її до екрана, шиї доводиться тримати цю вагу під кутом, і вона втомлюється.",
+     "Проте в одному дослідженні виміряли, як низько схиляються над телефоном 582 дорослі. Ті, хто горбився дужче, на біль у шиї скаржилися не частіше. Тож не сваріть себе за поставу. Краще частіше ворушіться."
+    ]
+   },
+   {
+    "heading": "Рух 1. Подвійне підборіддя",
+    "paragraphs": [
+     "Сядьте рівно й дивіться вперед. Відведіть підборіддя назад, ніби хтось підніс вам під ніс щось несвіже. Порахуйте до трьох і відпустіть. Повторіть 8 разів."
+    ]
+   },
+   {
+    "heading": "Рух 2. Вухо до плеча",
+    "paragraphs": [
+     "Повільно нахиліть голову праворуч, а ліве плече лишіть унизу. Рукою не допомагайте. Три звичайні подихи, потім другий бік."
+    ]
+   },
+   {
+    "heading": "Рух 3. Лікті в боки",
+    "paragraphs": [
+     "Покладіть долоні на потилицю й розведіть лікті. На вдиху підніміть груди та гляньте трохи вгору, на видиху поверніться. Шість разів.",
+     "Усе робіть дрібно й без болю, головою по колу не крутіть. Якщо терпнуть руки, паморочиться голова або шия болить кілька тижнів, покажіться лікареві.",
+     "А потім підніміть телефон на рівень очей. Рука втомиться швидше за шию, і це добрий привід його відкласти."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Stiff neck from your phone? Three moves without leaving the chair",
+  "lead": "Four minutes and no mat. You can do them right now, while finishing this line.",
+  "sections": [
+   {
+    "heading": "The tilt is not the whole story",
+    "paragraphs": [
+     "A head weighs about 5 kilograms. When you bend it towards the screen, the neck has to hold that weight at an angle, and it gets tired.",
+     "Still, one study measured how low 582 adults bend over their phones. Those who hunched more did not complain of neck pain more often. So do not scold yourself for posture. Move more often instead."
+    ]
+   },
+   {
+    "heading": "Move 1. Double chin",
+    "paragraphs": [
+     "Sit straight and look ahead. Draw the chin back, as if someone had put something off under your nose. Count to three and let go. Repeat 8 times."
+    ]
+   },
+   {
+    "heading": "Move 2. Ear to shoulder",
+    "paragraphs": [
+     "Slowly tip your head to the right and leave the left shoulder down. Do not help with your hand. Three ordinary breaths, then the other side."
+    ]
+   },
+   {
+    "heading": "Move 3. Elbows wide",
+    "paragraphs": [
+     "Put your palms on the back of your head and open the elbows. Breathing in, lift the chest and look slightly up; breathing out, come back. Six times.",
+     "Keep everything small and free of pain, and do not roll your head in circles. If your hands go numb, you feel dizzy or the neck hurts for weeks, see a doctor.",
+     "Then raise the phone to eye level. Your arm will tire sooner than your neck, which is a good reason to put it away."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:neck-and-phone"
+}

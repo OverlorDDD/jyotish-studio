@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "id": "c06f84d0",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Порівнюєте себе з іншими в інстаграмі? Як перестати",
+  "lead": "У стрічці чуже море, чужий ремонт і чужі двійнята в однакових светрах. А у вас звичайна субота й непомитий посуд.",
+  "sections": [
+   {
+    "heading": "Нечесне порівняння",
+    "paragraphs": [
+     "Знайома виклала одну фотографію з сорока, і ту о найкращому світлі. Ви порівнюєте її зі своїм днем, де є і всі інші тридцять дев’ять. Мозок про це не нагадує. Він просто робить висновок: у всіх краще."
+    ]
+   },
+   {
+    "heading": "Дослід на 143 студентах",
+    "paragraphs": [
+     "У Пенсильванському університеті одній групі дозволили по 10 хвилин на день на фейсбук, інстаграм і снепчат. Друга гортала, скільки хотіла.",
+     "Через три тижні перші почувалися менш самотніми й пригніченими. Телефона в них ніхто не забирав, вистачило ліміту."
+    ]
+   },
+   {
+    "heading": "Чотири речі на сьогодні",
+    "paragraphs": [
+     "Поставте в налаштуваннях телефона обмеження на застосунок. Почніть із 20 хвилин, якщо 10 здаються знущанням. Знайдіть три сторінки, після яких вам щоразу гірше, і вимкніть їхні дописи. Відписуватися не треба, ніхто не дізнається.",
+     "Коли кольнула заздрість, доведіть думку до кінця: чого саме хочеться? Моря? Відпочинку? Щоб хтось похвалив? Це вже ваше бажання, і з ним можна щось робити.",
+     "А порівняти себе спробуйте з собою ж торішнім. Гортайте власні фото за минулий січень і знайдіть одну річ, якої тоді не вміли."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Comparing yourself with others on Instagram? How to stop",
+  "lead": "In the feed there is someone’s sea, someone’s new kitchen and someone’s twins in matching jumpers. You have an ordinary Saturday and unwashed dishes.",
+  "sections": [
+   {
+    "heading": "An unfair comparison",
+    "paragraphs": [
+     "Your friend posted one photo out of forty, taken in the best light. You compare it with your day, which includes the other thirty-nine.",
+     "The brain does not remind you of that. It simply concludes that everyone else has it better."
+    ]
+   },
+   {
+    "heading": "An experiment with 143 students",
+    "paragraphs": [
+     "At the University of Pennsylvania one group was allowed 10 minutes a day on each of Facebook, Instagram and Snapchat. The other scrolled as much as it liked.",
+     "Three weeks later the first group felt less lonely and less depressed. Nobody took their phones away; a limit was enough."
+    ]
+   },
+   {
+    "heading": "Four things for today",
+    "paragraphs": [
+     "Set a time limit for the app in your phone’s settings. Start with 20 minutes if 10 sounds like mockery.",
+     "Find three pages that leave you feeling worse every time and mute them. There is no need to unfollow, and nobody will know.",
+     "When envy stings, finish the thought: what exactly do you want? The sea? A rest? Somebody’s praise? Now it is your own wish, and you can do something about it.",
+     "And try comparing yourself with yourself a year ago. Scroll through your own photos from last January and find one thing you could not do then."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "key": "approved:compare-instagram"
+}

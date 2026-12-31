@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "88025f34",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як сердиться кожен знак і кого краще не чіпати",
+  "lead": "Один грюкне дверима й за чверть години покличе вечеряти. Другий скаже «усе гаразд» і пригадає вам це через три роки.",
+  "sections": [
+   {
+    "heading": "Вогонь: гучно й недовго",
+    "paragraphs": [
+     "Овен вибухає першим, а за п’ятнадцять хвилин щиро не пам’ятає, через що. Лев гримить, коли його присоромили при людях. Стрілець каже правду просто в очі й дивується, чому всі образилися. Із ними перечекайте пів години. Потім можна жартувати."
+    ]
+   },
+   {
+    "heading": "Земля: терпить, терпить і край",
+    "paragraphs": [
+     "Телець мовчить місяцями. Коли нарешті скаже «досить», умовляти пізно. Діва не кричить, вона перелічує, що саме ви зробили не так, по пунктах і з датами. Козоріг переходить на офіційний тон, і вдома раптом стає як на нараді.",
+     "Вибачення словами тут діють слабко. Полагодьте те, що обіцяли полагодити."
+    ]
+   },
+   {
+    "heading": "Повітря: сварка без крику",
+    "paragraphs": [
+     "Близнюки кидають шпильку, за нею ще одну, а тоді питають, що на вечерю. Терези усміхаються, і лише дуже близькі чують, що усмішка холодна. Водолій відповідає рівно й коротко, ніби ви зателефонували не туди.",
+     "З ними говоріть. Мовчанку вони витримають довше за вас."
+    ]
+   },
+   {
+    "heading": "Вода: пам’ятає все",
+    "paragraphs": [
+     "Рак зачиняється в кімнаті разом з образою, де збережено кожне слово. Скорпіон не покаже нічого, просто перестане розповідати вам важливе. Риби плачуть і вважають винними себе.",
+     "Зробіть перший крок і посидьте поруч без докорів. А впізнали себе в чужому знаку, гляньте, де у вашій карті Марс: за сварки астрологи питають із нього."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How each sign gets angry, and who is best left alone",
+  "lead": "One slams the door and calls you to dinner a quarter of an hour later. Another says “it’s fine” and reminds you of it in three years.",
+  "sections": [
+   {
+    "heading": "Fire: loud and short",
+    "paragraphs": [
+     "Aries goes off first and fifteen minutes later truly cannot remember why. Leo thunders when shamed in front of people. Sagittarius tells you the truth to your face and wonders why everyone is hurt. With them, wait half an hour. After that you may joke."
+    ]
+   },
+   {
+    "heading": "Earth: patient until it isn’t",
+    "paragraphs": [
+     "Taurus keeps quiet for months. When the word “enough” finally comes, it is late for persuasion. Virgo does not shout but lists what you did wrong, point by point and with dates. Capricorn switches to an official tone, and home suddenly feels like a meeting.",
+     "Spoken apologies do little here. Fix the thing you promised to fix."
+    ]
+   },
+   {
+    "heading": "Air: a quarrel without shouting",
+    "paragraphs": [
+     "Gemini throws a barb, then another, and then asks what is for dinner. Libra smiles, and only the closest people hear that the smile is cold. Aquarius answers evenly and briefly, as if you had dialled the wrong number.",
+     "Talk to them. They can keep silent longer than you can."
+    ]
+   },
+   {
+    "heading": "Water: remembers everything",
+    "paragraphs": [
+     "Cancer shuts the bedroom door and takes the hurt inside, every word preserved. Scorpio shows nothing and simply stops telling you what matters. Pisces cries and takes the blame.",
+     "Take the first step and sit nearby without reproach. And if you recognised yourself under another sign, see where Mars is in your chart: that is the planet astrologers ask about quarrels."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "approved:how-signs-get-angry"
+}

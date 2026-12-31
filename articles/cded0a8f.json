@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "cded0a8f",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Крапка на лобі в індійців: що вона означає",
+  "lead": "«Значить, заміжня», скаже більшість. Колись так і було. Сьогодні крапка може означати лише те, що вона пасує до сукні.",
+  "sections": [
+   {
+    "heading": "Крапка, яку продають аркушами",
+    "paragraphs": [
+     "Її звуть бінді, від санскритського слова «краплина» або «цятка». Ставлять між бровами, трохи вище. У йозі це місце називають третім оком.",
+     "Червона бінді справді була знаком дружини, а вдові її носити не дозволяли. Тепер це здебільшого наліпка, будь-якого кольору й форми. Її носять дівчата, студентки, акторки, і з джинсами теж.",
+     "Подекуди за нею впізнають край. У Бенгалії люблять велику круглу червону, у Махараштрі півмісяць із чорною цяткою."
+    ]
+   },
+   {
+    "heading": "Де шукати знак шлюбу",
+    "paragraphs": [
+     "Гляньте вище, на проділ. Червоний порошок у ньому звуть синдур, і вперше його насипає наречений на весіллі. Носять його теж не всі: залежить від краю, родини й самої жінки."
+    ]
+   },
+   {
+    "heading": "А що тоді на лобі в чоловіків",
+    "paragraphs": [
+     "Це тілак, його малюють порошком, попелом або сандаловою пастою, часто після храму. Три попелясті смуги впоперек лоба: людина шанує Шіву. Вертикальні лінії: Вішну.",
+     "Тож розпитувати індійську колегу про чоловіка через крапку на лобі не варто. Спитайте краще, де вона знайшла такий колір."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The dot on the forehead in India: what it means",
+  "lead": "“So she is married,” most people will say. That used to be true. Today the dot may only mean that it goes with the dress.",
+  "sections": [
+   {
+    "heading": "A dot sold by the sheet",
+    "paragraphs": [
+     "It is called a bindi, from the Sanskrit for “drop” or “dot”. It goes between the eyebrows, or slightly above. In yoga this spot is called the third eye.",
+     "A red bindi was indeed the sign of a wife, and a widow was not allowed to wear one. Now it is mostly a sticker, in any colour and shape. Girls, students and actresses wear it, with jeans as well.",
+     "In places it tells you where a person comes from. Bengal likes a large round red one, Maharashtra a crescent with a small black dot."
+    ]
+   },
+   {
+    "heading": "Where to look for the sign of marriage",
+    "paragraphs": [
+     "Look higher, at the parting of the hair. The red powder there is called sindoor, and the groom puts it there for the first time at the wedding.",
+     "Not every wife wears it: it depends on the region, the family and the woman herself."
+    ]
+   },
+   {
+    "heading": "And what do men have on the forehead",
+    "paragraphs": [
+     "That is a tilak, drawn with powder, ash or sandalwood paste, often after a visit to the temple. Three ash lines across the forehead: the person honours Shiva. Vertical lines: Vishnu.",
+     "So there is no point in asking an Indian colleague about her husband because of a dot. Ask where she found that colour."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:dot-on-forehead"
+}

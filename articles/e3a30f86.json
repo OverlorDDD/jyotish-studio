@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "e3a30f86",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Рука тягнеться до телефона? Вправа на десять секунд",
+  "lead": "Телефон уже в руці, екран ще темний. Один вдих, один видих і запитання: «Навіщо?»",
+  "sections": [
+   {
+    "heading": "Він вас не кликав",
+    "paragraphs": [
+     "Лондонські дослідники причепили 37 людям маленькі камери й зняли понад 200 годин їхнього звичайного життя. Телефон ті брали приблизно раз на п’ять хвилин.",
+     "Здавалося б, винні сповіщення. Насправді вони спричинили лише 11% випадків. В інших 89% людина потягнулася сама, хоча ніхто не дзвонив і не писав."
+    ]
+   },
+   {
+    "heading": "Як зробити вправу",
+    "paragraphs": [
+     "Помітили телефон у руці, не вмикайте. Вдихніть, видихніть і спитайте себе навіщо. Є відповідь: подзвонити мамі, глянути розклад. Вмикайте й робіть. Відповіді немає, кладіть назад.",
+     "Забороняти собі нічого не треба. За день випаде кілька десятків спроб, більшість ви проґавите, і це звичайний початок."
+    ]
+   },
+   {
+    "heading": "Спробуйте один тиждень",
+    "paragraphs": [
+     "Рахуйте лише випадки, коли відповіді «навіщо» не знайшлося. Увечері запишіть число. Легше буде, якщо телефон лежить екраном донизу, а на ніч заряджається не біля подушки. За кермом вправу не робіть. А якщо без телефона стає тривожно, зупиніться, візьміть його й спробуйте завтра."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Hand reaching for the phone? A ten-second exercise",
+  "lead": "The phone is already in your hand, the screen still dark. One breath in, one breath out and a question: “What for?”",
+  "sections": [
+   {
+    "heading": "It did not call you",
+    "paragraphs": [
+     "Researchers in London fitted 37 people with small cameras and filmed more than 200 hours of their ordinary lives. They picked up the phone about once every five minutes.",
+     "Notifications seem to be the culprit. In fact they caused only 11% of the cases. In the other 89% the person reached for it, although nobody had called or written."
+    ]
+   },
+   {
+    "heading": "How to do it",
+    "paragraphs": [
+     "You notice the phone in your hand: do not switch it on. Breathe in, breathe out and ask yourself what for.",
+     "There is an answer: to call your mother, to check a timetable. Switch it on and do it. There is no answer: put it back.",
+     "You need not forbid yourself anything. A day brings several dozen tries, you will miss most of them, and that is a normal beginning."
+    ]
+   },
+   {
+    "heading": "Try it for one week",
+    "paragraphs": [
+     "Count only the times when “what for” had no answer. Write the number down in the evening.",
+     "It is easier if the phone lies face down and charges away from your pillow at night. Do not do this at the wheel. And if being without the phone makes you anxious, stop, take it and try again tomorrow."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "approved:hand-to-phone"
+}

@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "d9c2fa00",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Півтори години на день, коли в Індії краще нічого не починати",
+  "lead": "Весілля не почнуть, машину не куплять, у дорогу не рушать. А за годину все це вже можна.",
+  "sections": [
+   {
+    "heading": "Час, який належить демонові",
+    "paragraphs": [
+     "Проміжок звуть Раху-калам, «час Раху». Раху в індійській легенді це голова без тіла: вона ганяється за Сонцем і часом його ковтає. Так пояснювали затемнення.",
+     "Щодня цій голові віддають одну восьму світлого дня. Нового в цей час не починають. Те, що вже почате, спокійно роблять далі."
+    ]
+   },
+   {
+    "heading": "Чому в суботу зранку, а у вівторок по обіді",
+    "paragraphs": [
+     "День від сходу до заходу Сонця ділять на 8 рівних частин. Перша завжди вільна, решту сім розподілено між днями тижня. Понеділкові дісталася друга частина, суботі третя, п’ятниці четверта, середі п’ята, четвергові шоста, вівторкові сьома, неділі остання.",
+     "Якщо Сонце сходить о 6:00 й заходить о 18:00, частина триває рівно півтори години. Звідси й назва."
+    ]
+   },
+   {
+    "heading": "А в Києві вийде година",
+    "paragraphs": [
+     "Сьогодні, 2 січня, Сонце в Києві зійшло о 07:58 і сяде о 16:05. День короткий, і частина вийшла лише 61 хвилину, з 10:00 до 11:01. У червні вона розтягнеться до двох годин із хвостиком.",
+     "Спробувати легко: призначте важливий дзвінок не на цей час і подивіться, чи буде вам спокійніше. Візит до лікаря чи потяг заради Раху не переносять."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "An hour and a half a day when India would rather not start anything",
+  "lead": "No wedding begins, no car is bought, no journey is started. An hour later all of it is fine again.",
+  "sections": [
+   {
+    "heading": "Time that belongs to a demon",
+    "paragraphs": [
+     "The stretch is called Rahu Kalam, “Rahu’s time”. In Indian legend Rahu is a head without a body that chases the Sun and now and then swallows it, and that is an eclipse.",
+     "Every day this head is given one eighth of the daylight. Nothing new is begun then. What has already been started simply goes on."
+    ]
+   },
+   {
+    "heading": "Why Saturday morning but Tuesday afternoon",
+    "paragraphs": [
+     "The day from sunrise to sunset is cut into 8 equal parts. The first is always free, and the other seven are shared among the days of the week. Monday got the second part, Saturday the third, Friday the fourth, Wednesday the fifth, Thursday the sixth, Tuesday the seventh and Sunday the last.",
+     "If the Sun rises at 6:00 and sets at 18:00, one part lasts exactly an hour and a half. Hence the name."
+    ]
+   },
+   {
+    "heading": "In Kyiv it comes to an hour",
+    "paragraphs": [
+     "Today, 2 January, the Sun rose in Kyiv at 07:58 and will set at 16:05. The day is short, so the part is short too: 61 minutes, from 10:00 to 11:01. In June it will stretch to a little over two hours.",
+     "It is easy to try: move an important call out of this time and see whether you feel calmer. Doctors, trains and work shifts are not rescheduled for Rahu."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Години для вашого міста",
+    "en": "The hours for your city"
+   }
+  }
+ ],
+ "key": "approved:hour-and-a-half"
+}
