@@ -68,6 +68,160 @@
    "key": "approved:same-card"
   },
   {
+   "id": "985e8ab6",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Чи можна ворожити самому собі на Таро",
+    "lead": "Можна, і багато тарологів так і робить. Заборона існує, але вона про чесність, а не про прокляття."
+   },
+   "en": {
+    "title": "Can you read Tarot for yourself?",
+    "lead": "You can, and many Tarot readers do. The ban exists, but it is about honesty and not about a curse."
+   },
+   "urls": [],
+   "key": "approved:read-for-yourself"
+  },
+  {
+   "id": "78b1cef0",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T16:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Не виходить ні про що не думати? Так і має бути",
+    "lead": "Порожньої голови медитація й не обіцяє. Уся вправа в іншому: помітити, що відволіклися, і повернутися."
+   },
+   "en": {
+    "title": "Can’t stop thinking when you meditate? That is how it should be",
+    "lead": "Meditation never promised you an empty head. The exercise is something else: to notice that you have drifted off, and to come back."
+   },
+   "urls": [],
+   "key": "approved:thoughts-do-not-stop"
+  },
+  {
+   "id": "2de79e31",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Ви Лев, а зовсім не схожі на Лева? Можливо, річ у Місяці",
+    "lead": "Опис знака у стрічці розповідає лише про Сонце. Астролог спитав би ще, де у день вашого народження стояв Місяць."
+   },
+   "en": {
+    "title": "You are a Leo and nothing like one? The Moon may be why",
+    "lead": "The sign description in your feed is only about the Sun. An astrologer would also ask where the Moon stood on the day you were born."
+   },
+   "urls": [],
+   "key": "approved:leo-not-leo"
+  },
+  {
+   "id": "01cf6de8",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Втомилися, хоч нічого не робили: звідки береться така втома",
+    "lead": "Ви весь день удома, а сил як після переїзду. Ліньки тут ні до чого: голова теж працює, просто цього не видно."
+   },
+   "en": {
+    "title": "Tired though you did nothing: where that kind of tiredness comes from",
+    "lead": "You have been at home all day and feel as if you had moved house. It is not laziness: the head works too, only nobody sees it."
+   },
+   "urls": [],
+   "key": "approved:tired-doing-nothing"
+  },
+  {
+   "id": "3f1ef8a2",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Йога для тих, хто ненавидить йогу: п’ять хвилин без килимка",
+    "lead": "Без легінсів, свічок і слова «намасте». Вистачить стола, стільця і стіни."
+   },
+   "en": {
+    "title": "Yoga for people who hate yoga: five minutes and no mat",
+    "lead": "No leggings, no candles, nobody says “namaste”. You need a table, a chair and a wall."
+   },
+   "urls": [],
+   "key": "approved:yoga-for-haters"
+  },
+  {
+   "id": "8f07157c",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T09:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Бог із головою слона: як він її отримав і чому його кличуть першим",
+    "lead": "В Індії нову справу, машину чи шлюб починають із Ганеші. Своє перше місце він дістав після сімейної трагедії."
+   },
+   "en": {
+    "title": "The god with an elephant’s head: how he got it and why he is called first",
+    "lead": "In India a new business, a car or a marriage begins with Ganesha. He won his first place after a family tragedy."
+   },
+   "urls": [],
+   "key": "approved:elephant-headed-god"
+  },
+  {
+   "id": "15b16acc",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "У кожного дня тижня своя планета: що робити в четвер, а що у вівторок",
+    "lead": "Новий рік почався з п’ятниці, дня Венери. В Індії це підказка: гості, краса й солодке сьогодні, а генеральне прибирання завтра."
+   },
+   "en": {
+    "title": "Every day of the week has its planet: what to do on Thursday and what on Tuesday",
+    "lead": "The new year began on a Friday, the day of Venus. In India that is a hint: guests, beauty and sweets today, the big clean-up tomorrow."
+   },
+   "urls": [],
+   "key": "approved:planet-of-the-day"
+  },
+  {
    "id": "296b7d92",
    "kind": "rubric",
    "topic": "astronomy",
@@ -2383,5 +2537,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T11:18:48.242Z"
+ "updatedAt": "2026-12-31T14:51:50.687Z"
 }

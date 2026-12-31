@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "985e8ab6",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чи можна ворожити самому собі на Таро",
+  "lead": "Можна, і багато тарологів так і робить. Заборона існує, але вона про чесність, а не про прокляття.",
+  "sections": [
+   {
+    "heading": "Звідки страх",
+    "paragraphs": [
+     "Звідки взялося «собі не ворожать», достеменно невідомо. Хтось почув від бабусі, хтось від подруги, а в книжках для початківців радять навпаки: тягніть собі карту щодня, так найшвидше запам’ятаєте колоду.",
+     "Розумне зерно в забороні все ж є. Чужу карту ви читаєте спокійно. Свою, коли справа болить, читаєте так, як хочеться."
+    ]
+   },
+   {
+    "heading": "Де ми себе дуримо",
+    "paragraphs": [
+     "Випала Вежа, на ній блискавка збиває з мурів двох людей. Подрузі ви скажете: «Щось різко зміниться». Собі скажете: «Мабуть, погано перетасувала» і потягнете ще.",
+     "Буває й навпаки. Людина чекає біди й знаходить її навіть у Сонці, де дитина їде верхи на коні."
+    ]
+   },
+   {
+    "heading": "Чотири правила для себе",
+    "paragraphs": [
+     "Запишіть запитання до того, як торкнетеся колоди: заднім числом воно завжди міняється. Одне запитання, одна спроба. Наступна не раніше ніж за тиждень або коли щось справді сталося.",
+     "Спершу скажіть уголос, що намальовано, і лише тоді відкривайте значення. Перше тлумачення й залиште, приємнішого не шукайте.",
+     "Не тягніть карт серед сварки й о третій ночі. А про здоров’я, гроші й суд питайте лікаря, бухгалтера та юриста."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Can you read Tarot for yourself?",
+  "lead": "You can, and many Tarot readers do. The ban exists, but it is about honesty and not about a curse.",
+  "sections": [
+   {
+    "heading": "Where the fear comes from",
+    "paragraphs": [
+     "Nobody knows for sure who first said you must not read for yourself. Some heard it from a grandmother, others from a friend, while books for beginners say the opposite: draw a card for yourself every day, it is the quickest way to learn the deck.",
+     "There is still some sense in the ban. You read another person’s card calmly. Your own, when the matter hurts, you read the way you want to."
+    ]
+   },
+   {
+    "heading": "How we fool ourselves",
+    "paragraphs": [
+     "The Tower comes up: lightning throws two people off the walls. To a friend you would say, “Something is about to change fast.” To yourself you say, “I must have shuffled badly,” and draw again.",
+     "It works the other way too. Someone who expects trouble finds it even in the Sun, where a child is riding a horse."
+    ]
+   },
+   {
+    "heading": "Four rules for reading alone",
+    "paragraphs": [
+     "Write the question down before you touch the deck. Afterwards it always changes. One question, one try. The next no sooner than in a week, or when something has really happened.",
+     "First say aloud what is in the picture, and only then look up the meaning. Keep the first reading and do not go looking for a nicer one.",
+     "Do not draw cards in the middle of a quarrel or at three in the morning. And take health, money and court to a doctor, an accountant and a lawyer."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:read-for-yourself"
+}

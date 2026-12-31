@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "8f07157c",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Бог із головою слона: як він її отримав і чому його кличуть першим",
+  "lead": "В Індії нову справу, машину чи шлюб починають із Ганеші. Своє перше місце він дістав після сімейної трагедії.",
+  "sections": [
+   {
+    "heading": "Хлопчик біля дверей",
+    "paragraphs": [
+     "Богиня Парваті хотіла викупатися, а сторожа вдома не було. Вона зліпила хлопчика з куркумової пасти, яку зняла з власного тіла, вдихнула в нього життя й сказала нікого не впускати.",
+     "Повернувся її чоловік Шива. Хлопчик не знав, хто це, і не пустив бога до його ж дому. Шива розлютився й відтяв йому голову.",
+     "Парваті вийшла, побачила сина й пригрозила знищити світ. Погодилася зупинитися за двох умов: хлопчика оживлять, і йому молитимуться раніше, ніж усім іншим богам."
+    ]
+   },
+   {
+    "heading": "Чому саме слон",
+    "paragraphs": [
+     "Шива послав слуг по голову першої істоти, яку вони знайдуть головою на північ. Нею виявився слон.",
+     "Це найвідоміша версія, з «Шива-пурани». Є й інші: в одній голову немовляти забрав погляд Сатурна."
+    ]
+   },
+   {
+    "heading": "Миша й зламаний бивень",
+    "paragraphs": [
+     "Їздить Ганеша на миші, хоча статурою нагадує дядька після свят. Один бивень у нього зламаний. Кажуть, він записував під диктовку «Магабгарату», перо тріснуло, і бог відламав власний бивень, щоб не спинятися.",
+     "Його звуть Володарем перешкод: він їх прибирає, а може й поставити. Тому в Індії йому кланяються перед іспитом, а не після."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The god with an elephant’s head: how he got it and why he is called first",
+  "lead": "In India a new business, a car or a marriage begins with Ganesha. He won his first place after a family tragedy.",
+  "sections": [
+   {
+    "heading": "The boy at the door",
+    "paragraphs": [
+     "The goddess Parvati wanted to bathe and there was no guard at home. She shaped a boy out of the turmeric paste from her own body, breathed life into him and told him to let nobody in.",
+     "Her husband Shiva came back. The boy did not know him and kept the god out of his own house. Shiva flew into a rage and cut off his head.",
+     "Parvati came out, saw her son and threatened to destroy the world. She agreed to stop on two conditions: the boy would be brought back to life, and people would pray to him before all the other gods."
+    ]
+   },
+   {
+    "heading": "Why an elephant",
+    "paragraphs": [
+     "Shiva sent his servants for the head of the first creature they found lying with its head to the north. It was an elephant.",
+     "That is the best-known version, from the Shiva Purana. There are others: in one of them the baby loses his head to a glance from Saturn."
+    ]
+   },
+   {
+    "heading": "The mouse and the broken tusk",
+    "paragraphs": [
+     "Ganesha rides a mouse, though he is built like an uncle after the holidays. One of his tusks is broken. They say he was taking down the Mahabharata from dictation when his pen snapped, and he broke off his own tusk so as not to stop.",
+     "He is called the Lord of Obstacles: he removes them, and he can put them there as well. So in India people bow to him before an exam, not after."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:elephant-headed-god"
+}

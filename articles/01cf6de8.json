@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "id": "01cf6de8",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Втомилися, хоч нічого не робили: звідки береться така втома",
+  "lead": "Ви весь день удома, а сил як після переїзду. Ліньки тут ні до чого: голова теж працює, просто цього не видно.",
+  "sections": [
+   {
+    "heading": "Дослід на шість годин",
+    "paragraphs": [
+     "У 2022 році французькі вчені посадили 40 людей за завдання приблизно на шість годин. Одним дісталися складні, іншим легкі.",
+     "Після складних у ділянці мозку, яка стримує поспішні рішення, назбиралося більше глутамату, речовини, якою нейрони передають сигнали. Ці люди частіше брали меншу винагороду одразу, аби не чекати більшої.",
+     "Чи саме глутамат винен у втомі, дослідники ще сперечаються. Але вечірнє «замовимо піцу, думати не можу» тепер має наукове пояснення."
+    ]
+   },
+   {
+    "heading": "Робота, якої не видно",
+    "paragraphs": [
+     "Пам’ятати, що закінчується порошок. Вирішувати, що на вечерю. Чекати на дзвінок із лікарні. Відповідати в чотирьох чатах. Збоку людина лежить на дивані. Насправді вона тримає відкритими двадцять вкладок.",
+     "Телефон не рятує: стрічка щосекунди просить маленького рішення, дивитися чи гортати далі."
+    ]
+   },
+   {
+    "heading": "Що допоможе сьогодні",
+    "paragraphs": [
+     "Випишіть усе з голови на папір, навіть дурниці. Одну зробіть одразу, одну викресліть назавжди.",
+     "Потім пройдіться чверть години без навушників і ляжте раніше. Якщо втома тримається тижнями й сон її не бере, підіть до лікаря: причина може бути в тілі."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Tired though you did nothing: where that kind of tiredness comes from",
+  "lead": "You have been at home all day and feel as if you had moved house. It is not laziness: the head works too, only nobody sees it.",
+  "sections": [
+   {
+    "heading": "A six-hour experiment",
+    "paragraphs": [
+     "In 2022 French scientists sat 40 people down to tasks for about six hours. Some got hard ones, others easy ones.",
+     "After the hard ones, more glutamate had built up in the part of the brain that holds back hasty choices. Glutamate is what nerve cells use to pass signals. These people also more often took a smaller reward at once rather than wait for a bigger one.",
+     "Researchers still argue whether glutamate itself is to blame. But “let’s order pizza, I can’t think” now has some science behind it."
+    ]
+   },
+   {
+    "heading": "The work nobody sees",
+    "paragraphs": [
+     "Remembering that the washing powder is running out. Deciding what is for dinner. Waiting for a call from the hospital. Answering in four chats. From the outside a person is lying on the sofa. In fact they are keeping twenty tabs open.",
+     "The phone is no rescue: every second the feed asks for one more small decision, to watch or to scroll on."
+    ]
+   },
+   {
+    "heading": "What helps today",
+    "paragraphs": [
+     "Write everything in your head down on paper, silly things too. Do one of them at once and cross one out for good.",
+     "Then walk for a quarter of an hour without headphones and go to bed early. If the tiredness lasts for weeks and sleep does not touch it, see a doctor: the cause may be in the body."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [],
+ "key": "approved:tired-doing-nothing"
+}

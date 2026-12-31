@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "3f1ef8a2",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Йога для тих, хто ненавидить йогу: п’ять хвилин без килимка",
+  "lead": "Без легінсів, свічок і слова «намасте». Вистачить стола, стільця і стіни.",
+  "sections": [
+   {
+    "heading": "П’ять рухів по хвилині",
+    "paragraphs": [
+     "Банка з верхньої полиці. Станьте рівно й тягніться по неї то однією рукою, то другою. П’яти не відривайте.",
+     "Штовхаємо стіл. Покладіть долоні на край столу, відійдіть назад і нахиліться, доки спина стане рівною, як стільниця. Коліна можна зігнути.",
+     "Невидимий стілець. Притуліться спиною до стіни й трохи з’їдьте вниз, ніби сідаєте. Три подихи, підйом, ще раз.",
+     "Черевик розв’язався. Одною рукою тримайтеся за стілець, другою підтягніть п’яту до сідниці. По пів хвилини на ногу. Нарешті сісти. Поставте стопи на підлогу й кілька разів видихніть довше, ніж вдихали."
+    ]
+   },
+   {
+    "heading": "Де тут йога",
+    "paragraphs": [
+     "У кожного руху є санскритська назва й довга історія. Невидимий стілець, наприклад, називається уткатасана. Тіло працює однаково, знаєте ви це слово чи ні.",
+     "Не любити йогу можна за багато що: за тишу, за гнучких сусідів, за тренерку, яка каже «просто відпустіть». За п’ять хвилин біля кухонного столу її не любити важче."
+    ]
+   },
+   {
+    "heading": "Коли зупинитися",
+    "paragraphs": [
+     "Якщо щось заболіло або паморочиться голова, сядьте. Після травми, операції чи при вагітності спершу спитайте лікаря, які з цих рухів вам підходять."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Yoga for people who hate yoga: five minutes and no mat",
+  "lead": "No leggings, no candles, nobody says “namaste”. You need a table, a chair and a wall.",
+  "sections": [
+   {
+    "heading": "Five moves, a minute each",
+    "paragraphs": [
+     "The jar on the top shelf. Stand straight and reach for it with one hand, then the other. Keep your heels down.",
+     "Push the table. Put your palms on its edge, walk back and lean until your back is as flat as the table top. Bent knees are fine.",
+     "The invisible chair. Rest your back against a wall and slide down a little, as if to sit. Three breaths, up, once more.",
+     "Untied shoe. Hold on to a chair with one hand and draw your heel to your bottom with the other. Half a minute a leg. Sit down at last. Put both feet on the floor and breathe out a few times for longer than you breathed in."
+    ]
+   },
+   {
+    "heading": "Where is the yoga in that",
+    "paragraphs": [
+     "Every one of these has a Sanskrit name and a long history. The invisible chair, for one, is called utkatasana. The body does the same work whether you know the word or not.",
+     "There is plenty to dislike about yoga: the silence, the bendy neighbours, the teacher who tells you to “just let go”. Five minutes by the kitchen table are harder to hate."
+    ]
+   },
+   {
+    "heading": "When to stop",
+    "paragraphs": [
+     "If anything hurts or your head spins, sit down. After an injury or an operation, or if you are pregnant, ask your doctor first which of these moves suit you."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики на кілька хвилин",
+    "en": "Practices for a few minutes"
+   }
+  }
+ ],
+ "key": "approved:yoga-for-haters"
+}

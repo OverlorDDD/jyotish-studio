@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "15b16acc",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "У кожного дня тижня своя планета: що робити в четвер, а що у вівторок",
+  "lead": "Новий рік почався з п’ятниці, дня Венери. В Індії це підказка: гості, краса й солодке сьогодні, а генеральне прибирання завтра.",
+  "sections": [
+   {
+    "heading": "Планети сховалися в назвах",
+    "paragraphs": [
+     "Англійський Monday це день Місяця, Sunday день Сонця, Saturday день Сатурна. Французький mardi, вівторок, належить Марсу, а vendredi, п’ятниця, Венері.",
+     "Індійці назвали дні за тими самими світилами. Вівторок у них Мангалвар, від Мангали, тобто Марса. Четвер Гурувар, день Юпітера, якого звуть учителем богів."
+    ]
+   },
+   {
+    "heading": "Сім підказок",
+    "paragraphs": [
+     "Понеділок належить Місяцю: дім, рідні, розмова з мамою. Вівторок Марсові: спортзал, ремонт, дзвінок, якого ви боялися. Сварки краще перенести.",
+     "Середа, день Меркурія, для листів, документів і навчання. У четвер, день Юпітера, просять поради в того, хто старший або знає більше.",
+     "П’ятницю Венера віддає побаченням, подарункам і новій сукні. Субота Сатурна: прибирання, борги, усе довге й нудне. У неділю, день Сонця, виступають, показуються людям і роблять щось своє."
+    ]
+   },
+   {
+    "heading": "Чи треба цього триматися",
+    "paragraphs": [
+     "Багато індійців обирають лише один день: раз на тиждень постять на честь планети, яка в їхньому гороскопі здається слабкою. Решту тижня живуть, як усі.",
+     "Спробуйте просто. Те, що давно відкладаєте, поставте на суботу, а прохання, від якого багато залежить, на четвер. Принаймні воно матиме свій день."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Every day of the week has its planet: what to do on Thursday and what on Tuesday",
+  "lead": "The new year began on a Friday, the day of Venus. In India that is a hint: guests, beauty and sweets today, the big clean-up tomorrow.",
+  "sections": [
+   {
+    "heading": "The planets are hiding in the names",
+    "paragraphs": [
+     "Monday is the day of the Moon, Sunday of the Sun, Saturday of Saturn. In French mardi, Tuesday, belongs to Mars, and vendredi, Friday, to Venus.",
+     "Indians named the days after the same lights. Tuesday is Mangalvar, from Mangala, their Mars. Thursday is Guruvar, the day of Jupiter, whom they call the teacher of the gods."
+    ]
+   },
+   {
+    "heading": "Seven hints",
+    "paragraphs": [
+     "Monday belongs to the Moon: home, family, a talk with your mother. Tuesday to Mars: the gym, repairs, the phone call you were afraid of. Quarrels are better moved.",
+     "Wednesday, Mercury’s day, is for letters, papers and study. On Thursday, the day of Jupiter, people ask advice of somebody older or better informed.",
+     "Venus gives Friday to dates, presents and a new dress. Saturday is Saturn’s: cleaning, debts, everything long and dull. On Sunday, the day of the Sun, you speak in public, show yourself and do something of your own."
+    ]
+   },
+   {
+    "heading": "Do you have to keep to it",
+    "paragraphs": [
+     "Many Indians pick just one day: once a week they fast in honour of the planet that looks weak in their horoscope. The rest of the week they live like everybody else.",
+     "Try it the simple way. Put the thing you keep postponing on Saturday, and the request that matters most on Thursday. At least it will have a day of its own."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Який сьогодні день в індійському календарі",
+    "en": "Today in the Indian calendar"
+   }
+  }
+ ],
+ "key": "approved:planet-of-the-day"
+}

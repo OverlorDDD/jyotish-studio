@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "78b1cef0",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Не виходить ні про що не думати? Так і має бути",
+  "lead": "Порожньої голови медитація й не обіцяє. Уся вправа в іншому: помітити, що відволіклися, і повернутися.",
+  "sections": [
+   {
+    "heading": "Дослід із білим ведмедем",
+    "paragraphs": [
+     "У 1987 році психолог Деніел Вегнер попросив студентів п’ять хвилин не думати про білого ведмедя й дзвонити у дзвіночок щоразу, як він таки з’явиться. Дзвонили частіше ніж раз на хвилину.",
+     "Гірше того, коли потім дозволили думати про ведмедя, ці люди згадували його частіше за тих, кому від початку нічого не забороняли. Тож вигнати думку силою не вийде ні в кого."
+    ]
+   },
+   {
+    "heading": "Що робити замість",
+    "paragraphs": [
+     "Сядьте, як зручно, і лічіть видихи: один, два, і так до десяти. Потім знову з одного. Десь на четвертому ви згадаєте про пральну машину. Це не провал. Скажіть собі «відволікся» і почніть з одиниці.",
+     "Ось це повернення і є вправою, як присідання у спортзалі. Хто відволікся двадцять разів і двадцять разів повернувся, той потренувався краще за того, хто п’ять хвилин дрімав."
+    ]
+   },
+   {
+    "heading": "Скільки й коли",
+    "paragraphs": [
+     "Для початку вистачить трьох хвилин, наприклад після чищення зубів. Не за кермом.",
+     "Комусь із заплющеними очима стає тривожно. Тоді зупиніться, розплющте їх і роздивіться кімнату. На сьогодні досить."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Can’t stop thinking when you meditate? That is how it should be",
+  "lead": "Meditation never promised you an empty head. The exercise is something else: to notice that you have drifted off, and to come back.",
+  "sections": [
+   {
+    "heading": "The white bear test",
+    "paragraphs": [
+     "In 1987 the psychologist Daniel Wegner asked students not to think of a white bear for five minutes, and to ring a bell every time it turned up anyway. They rang more than once a minute.",
+     "It got worse. When they were later allowed to think of the bear, it came to them more often than to people who had never been told to avoid it. So nobody can throw a thought out by force."
+    ]
+   },
+   {
+    "heading": "What to do instead",
+    "paragraphs": [
+     "Sit however is comfortable and count your breaths out: one, two, and so on to ten. Then start again from one. Somewhere around four you will remember the washing machine. That is not a failure. Say “drifted” to yourself and go back to one.",
+     "This coming back is the exercise, like a squat at the gym. Someone who drifted off twenty times and came back twenty times has trained better than someone who dozed for five minutes."
+    ]
+   },
+   {
+    "heading": "How long and when",
+    "paragraphs": [
+     "Three minutes are enough to begin with, for example after brushing your teeth. Not at the wheel.",
+     "Some people grow uneasy with their eyes closed. If so, open them, look round the room and call it a day."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Дихальні вправи з таймером",
+    "en": "Breathing exercises with a timer"
+   }
+  }
+ ],
+ "key": "approved:thoughts-do-not-stop"
+}

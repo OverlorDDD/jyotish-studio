@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "2de79e31",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Ви Лев, а зовсім не схожі на Лева? Можливо, річ у Місяці",
+  "lead": "Опис знака у стрічці розповідає лише про Сонце. Астролог спитав би ще, де у день вашого народження стояв Місяць.",
+  "sections": [
+   {
+    "heading": "Дві людини в одній",
+    "paragraphs": [
+     "Сонце стоїть в одному знаку близько місяця, тому всі, хто народився з 23 липня до 22 серпня, вважаються Левами. Їм приписують щедрість, гордість і любов до сцени.",
+     "Місяць міняє знак кожні 2–2,5 дня. Два Леви з одного пологового, народжені з різницею в тиждень, мають однакове Сонце і різний Місяць. За Сонцем астрологи читають, ким людина хоче бути. За Місяцем, якою вона приходить додому."
+    ]
+   },
+   {
+    "heading": "Чотири Леви",
+    "paragraphs": [
+     "Лев із Місяцем у Раку прибіжить на вечірку з домашнім пирогом і піде першим, бо вдома чекають. Із Місяцем у Козорозі він спершу спитає, хто за що відповідає.",
+     "З Місяцем у Діві помітить, що гірлянда висить криво. З Місяцем в Овні образиться, грюкне дверима й за десять хвилин повернеться з анекдотом.",
+     "На сцену з них рветься хіба що останній, а в гороскопі всі четверо записані Левами."
+    ]
+   },
+   {
+    "heading": "Як дізнатися свій Місяць",
+    "paragraphs": [
+     "Знадобиться дата й місце народження, а краще ще й час. Майже через день Місяць переходить зі знака в знак, і без години відповіді буде дві.",
+     "Прочитайте тоді обидві й спитайте того, хто бачив вас голодними й невиспаними. Він упізнає одразу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "You are a Leo and nothing like one? The Moon may be why",
+  "lead": "The sign description in your feed is only about the Sun. An astrologer would also ask where the Moon stood on the day you were born.",
+  "sections": [
+   {
+    "heading": "Two people in one",
+    "paragraphs": [
+     "The Sun stays in one sign for about a month, so everyone born from 23 July to 22 August counts as a Leo. They are said to be generous, proud and fond of the stage.",
+     "The Moon changes sign every 2 to 2.5 days. Two Leos from the same maternity ward, born a week apart, share the Sun and not the Moon. Astrologers read the Sun as who a person wants to be, and the Moon as who comes home in the evening."
+    ]
+   },
+   {
+    "heading": "Four Leos",
+    "paragraphs": [
+     "A Leo with the Moon in Cancer arrives at the party with a homemade pie and leaves first, because someone is waiting at home. With the Moon in Capricorn, the first question is who is responsible for what.",
+     "With the Moon in Virgo this Leo notices that the lights are hung crooked. With the Moon in Aries there is an insult, a slammed door and, ten minutes later, a joke.",
+     "Only the last one really heads for the stage, yet a horoscope files all four under Leo."
+    ]
+   },
+   {
+    "heading": "How to find your Moon",
+    "paragraphs": [
+     "You need the date, the place and, if you can get it, the time of birth. On nearly half of all days the Moon crosses from one sign to the next, and without the hour you get two answers.",
+     "In that case read both and ask somebody who has seen you hungry and short of sleep. They will know at once."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "approved:leo-not-leo"
+}
