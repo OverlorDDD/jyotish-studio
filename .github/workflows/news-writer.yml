@@ -1,5 +1,5 @@
 name: 'News: write'
-# Looks for topics twice a day and stores the articles in the news-data branch. No reason, no article: tools/news-writer/TOPICS.md.
+# Twice a day writes articles on the topics the owner approved (approved.json in the news-data branch). An empty list: nothing is written.
 # It never touches main, the server or the database. See docs/news-writer.md.
 on:
   schedule:
@@ -7,11 +7,6 @@ on:
     - cron: '23 12 * * *'
   workflow_dispatch:
     inputs:
-      target:
-        description: At most so many articles per topic today
-        type: choice
-        options: ['1', '2', '3', '4']
-        default: '1'
       author:
         description: Strong models write the first drafts within their free limits
         type: choice
@@ -40,10 +35,8 @@ jobs:
         id: write
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NEWS_WRITER_MODE: ${{ vars.NEWS_WRITER_MODE || 'preview' }}
           NEWS_WRITER_MODEL: ${{ vars.NEWS_WRITER_MODEL }}
           NEWS_STRONG_MODEL: ${{ inputs.author == 'none' && 'none' || vars.NEWS_STRONG_MODEL }}
-          NEWS_TARGET: ${{ inputs.target }}
         run: node --experimental-strip-types tools/news-writer/run.mjs "$RUNNER_TEMP/news-data"
       - name: Save
         if: always()

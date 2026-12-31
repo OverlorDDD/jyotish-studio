@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {TOPICS,cleanUrl,normalize,cluster,pick,theme,publisher,feedRows} from './news-writer/leads.mjs';
@@ -19,8 +19,10 @@ import {produce,passes,FIT} from './news-writer/desk.mjs';
 import {applyPatches,metric,orphans,dedupe} from './news-writer/patch.mjs';
 import {ask,prompts,verdict,grounded,QuotaError} from './news-writer/gemini.mjs';
 import {run,MAX_CALLS,SPARE_MODEL} from './news-writer/run.mjs';
+import {valid as approvedOk} from './news-writer/approved.mjs';
+import {suggest} from './news-writer/suggest.mjs';
 import {review} from './news-writer/review.mjs';
-import {EVENT_KEY,validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
+import {timely,validArticle,validRow,autoPath} from '../apps/web/lib/auto-news.ts';
 import {shiftDate} from '../apps/web/lib/sky/day-sky.ts';
 const ROUTES=new Set(['horoscope','horoscope/vedic','nakshatra','panchanga','tarot','tarot/cards','yoga','astrology/jyotish']);
 const now=Date.parse('2026-12-26T12:23:00Z'),temp=t=>{const d=mkdtempSync(join(tmpdir(),'news-'));t.after(()=>rmSync(d,{recursive:true,force:true}));return d;};
@@ -180,11 +182,13 @@ test('model: rules, sample and forms reach the model, the key does not reach the
  assert.match(prompts.patch(brief,piece('uk'),['зауваження-1']),/зауваження-1/);
  for(const f of ['run','gemini','store','desk'])assert.doesNotMatch(readFileSync(new URL('./news-writer/'+f+'.mjs',import.meta.url),'utf8'),/log\([^)]*(\$\{key|\bkey[,)])/);
 });
-const story=(topic,i)=>cluster(normalize([lead('Researchers discover '+topic+' manuscript number '+i+' in a mountain archive','a'+i+'.com'),lead('Mountain archive: '+topic+' manuscript number '+i+' discovered by researchers team','b'+i+'.org',2)],topic,now));
-const fake={leads:async topic=>topic==='astronomy'?cluster(normalize([lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],topic,now)):[],
- read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{}};
-/** Every topic has something to tell. */
-const busyDay={...fake,leads:async topic=>story(topic,TOPICS.indexOf(topic)+1)};
+const facts='The Moon crosses one star a day. '.repeat(8);
+const topicOf=(topic,i=0,more={})=>({id:topic+'-'+i,topic,title:'An approved topic about '+topic,facts,...more});
+/** The owner's list as it lies in the news-data branch. */
+const listed=(dir,items)=>{writeFileSync(join(dir,'approved.json'),JSON.stringify({v:1,items}));return dir;};
+const everyday=TOPICS.map(t=>topicOf(t));
+const report=topicOf('astronomy',1,{facts:undefined,sources:['a.com','b.org'].map(h=>({title:'Water vapour found on a nearby exoplanet',publisher:h,url:'https://'+h+'/a',publishedAt:'2026-12-25T10:00:00Z'}))});
+const fake={read:async u=>'Report from '+u+'. '+'The team described the result in a public note. '.repeat(8),asker:roles(),words:()=>[],pause:0,log:()=>{}};
 test('topics: a report needs substance; forecasts, town notices, galleries and guides for elsewhere do not pass',()=>{
  const no={astrology:['Free Will Astrology: Week of Dec. 30','The Last Word in Astrology: TUESDAY, DECEMBER 29, 2026'],yoga:['Free Yoga Classes Start January 7th at St. Cloud COP House','Free yoga classes start Jan. 10 at Lake Eola Park','Yoga brings calm to the new year'],
   tarot:['January 2027 Tarot Horoscope: Love, Career, Finance & Health Predictions for All Zodiac Signs','2027 Forecast Tarot Reading'],
@@ -225,36 +229,52 @@ test('gate: the headline of an event names the event, a riddle does not pass',()
  assert.match(say('Перлина на долоні небесного зодчого','Venus moves into Sagittarius: what changes'),/uk: the title .* does not name the event/);
  assert.match(say('Венера переходить у Стрільця: що зміниться','A pearl in the palm of the builder'),/en: the title/);
 });
-test('run: an article only with a reason, never indexable, news first',async t=>{
- const dir=temp(t),opt={dir,key:'k',model:'m',mode:undefined,now,...fake};
- const a=await run({...opt,target:1});assert.ok(a.calls>=3,a.report.join('\n'));
- for(const x of ['tarot','yoga','meditation','self-development'])assert.ok(a.quiet.includes(x),x);
- const b=await run({...opt,now:now+3e6,target:2});
- assert.equal((await run({...opt,now:now+4e6,target:2})).calls,b.calls,'a repeated run adds nothing');
- const index=JSON.parse(readFileSync(join(dir,'index.json'),'utf8'));
- assert.ok(index.items.length<8);assert.ok(index.items.every(i=>i.status==='preview'&&i.indexable===false));
- const news=index.items.filter(i=>i.kind==='news');assert.equal(news.length,1);assert.equal(news[0].topic,'astronomy');
- assert.ok(index.items.filter(i=>i.kind==='rubric').every(i=>EVENT_KEY.test(i.key)));
- assert.doesNotMatch(readFileSync(join(dir,'articles',news[0].id+'.json'),'utf8'),/public note/,'source text is not stored');
+test('run: only approved topics are written, each once; an empty or broken list writes nothing',async t=>{
+ const opt={key:'k',model:'m',now,...fake,asker:async()=>{throw Error('no request may be made');}};
+ for(const make of [d=>d,d=>listed(d,[]),d=>(writeFileSync(join(d,'approved.json'),'{oops'),d),d=>listed(d,[{...topicOf('tarot'),topic:'politics'},{...topicOf('yoga'),facts:'short'},{...topicOf('yoga'),id:'../x'}])]){
+  const out=await run({...opt,dir:make(temp(t))});assert.equal(out.calls,0);assert.deepEqual(out.report,[]);assert.deepEqual(out.waiting,[]);
+ }
+ const dir=listed(temp(t),[topicOf('tarot'),report,topicOf('tarot')]),a=await run({...opt,...fake,dir});
+ assert.deepEqual(a.waiting,[]);assert.equal((await run({...opt,...fake,dir,now:now+1e6})).calls,a.calls,'a repeated run adds nothing');
+ const index=JSON.parse(readFileSync(join(dir,'index.json'),'utf8')).items;
+ assert.deepEqual(index.map(i=>i.key).sort(),['approved:astronomy-1','approved:tarot-0']);
+ assert.ok(index.every(i=>i.status==='preview'&&i.indexable===false),'without a date nobody sees it on the site');assert.ok(index.every(timely));
+ const news=index.find(i=>i.kind==='news');assert.equal(news.topic,'astronomy');
+ assert.doesNotMatch(readFileSync(join(dir,'articles',news.id+'.json'),'utf8'),/public note/,'source text is not stored');
  assert.match(readFileSync(join(dir,'README.md'),'utf8'),/Автоматичні статті/);
 });
-test('run: bad drafts are never saved, the daily limit holds and a closed key stops at once',async t=>{
- const bad=await run({dir:temp(t),key:'k',model:'m',now,...busyDay,target:2,asker:async()=>({value:{},tokens:10})});
- assert.ok(bad.calls<=MAX_CALLS);assert.equal(bad.quiet.length,8);
- const closed=await run({dir:temp(t),key:'k',model:'m',now,...fake,target:2,asker:async()=>{throw Error('Gemini HTTP 403');}});
+test('run: an article with a date appears on the site by itself at that time',async t=>{
+ const at='2026-12-30T07:00:00.000Z',dir=listed(temp(t),[topicOf('yoga',0,{publishAt:at,link:['yoga','Практики','Practices']})]);await run({dir,key:'k',model:'m',now,...fake});
+ const row=JSON.parse(readFileSync(join(dir,'index.json'),'utf8')).items[0],a=JSON.parse(readFileSync(join(dir,'articles',row.id+'.json'),'utf8'));
+ assert.equal(row.status,'live');assert.equal(row.publishedAt,at);assert.equal(a.links[0].path,'yoga');
+ assert.equal(validRow(row,now),false,'too early');assert.ok(validArticle(a,Date.parse(at)));
+});
+test('run: a topic the models fail three times waits for a person, the daily limit holds, a closed key stops at once',async t=>{
+ const dir=listed(temp(t),[topicOf('tarot')]),opt={dir,key:'k',model:'m',now,...fake,asker:async()=>({value:{},tokens:10})};
+ await run(opt);await run(opt);const third=await run(opt),calls=third.calls;assert.deepEqual(third.byHand,['tarot-0']);
+ assert.equal((await run(opt)).calls,calls,'no more requests for it');
+ const many=await run({...opt,dir:listed(temp(t),Array.from({length:200},(_,i)=>topicOf('yoga',i)))});assert.ok(many.calls<=MAX_CALLS);
+ const closed=await run({...opt,dir:listed(temp(t),everyday),asker:async()=>{throw Error('Gemini HTTP 403');}});
  assert.equal(closed.calls,1);assert.equal(closed.stopped,true);
+ const shut=await run({...opt,dir:listed(temp(t),[report]),read:async()=>{throw Error('robots.txt');}});assert.equal(shut.calls,0);assert.match(shut.report[0],/fewer than two sources/);
+});
+test('suggest: reports and near events for one category, and nothing is written',async()=>{
+ const rows=[lead('Webb telescope finds water vapour on nearby exoplanet','a.com'),lead('Water vapour spotted on nearby exoplanet by Webb telescope team','b.org',2)],opt={index:async()=>rows,get:async()=>{throw Error('closed');},log:()=>{}};
+ const sky=await suggest('astronomy',now,opt);assert.equal(sky.reports.length,1);assert.equal(sky.reports[0].sources.length,2);assert.ok(approvedOk({...report,sources:sky.reports[0].sources}));
+ const cards=await suggest('tarot',now,opt);assert.deepEqual(cards,{reports:[],events:[]});
+ assert.ok((await suggest('astrology',Date.parse('2027-01-05T10:00:00Z'),opt)).events.some(e=>/Venus/.test(e.why)));
 });
 test('run: drafts go round the free strong models, a spent one is replaced without blaming the text',async t=>{
- let time=0;const used=[],ok=roles(),base={key:'k',model:'lite',now,...busyDay,target:1,clock:()=>time};
- const out=await run({...base,dir:temp(t),strong:['s1','s2'],asker:async(role,args,{model})=>{used.push(role+':'+model);time+=1000;if(model==='s1')throw new QuotaError('spent');if(model==='s2'&&used.length>8)throw Error('Gemini HTTP 404');return ok(role,args);}});
- assert.deepEqual(out.quiet,[]);assert.deepEqual(used.slice(0,2),['write:s1','write:s2']);assert.ok(used.includes('judge:lite'));assert.ok(used.includes('write:lite'));
+ let time=0;const used=[],ok=roles(),base={key:'k',model:'lite',now,...fake,clock:()=>time};
+ const out=await run({...base,dir:listed(temp(t),everyday),strong:['s1','s2'],asker:async(role,args,{model})=>{used.push(role+':'+model);time+=1000;if(model==='s1')throw new QuotaError('spent');if(model==='s2'&&used.length>8)throw Error('Gemini HTTP 404');return ok(role,args);}});
+ assert.deepEqual(out.waiting,[]);assert.deepEqual(used.slice(0,2),['write:s1','write:s2']);assert.ok(used.includes('judge:lite'));assert.ok(used.includes('write:lite'));
  assert.ok(used.filter(x=>x.endsWith(':s1')).length<=3);assert.equal(used.filter(x=>/^(judge|english|patch)/.test(x)&&!x.endsWith('lite')).length,0);
- const busy=[],over=await run({...base,dir:temp(t),asker:async(role,args,{model})=>{busy.push(model);if(model==='lite')throw Error('Gemini HTTP 503');return ok(role,args);}});
- assert.deepEqual(over.quiet,[]);assert.deepEqual(busy.slice(0,4),['lite','lite','lite',SPARE_MODEL]);
+ const busy=[],over=await run({...base,dir:listed(temp(t),everyday),asker:async(role,args,{model})=>{busy.push(model);if(model==='lite')throw Error('Gemini HTTP 503');return ok(role,args);}});
+ assert.deepEqual(over.waiting,[]);assert.deepEqual(busy.slice(0,4),['lite','lite','lite',SPARE_MODEL]);
 });
 test('run: refused drafts are kept with reasons for the next improvement',async t=>{
- const dir=temp(t),out=await run({dir,key:'k',model:'m',now,...busyDay,target:1,asker:roles({write:dull})});
- assert.equal(out.quiet.length,8);const kept=JSON.parse(readFileSync(join(dir,'rejected.json'),'utf8'));assert.ok(kept.length>=8&&kept[0].problems.length&&kept[0].uk.title);
+ const dir=listed(temp(t),everyday),out=await run({dir,key:'k',model:'m',now,...fake,asker:roles({write:dull})});
+ assert.equal(out.waiting.length,8);const kept=JSON.parse(readFileSync(join(dir,'rejected.json'),'utf8'));assert.ok(kept.length>=8&&kept[0].problems.length&&kept[0].uk.title);
 });
 test('shelf: finished columns pass the same desk, link to real cards and tell the author what is drawn',()=>{
  const past={uk:[],en:[]},seen=new Set();
@@ -268,7 +288,7 @@ test('shelf: finished columns pass the same desk, link to real cards and tell th
  assert.deepEqual(TAROT_LIBRARY.map(c=>c.slug).filter(s=>!PICTURE[s]),[]);assert.match(rubricBrief('tarot','2026-12-26').facts,/На малюнку: \S/);
 });
 test('review: only the owner’s action opens an article to Google; the site checks every field',async t=>{
- const dir=temp(t);await run({dir,key:'k',model:'m',mode:'live',now,...fake,target:1});
+ const dir=listed(temp(t),[{...report,publishAt:new Date(now).toISOString()},topicOf('tarot')]);await run({dir,key:'k',model:'m',now,...fake});
  const read=()=>JSON.parse(readFileSync(join(dir,'index.json'),'utf8')).items,id=read().find(i=>i.kind==='news').id,file=()=>JSON.parse(readFileSync(join(dir,'articles',id+'.json'),'utf8'));
  assert.ok(validArticle(file(),now+1e7));assert.equal(file().indexable,false);
  review(dir,'google-yes',id);assert.equal(file().indexable,true);assert.equal(read().filter(i=>i.indexable).length,1);

@@ -46,6 +46,7 @@ test('a column without a reason is not posted: 108 beads, the cat and the cow',(
  assert.deepEqual(eventDays(moon),['2027-01-07']);
  assert.equal(choose([beads,cat,moon],state(),NOW).id,'0000000c');
  assert.equal(choose([moon],state(),Date.parse('2027-01-08T16:20:00Z')),null,'the event has passed');
+ assert.equal(choose([{...beads,key:'approved:beads'}],state(),NOW).id,'0000000a','the owner has approved the topic');
  assert.equal(choose([{...beads,kind:'news'}],state(),NOW).id,'0000000a','a report needs no date');
 });
 test('evening post escapes markup and links to the article',()=>{
