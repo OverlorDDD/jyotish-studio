@@ -16,11 +16,11 @@ export function validRow(r:AutoRow|null|undefined,now=Date.now()):r is AutoRow{
   Number.isFinite(Date.parse(r.publishedAt))&&Date.parse(r.publishedAt)<=now+3600_000&&(r.rubric===null||pair(r.rubric,80))&&
   [r.uk,r.en].every(x=>!!x&&text(x.title,130)&&text(x.lead,400));
 }
-/** News or an evergreen column? News is a report, a column about a dated event (its key ends with the day)
+/** News or an evergreen column? News is a report, a topic the owner approved or the robot chose by a reader's question, a column about a dated event (its key ends with the day)
  * or a text that names its date itself. The rest stays on the topic pages, not among the news. Rules: tools/news-writer/TOPICS.md */
 export const EVENT_KEY=/^[a-z-]+:[a-z0-9-]+:(\d{4}-\d\d-\d\d)$/;
 const DATED=/\b(\d{1,2} (january|february|march|april|may|june|july|august|september|october|november|december)|20[2-9]\d|new year|last evening of december)\b/i;
-export const timely=(r:Pick<AutoRow,'kind'|'en'|'key'>)=>r.kind==='news'||EVENT_KEY.test(r.key||'')||DATED.test(r.en.title+' '+r.en.lead);
+export const timely=(r:Pick<AutoRow,'kind'|'en'|'key'>)=>r.kind==='news'||/^(approved|own):/.test(r.key||'')||EVENT_KEY.test(r.key||'')||DATED.test(r.en.title+' '+r.en.lead);
 const https=(v:string)=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 export function validArticle(a:AutoArticle|null|undefined,now=Date.now()):a is AutoArticle{
  return validRow(a,now)&&[a.uk,a.en].every(x=>Array.isArray(x.sections)&&x.sections.length>0&&x.sections.length<=8&&x.sections.every(s=>!!s&&text(s.heading,140)&&Array.isArray(s.paragraphs)&&s.paragraphs.length<=8&&s.paragraphs.every(p=>text(p,1600))))&&

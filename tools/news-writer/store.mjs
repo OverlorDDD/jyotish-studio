@@ -1,7 +1,14 @@
 /** The news-data branch as a small store: one file per article, one index, one state. */
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
-export const KEEP=300;
+/** The site reads at most 400 rows. Nobody misses an old preview; an article the owner approved or opened to Google never leaves. */
+export const KEEP=400;
+const worth=i=>i.status!=='live'?0:i.indexable||i.key?.startsWith('approved:')?2:1;
+export function trim(items,keep=KEEP){
+ const extra=items.length-keep;if(extra<=0)return items;
+ const out=new Set([...items].sort((a,b)=>worth(a)-worth(b)||a.publishedAt.localeCompare(b.publishedAt)).slice(0,extra));
+ return items.filter(i=>!out.has(i));
+}
 const read=(p,empty)=>existsSync(p)?JSON.parse(readFileSync(p,'utf8')):empty;
 const save=(p,v)=>writeFileSync(p,JSON.stringify(v,null,1)+'\n');
 export function openStore(dir){
@@ -11,7 +18,7 @@ export function openStore(dir){
  const row=a=>({id:a.id,kind:a.kind,topic:a.topic,rubric:a.rubric||null,publishedAt:a.publishedAt,status:a.status,indexable:a.indexable,uk:{title:a.uk.title,lead:a.uk.lead},en:{title:a.en.title,lead:a.en.lead},urls:a.sources.map(s=>s.url),key:a.key});
  return {index,state,
   has:id=>existsSync(file(id)),get:id=>read(file(id),null),
-  put(a){save(file(a.id),a);index.items=[row(a),...index.items.filter(x=>x.id!==a.id)].sort((x,y)=>y.publishedAt.localeCompare(x.publishedAt)).slice(0,KEEP);},
+  put(a){save(file(a.id),a);index.items=trim([row(a),...index.items.filter(x=>x.id!==a.id)].sort((x,y)=>y.publishedAt.localeCompare(x.publishedAt)));},
   /** The last refused drafts with reasons: the material for the next improvement of the rules. */
   reject(r){const p=join(dir,'rejected.json');save(p,[r,...read(p,[])].slice(0,40));},
   flush(){index.updatedAt=new Date().toISOString();save(join(dir,'index.json'),index);save(join(dir,'state.json'),state);writeFileSync(join(dir,'README.md'),preview(index.items,id=>read(file(id),null)));}
