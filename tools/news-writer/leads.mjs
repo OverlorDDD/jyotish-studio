@@ -1,6 +1,7 @@
 /** Finds what is worth writing about. No AI: search, grouping and choice are plain code.
  * Titles and dates only; page text is read later and only for the chosen stories. */
 import {plain} from './facts.mjs';
+import {dull,repeats} from './topics.mjs';
 export const TOPICS=['astrology','jyotish','astronomy','tarot','yoga','meditation','vedic','self-development'];
 /** Not our subject, or a subject we never automate: health, politics, war, crime, deaths, money, promotion. */
 const BLOCK=/\b(kill\w*|murder\w*|dead|dies|died|death|obituar\w*|war|attack\w*|terror\w*|missile\w*|election\w*|president|minister|parliament|trump|modi|putin|lawsuit|arrest\w*|police|court|rape|assault|scam|fraud|suicide|cancer|diabetes|disease|cure[sd]?|vaccine|covid|depression|anxiety|adhd|weight loss|stocks?|shares|crypto|bitcoin|casino|lottery|lucky numbers?|betting|coupon|deal of|discount|sale|sponsored|horoscope(s)? (for|today)|daily horoscope|weekly horoscope|horoscope today|celebrity|kardashian|sex\w*|nude)\b/i;
@@ -18,7 +19,7 @@ export function normalize(rows,topic,now){
  const out=[],seen=new Set();
  for(const r of rows){
   const url=cleanUrl(r.url),title=String(r.title||'').replace(/\s+([,.:;!?%’'])/g,'$1').replace(/\s+/g,' ').trim().slice(0,220),at=Date.parse(r.publishedAt);
-  if(!url||seen.has(url)||title.length<20||!Number.isFinite(at)||now-at>72*3600e3||at-now>3600e3||BLOCK.test(title)||/[^\x00-\u024F\u2010-\u2027]/.test(title))continue;
+  if(!url||seen.has(url)||title.length<20||!Number.isFinite(at)||now-at>72*3600e3||at-now>3600e3||BLOCK.test(title)||/[^\x00-\u024F\u2010-\u2027]/.test(title)||dull(title,topic))continue;
   seen.add(url);out.push({url,title,at,topic,publisher:publisher(url),words:tokens(title)});
  }
  return out;
@@ -41,8 +42,9 @@ export function cluster(items){
 /** Words most headlines of a group share: «supermoon» from thirty towns is one event, not thirty. */
 export function theme(group){const n=new Map();for(const i of group.items)for(const w of i.words)n.set(w,(n.get(w)||0)+1);return [...n].filter(([,c])=>c>=Math.max(2,group.items.length*.6)).map(([w])=>w);}
 export function pick(groups,recent,now){
- const known=recent.map(r=>({urls:new Set(r.urls),words:tokens(r.title)}));
+ const known=recent.map(r=>({urls:new Set(r.urls),words:tokens(r.title)})),written=recent.map(r=>({at:r.at,text:r.title+' '+(r.lead||''),words:tokens(r.title+' '+(r.lead||''))}));
  return groups.filter(g=>{const core=theme(g);return !known.some(k=>core.length&&core.every(w=>k.words.has(w)));}).filter(g=>!known.some(k=>g.items.some(i=>k.urls.has(i.url))||overlap(k.words,tokens(g.title))>=.6))
+  .filter(g=>!repeats(theme(g),g.items.map(i=>i.title),written,now))
   .map(g=>({...g,score:Math.log2(1+g.items.length)*2-(now-g.at)/864e5})).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
 }
 /** Direct feeds, used when the world index is closed. A story still needs two publishers. */
