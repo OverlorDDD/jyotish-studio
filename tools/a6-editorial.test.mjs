@@ -155,8 +155,8 @@ test('Authors: lists and history are limited to the owner, and new drafts have a
 });
 test('Authors: the right is a separate grant and never opens a paid part',()=>{
  const authors=src('apps/api/src/authors.ts');
- assert.match(authors,/AUTHOR_KEY='role:author',AUTHOR_SOURCE='ROLE'/);
- assert.ok(!src('apps/api/src/book-access.ts').includes('role:author'));
+ assert.match(authors,/AUTHOR_KEY='role:author',NEWS_EDITOR_KEY='role:news-editor',AUTHOR_SOURCE='ROLE'/);
+ assert.doesNotMatch(src('apps/api/src/book-access.ts'),/role:/);
  assert.match(src('apps/api/src/admin.ts'),/@Patch\('users\/:id\/author'\)[\s\S]{0,260}sameOrigin\(req\)[\s\S]{0,160}requireAdmin\(req\)/);
 });
 test('Authors: address from the title, language lists and hreflang name only what exists',()=>{
