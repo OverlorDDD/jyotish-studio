@@ -58,7 +58,7 @@ test('leads: one event told in other words is one story, a covered event does no
 });
 test('world index: files are unpacked, only our subjects are kept, a missing file is not a failure of the run',async()=>{
  const row=(url,title)=>['20261227T1-1','20261227101500','1','x',url,...Array(21).fill(''),'<PAGE_TITLE>'+title+'</PAGE_TITLE>'].join('\t');
- const tsv=[row('https://a.com/1','Hubble sees a comet break apart &amp; fade | Daily News'),row('https://b.com/2','CM Yogi Adityanath opens yoga day'),row('https://c.com/3','Local bakery wins a prize for bread'),row('https://d.com/4','Tarot horoscope reading for each zodiac sign'),'broken'].join('\n');
+ const tsv=[row('https://a.com/1','Hubble sees a comet break apart &amp; fade | Daily News'),row('https://b.com/2','CM Yogi Adityanath opens yoga day'),row('https://c.com/3','Local bakery wins a prize for bread'),row('https://d.com/4','Tarot horoscope reading for each zodiac sign'),row('https://nerdist.com/5','Everything we know about Supernova so far'),row('https://e.com/6','Everything we know about Godzilla x Kong: Supernova'),'broken'].join('\n');
  const rows=indexRows(tsv);assert.deepEqual(rows,[{url:'https://a.com/1',title:'Hubble sees a comet break apart & fade',publishedAt:'2026-12-27T10:15:00Z'}]);assert.ok(SUBJECT.astronomy.test(rows[0].title));
  const name=Buffer.from('f.csv'),body=deflateRawSync(Buffer.from(tsv)),local=Buffer.alloc(30),dir=Buffer.alloc(46),end=Buffer.alloc(22);
  local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(name.length,26);dir.writeUInt32LE(0x02014b50,0);dir.writeUInt32LE(body.length,20);dir.writeUInt16LE(name.length,28);

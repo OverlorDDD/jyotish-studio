@@ -13,7 +13,9 @@ export const SUBJECT={
  vedic:/\b(ekadashi|bhagavad|vedas|vedic|upanishads?|makar sankranti|maha ?shivratri|kumbh mela|magh mela|vasant panchami|diwali|navratri|holi|janmashtami|ganesh chaturthi|chhath|sanskrit)\b/i,
  'self-development':/\b(personal growth|self[- ](improvement|help|development)|(?:new|better|good|daily) habits|habit formation|journaling|procrastinat\w+|positive psychology|digital detox|willpower)\b/i};
 /** Films, politics and namesakes that share a word with us. */
-const NOISE=/\b(films?|movies?|actors?|actress|box office|trailer|teaser|ott|netflix|song|cms?|bjp|mlas?|mps?|congress|chief minister|governor|yogi adityanath|drown\w*|husband|accident|stampede|injured|cricket|budget|council|lok sabha|tds|recipes?|wishes|whatsapp|quotes|images|christmas meditation|jesus|gospel|holy famil\w+|predictions?|predicts?|horoscopes?|angel number|zodiac signs?|tarot (?:card )?reading|(?:driving|shopping|spending|eating) habits)\b/i;
+const NOISE=/\b(films?|godzilla|kong|monsterverse|marvel|mcu|star wars|star trek|franchise|sequel|prequel|spoilers?|showrunner|season \d+|episodes?|gameplay|video games?|playstation|xbox|nintendo|anime|manga|comics?|lego|album|movies?|actors?|actress|box office|trailer|teaser|ott|netflix|song|cms?|bjp|mlas?|mps?|congress|chief minister|governor|yogi adityanath|drown\w*|husband|accident|stampede|injured|cricket|budget|council|lok sabha|tds|recipes?|wishes|whatsapp|quotes|images|christmas meditation|jesus|gospel|holy famil\w+|predictions?|predicts?|horoscopes?|angel number|zodiac signs?|tarot (?:card )?reading|(?:driving|shopping|spending|eating) habits)\b/i;
+/** Sites about films, series and games: «Supernova» there is a title, not a star. */
+const SHOWS=/(?:^|\.)(?:screenrant|nerdist|collider|cbr|comicbook|movieweb|imdb|variety|deadline|hollywoodreporter|ign|gamespot|gamerant|polygon|kotaku|slashfilm|denofgeek|tvline|ew|indiewire|superherohype|comingsoon|bleedingcool|looper|digitalspy|radiotimes|rottentomatoes)\.com$/;
 /** The archive holds one file: sizes are read from its directory at the end. */
 export function unzip(b){
  let e=b.length-22;while(e>=0&&b.readUInt32LE(e)!==0x06054b50)e--;if(e<0)throw Error('not a zip');
@@ -26,7 +28,7 @@ export function indexRows(tsv,want=Object.values(SUBJECT)){
  for(const line of tsv.split('\n')){
   const title=/<PAGE_TITLE>([^<]{15,400})<\/PAGE_TITLE>/.exec(line)?.[1];if(!title)continue;
   const text=plain(title);if(NOISE.test(text)||!want.some(re=>re.test(text)))continue;
-  const [,date,,,url]=line.split('\t');if(!/^\d{14}$/.test(date)||!/^https?:/.test(url))continue;
+  const [,date,,,url]=line.split('\t');if(!/^\d{14}$/.test(date)||!/^https?:/.test(url)||SHOWS.test(URL.canParse(url)?new URL(url).hostname:''))continue;
   out.push({url,title:text.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/,''),publishedAt:date.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1-$2-$3T$4:$5:$6Z')});
  }
  return out;

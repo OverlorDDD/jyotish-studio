@@ -67,3 +67,5 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 **World index as files, 27 December 2026.** GDELT's search answered 429 in every run, so no topic but astronomy could have news. The raw files work from GitHub: 288 files, none failed, 9 seconds. Real shared stories were found for astronomy only; the other subjects mostly get forecasts, promotion, films and politics, which we do not retell, so they keep the columns.
 
 **Seventh run, 27 December 2026.** Every topic had two articles by the afternoon: five new texts and three from the shelf. By then the strong models had spent their free drafts, and 25 of 34 drafts came from the small one: correct but flat, with thoughts said twice. Hence `dedupe()`, no second draft when the first is good, and two refusals a topic instead of three.
+
+**1 January 2027.** The robot published a story about a Godzilla film under Astronomy: its title has the word «Supernova». Hidden the same day, before the evening post. `world.mjs` now drops sites and words of films, series and games.
