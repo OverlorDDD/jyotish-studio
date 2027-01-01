@@ -860,6 +860,28 @@
    "key": "approved:leo-not-leo"
   },
   {
+   "id": "c8233423",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2027-01-01T13:37:18.691Z",
+   "status": "live",
+   "indexable": true,
+   "uk": {
+    "title": "Чи є місяці в чужих планет? Здається, знайшли одразу три",
+    "lead": "У Сонячній системі їх сотні, а далі досі не підтвердили жодного. Телескоп «Джеймс Вебб» помітив трьох кандидатів у туманності Оріона."
+   },
+   "en": {
+    "title": "Do other planets have moons? It looks as if three have been found at once",
+    "lead": "Our Solar System has hundreds of them, and beyond it not one has been confirmed. The James Webb telescope has spotted three candidates in the Orion Nebula."
+   },
+   "urls": [
+    "https://www.cam.ac.uk/research/news/signs-of-newborn-moons-spotted-in-orions-jewel",
+    "https://www.universetoday.com/articles/exomoons-found-around-a-hot-jupiter-in-the-orion-nebula"
+   ],
+   "key": "desk:storm-58-moons"
+  },
+  {
    "id": "01cf6de8",
    "kind": "rubric",
    "topic": "self-development",
@@ -3417,5 +3439,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-01T13:35:17.307Z"
+ "updatedAt": "2027-01-01T13:37:18.701Z"
 }

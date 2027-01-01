@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "c8233423",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "uk": {
+  "title": "Чи є місяці в чужих планет? Здається, знайшли одразу три",
+  "lead": "У Сонячній системі їх сотні, а далі досі не підтвердили жодного. Телескоп «Джеймс Вебб» помітив трьох кандидатів у туманності Оріона.",
+  "sections": [
+   {
+    "heading": "Де це",
+    "paragraphs": [
+     "Планета STORM 58 у 8,5 раза важча за Юпітер. До неї близько 1500 світлових років. Вона щойно народилася й досі жевріє, на поверхні майже дві тисячі градусів. Власної зорі в неї, схоже, немає.",
+     "Саму туманність ви можете побачити хоч сьогодні. Знайдіть увечері Оріон і три зорі пояса. Під ними розмита плямка, це вона. У бінокль видно краще."
+    ]
+   },
+   {
+    "heading": "Як помітили",
+    "paragraphs": [
+     "Планета світиться сама, мов вуглинка. Коли перед нею щось проходить, світло на мить слабшає. Астрономи стежили одразу приблизно за 40 такими тілами, і біля STORM 58 світло просідало кілька разів.",
+     "За цими провалами виходить три супутники, кожен у 3–7 разів більший за Землю. Найшвидший оббігає планету менш ніж за добу, найповільніший приблизно за п’ять днів. Наш Місяць витрачає на це майже місяць."
+    ]
+   },
+   {
+    "heading": "Чому кажуть «здається»",
+    "paragraphs": [
+     "Найшвидший супутник пройшов перед планетою двічі, інші по одному разу. Астроном Ерік Агол, який у роботі участі не брав, каже, що треба щонайменше три проходи. Такі самі провали могли дати й грудки пилу.",
+     "Відомо вже близько 6500 планет біля інших зір, і в жодної місяця не підтвердили. Попередні заяви не витримували перевірки."
+    ]
+   },
+   {
+    "heading": "Що далі",
+    "paragraphs": [
+     "Команда попросила ще час на телескопі. Якщо місяці справжні, «Вебб» зможе навіть перевірити, чи є в них повітря."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Do other planets have moons? It looks as if three have been found at once",
+  "lead": "Our Solar System has hundreds of them, and beyond it not one has been confirmed. The James Webb telescope has spotted three candidates in the Orion Nebula.",
+  "sections": [
+   {
+    "heading": "Where it is",
+    "paragraphs": [
+     "The planet STORM 58 is 8.5 times heavier than Jupiter and about 1,500 light-years away. It is newly born and still glowing, with almost two thousand degrees at the surface. It seems to have no star of its own.",
+     "You can see the nebula itself this very evening. Find Orion and the three stars of his belt. The blurred patch below them is it. Binoculars show it better."
+    ]
+   },
+   {
+    "heading": "How they were noticed",
+    "paragraphs": [
+     "The planet shines by itself, like an ember. When something passes in front, the light dims for a moment. Astronomers were watching about 40 such bodies at once, and near STORM 58 the light dipped several times.",
+     "The dips add up to three moons, each 3 to 7 times the size of the Earth. The fastest runs round the planet in less than a day, the slowest in about five. Our own Moon takes almost a month."
+    ]
+   },
+   {
+    "heading": "Why «it looks as if»",
+    "paragraphs": [
+     "The fastest moon crossed the planet twice, the others once each. Eric Agol, an astronomer who took no part in the work, says at least three crossings are needed. Clumps of dust could have made the same dips.",
+     "About 6,500 planets are known around other stars, and not one has a confirmed moon. Earlier claims did not survive checking."
+    ]
+   },
+   {
+    "heading": "What comes next",
+    "paragraphs": [
+     "The team has asked for more time on the telescope. If the moons are real, Webb will even be able to check whether they have air."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Signs of newborn moons spotted in Orion’s ‘jewel’",
+   "url": "https://www.cam.ac.uk/research/news/signs-of-newborn-moons-spotted-in-orions-jewel",
+   "publisher": "cam.ac.uk"
+  },
+  {
+   "title": "Exomoons Found Around a Hot Jupiter in the Orion Nebula",
+   "url": "https://www.universetoday.com/articles/exomoons-found-around-a-hot-jupiter-in-the-orion-nebula",
+   "publisher": "universetoday.com"
+  }
+ ],
+ "links": [],
+ "indexable": true,
+ "key": "desk:storm-58-moons",
+ "publishedAt": "2027-01-01T13:37:18.691Z",
+ "status": "live"
+}
