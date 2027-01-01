@@ -42,6 +42,9 @@ export default function SiteSectionsHub({locale}:{locale:PortalLocale}){
  return <section className={styles.section} data-testid="site-sections-hub" aria-labelledby="site-sections-hub-heading">
   <span className={styles.eyebrow}>GALAXIORA</span>
   <h2 className={styles.title} id="site-sections-hub-heading">{locale==='uk'?'Що є на Galaxiora':'Everything on Galaxiora'}</h2>
+  {/* The brand is introduced here, on the main page, so a search by name leads to it. */}
+  <p className={styles.brand}>{locale==='uk'?'Galaxiora.com — офіційний сайт Galaxiora: натальна карта, гороскопи, Панчанга й Таро українською та англійською. Назву пишуть також Галаксіора або Галаксиора.':
+   'Galaxiora.com is the official Galaxiora website: birth charts, horoscopes, Panchanga and Tarot in English and Ukrainian.'}</p>
   <nav aria-label={locale==='uk'?'Розділи Galaxiora':'Galaxiora sections'}>
    <ul className={styles.grid}>{SITE_SECTIONS.filter(item=>item.main).map(item=>
     <li key={item.path}><Link className={styles.card} href={'/'+locale+'/'+item.path}>
@@ -51,7 +54,7 @@ export default function SiteSectionsHub({locale}:{locale:PortalLocale}){
    </ul>
    <ul className={styles.more}>{SITE_SECTIONS.filter(item=>!item.main).map(item=>
     <li key={item.path+(item.hash||'')}><Link href={'/'+locale+'/'+item.path+(item.hash?'#'+item.hash:'')}>{item.title[locale]}</Link></li>)}
-    <li><Link href={'/'+locale+'/about'}>{locale==='uk'?'Про Galaxiora':'About Galaxiora'}</Link></li>
+    <li><Link href={'/'+locale+'/about'}>{locale==='uk'?'Про проєкт':'About the project'}</Link></li>
    </ul>
   </nav>
  </section>;
