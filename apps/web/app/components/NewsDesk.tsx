@@ -26,15 +26,16 @@ export default function NewsDesk({locale,role}:{locale:NewsLocale;role:'ADMIN'|'
  const [open,setOpen]=useState<DeskOpen|null>(null),[form,setForm]=useState<Form|null>(null),[base,setBase]=useState('');
  const [lang,setLang]=useState<NewsLocale>(locale),[view,setView]=useState<'text'|'page'>('text'),[wide,setWide]=useState(false);
  const [when,setWhen]=useState({date:'',time:''}),[moving,setMoving]=useState('');
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const top=useRef<HTMLDivElement>(null),dirty=!!form&&JSON.stringify(form)!==base;
  const TAB:Record<DeskTab,string>={site:t('На сайті','On the site'),planned:t('Заплановані','Scheduled'),drafts:t('Чернетки','Drafts'),off:t('Зняті','Taken down')};
  useEffect(()=>{let alive=true;
-  const timer=setTimeout(()=>{call<Page>('list?'+new URLSearchParams({tab,topic,q,page:String(page)})).then(r=>{if(!alive)return;setData(r);setItems(old=>page?[...old,...r.items.filter(x=>!old.some(y=>y.id===x.id))]:r.items);}).catch(e=>{if(alive)setError(deskError(e,uk));});},q?300:0);
+  const timer=setTimeout(()=>{call<Page>('list?'+new URLSearchParams({tab,topic,q,page:String(page)})).then(r=>{if(!alive)return;setLoading(false);setData(r);setItems(old=>page?[...old,...r.items.filter(x=>!old.some(y=>y.id===x.id))]:r.items);}).catch(e=>{if(alive){setLoading(false);setError(deskError(e,uk));}});},q?300:0);
   return()=>{alive=false;clearTimeout(timer);};
  },[tab,topic,q,page,tick]);
  useEffect(()=>{const stop=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',stop);return()=>window.removeEventListener('beforeunload',stop);},[dirty]);
- const reload=()=>{setPage(0);setTick(x=>x+1);};
+ /** Until the fresh list is here its buttons wait: an old row would act on an old version. */
+ const reload=()=>{setLoading(true);setPage(0);setTick(x=>x+1);};
  const filter=(fn:()=>void)=>{setPage(0);setError('');setNotice('');setMoving('');fn();};
  const hour=()=>kyivFields(Math.ceil((Date.now()+3600_000)/3600_000)*3600_000);
  async function work(fn:()=>Promise<string|void>){
@@ -146,15 +147,15 @@ export default function NewsDesk({locale,role}:{locale:NewsLocale;role:'ADMIN'|'
    <div className={styles.about}><small><b>{TOPIC_COPY[s.topic][locale]}</b> · {s.tab==='planned'?dayWord(s.openAt,Date.now(),uk):s.tab==='drafts'?(s.status==='REVIEW'?t('чекає на перевірку','waiting for review'):t('чернетка','draft')):s.shownAt?formatKyiv(s.shownAt,locale,{day:'numeric',month:'long'}):t('без дати','no date')} · {who(s)}</small>
     <strong>{titleOf(s,locale)}</strong><small>{s.languages.map(l=>l==='uk'?t('українська','Ukrainian'):t('англійська','English')).join(', ')} · Google: {s.indexable?t('так','yes'):t('ні','no')}{s.tab==='site'?' · '+t('відкрили: ','opened: ')+(s.reads||0):''}</small></div>
    <div className={styles.buttons}>
-    {s.visible?<a href={pathOf(s,locale)} target="_blank">{t('Дивитися','View')}</a>:<button type="button" disabled={busy} onClick={()=>edit(s,'page')}>{t('Дивитися','View')}</button>}
-    {(admin||s.status==='DRAFT')&&<button type="button" disabled={busy} onClick={()=>edit(s)}>{t('Виправити','Edit')}</button>}
-    {admin&&s.tab==='planned'&&<button type="button" disabled={busy} aria-expanded={moving===s.id} onClick={()=>{setWhen(kyivFields(s.openAt));setMoving(moving===s.id?'':s.id);}}>{t('Перенести дату','Move the date')}</button>}
-    {admin&&!s.visible&&s.tab!=='off'&&<button type="button" disabled={busy} onClick={()=>act(s,'publish')}>{t('Опублікувати зараз','Publish now')}</button>}
-    {admin&&s.status==='LIVE'&&<button type="button" disabled={busy} onClick={()=>act(s,s.indexable?'google-off':'google-on')}>{s.indexable?t('Закрити для Google','Close to Google'):t('Відкрити для Google','Open to Google')}</button>}
-    {admin&&s.status==='LIVE'&&<button type="button" className={styles.red} disabled={busy} onClick={()=>act(s,'hide')}>{t('Зняти','Take down')}</button>}
-    {admin&&s.tab==='off'&&<button type="button" disabled={busy} onClick={()=>act(s,'restore')}>{t('Повернути','Return')}</button>}
+    {s.visible?<a href={pathOf(s,locale)} target="_blank">{t('Дивитися','View')}</a>:<button type="button" disabled={busy||loading} onClick={()=>edit(s,'page')}>{t('Дивитися','View')}</button>}
+    {(admin||s.status==='DRAFT')&&<button type="button" disabled={busy||loading} onClick={()=>edit(s)}>{t('Виправити','Edit')}</button>}
+    {admin&&s.tab==='planned'&&<button type="button" disabled={busy||loading} aria-expanded={moving===s.id} onClick={()=>{setWhen(kyivFields(s.openAt));setMoving(moving===s.id?'':s.id);}}>{t('Перенести дату','Move the date')}</button>}
+    {admin&&!s.visible&&s.tab!=='off'&&<button type="button" disabled={busy||loading} onClick={()=>act(s,'publish')}>{t('Опублікувати зараз','Publish now')}</button>}
+    {admin&&s.status==='LIVE'&&<button type="button" disabled={busy||loading} onClick={()=>act(s,s.indexable?'google-off':'google-on')}>{s.indexable?t('Закрити для Google','Close to Google'):t('Відкрити для Google','Open to Google')}</button>}
+    {admin&&s.status==='LIVE'&&<button type="button" className={styles.red} disabled={busy||loading} onClick={()=>act(s,'hide')}>{t('Зняти','Take down')}</button>}
+    {admin&&s.tab==='off'&&<button type="button" disabled={busy||loading} onClick={()=>act(s,'restore')}>{t('Повернути','Return')}</button>}
    </div>
-   {moving===s.id&&<div className={styles.plan}>{date}<button type="button" disabled={busy} onClick={()=>move(s)}>{t('Зберегти дату','Save the date')}</button></div>}
+   {moving===s.id&&<div className={styles.plan}>{date}<button type="button" disabled={busy||loading} onClick={()=>move(s)}>{t('Зберегти дату','Save the date')}</button></div>}
   </li>)}</ul>
   {data?.more&&<button type="button" className={styles.more} onClick={()=>setPage(p=>p+1)}>{t('Показати ще','Show more')}</button>}
  </div>;
