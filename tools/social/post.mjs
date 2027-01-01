@@ -9,7 +9,7 @@ import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {cityDayMatches,cityCivilDate} from '../../apps/web/lib/panchanga-city-day.ts';
 import {kyivInstant,kyivParts,shiftDate} from '../../apps/web/lib/sky/day-sky.ts';
-import {EVENT_KEY,autoPath,timely,validArticle,validRow} from '../../apps/web/lib/auto-news.ts';
+import {EVENT_KEY,autoPath,deskItems,languagesOf,mergeDesk,timely,validArticle,validRow} from '../../apps/web/lib/auto-news.ts';
 import {storyCover} from '../../apps/web/lib/news-cover.ts';
 import {dayText} from './day.mjs';
 import {HOLIDAYS,SPECIAL} from './special.mjs';
@@ -118,30 +118,57 @@ export function picture(post){
  execFileSync('python3',[fileURLToPath(new URL('./picture.py',import.meta.url)),join(PUBLIC,post.image),out,...(post.card?[join(PUBLIC,post.card)]:[])]);
  return readFileSync(out);
 }
+/** The site decides: what was taken down or barred there is not posted, and a corrected text is taken from the site.
+ * Without its answer no article goes out. 404 means a site without the news desk yet. */
+export async function askDesk(get=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))){
+ for(let i=0;;i++){
+  try{
+   const r=await get(SITE+'/api/v1/news-desk/public',{signal:AbortSignal.timeout(20000)});
+   if(r.status===404)return [];
+   if(!r.ok)throw Error('answer '+r.status);
+   return deskItems(await r.json());
+  }catch(e){if(i===2)throw Error('The site did not say which articles are open, so none is posted: '+e.message);await sleep(20000);}
+ }
+}
+export async function deskArticle(id,get=fetch){
+ const r=await get(SITE+'/api/v1/news-desk/public/'+id,{signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw Error('Article '+id+' is not open on the site');
+ return r.json();
+}
+/** Rows of the branch with the site's decisions on top, only those allowed in Telegram. */
+export function allowedRows(rows,desk){
+ const barred=new Set(desk.filter(x=>x.show&&!x.telegram).map(x=>x.id));
+ return mergeDesk(rows,desk).filter(r=>!barred.has(r.id));
+}
 const EMPTY={v:1,posted:[],listed:[],sent:{}};
 const load=dir=>{const f=join(dir,'telegram.json');return {...structuredClone(EMPTY),...(existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{})};};
 const keyOf=(date,slot,lang)=>date+' '+slot.at+' '+lang;
 /** `sent` marks each post of each channel, so a second run on the same day adds nothing. */
-export async function run({dir,news,slot,now=Date.now(),send,day=fetchDay,render=picture,log=console.log,saved=()=>{}}){
+export async function run({dir,news,slot,now=Date.now(),send,day=fetchDay,render=picture,log=console.log,saved=()=>{},desk=askDesk,fromSite=deskArticle}){
  const state=load(dir),today=kyivDate(now),save=()=>{writeFileSync(join(dir,'telegram.json'),JSON.stringify(state,null,1)+'\n');saved();};
  const own=!!special(today,slot.at,'uk');
- let story=null,more=[],failed=0;
- if(slot.kind==='article'&&!own){
-  const already=state.posted.find(p=>p.date===today&&p.slot===slot.at),rows=JSON.parse(readFileSync(join(news,'index.json'),'utf8')).items;
-  const id=already?.id||choose(rows,state,now,{events:!!slot.more})?.id;
-  if(!id){log('No suitable article for '+slot.at+'.');return 0;}
-  story=JSON.parse(readFileSync(join(news,'articles',id+'.json'),'utf8'));
-  if(!validArticle(story,now))throw Error('Article '+id+' did not pass the site check');
-  if(slot.more)more=already?rows.filter(r=>already.more?.includes(r.id)):alsoToday(rows,state,now,id);
+ const stories={},more={},texts=new Map();let failed=0;
+ if(slot.kind==='article'&&!own&&Object.keys(CHANNELS).some(l=>!state.sent[keyOf(today,slot,l)])){
+  const decisions=await desk(),rows=allowedRows(JSON.parse(readFileSync(join(news,'index.json'),'utf8')).items,decisions),site=new Set(decisions.map(x=>x.id));
+  // Both channels share one article; a text in one language leaves the other channel to choose its own.
+  for(const lang of Object.keys(CHANNELS)){
+   const mine=rows.filter(r=>languagesOf(r).includes(lang)),already=state.posted.find(p=>p.date===today&&p.slot===slot.at&&(!p.lang||p.lang===lang)&&mine.some(r=>r.id===p.id));
+   const shared=Object.values(stories).find(x=>x&&languagesOf(x).includes(lang)),id=already?.id||shared?.id||choose(mine,state,now,{events:!!slot.more})?.id;
+   if(!id){log('No suitable article for '+slot.at+' '+lang+'.');continue;}
+   if(!texts.has(id))texts.set(id,site.has(id)?await fromSite(id):JSON.parse(readFileSync(join(news,'articles',id+'.json'),'utf8')));
+   if(!validArticle(texts.get(id),now)||texts.get(id).id!==id)throw Error('Article '+id+' did not pass the site check');
+   stories[lang]=texts.get(id);
+   if(slot.more)more[lang]=already?mine.filter(r=>already.more?.includes(r.id)):alsoToday(mine,state,now,id);
+  }
  }
  for(const lang of Object.keys(CHANNELS)){
-  const key=keyOf(today,slot,lang);if(state.sent[key])continue;
+  const key=keyOf(today,slot,lang),story=stories[lang],list=more[lang]||[];if(state.sent[key]||slot.kind==='article'&&!own&&!story)continue;
   try{
-   const post=own?special(today,slot.at,lang):story?article(story,lang,more):morning(await day(CHANNELS[lang].city,now),lang,now),photo=render(post);
+   const post=own?special(today,slot.at,lang):story?article(story,lang,list):morning(await day(CHANNELS[lang].city,now),lang,now),photo=render(post);
    const id=send?await send(CHANNELS[lang].chat,post,photo):0;
    log((send?'Posted ':'DRY ')+CHANNELS[lang].chat+' '+id+'\n'+(send?'':post.text+'\n['+post.image+(post.card?' + '+post.card:'')+']\n'));
    if(send){state.sent[key]=id;
-    if(story&&!state.posted.some(p=>p.id===story.id)){state.posted.push({id:story.id,topic:story.topic,date:today,slot:slot.at,more:more.map(r=>r.id)});state.listed=[...state.listed,...more.map(r=>r.id)].slice(-300);}
+    if(story&&!state.posted.some(p=>p.id===story.id)){state.posted.push({id:story.id,topic:story.topic,date:today,slot:slot.at,...(languagesOf(story).length<2?{lang}:{}),more:list.map(r=>r.id)});state.listed=[...state.listed,...list.map(r=>r.id)].slice(-300);}
     state.sent=Object.fromEntries(Object.entries(state.sent).slice(-60));save();}
   }catch(e){failed=1;log('::error title=Telegram::'+CHANNELS[lang].chat+': '+e.message);}
  }

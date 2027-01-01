@@ -132,3 +132,5 @@ Profile `blog-authors` is paired, has no database step and follows `my-universe`
 Profile `horoscope-cards` is web-only, after `share-cards`. Links to the two horoscope hubs get a picture for the first time, and the sign pages take the look of the other share pictures: the sign's constellation, its name and dates. Return: the same command with `-Mode Rollback`.
 
 Profile `brand-home` is web-only, after `horoscope-cards`. The site name and its spellings are explained on the birth chart page instead of `/about`; `/about` opens with a button to the chart. No address changes. Return: the same command with `-Mode Rollback`.
+
+Profile `news-desk` is paired and has a database step: two new tables for news written on the site (`20270101180000_news_desk`), a full backup before them. It follows `blog-authors`, `share-cards`, `horoscope-cards` and `brand-home`. Guest checks: the public list of open news, and the closed desk. If the site returns to the previous version the new tables stay; stories written on the site are then not shown, and branch articles show as in the branch. Return: the same command with `-Mode Rollback`.

@@ -2,7 +2,7 @@
 import {useRef,useState} from 'react';
 import {safeEditorialHref} from '../../lib/editorial-format';
 import type {Locale} from '../../lib/editorial-public';
-export default function EditorialTextEditor({locale,label,value,onChange,disabled}:{locale:Locale;label:string;value:string;onChange:(v:string)=>void;disabled:boolean}){
+export default function EditorialTextEditor({locale,label,value,onChange,disabled,limit=120000,plain=false}:{limit?:number;/** Words instead of H2 and H3. */plain?:boolean;locale:Locale;label:string;value:string;onChange:(v:string)=>void;disabled:boolean}){
  const uk=locale==='uk',ref=useRef<HTMLTextAreaElement>(null);
  const [link,setLink]=useState<{start:number;end:number;label:string;url:string}|null>(null);
  const [error,setError]=useState('');
@@ -23,7 +23,7 @@ export default function EditorialTextEditor({locale,label,value,onChange,disable
   <label><span>{label}</span><textarea ref={ref} rows={13} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}/></label>
   <div className="as-editorial-toolbar" role="toolbar" aria-label={uk?'Форматування':'Formatting'}>
    {[
-    ['H2',()=>linePrefix('## ')],['H3',()=>linePrefix('### ')],
+    [plain?(uk?'Підзаголовок':'Heading'):'H2',()=>linePrefix('## ')],...(plain?[]:[['H3',()=>linePrefix('### ')] as const]),
     [uk?'Жирний':'Bold',()=>wrap('**',uk?'текст':'text')],
     [uk?'Курсив':'Italic',()=>wrap('*',uk?'текст':'text')],
     [uk?'Список':'List',()=>linePrefix('- ')],['1. 2. 3.',()=>linePrefix('1. ')],
@@ -41,6 +41,6 @@ export default function EditorialTextEditor({locale,label,value,onChange,disable
    }}>{uk?'Вставити':'Insert'}</button><button type="button" onClick={()=>setLink(null)}>{uk?'Скасувати':'Cancel'}</button>
    {error?<p role="alert">{error}</p>:null}
   </div>:null}
-  <small>{uk?'Посилання URL стають клікабельними автоматично. Символів: ':'URLs become clickable automatically. Characters: '}{value.length.toLocaleString()} / 120 000</small>
+  <small>{uk?'Посилання URL стають клікабельними автоматично. Символів: ':'URLs become clickable automatically. Characters: '}{value.length.toLocaleString()} / {limit===120000?'120 000':limit.toLocaleString(uk?'uk-UA':'en-US')}</small>
  </div>;
 }

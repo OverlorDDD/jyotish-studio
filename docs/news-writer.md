@@ -69,3 +69,5 @@ Writes our own articles twice a day, in Ukrainian and English, only when there i
 **Seventh run, 27 December 2026.** Every topic had two articles by the afternoon: five new texts and three from the shelf. By then the strong models had spent their free drafts, and 25 of 34 drafts came from the small one: correct but flat, with thoughts said twice. Hence `dedupe()`, no second draft when the first is good, and two refusals a topic instead of three.
 
 **1 January 2027.** The robot published a story about a Godzilla film under Astronomy: its title has the word «Supernova». Hidden the same day, before the evening post. `world.mjs` now drops sites and words of films, series and games.
+
+**Since January 2027 the owner runs the news on the site** (docs/news-desk.md). A decision made there stands above this branch: an article taken down on the site stays down whatever the branch says.

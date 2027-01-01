@@ -1037,3 +1037,34 @@ model PartnerPayout {
 
   @@index([partnerId])
 }
+
+/// News written on the site, or the owner's decisions on top of an article from the news-data branch.
+/// For a branch article an empty field means "as in the branch". See docs/news-desk.md.
+model NewsDeskStory {
+ id String @id @db.VarChar(8)
+ origin String @db.VarChar(8)
+ status String? @db.VarChar(10)
+ publishAt DateTime?
+ indexable Boolean?
+ telegram Boolean?
+ document Json?
+ base Json?
+ address Json?
+ revision Int @default(1)
+ creatorId String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ versions NewsDeskVersion[]
+ @@index([creatorId,createdAt])
+}
+model NewsDeskVersion {
+ id String @id @default(uuid())
+ storyId String @db.VarChar(8)
+ story NewsDeskStory @relation(fields:[storyId],references:[id],onDelete:Restrict)
+ revision Int
+ action String @db.VarChar(20)
+ actorId String
+ snapshot Json
+ createdAt DateTime @default(now())
+ @@unique([storyId,revision])
+}

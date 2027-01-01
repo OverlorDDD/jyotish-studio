@@ -1,11 +1,11 @@
 import {cache} from 'react';
 import {composeRubric,type RubricData} from '../../../../lib/news-rubric';
 import type {Metadata} from 'next';
-import {notFound,permanentRedirect} from 'next/navigation';
+import {notFound,permanentRedirect,redirect} from 'next/navigation';
 import NewsPortal from '../../../components/news/NewsPortal';
 import NewsStory from '../../../components/news/NewsStory';
 import AutoStory from '../../../components/news/AutoStory';
-import {autoPath,fetchAutoArticle} from '../../../../lib/auto-news';
+import {autoPath,fetchAutoArticle,languagesOf} from '../../../../lib/auto-news';
 import {isPortalLocale} from '../../../../lib/brand';
 import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../../lib/site-indexing';
 import {isIndexable} from '../../../../lib/index-policy';
@@ -42,7 +42,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  }
  const key=storyKey(slug),auto=key?await fetchAutoArticle(key):null;
  if(auto){
-  const a=auto[locale],path=autoPath(auto,locale),languages={uk:autoPath(auto,'uk'),en:autoPath(auto,'en'),'x-default':autoPath(auto,'en')};
+  const a=auto[locale],path=autoPath(auto,locale),langs=languagesOf(auto);
+  const languages:Record<string,string>=Object.fromEntries(langs.map(l=>[l,autoPath(auto,l)]));if(langs.length>1)languages['x-default']=languages.en;
   return {title:a.title+' | Galaxiora',description:a.lead,alternates:{canonical:path,languages},
    robots:auto.indexable?{...indexRobots(),'max-image-preview':'large'}:{index:false,follow:true},
    openGraph:{type:'article',siteName:'Galaxiora',title:a.title,description:a.lead,url:path,locale:uk?'uk_UA':'en_US',publishedTime:auto.publishedAt}};
@@ -73,6 +74,8 @@ export default async function NewsSlugPage({params}:Props){
  const key=storyKey(slug);if(!key)notFound();
  const auto=await fetchAutoArticle(key);
  if(auto){
+  // A text in one language opens in that language; the other may be added later, so this is not permanent.
+  const langs=languagesOf(auto);if(!langs.includes(locale))redirect(autoPath(auto,langs[0]));
   if('/'+locale+'/news/'+slug!==autoPath(auto,locale))permanentRedirect(autoPath(auto,locale));
   return <AutoStory article={auto} locale={locale}/>;
  }

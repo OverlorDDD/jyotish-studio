@@ -12,7 +12,7 @@ import {PANCHANGA_CITIES} from '../lib/panchanga-cities';
 import {NAKSHATRA_GUIDES} from '../lib/nakshatra-guides';
 import {publishedList,partnerCmsExists,entryAlternates,blogItems,PARTNER_PREVIOUS} from '../lib/editorial-public';
 import {NEWS_TOPICS,fetchNewsFeed} from '../lib/news-public';
-import {approvedAutoRows,autoPath} from '../lib/auto-news';
+import {approvedAutoRows,autoPath,languagesOf} from '../lib/auto-news';
 import {canonicalSuffix,isIndexable} from '../lib/index-policy';
 import {signalCache,storyEntries,validInstant} from '../lib/sitemap-evidence';
 export const dynamic='force-dynamic';
@@ -56,8 +56,9 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  localized.push(...storyEntries(base,ownUk.items,ownEn.items,now.getTime()));
  // Automatic articles enter the sitemap one by one, after the owner approves each.
  for(const row of await approvedAutoRows()){
-  const languages={en:base+autoPath(row,'en'),uk:base+autoPath(row,'uk'),'x-default':base+autoPath(row,'en')};
-  for(const locale of ['en','uk'] as const)localized.push({url:base+autoPath(row,locale),alternates:{languages},lastModified:new Date(row.publishedAt)});
+  const langs=languagesOf(row),languages:Record<string,string>=Object.fromEntries(langs.map(l=>[l,base+autoPath(row,l)]));
+  if(langs.length>1)languages['x-default']=base+autoPath(row,'en');
+  for(const locale of langs)localized.push({url:base+autoPath(row,locale),alternates:{languages},lastModified:new Date(row.publishedAt)});
  }
  return localized;
 }

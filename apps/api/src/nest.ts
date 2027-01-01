@@ -38,6 +38,7 @@ import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase} from './admin-role-application.ts
 import {PrismaRoleChangeStore} from './admin-role-prisma.ts';
 import {AdminController} from './admin.ts';
 import {InternalVisitorAnalyticsController} from './visitor-analytics.ts';
+import {NewsDeskController} from './news-desk.ts';
 import {EditorialController,PublicContentController} from './editorial.ts';
 import {EDITORIAL_USE_CASES,EditorialUseCases} from './editorial-application.ts';
 import {PrismaEditorialStore} from './editorial-prisma.ts';
@@ -239,7 +240,7 @@ for(const [method,types]of [
  Reflect.defineMetadata('design:paramtypes',types,JyotishController.prototype,method);
 }
 
-@Module({imports:[PrismaModule,NewsModule],controllers:[AcademyController,BillingController,NatalReportController,ExpertsController,ConsultationsController,ReferralsController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
+@Module({imports:[PrismaModule,NewsModule],controllers:[AcademyController,BillingController,NatalReportController,ExpertsController,ConsultationsController,ReferralsController,InternalVisitorAnalyticsController,JyotishController,AccountController,SocialAuthController,AdminController,NewsDeskController,EditorialController,PublicContentController,ReadingOrdersController,TarotController,PersonalController,HoroscopeController,PanchangaController,PanchangaPlacesController,AstronomicalEventsController,VedicCalendarController,ComController,ComSocialController,ComContextController,ComSafetyController,ComGrowthController],
  providers:[{provide:PAYMENT_GATEWAY,useFactory:()=>new MonoGateway()},{provide:ACADEMY_EXAM_SOURCE,useValue:loadAcademyExamBank},
   {provide:CHART_USE_CASES,useFactory:(prisma:PrismaService)=>
    new SavedChartUseCases(new PrismaSavedChartStore(prisma),runCalculation,buildDetailedReport),inject:[PrismaService]},

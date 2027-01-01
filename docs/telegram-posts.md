@@ -23,3 +23,5 @@
 **Settings.** Secret `TELEGRAM_BOT_TOKEN`, entered by the owner. Variable `TELEGRAM_POSTS=off` stops everything. A manual run is a preview unless `dry` is cleared; a preview works from any branch, takes a `date`, and never sees the token.
 
 **X.** Posts for @GalaxioraMedia are queued in Buffer, not here: the X API is paid.
+
+**Decisions made on the site.** Before every article the script asks `GET /api/v1/news-desk/public` (docs/news-desk.md): taken down or barred stories are skipped, corrected texts come from the site. No answer, no article post.

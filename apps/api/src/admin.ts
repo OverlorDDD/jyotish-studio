@@ -4,12 +4,13 @@ import {IsBoolean,IsIn} from 'class-validator';
 import type {IncomingMessage} from 'node:http';
 import {PrismaService} from './prisma.ts';
 import {cookieUser,sameOrigin} from './auth.ts';
-import {authorIds,setAuthor} from './authors.ts';
+import {authorIds,newsEditorIds,setAuthor,setNewsEditor} from './authors.ts';
 import {effectiveSubscription} from './account-policy.ts';
 import {growthSummary,browserAudience,hourlyAudience} from './growth-observatory.ts';
 import {readGrowthPerformance} from './admin-growth-performance.ts';
 import {readGa4Realtime} from './admin-ga4-realtime.ts';
 import {ownStories} from './own-stories.ts';
+import {deskTitles} from './news-desk.ts';
 import {VISITOR_METRICS,LAG_METRICS,HOUR_BUCKETS,NEWS_STORY_SECTION} from './visitor-aggregate.ts';
 import {ADMIN_ROLE_USE_CASE,ChangeRoleUseCase,RoleChangeError} from './admin-role-application.ts';
 
@@ -47,9 +48,9 @@ export class AdminController {
    this.prisma.user.findMany({orderBy:{createdAt:'desc'},skip:(page-1)*50,take:50,
     select:{id:true,email:true,role:true,createdAt:true,subscriptionTier:true,subscriptionEndsAt:true}})
   ]);
-  const authors=await authorIds(this.prisma,rows.map(u=>u.id));
+  const ids=rows.map(u=>u.id),[authors,newsEditors]=await Promise.all([authorIds(this.prisma,ids),newsEditorIds(this.prisma,ids)]);
   return {page,total,pageSize:50,users:rows.map(u=>({
-   author:authors.has(u.id),
+   author:authors.has(u.id),newsEditor:newsEditors.has(u.id),
    id:u.id,email:u.email,role:u.role,createdAt:u.createdAt,
    subscription:effectiveSubscription(u)
   }))};
@@ -68,6 +69,16 @@ export class AdminController {
   const actorId=await this.requireAdmin(req);
   if(!/^[0-9a-f-]{36}$/i.test(targetId))throw new BadRequestException('Invalid user id');
   const result=await setAuthor(this.prisma,actorId,targetId,body.enabled);
+  if(!result)throw new BadRequestException('User not found');
+  return result;
+ }
+ /** The right to write news and send them to the administrator. */
+ @Patch('users/:id/news-editor')
+ async changeNewsEditor(@Param('id')targetId:string,@Body()body:ChangeAuthorDto,@Req()req:IncomingMessage){
+  if(!sameOrigin(req))throw new ForbiddenException('Cross-origin role operation denied');
+  const actorId=await this.requireAdmin(req);
+  if(!/^[0-9a-f-]{36}$/i.test(targetId))throw new BadRequestException('Invalid user id');
+  const result=await setNewsEditor(this.prisma,actorId,targetId,body.enabled);
   if(!result)throw new BadRequestException('User not found');
   return result;
  }
@@ -188,7 +199,7 @@ export class AdminController {
   for(const row of rows)if(row.section===NEWS_STORY_SECTION&&/^[0-9a-f]{8}$/.test(row.metric)){
    const r=reads.get(row.metric)||{count:0,today:0};r.count+=row.count;if(row.day.toISOString().slice(0,10)===todayKey)r.today+=row.count;reads.set(row.metric,r);
   }
-  const top=[...reads].sort((a,b)=>b[1].count-a[1].count).slice(0,20),own=top.length?await ownStories():new Map<string,{uk:string;en:string}>();
+  const top=[...reads].sort((a,b)=>b[1].count-a[1].count).slice(0,20),own=top.length?new Map([...await ownStories(),...await deskTitles(this.prisma)]):new Map<string,{uk:string;en:string}>();
   const older=top.filter(([key])=>!own.has(key)),found=older.length?await this.prisma.newsArticle.findMany({where:{OR:older.map(([key])=>({id:{startsWith:key}}))},select:{id:true,title:true,titleUk:true,titleEn:true}}):[];
   const stories=top.map(([key,r])=>{const o=own.get(key),f=found.find(x=>x.id.startsWith(key));return {key,...r,uk:o?.uk||f?.titleUk||f?.title||key,en:o?.en||f?.titleEn||f?.title||key};});
   return {status:'ok',source:'server_aggregate',period:'last_'+days+'_utc_dates',
@@ -205,7 +216,7 @@ export class AdminController {
   const weekStart=new Date(now.getTime()-7*24*60*60*1000);
   const utcToday=new Date(now);utcToday.setUTCHours(0,0,0,0);
   const accountDays=(days:number)=>new Date(utcToday.getTime()-days*86400000);
-  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline,accountsToday,accounts7,accounts30]=await Promise.all([
+  const [users,charts,orders,usage,providers,subscribers,unpaidDrafts,tarotReadings,expertRequestsUnread,newUsers7d,newCharts7d,newOrders7d,editorialPipeline,accountsToday,accounts7,accounts30,newsToReview]=await Promise.all([
    this.prisma.user.count(),
    this.prisma.chart.count(),
    this.prisma.readingOrder.groupBy({by:['status'],_count:{_all:true}}),
@@ -228,12 +239,13 @@ export class AdminController {
    this.prisma.editorialEntry.groupBy({by:['status'],_count:{_all:true}}),
    this.prisma.user.count({where:{createdAt:{gte:utcToday,lte:now}}}),
    this.prisma.user.count({where:{createdAt:{gte:accountDays(7),lt:utcToday}}}),
-   this.prisma.user.count({where:{createdAt:{gte:accountDays(30),lt:utcToday}}})
+   this.prisma.user.count({where:{createdAt:{gte:accountDays(30),lt:utcToday}}}),
+   this.prisma.newsDeskStory.count({where:{status:'REVIEW'}})
   ]);
   return {
    generatedAt:now.toISOString(),windowDays:30,users,charts,subscribers,freeMembers:users-subscribers,
    newUsers7d,newCharts7d,newOrders7d,accountActivity:{date:utcToday.toISOString().slice(0,10),today:accountsToday,days7:accounts7,days30:accounts30},
-   editorialPipeline:editorialPipeline.map(e=>({status:e.status,count:e._count._all})),unpaidDrafts,tarotReadings,expertRequestsUnread,
+   editorialPipeline:editorialPipeline.map(e=>({status:e.status,count:e._count._all})),newsToReview,unpaidDrafts,tarotReadings,expertRequestsUnread,
    orders:orders.map(row=>({status:row.status,count:row._count._all})),
    ai:{
     requests:usage._count._all,
@@ -262,6 +274,7 @@ Reflect.defineMetadata('design:paramtypes',[Object,String],AdminController.proto
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'roleAudit');
 Reflect.defineMetadata('design:paramtypes',[String,ChangeUserRoleDto,Object],AdminController.prototype,'changeRole');
 Reflect.defineMetadata('design:paramtypes',[String,ChangeAuthorDto,Object],AdminController.prototype,'changeAuthor');
+Reflect.defineMetadata('design:paramtypes',[String,ChangeAuthorDto,Object],AdminController.prototype,'changeNewsEditor');
 
 Reflect.defineMetadata('design:paramtypes',[Object],AdminController.prototype,'expertRequests');
 Reflect.defineMetadata('design:paramtypes',[String,Object],AdminController.prototype,'reviewExpertRequest');

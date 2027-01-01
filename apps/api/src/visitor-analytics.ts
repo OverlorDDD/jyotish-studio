@@ -9,6 +9,7 @@ import {PrismaService} from './prisma.ts';
 
 import {validBrowserEvent} from './growth-observatory.ts';
 import {ownStories} from './own-stories.ts';
+import {deskTitles} from './news-desk.ts';
 import {countVisitorAggregate,countStoryRead,validSection,validReferralBucket,referralMetric} from './visitor-aggregate.ts';
 function loopbackAddress(address:string|undefined){
  return address==='127.0.0.1'||address==='::1'||address==='::ffff:127.0.0.1';
@@ -46,7 +47,7 @@ export class InternalVisitorAnalyticsController {
   const story=(body as {story?:unknown}|null)?.story;
   if(section==='news'&&typeof story==='string'&&/^[0-9a-f]{8}$/.test(story)){
    // Only stories that exist and are published are counted.
-   const known=(await ownStories()).has(story)||await this.prisma.newsArticle.count({where:{status:'PUBLISHED',id:{startsWith:story}}})===1;
+   const known=(await ownStories()).has(story)||(await deskTitles(this.prisma)).has(story)||await this.prisma.newsArticle.count({where:{status:'PUBLISHED',id:{startsWith:story}}})===1;
    if(known)await countStoryRead(this.prisma,story);
   }
  }
