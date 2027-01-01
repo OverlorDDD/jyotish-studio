@@ -130,3 +130,5 @@ Profile `share-cards` is web-only, after `my-universe`. A link to any page or ar
 Profile `blog-authors` is paired, has no database step and follows `my-universe` and `article-reads`. The administrator may let an account write for the blog (`/editorial`, `/blog`); an article may exist in one language. The right is a row in the existing table of granted rights. Guest checks: `/uk/blog`, the closed editorial API, and the unchanged birth book. If the API returns to the previous version while one-language articles exist, they are hidden, not lost. Return: the same command with `-Mode Rollback`.
 
 Profile `horoscope-cards` is web-only, after `share-cards`. Links to the two horoscope hubs get a picture for the first time, and the sign pages take the look of the other share pictures: the sign's constellation, its name and dates. Return: the same command with `-Mode Rollback`.
+
+Profile `brand-home` is web-only, after `horoscope-cards`. The site name and its spellings are explained on the birth chart page instead of `/about`; `/about` opens with a button to the chart. No address changes. Return: the same command with `-Mode Rollback`.

@@ -50,7 +50,7 @@ export default function PortalShell({locale,children,active='',languagePath}:Pro
     <div><Link className="as-footer-brand" href={portalPath(locale,'astrology/jyotish')}>{BRAND.name}</Link><p>{t.caption}</p></div>
     <p className="as-footer-note">{t.disclaimer}</p>
     {process.env.GAURA_PREVIEW_ENABLED==='1'&&<Link href={portalPath(locale,'about-me')}>{t.aboutMe}</Link>}
-    <Link href={'/'+locale+'/about'}>{locale==='uk'?'Про Galaxiora':'About Galaxiora'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
+    <Link href={'/'+locale+'/about'}>{locale==='uk'?'Про проєкт':'About the project'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     <Link href={'/'+locale+'/methodology'}>{locale==='uk'?'Методологія й точність':'Methods and accuracy'} <ArrowUpRight size={15} aria-hidden="true"/></Link>
     {academyNavigationEnabled()&&<Link href={'/'+locale+'/academy'}>Galaxiora Academy</Link>}
     <Link href={'/'+locale+'/blog'}>{locale==='uk'?'Блог':'Blog'}</Link>

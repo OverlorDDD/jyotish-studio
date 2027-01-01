@@ -8,10 +8,10 @@ import {indexRobots,publicIndexingEnabled,publicSiteOrigin} from '../../../lib/s
 type Props={params:Promise<{locale:string}>};
 const COPY={
  uk:{
-  title:'Про Galaxiora — астрологія Джйотіш, Таро й космічні практики',
-  description:'Galaxiora — українсько-англійська платформа ведичної та західної астрології з натальними картами, Панчангою, Таро й навчальними матеріалами.',
-  heading:'Galaxiora — простір астрології, Таро та щоденного пізнання',
-  intro:'Galaxiora.com — офіційний сайт Galaxiora, стартапу молодої перспективної команди друзів. Ми створюємо онлайн-простір для тих, хто досліджує Джйотіш, західну астрологію, символіку Таро, місячні цикли й духовні практики. Спробуйте наші інструменти, поділіться враженнями й підтримайте нашу команду!',
+  title:'Про проєкт і команду | Galaxiora',
+  description:'Хто робить сайт, що на ньому є і як ми перевіряємо астрономічні розрахунки.',
+  heading:'Про проєкт Galaxiora',
+  intro:'Це стартап молодої команди друзів. Ми створюємо онлайн-простір для тих, хто досліджує Джйотіш, західну астрологію, символіку Таро, місячні цикли й духовні практики. Спробуйте наші інструменти, поділіться враженнями й підтримайте нашу команду!',
   topics:[
    {h:'Астрологічні розрахунки',p:'GalaxiAstro будує натальну карту Джйотіш із положеннями планет, лагною, накшатрами, усіма 16 картами D1–D60 та періодами Вімшоттарі. Для астрономічних розрахунків використовуємо Swiss Ephemeris і визначені налаштування сидеричного зодіаку. У гороскопах чітко відрізняємо західний знак Сонця від ведичного знака Місяця.'},
    {h:'Панчанга, Таро та практика',p:'Панчанга показує традиційні елементи ведичного календаря залежно від місця й часу. Розділ Таро пропонує класичну колоду з прямими та перевернутими значеннями; йога — доступні дихальні та усвідомлені практики.'},
@@ -22,13 +22,13 @@ const COPY={
   chart:'Побудувати натальну карту',
   horoscope:'Дослідити гороскопи',
   lessons:'Відкрити Академію',
-  scope:'Офіційна назва: Galaxiora (українською — Галаксіора; також можна зустріти написання Галаксиора). Єдиний офіційний сайт: galaxiora.com. Мови інтерфейсу: українська та англійська.'
+  scope:'Мови інтерфейсу: українська та англійська.'
  },
  en:{
-  title:'About Galaxiora — Jyotish Astrology, Tarot and Cosmic Practice',
-  description:'Galaxiora is a bilingual astrology and Tarot platform with Vedic and Western birth charts, Panchanga, original lessons and mindful practices.',
-  heading:'Galaxiora — astrology, Tarot and a place for daily discovery',
-  intro:'Galaxiora.com is the official website of Galaxiora, a startup being developed by a young, ambitious team of friends. We are building an online space for people exploring Jyotish, Western astrology, Tarot symbolism, lunar cycles and mindful spiritual practices. Try our tools, share your feedback and support our growing team!',
+  title:'About the project and team | Galaxiora',
+  description:'Who makes the site, what you will find here and how we check the astronomical calculations.',
+  heading:'About the Galaxiora project',
+  intro:'This is a startup by a young team of friends. We are building an online space for people exploring Jyotish, Western astrology, Tarot symbolism, lunar cycles and mindful spiritual practices. Try our tools, share your feedback and support our growing team!',
   topics:[
    {h:'Astrological calculations',p:'GalaxiAstro calculates Jyotish natal charts with planetary positions, Ascendant, nakshatras, all 16 charts D1–D60 and Vimshottari periods. Astronomical computations use Swiss Ephemeris with defined sidereal settings. Our horoscopes distinguish the Western Sun sign from the Vedic Moon sign.'},
    {h:'Panchanga, Tarot and practice',p:'Panchanga presents traditional Vedic calendar factors for a selected place and time. Tarot offers a classical deck with upright and reversed meanings; Yoga provides accessible breathing and mindful movement practices.'},
@@ -39,7 +39,7 @@ const COPY={
   chart:'Calculate a birth chart',
   horoscope:'Explore horoscopes',
   lessons:'Open the Academy',
-  scope:'Official brand: Galaxiora (Галаксіора in Ukrainian). The official website is galaxiora.com. Interface languages: English and Ukrainian.'
+  scope:'Interface languages: English and Ukrainian.'
  }
 } as const;
 
@@ -67,18 +67,19 @@ export default async function AboutPage({params}:Props){
   {jsonLd&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd}}/>}
   <article className="as-wellness as-academy-detail" style={{maxWidth:880,margin:'32px auto 72px'}}>
    <nav aria-label={locale==='uk'?'Навігація':'Breadcrumb'}>
-    <Link href={'/'+locale}>{locale==='uk'?'Головна':'Home'}</Link> / {locale==='uk'?'Про Galaxiora':'About Galaxiora'}
+    <Link href={'/'+locale}>{locale==='uk'?'Головна':'Home'}</Link> / {locale==='uk'?'Про проєкт':'About the project'}
    </nav>
    <header className="as-wellness-detail-head">
-    <span className="as-overline">GALAXIORA.COM · OFFICIAL WEBSITE</span>
-    <h1>{copy.heading}</h1><p>{copy.intro}</p>
+    <h1>{copy.heading}</h1>
+    {/* Search often brings people here by the site name: the main tool comes first. */}
+    <p><Link className="as-button" data-testid="about-chart" href={'/'+locale+'/astrology/jyotish'}>{copy.chart}</Link></p>
+    <p>{copy.intro}</p>
    </header>
    {copy.topics.map(item=><section className="as-lesson-section" key={item.h}>
     <h2>{item.h}</h2><p>{item.p}</p>
    </section>)}
    <section className="as-lesson-section">
     <h2>{locale==='uk'?'Почніть знайомство':'Start exploring'}</h2>
-    <p><Link href={'/'+locale+'/astrology/jyotish'}>{copy.chart}</Link></p>
     <p><Link href={'/'+locale+'/horoscope'}>{copy.horoscope}</Link></p>
     <p><Link href={'/'+locale+'/learn'}>{copy.lessons}</Link></p>
     <p><Link href={'/'+locale+'/methodology'}>{copy.methods}</Link></p>

@@ -14,9 +14,11 @@ test('GROWTH-1 maintains truthful official brand entities; no hijacking generic 
  assert.match(layout,/'@type':'Organization'/);
  assert.equal((layout.match(/alternateName:\['galaxiora\.com','Галаксіора'\]/g)||[]).length,2);
  assert.match(layout,/name:BRAND\.name/);
- assert.match(about,/Галаксіора/);
- assert.match(about,/Галаксиора/);
- assert.match(about,/galaxiora\.com/);
+ // A search by the site name must lead to the main page, so the name is explained there and not on About.
+ const hub=readFileSync(new URL('../apps/web/app/components/SiteSectionsHub.tsx',import.meta.url),'utf8');
+ assert.match(hub,/офіційний сайт Galaxiora/);assert.match(hub,/Галаксіора або Галаксиора/);
+ assert.doesNotMatch(about,/офіційний сайт|official website|Галакс/i);
+ assert.match(about,/data-testid="about-chart"/);
  for(const src of [layout,home,about,panchanga,jyotish]){
   assert.doesNotMatch(src,/\bgalaxia\b/i,'ambiguous galaxia is not an alias');
   assert.doesNotMatch(src,/meta.*keywords|keyword[\s_-]*stuffing/i,'no hidden keyword stuffing');

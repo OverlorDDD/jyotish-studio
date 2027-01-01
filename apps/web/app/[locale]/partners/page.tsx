@@ -17,7 +17,7 @@ const COPY={
  en:{
   title:'Galaxiora Partners and How to Become One',
   description:'Who works with Galaxiora and how to join: for bloggers, astrologers, teachers and editors.',
-  crumb:'Partners',about:'About Galaxiora',heading:'Galaxiora partners',
+  crumb:'Partners',about:'About the project',heading:'Galaxiora partners',
   intro:'People and projects that build Galaxiora with us. If you teach, practise astrology or have an audience of your own, there is a place for you here too.',
   who:'Our partners',
   academy:'Our school of Vedic astrology. Level I is free: five lessons, an exam and a diploma.',academyLink:'Go to the courses',
@@ -39,7 +39,7 @@ const COPY={
  uk:{
   title:'Партнери Galaxiora: хто з нами і як долучитися',
   description:'Хто працює з Galaxiora і як стати партнером: для блогерів, астрологів, викладачів і редакцій.',
-  crumb:'Партнери',about:'Про Galaxiora',heading:'Партнери Galaxiora',
+  crumb:'Партнери',about:'Про проєкт',heading:'Партнери Galaxiora',
   intro:'Люди й проєкти, які роблять Galaxiora разом із нами. Якщо ви викладаєте, консультуєте або маєте свою аудиторію, тут є місце і для вас.',
   who:'Наші партнери',
   academy:'Наша школа ведичної астрології. Рівень I безкоштовний: п’ять уроків, іспит і диплом.',academyLink:'Перейти до курсів',

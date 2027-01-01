@@ -57,8 +57,8 @@ test('R3.2 Galaxiora has a consistent official brand entity and an indexable Abo
  assert.match(home,/Що таке Galaxiora\?/);
  assert.match(home,/\/about/);
  const footer=read('apps/web/app/components/PortalShell.tsx');
- assert.match(footer,/About Galaxiora/);
- assert.match(footer,/Про Galaxiora/);
+ assert.match(footer,/About the project/);
+ assert.match(footer,/Про проєкт/);
 });
 
 test('R3.2 private member pages remain nonindexed and no fake external brand profiles are asserted',()=>{
