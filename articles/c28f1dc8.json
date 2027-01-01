@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "c28f1dc8",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T11:25:16.589Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Чому ви беретеся за все одразу і чому нічого не доводите до кінця",
+  "lead": "Вам набагато легше почати нову справу, ніж досидіти до кінця старої, бо швидкий розум вимагає негайного руху.",
+  "sections": [
+   {
+    "heading": "Сила першого поштовху",
+    "paragraphs": [
+     "В індійському зодіаку існує двадцять сім місячних стоянок, які називаються накшатрами. Зоряне коло відкриває накшатра Ашвіні, чиїм головним символом слугує голова коня. Нею керують небесні цілителі Ашвіни-кумари, котрі прибувають на світанку для порятунку та зцілення. Ця ділянка неба несе в собі чисту силу першого поштовху.",
+     "Близнюки-вершники пов'язані зі швидкістю, оновленням і готовністю діяти ще до того, як з'являться перші сумніви. Управитель Кету додає цьому стану потужної інтуїції, тому правильні рішення приходять як раптове знання. Традиція описує людей із Місяцем в Ашвіні як володарів живого та швидкого розуму. Їм набагато легше вирушити в дорогу, ніж сидіти на місці й чекати."
+    ]
+   },
+   {
+    "heading": "Як доводити справи до кінця",
+    "paragraphs": [
+     "Сама ця потреба починати й штовхає вас хапатися за кілька речей одночасно. Людина з таким складом розуму часто опиняється там, де потрібна негайна допомога, але розтрачує свій порив. Нові проєкти здаються надто привабливими, щоб відкладати їх на потім. Через це попередні справи залишаються покинутими на півдорозі.",
+     "Головне завдання цієї зоряної зони полягає в тому, щоб навчитися доводити розпочате до фіналу. Свіжий порив не повинен розтрачуватися на нескінченні старти й нові ідеї. Спершу виберіть лише одну справу зі списку та виконуйте її щодня без перерв. Зупиніться на ній і не відкривайте інші вкладки в житті, доки повністю не закінчите роботу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Quick minds and Ashwini: why you drop things halfway",
+  "lead": "It is much easier for you to start a new project than to sit through the end of an old one, because a quick mind demands immediate movement.",
+  "sections": [
+   {
+    "heading": "The force of the first impulse",
+    "paragraphs": [
+     "The Indian zodiac has 27 stars of the Moon, called nakshatras. Ashwini opens the circle, and its main symbol is a horse's head. The Ashvini Kumaras, celestial healers, arrive at dawn to heal and rescue, so this patch of sky carries the pure force of the first impulse.",
+     "The twin horsemen connect to speed, renewal, and a readiness to act before doubt appears. Ketu adds intuition, so right decisions arrive as sudden knowledge. Tradition describes people with the Moon in Ashwini as having a lively, fast mind. They find it much easier to set off than to sit still and wait."
+    ]
+   },
+   {
+    "heading": "How to finish tasks",
+    "paragraphs": [
+     "This need to start pushes you to grab several things at once. A person with this mindset often turns up where immediate help is needed, but wastes their drive. New projects look too attractive to postpone, leaving past tasks dropped halfway.",
+     "The main task of this star zone is learning to bring what you start to the finish line. Fresh drive must not scatter across endless starts and new ideas. First, pick just one task from the list and do it every day without breaks. Stick to it and do not open other tabs in life until you finish the work completely."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/ashwini",
+   "label": {
+    "uk": "Усе про зорю Ашвіні",
+    "en": "All about Ashwini"
+   }
+  }
+ ],
+ "key": "own:jyotish:star-ashwini",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 4,
+   "en": 2
+  },
+  "headline": 8
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "12dbe8c4",
+ "kind": "news",
+ "topic": "astronomy",
+ "rubric": null,
+ "publishedAt": "2027-01-01T11:25:15.589Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Конг проти Ґодзілли: чому цього разу гігантів посварив космос",
+  "lead": "Студія Legendary анонсувала шостий фільм франшизи Monsterverse під назвою Godzilla x Kong: Supernova. Цього разу причиною конфлікту стануть не старі образи, а кристалічні метеорити, що впали на Землю з глибокого космосу.",
+  "sections": [
+   {
+    "heading": "Космічна інфекція",
+    "paragraphs": [
+     "Співробітниця «Монарху» Джессі переконує ветеринара титанів Треппера об’єднати зусилля після падіння метеоритів, що віщують катастрофу. Головною проблемою стає Конг. За сюжетом він заразиться невідомим космічним вірусом, який змінить його поведінку.",
+     "Інфекція змусить Конга напасти на Ґодзіллу. Ґодзілла змушений захищати планету, поки Конг страждає від невідомого вірусу. Це ставить під загрозу їхній союз із попереднього фільму."
+    ]
+   },
+   {
+    "heading": "Старий ворог у нових кристалах",
+    "paragraphs": [
+     "Видання ScreenRant зазначає, що за описом візуальних ефектів фанати вже впізнали ймовірного лиходія. Хоча офіційно ім'я не називають, іконографія кристалів вказує на Спейсґодзіллу. Кристали цього монстра впливають на поведінку інших титанів.",
+     "Крім основної пари героїв та малого Суко, у фільмі можуть з’явитися інші титани. Кристали впливають на всіх гігантів, тому під загрозою опиняться навіть ті монстри, які раніше не втручалися в конфлікти. У попередній частині франшизи студія вже приховувала появу кількох гігантів до виходу стрічки."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Godzilla and Kong face off: why space drives the giants apart this time",
+  "lead": "Legendary has announced the sixth Monsterverse movie, titled Godzilla x Kong: Supernova. This time, crystalline meteors falling from deep space spark the conflict instead of old grudges.",
+  "sections": [
+   {
+    "heading": "Cosmic infection",
+    "paragraphs": [
+     "Rookie Monarch employee Jesse urges Titan veterinarian Trapper to join forces after meteors signal disaster. Kong becomes the main problem. He catches an unknown space virus that alters his behavior.",
+     "The infection drives Kong to attack Godzilla. Godzilla must defend the planet while Kong suffers from the virus, putting their alliance from the previous movie at risk."
+    ]
+   },
+   {
+    "heading": "An old enemy in new crystals",
+    "paragraphs": [
+     "ScreenRant notes that fans already recognize the likely villain from the visual effects description. Although the studio does not name him officially, the crystal iconography points to SpaceGodzilla. The monster's crystals affect the behavior of other Titans.",
+     "Besides the main duo and young Suko, other Titans might appear in the movie. Crystals influence all the giants, putting even monsters that previously stayed out of conflicts at risk. The studio hid the appearance of several giants before the previous installment's release."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Everything We Know About GODZILLA X KONG: SUPERNOVA",
+   "url": "https://nerdist.com/article/everything-we-know-about-godzilla-x-kong-supernova/",
+   "publisher": "nerdist.com"
+  },
+  {
+   "title": "6 Monsterverse Titans Who Would Make Perfect Sense For Godzilla x Kong: Supernova",
+   "url": "https://screenrant.com/godzilla-x-kong-supernova-monsterverse-titans-appear-possible/",
+   "publisher": "screenrant.com"
+  }
+ ],
+ "links": [],
+ "key": "https://nerdist.com/article/everything-we-know-about-godzilla-x-kong-supernova/ https://screenrant.com/godzilla-x-kong-supernova-monsterverse-titans-appear-possible/",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 0,
+   "en": 0
+  },
+  "headline": 7
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "e33275cf",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T11:25:11.589Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Болить спина, коли намагаєтесь сидіти рівно? Спробуйте сісти на подушку",
+  "lead": "Хребет згинається колесом, коли ваші коліна опиняються вище таза. Достатньо підкласти під сідниці жорстку подушку, щоб спина випрямилася сама собою без болісних зусиль.",
+  "sections": [
+   {
+    "heading": "Як налаштувати опору для спини",
+    "paragraphs": [
+     "Покладіть складену ковдру або цупку подушку на підлогу чи на край твердого стільця. Сядьте на це підвищення так, щоб ваші стегна опинилися вище рівня колін. Поставте стопи на підлогу.",
+     "Покладіть долоні на стегна в тому місці, де вашим рукам найзручніше лежати нерухомо. Злегка опустіть підборіддя, щоб відчути, як розгладжується і стає довшою задня частина шиї. Не намагайтеся витягуватися вгору струною чи напружувати плечі."
+    ]
+   },
+   {
+    "heading": "Що робити, коли тіло подає сигнал",
+    "paragraphs": [
+     "Повільно змініть положення тіла, витягніть ноги вперед або просто пересядьте зручніше.",
+     "Ніколи не практикуйте такі вправи, якщо ви зараз перебуваєте за кермом автомобіля. Якщо під час нерухомого сидіння ви раптом відчуваєте зростання тривоги, негайно відкрийте очі й уважно роздивіться кімнату. Наприкінці заняття трохи погойдайтеся з боку в бік і вставайте зі свого місця без поспіху."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Sitting up straight and your back still hurts? Try lifting your hips above your knees",
+  "lead": "Your spine rounds out whenever your knees sit higher than your hips. Just slide a firm cushion under your seat and your back straightens out on its own without a struggle.",
+  "sections": [
+   {
+    "heading": "How to set up back support",
+    "paragraphs": [
+     "Place a folded blanket or a firm cushion on the floor or on the edge of a hard chair. Sit on it so your hips stay higher than your knees. Keep your feet flat on the floor.",
+     "Rest your hands on your thighs where they feel most comfortable being still. Drop your chin slightly to notice the back of your neck lengthen out. Do not try to pull yourself straight up like a string or tense your shoulders."
+    ]
+   },
+   {
+    "heading": "What to do when the body sends a signal",
+    "paragraphs": [
+     "Slowly change your position, stretch your legs out, or just shift to a more comfortable spot.",
+     "Never do this while driving a car. If anxiety grows while you sit still, open your eyes right away and look around the room. Rock slightly from side to side at the end and stand up without rushing."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Йога та медитація",
+    "en": "Yoga and meditation"
+   }
+  }
+ ],
+ "key": "own:meditation:sit-how-to-sit",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   8,
+   6,
+   7
+  ],
+  "cost": {
+   "uk": 1,
+   "en": 2.5
+  },
+  "headline": 8
+ }
+}

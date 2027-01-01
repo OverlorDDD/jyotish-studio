@@ -1,12 +1,8 @@
 {
- "date": "2026-12-31",
- "calls": 228,
- "tokens": 1051857,
- "failures": {
-  "astrology": 0,
-  "astronomy": 0,
-  "self-development": 1
- },
+ "date": "2027-01-01",
+ "calls": 95,
+ "tokens": 542579,
+ "failures": {},
  "columns": [
   "mercury-retrograde",
   "ekadashi",
@@ -31,6 +27,14 @@
   "own:jyotish:star-jyeshtha": "2026-12-31T19:59:09.447Z",
   "own:jyotish:star-mrigashira": "2026-12-31T19:59:09.447Z",
   "own:tarot:card-five-of-cups": "2026-12-31T19:59:09.447Z",
-  "own:yoga:pose-cat-and-cow": "2026-12-31T19:59:09.447Z"
+  "own:yoga:pose-cat-and-cow": "2026-12-31T19:59:09.447Z",
+  "own:astrology:pair-leo-aquarius": "2027-01-01T11:25:09.589Z",
+  "own:meditation:sit-evening-review": "2027-01-01T11:25:09.589Z",
+  "own:meditation:sit-how-to-sit": "2027-01-01T11:25:09.589Z",
+  "own:self-development:question-10": "2027-01-01T11:25:09.589Z",
+  "own:tarot:card-six-of-cups": "2027-01-01T11:25:09.589Z",
+  "own:tarot:card-page-of-cups": "2027-01-01T11:25:09.589Z",
+  "https://nerdist.com/article/everything-we-know-about-godzilla-x-kong-supernova/ https://screenrant.com/godzilla-x-kong-supernova-monsterverse-titans-appear-possible/": "2027-01-01T11:25:09.589Z",
+  "own:jyotish:star-ashwini": "2027-01-01T11:25:09.589Z"
  }
 }

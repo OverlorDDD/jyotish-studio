@@ -882,6 +882,94 @@
    "key": "approved:tired-doing-nothing"
   },
   {
+   "id": "c28f1dc8",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T11:25:16.589Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Чому ви беретеся за все одразу і чому нічого не доводите до кінця",
+    "lead": "Вам набагато легше почати нову справу, ніж досидіти до кінця старої, бо швидкий розум вимагає негайного руху."
+   },
+   "en": {
+    "title": "Quick minds and Ashwini: why you drop things halfway",
+    "lead": "It is much easier for you to start a new project than to sit through the end of an old one, because a quick mind demands immediate movement."
+   },
+   "urls": [],
+   "key": "own:jyotish:star-ashwini"
+  },
+  {
+   "id": "12dbe8c4",
+   "kind": "news",
+   "topic": "astronomy",
+   "rubric": null,
+   "publishedAt": "2027-01-01T11:25:15.589Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Конг проти Ґодзілли: чому цього разу гігантів посварив космос",
+    "lead": "Студія Legendary анонсувала шостий фільм франшизи Monsterverse під назвою Godzilla x Kong: Supernova. Цього разу причиною конфлікту стануть не старі образи, а кристалічні метеорити, що впали на Землю з глибокого космосу."
+   },
+   "en": {
+    "title": "Godzilla and Kong face off: why space drives the giants apart this time",
+    "lead": "Legendary has announced the sixth Monsterverse movie, titled Godzilla x Kong: Supernova. This time, crystalline meteors falling from deep space spark the conflict instead of old grudges."
+   },
+   "urls": [
+    "https://nerdist.com/article/everything-we-know-about-godzilla-x-kong-supernova/",
+    "https://screenrant.com/godzilla-x-kong-supernova-monsterverse-titans-appear-possible/"
+   ],
+   "key": "https://nerdist.com/article/everything-we-know-about-godzilla-x-kong-supernova/ https://screenrant.com/godzilla-x-kong-supernova-monsterverse-titans-appear-possible/"
+  },
+  {
+   "id": "e33275cf",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T11:25:11.589Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Болить спина, коли намагаєтесь сидіти рівно? Спробуйте сісти на подушку",
+    "lead": "Хребет згинається колесом, коли ваші коліна опиняються вище таза. Достатньо підкласти під сідниці жорстку подушку, щоб спина випрямилася сама собою без болісних зусиль."
+   },
+   "en": {
+    "title": "Sitting up straight and your back still hurts? Try lifting your hips above your knees",
+    "lead": "Your spine rounds out whenever your knees sit higher than your hips. Just slide a firm cushion under your seat and your back straightens out on its own without a struggle."
+   },
+   "urls": [],
+   "key": "own:meditation:sit-how-to-sit"
+  },
+  {
+   "id": "28b6680f",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-01T11:25:09.589Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Вимагаєте уваги, а партнер хоче свободи? Як уживаються Лев і Водолій",
+    "lead": "Лев прагне уваги, а Водолій шукає простір без меж. Повітря роздмухує вогонь: ідеї та плани поєднуються зі спонтанними рішеннями. Знак Сонця показує сузір'я, де стояло світило в момент вашого народження. Саме він визначає, що нудьга в цьому союзі зникає першою."
+   },
+   "en": {
+    "title": "Applause for one and freedom for all: how Leo and Aquarius get along",
+    "lead": "Leo craves attention while Aquarius looks for space without limits. Air fans fire: ideas and plans mix with spontaneous decisions. The Sun sign shows the constellation where the luminary sat when you were born. It ensures that boredom disappears first in this match."
+   },
+   "urls": [],
+   "key": "own:astrology:pair-leo-aquarius"
+  },
+  {
    "id": "3f1ef8a2",
    "kind": "rubric",
    "topic": "yoga",
@@ -3329,5 +3417,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2026-12-31T20:28:39.512Z"
+ "updatedAt": "2027-01-01T11:56:59.474Z"
 }

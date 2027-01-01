@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "28b6680f",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-01T11:25:09.589Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Вимагаєте уваги, а партнер хоче свободи? Як уживаються Лев і Водолій",
+  "lead": "Лев прагне уваги, а Водолій шукає простір без меж. Повітря роздмухує вогонь: ідеї та плани поєднуються зі спонтанними рішеннями. Знак Сонця показує сузір'я, де стояло світило в момент вашого народження. Саме він визначає, що нудьга в цьому союзі зникає першою.",
+  "sections": [
+   {
+    "heading": "Як підтримувати рух",
+    "paragraphs": [
+     "Користуйтеся своєю несхожістю як двигуном. Лев, народжений із 23 липня по 22 серпня, привносить у стосунки щедрість і театральну красу. Водолій, чий правитель Сатурн наділяє його незалежністю, додає до цього вогню спокійну дружню відданість. Плануйте спільні виходи та спонтанні подорожі, де Лев зможе сяяти, а Водолій — знаходити нових однодумців.",
+     "Давайте кожному те, чого він просить найсильніше. Леву важливо відчувати захоплення партнера та свою винятковість. Водолій шукає рівного та чесного друга, який розділить його плани. Разом вони створюють рухливий союз, де щедрість поєднується з відсутністю драми."
+    ]
+   },
+   {
+    "heading": "Що гасить вогонь",
+    "paragraphs": [
+     "Не намагайтеся переробити партнера під власні потреби. Лев чекає на увагу та визнання, бо його правитель — Сонце. Позбавите його захвату — і вогонь згасне. Не вимагайте від Водолія, щоб він належав лише вам.",
+     "Його відданість спільноті та друзям є частиною природи, а не ознакою байдужості. Не забувайте про інші планети в карті, бо сумісність не обмежується знаком Сонця. Порівняйте також положення Місяця, Венери та Марса. Ревнощі до оточення Водолія або ігнорування успіхів Лева швидко зруйнують зв'язок."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Applause for one and freedom for all: how Leo and Aquarius get along",
+  "lead": "Leo craves attention while Aquarius looks for space without limits. Air fans fire: ideas and plans mix with spontaneous decisions. The Sun sign shows the constellation where the luminary sat when you were born. It ensures that boredom disappears first in this match.",
+  "sections": [
+   {
+    "heading": "How to keep things moving",
+    "paragraphs": [
+     "Use your differences as an engine. Leo, born 23 July to 22 August, brings generosity and theatrical beauty to the bond. Aquarius, whose ruler Saturn grants independence, adds steady, friendly devotion to this fire. Plan outings and spontaneous trips where Leo can shine and Aquarius can find new like-minded people.",
+     "Give each person what they ask for most. Leo needs to feel the partner's admiration and a sense of being unique. Aquarius looks for an equal, honest friend to share plans with. Together they create a restless union where generosity meets an absence of drama."
+    ]
+   },
+   {
+    "heading": "What puts out the fire",
+    "paragraphs": [
+     "Don't try to remake your partner to fit your own needs. Leo expects attention and recognition because its ruler is the Sun. Take away that praise and the fire dies. Don't demand that Aquarius belongs only to you.",
+     "Its devotion to community and friends is part of its nature, not a sign of indifference. Don't forget other planets in the chart, because compatibility doesn't stop at the Sun sign. Compare the positions of the Moon, Venus and Mars too. Jealousy toward the circle of Aquarius or ignoring the successes of Leo will quickly break the bond."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/compatibility",
+   "label": {
+    "uk": "Перевірити свою пару",
+    "en": "Check your match"
+   }
+  }
+ ],
+ "key": "own:astrology:pair-leo-aquarius",
+ "model": "gemini-3.5-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 1
+  },
+  "headline": 7
+ }
+}
