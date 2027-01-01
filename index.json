@@ -909,7 +909,7 @@
    "topic": "astronomy",
    "rubric": null,
    "publishedAt": "2027-01-01T11:25:15.589Z",
-   "status": "live",
+   "status": "hidden",
    "indexable": false,
    "uk": {
     "title": "Конг проти Ґодзілли: чому цього разу гігантів посварив космос",
@@ -3417,5 +3417,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-01T11:56:59.474Z"
+ "updatedAt": "2027-01-01T13:35:17.307Z"
 }
