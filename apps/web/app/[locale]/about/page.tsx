@@ -72,7 +72,7 @@ export default async function AboutPage({params}:Props){
    <header className="as-wellness-detail-head">
     <h1>{copy.heading}</h1>
     {/* Search often brings people here by the site name: the main tool comes first. */}
-    <p><Link className="as-button" data-testid="about-chart" href={'/'+locale+'/astrology/jyotish'}>{copy.chart}</Link></p>
+    <p><Link className="as-button as-button-primary" data-testid="about-chart" href={'/'+locale+'/astrology/jyotish'}>{copy.chart}</Link></p>
     <p>{copy.intro}</p>
    </header>
    {copy.topics.map(item=><section className="as-lesson-section" key={item.h}>

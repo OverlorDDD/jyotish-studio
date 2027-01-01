@@ -5,7 +5,7 @@
   {
    "path": "apps/web/app/[locale]/about/page.tsx",
    "before": "2d2aa909106dd3e05dd1eb1a330194fb63016319",
-   "after": "e5bb8d731623b22638a019581104c77b3e6cccdc"
+   "after": "ddaa7c4aeaf4bf79c9040f7aa8598881ab75c22a"
   },
   {
    "path": "apps/web/app/[locale]/partners/page.tsx",
