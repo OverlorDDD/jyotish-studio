@@ -24,7 +24,14 @@ export const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace
 const link=(path,kind)=>SITE+path+'?utm_source=telegram&utm_medium=social&utm_campaign='+kind;
 export const kyivDate=now=>cityCivilDate(new Date(now),'Europe/Kyiv');
 
-export async function fetchDay(city,now,get=fetch){
+const pause=ms=>new Promise(r=>setTimeout(r,ms)),PAUSES=[5000,20000,60000];
+/** No connection was made, so nothing can have reached the other side and it is safe to ask again. */
+const UNSENT=new Set(['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ENETUNREACH','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT']);
+const codeOf=e=>{for(let x=e;x;x=x.cause??x.errors?.[0])if(typeof x.code==='string')return x.code;return '';};
+export async function fetchDay(city,now,get=fetch,sleep=pause){
+ for(let n=0;;n++)try{return await readDay(city,now,get);}catch(e){if(n>=PAUSES.length)throw e;await sleep(PAUSES[n]);}
+}
+async function readDay(city,now,get){
  const date=cityCivilDate(new Date(now),city.timeZone);
  const r=await get(SITE+'/api/v1/panchanga/day?'+new URLSearchParams({date,zone:city.timeZone,latitude:String(city.latitude),longitude:String(city.longitude)}),{signal:AbortSignal.timeout(20000)});
  if(!r.ok)throw Error('Panchanga API answered '+r.status);
@@ -100,16 +107,22 @@ export function special(date,at,lang){
  const x=SPECIAL[date+' '+at];if(!x)return null;
  return {text:x[lang]+'\n\n<a href="'+link('/'+lang+'/'+x.path,'holiday').replace(/&/g,'&amp;')+'">'+esc(x.label[lang])+'</a>',file:fileURLToPath(new URL('./pictures/'+x.picture,import.meta.url)),image:x.picture};
 }
-export function telegram(token,get=fetch){
+/** Repeats only what Telegram certainly did not take: no connection, or its own answer to wait. After a broken answer the post
+ * may already be in the channel, so it is left to the next run. */
+export function telegram(token,get=fetch,sleep=pause){
  return async(chat,post,photo)=>{
-  const form=new FormData();
-  form.set('chat_id',chat);form.set('caption',post.text);form.set('parse_mode','HTML');
-  form.set('photo',new Blob([photo],{type:'image/jpeg'}),'galaxiora.jpg');
-  let r;try{r=await get('https://api.telegram.org/bot'+token+'/sendPhoto',{method:'POST',body:form,signal:AbortSignal.timeout(60000)});}
-  catch(e){throw Error('Telegram: '+e.name);}
-  const body=await r.json().catch(()=>({}));
-  if(!body.ok)throw Error('Telegram: '+String(body.description||r.status).replaceAll(token,'***'));
-  return body.result.message_id;
+  for(let n=0;;n++){
+   const form=new FormData(),more=n<PAUSES.length;
+   form.set('chat_id',chat);form.set('caption',post.text);form.set('parse_mode','HTML');
+   form.set('photo',new Blob([photo],{type:'image/jpeg'}),'galaxiora.jpg');
+   let r;try{r=await get('https://api.telegram.org/bot'+token+'/sendPhoto',{method:'POST',body:form,signal:AbortSignal.timeout(60000)});}
+   catch(e){const code=codeOf(e);if(more&&UNSENT.has(code)){await sleep(PAUSES[n]);continue;}throw Error('Telegram: '+e.name+(/^[A-Z_]+$/.test(code)?' '+code:''));}
+   const body=await r.json().catch(()=>({}));
+   if(body.ok)return body.result.message_id;
+   const wait=Number(body.parameters?.retry_after);
+   if(more&&body.error_code===429&&wait>0&&wait<=120){await sleep(wait*1000);continue;}
+   throw Error('Telegram: '+String(body.description||r.status).replaceAll(token,'***'));
+  }
  };
 }
 export function picture(post){

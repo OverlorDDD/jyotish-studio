@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {CHANNELS,SLOTS,alsoToday,article,attend,choose,duty,eventDays,moonCover,morning,run,special,telegram} from './social/post.mjs';
+import {CHANNELS,SLOTS,alsoToday,article,attend,choose,duty,eventDays,fetchDay,moonCover,morning,run,special,telegram} from './social/post.mjs';
 import {SPECIAL} from './social/special.mjs';
 import {STARS,WEEKDAYS,dayNumber,dayText,extra,starAt} from './social/day.mjs';
 import {NAKSHATRA_GUIDES} from '../apps/web/lib/nakshatra-guides.ts';
@@ -143,4 +143,17 @@ test('on a holiday the evening follows the holiday, not the nearest or newest sk
  const at=Date.parse('2026-12-31T17:00:00Z');
  assert.equal(choose([sky,vow],state(),at).id,'0000000b');assert.equal(choose([sky,vow],state({id:'1',topic:'self-development'}),at).id,'0000000b');
  assert.equal(choose([sky],state(),at).id,'0000000a','without a holiday article the usual order stays');
+});
+test('a lost connection is tried again, an unclear answer is not, so nothing is posted twice',async()=>{
+ const lost=code=>Object.assign(new TypeError('fetch failed'),{cause:Object.assign(Error('x'),{code})}),fine={json:async()=>({ok:true,result:{message_id:5}})};
+ const go=async(...answers)=>{const waits=[];let n=0;const send=telegram('SECRET',async()=>{const a=answers[Math.min(n++,answers.length-1)];if(a instanceof Error)throw a;return a;},async ms=>{waits.push(ms);});
+  const out=await send('@x',{text:'t'},Buffer.from('x')).catch(e=>e.message);return {out,n,waits};};
+ assert.deepEqual(await go(lost('EAI_AGAIN'),lost('UND_ERR_CONNECT_TIMEOUT'),fine),{out:5,n:3,waits:[5000,20000]});
+ assert.deepEqual(await go(lost('ECONNRESET')),{out:'Telegram: TypeError ECONNRESET',n:1,waits:[]});
+ assert.equal((await go(lost('ENOTFOUND'))).n,4);
+ assert.deepEqual(await go({json:async()=>({ok:false,error_code:429,parameters:{retry_after:7}})},fine),{out:5,n:2,waits:[7000]});
+ assert.equal((await go({status:400,json:async()=>({ok:false,error_code:400,description:'Bad Request'})})).n,1);
+ const city=CHANNELS.uk.city;let n=0;const day={...F.tomorrow};
+ const got=await fetchDay(city,Date.parse(day.date+'T07:00:00Z'),async()=>{if(!n++)throw lost('ECONNRESET');return {ok:true,json:async()=>day};},async()=>{});
+ assert.equal(got.date,day.date);assert.equal(n,2);
 });
