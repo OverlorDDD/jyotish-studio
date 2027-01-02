@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "f58afd91",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Чому корова в Індії священна: відповідь не та, яку ви чули в школі",
+  "lead": "«Бо індійці їй моляться», кажуть зазвичай. Моляться їй кілька разів на рік, а решту часу просто ставляться як до мами.",
+  "sections": [
+   {
+    "heading": "Колись її їли",
+    "paragraphs": [
+     "Почнімо з того, про що не люблять згадувати. Найдавніші індійські тексти суперечать самі собі. В одних гімнах корову названо «тією, яку не можна вбивати», а в інших описано жертву й навіть яловичину на поминках.",
+     "Заборона дозрівала довго. Близько 200 року бенкет із забитою худобою вже вважали негідним, а десь від 1000 року відмова від яловичини стала звичаєм для більшості індуїстів."
+    ]
+   },
+   {
+    "heading": "Чому пожаліли саме її",
+    "paragraphs": [
+     "Порахуйте, що дає одна жива корова селянинові. Молоко, масло й сир щодня. Бика, який оре. Гній, яким удобрюють поле, а висушеним топлять піч. З’їсти її можна один раз.",
+     "До розрахунку додалося почуття. Корова годує не лише своє теля, тому її прирівняли до матері. А бог Крішна, якого в Індії люблять, мабуть, найніжніше, виріс пастухом."
+    ]
+   },
+   {
+    "heading": "То їй моляться чи ні",
+    "paragraphs": [
+     "Щоденної молитви корові немає. Є свята, коли їй вішають на шию гірлянду, малюють на лобі крапку й годують смачним, наприклад напередодні Дівалі.",
+     "В інші дні вона може спокійно лягти посеред вулиці, і машини об’їдуть. Штовхнути її соромно приблизно так, як накричати на бабусю."
+    ]
+   },
+   {
+    "heading": "Що каже закон",
+    "paragraphs": [
+     "У більшості штатів забивати корів заборонено, хоча є й винятки, як-от Керала. У Непалі заборона діє по всій країні.",
+     "Тому в «Макдональдсі» в Індії ви не знайдете бургера з яловичиною: там курка, риба й картопляні котлети. А якщо їдете в гості, перевірте подарунок: шкіряний гаманець може виявитися незручним сувеніром."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Why the cow is sacred in India: the answer is not the one you heard at school",
+  "lead": "“Because Indians pray to her,” people usually say. They pray to her on a couple of days a year, and the rest of the time they simply treat her like a mother.",
+  "sections": [
+   {
+    "heading": "She used to be eaten",
+    "paragraphs": [
+     "Let us begin with what people do not like to mention. The oldest Indian texts contradict one another. Some hymns call the cow “the one who must not be killed”, while others describe a sacrifice and even beef at a funeral meal.",
+     "The ban ripened slowly. By about the year 200 a feast of slaughtered cattle was already thought unworthy, and from about 1000 giving up beef became the custom for most Hindus."
+    ]
+   },
+   {
+    "heading": "Why it was she who was spared",
+    "paragraphs": [
+     "Count what one living cow gives a farmer. Milk, butter and cheese every day. An ox that ploughs. Dung that feeds the field and, dried, heats the stove. You can eat her only once.",
+     "Feeling was added to the arithmetic. A cow feeds more than her own calf, and so she was likened to a mother. And the god Krishna, perhaps the most tenderly loved in India, grew up as a cowherd."
+    ]
+   },
+   {
+    "heading": "So do people pray to her or not",
+    "paragraphs": [
+     "There is no daily prayer to the cow. There are festivals when a garland is hung round her neck, a dot is drawn on her forehead and she is given treats, for example on the eve of Diwali.",
+     "On other days she may calmly lie down in the middle of the street, and cars will drive around her. Pushing her is about as shameful as shouting at your grandmother."
+    ]
+   },
+   {
+    "heading": "What the law says",
+    "paragraphs": [
+     "In most states killing cows is forbidden, though there are exceptions such as Kerala. In Nepal the ban covers the whole country.",
+     "That is why you will not find a beef burger at McDonald’s in India: there is chicken, fish and potato patties. And if you are going to visit someone, check your present: a leather wallet may turn out to be an awkward souvenir."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Cattle in religion and mythology",
+   "url": "https://en.wikipedia.org/wiki/Cattle_in_religion_and_mythology",
+   "publisher": "Wikipedia"
+  }
+ ],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Індійський календар на сьогодні",
+    "en": "The Indian calendar for today"
+   }
+  }
+ ],
+ "key": "approved:holy-cow"
+}

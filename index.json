@@ -156,6 +156,30 @@
    "key": "approved:three-am-talk"
   },
   {
+   "id": "b5d1bd6e",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T16:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Карта дня: одна дрібниця, через яку вона в більшості не збувається",
+    "lead": "Витягнули зранку, прочитали значення, забули до обіду. А весь сенс карти дня ховається у вечорі."
+   },
+   "en": {
+    "title": "Card of the day: one small thing that keeps it from working for most people",
+    "lead": "You draw it in the morning, read the meaning and forget it by lunch. And the whole point of the card of the day is hidden in the evening."
+   },
+   "urls": [
+    "https://www.apartmenttherapy.com/how-to-read-tarot-cards-36888883"
+   ],
+   "key": "approved:card-of-the-day"
+  },
+  {
    "id": "56fd1892",
    "kind": "rubric",
    "topic": "astronomy",
@@ -222,6 +246,54 @@
    "key": "approved:men-and-yoga"
   },
   {
+   "id": "f58afd91",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T09:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Чому корова в Індії священна: відповідь не та, яку ви чули в школі",
+    "lead": "«Бо індійці їй моляться», кажуть зазвичай. Моляться їй кілька разів на рік, а решту часу просто ставляться як до мами."
+   },
+   "en": {
+    "title": "Why the cow is sacred in India: the answer is not the one you heard at school",
+    "lead": "“Because Indians pray to her,” people usually say. They pray to her on a couple of days a year, and the rest of the time they simply treat her like a mother."
+   },
+   "urls": [
+    "https://en.wikipedia.org/wiki/Cattle_in_religion_and_mythology"
+   ],
+   "key": "approved:holy-cow"
+  },
+  {
+   "id": "ce689926",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Кілька років усе дається важко? Перевірте, чи це ваші роки Сатурна і коли вони скінчаться",
+    "lead": "В Індії для таких часів є назва, Саде-саті, «сім із половиною». І, на відміну від просто поганої смуги, у них є дата закінчення."
+   },
+   "en": {
+    "title": "Has everything been hard for several years? Check whether these are your Saturn years and when they end",
+    "lead": "India has a name for such times, Sade Sati, “seven and a half”. And unlike a mere bad patch, they come with an end date."
+   },
+   "urls": [
+    "https://indastro.com/sade-sati/taurus-sade-sati.html"
+   ],
+   "key": "approved:saturn-seven-years"
+  },
+  {
    "id": "80080da4",
    "kind": "rubric",
    "topic": "jyotish",
@@ -242,6 +314,28 @@
    },
    "urls": [],
    "key": "approved:fix-a-bad-horoscope"
+  },
+  {
+   "id": "5521cfa0",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Народилися 20 січня? Ви могли все життя читати не свій знак",
+    "lead": "У таблицях пишуть «Козоріг до 19 січня, Водолій з 20-го». Насправді знак міняється не опівночі, а в певну хвилину, і щороку в іншу."
+   },
+   "en": {
+    "title": "Born on 20 January? You may have been reading the wrong sign all your life",
+    "lead": "Tables say “Capricorn until 19 January, Aquarius from the 20th”. In fact the sign does not change at midnight but at a certain minute, and every year at a different one."
+   },
+   "urls": [],
+   "key": "approved:capricorn-or-aquarius"
   },
   {
    "id": "bac2ef74",
@@ -3583,5 +3677,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:05:52.122Z"
+ "updatedAt": "2027-01-02T10:07:51.639Z"
 }

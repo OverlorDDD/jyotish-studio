@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "b5d1bd6e",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Карта дня: одна дрібниця, через яку вона в більшості не збувається",
+  "lead": "Витягнули зранку, прочитали значення, забули до обіду. А весь сенс карти дня ховається у вечорі.",
+  "sections": [
+   {
+    "heading": "Ось ця дрібниця",
+    "paragraphs": [
+     "Карта дня не розповідає, що станеться. Вона дає вам один образ, із яким ви дивитеся на день. Якщо ввечері до нього не повернутися, перевірити нічого, і здається, що карта промовчала. Тому вправа має дві частини: зранку хвилина, увечері хвилина. Другу майже всі пропускають."
+    ]
+   },
+   {
+    "heading": "Зранку: хвилина",
+    "paragraphs": [
+     "Перетасуйте й витягніть одну. Не шукайте значення відразу. Спершу скажіть, що бачите: хто на карті, що робить, куди дивиться.",
+     "Потім поставте одне запитання: де я сьогодні можу бути схожим на цю людину? Скажімо, випала Вісімка Пентаклів: майстер сидить і карбує восьму монету. Сьогодні, мабуть, вдасться те, що робиться терпляче, а не натхненно. Сфотографуйте карту або запишіть назву. Усе, живіть далі."
+    ]
+   },
+   {
+    "heading": "Увечері: друга хвилина",
+    "paragraphs": [
+     "Згадайте, де карта себе показала. Можливо, ви годину поправляли одну таблицю й нарешті її доробили. Можливо, ніде. Так і запишіть: «ніде», це чесний запис.",
+     "За місяць у вас буде 30 коротких історій, і про Вісімку Пентаклів ви знатимете більше, ніж напише будь-який довідник: ви в ній працювали."
+    ]
+   },
+   {
+    "heading": "Якщо випала страшна",
+    "paragraphs": [
+     "Вежа, Смерть, Десятка Мечів зранку псують настрій. Але карта дня маленька, на один день, і події теж бувають маленькі. Вежа часто обертається скасованою нарадою, Смерть викинутою зі списку справою.",
+     "Тягнути другу, щоб перебити першу, не треба. Краще спитайте в цієї: що тут можна відпустити до вечора?"
+    ]
+   },
+   {
+    "heading": "Як не кинути на третій день",
+    "paragraphs": [
+     "Покладіть колоду туди, де ви щодня стоїте без діла: біля чайника, біля дзеркала. Пропустили ранок, витягніть увечері й прочитайте день назад.",
+     "Немає колоди? Одну карту можна щодня тягнути на нашому сайті, а записувати в нотатки телефона."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Card of the day: one small thing that keeps it from working for most people",
+  "lead": "You draw it in the morning, read the meaning and forget it by lunch. And the whole point of the card of the day is hidden in the evening.",
+  "sections": [
+   {
+    "heading": "Here is the small thing",
+    "paragraphs": [
+     "The card of the day does not tell you what will happen. It gives you one image to look at the day with. If you do not come back to it in the evening, there is nothing to check, and the card seems to have said nothing.",
+     "So the exercise has two parts: a minute in the morning and a minute in the evening. Almost everyone skips the second."
+    ]
+   },
+   {
+    "heading": "Morning: one minute",
+    "paragraphs": [
+     "Shuffle and draw one. Do not look up the meaning at once. First say what you see: who is on the card, what they are doing, where they are looking.",
+     "Then ask one question: where could I be like this person today? Say the Eight of Pentacles came up: a craftsman is striking his eighth coin. Today things done patiently are likely to go better than things done on inspiration.",
+     "Take a photo of the card or write down its name. That is all, go on living."
+    ]
+   },
+   {
+    "heading": "Evening: the second minute",
+    "paragraphs": [
+     "Remember where the card showed itself. Perhaps you spent an hour correcting one spreadsheet and finished it at last. Perhaps nowhere. Then write “nowhere”, it is an honest entry.",
+     "In a month you will have 30 short stories, and you will know more about the Eight of Pentacles than any handbook can tell you: you have worked inside it."
+    ]
+   },
+   {
+    "heading": "If a scary one comes up",
+    "paragraphs": [
+     "The Tower, Death or the Ten of Swords can spoil a morning. But the card of the day is small, good for one day, and events can be small too. The Tower often turns out to be a cancelled meeting, Death a task crossed off the list.",
+     "There is no need to draw a second card to outdo the first. Better ask this one: what can I let go of here before the evening?"
+    ]
+   },
+   {
+    "heading": "How not to give up on day three",
+    "paragraphs": [
+     "Put the deck where you stand idle every day: by the kettle, by the mirror. If you missed the morning, draw in the evening and read the day backwards.",
+     "No deck? You can draw one card a day on our site and keep the notes in your phone."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "How to Start a Daily Tarot Practice",
+   "url": "https://www.apartmenttherapy.com/how-to-read-tarot-cards-36888883",
+   "publisher": "Apartment Therapy"
+  }
+ ],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:card-of-the-day"
+}

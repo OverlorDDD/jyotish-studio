@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "5521cfa0",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-05T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Народилися 20 січня? Ви могли все життя читати не свій знак",
+  "lead": "У таблицях пишуть «Козоріг до 19 січня, Водолій з 20-го». Насправді знак міняється не опівночі, а в певну хвилину, і щороку в іншу.",
+  "sections": [
+   {
+    "heading": "Чому таблиця помиляється",
+    "paragraphs": [
+     "Знак міняється тоді, коли Сонце переходить межу. Рік триває не рівно 365 діб, а майже на 6 годин довше, тому щороку перехід запізнюється. Високосний рік повертає його назад, і все починається знову.",
+     "Тому двоє людей з однаковою датою в паспорті можуть бути різних знаків. Вистачить різниці в один рік або в кілька годин."
+    ]
+   },
+   {
+    "heading": "Знайдіть свій рік",
+    "paragraphs": [
+     "Ми порахували хвилину переходу за київським часом. Народилися раніше за неї, ви Козоріг. Пізніше, Водолій.",
+     "1976: 21 січня о 01:24. 1980: 21 січня о 00:48. 1984: 21 січня о 00:05. У ці роки всі, хто народився 20-го, Козороги.",
+     "В інші роки скрізь 20 січня. 1977: 07:14. 1978: 13:03. 1979: 18:59. 1981: 06:36. 1982: 12:30. 1983: 18:16. 1985: 05:57. 1986: 11:46. 1987: 17:40. 1988: 23:24. 1989: 05:07. 1990: 11:01. 1991: 16:47. 1992: 21:32. 1993: 03:22. 1994: 09:07. 1995: 15:00. 1996: 20:52. 1997: 02:43.",
+     "1998: 08:46. 1999: 14:37. 2000: 20:23. 2001: 02:16. 2002: 08:02. 2003: 13:53. 2004: 19:42. 2005: 01:21. 2006: 07:15. 2007: 13:00. 2008: 18:43. 2009: 00:40. 2010: 06:27. Цього року Сонце перейде межу 20 січня о 09:30."
+    ]
+   },
+   {
+    "heading": "А якщо ви зовсім на межі",
+    "paragraphs": [
+     "Поширена думка, ніби на межі людина «трохи те, трохи те». Більшість астрологів не згодні: Сонце або вже перейшло, або ще ні, половин не буває.",
+     "Чому ж тоді ви впізнаєте себе в обох? Поруч із Сонцем завжди ходять Меркурій і Венера. У Водолія, який народився 21 січня, Меркурій часто ще в Козорозі: мріє він про свободу, а рахунки сплачує вчасно."
+    ]
+   },
+   {
+    "heading": "Що перевірити далі",
+    "paragraphs": [
+     "Часу народження не знаєте, а дата на межі? Прочитайте обидва описи й спитайте себе, що дратує дужче: коли вам ламають план чи коли вас до нього прив’язують. Перше видає Козорога, друге Водолія.",
+     "Народилися на іншій межі, між 19 і 23 числом будь-якого місяця? Введіть дату в наш калькулятор, він порахує знак і для неї."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Born on 20 January? You may have been reading the wrong sign all your life",
+  "lead": "Tables say “Capricorn until 19 January, Aquarius from the 20th”. In fact the sign does not change at midnight but at a certain minute, and every year at a different one.",
+  "sections": [
+   {
+    "heading": "Why the table is wrong",
+    "paragraphs": [
+     "The sign changes when the Sun crosses the border. A year is not exactly 365 days but almost 6 hours longer, so the crossing comes later each year. A leap year pulls it back, and it all starts again.",
+     "That is why two people with the same date in their passports can have different signs. A year or a few hours between them is enough."
+    ]
+   },
+   {
+    "heading": "Find your year",
+    "paragraphs": [
+     "We worked out the minute of the crossing in Kyiv time. Born before it, you are a Capricorn. After it, an Aquarius.",
+     "1976: 21 January at 01:24. 1980: 21 January at 00:48. 1984: 21 January at 00:05. In those years everybody born on the 20th is a Capricorn.",
+     "In the other years it is always 20 January. 1977: 07:14. 1978: 13:03. 1979: 18:59. 1981: 06:36. 1982: 12:30. 1983: 18:16. 1985: 05:57. 1986: 11:46. 1987: 17:40. 1988: 23:24. 1989: 05:07. 1990: 11:01. 1991: 16:47. 1992: 21:32. 1993: 03:22. 1994: 09:07. 1995: 15:00. 1996: 20:52. 1997: 02:43.",
+     "1998: 08:46. 1999: 14:37. 2000: 20:23. 2001: 02:16. 2002: 08:02. 2003: 13:53. 2004: 19:42. 2005: 01:21. 2006: 07:15. 2007: 13:00. 2008: 18:43. 2009: 00:40. 2010: 06:27. This year the Sun crosses the border on 20 January at 09:30."
+    ]
+   },
+   {
+    "heading": "And if you are right on the border",
+    "paragraphs": [
+     "A common belief says that on the border you are “a bit of this and a bit of that”. Most astrologers disagree: the Sun has either crossed or it has not, there are no halves.",
+     "Why then do you recognise yourself in both? Mercury and Venus always walk close to the Sun. An Aquarius born on 21 January often has Mercury still in Capricorn: dreaming of freedom and paying the bills on time."
+    ]
+   },
+   {
+    "heading": "What to check next",
+    "paragraphs": [
+     "You do not know your time of birth and the date is on the border? Read both descriptions and ask yourself what annoys you more: having your plan broken or being tied to it. The first gives away a Capricorn, the second an Aquarius.",
+     "Born on another border, between the 19th and the 23rd of any month? Enter the date in our calculator and it will work out the sign for it too."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/my-sign",
+   "label": {
+    "uk": "Перевірити свій знак за датою",
+    "en": "Check your sign by date"
+   }
+  }
+ ],
+ "key": "approved:capricorn-or-aquarius"
+}
