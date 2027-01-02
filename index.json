@@ -266,6 +266,28 @@
    "key": "approved:gift-for-capricorn"
   },
   {
+   "id": "259d9974",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T18:55:00.000Z",
+   "status": "hidden",
+   "indexable": false,
+   "uk": {
+    "title": "Відповідь карт не сподобалась: чи можна тягнути ще раз",
+    "lead": "Можна, ніхто по руках не дасть. Тільки друга карта відповість уже на інше запитання: чим вам не вгодила перша."
+   },
+   "en": {
+    "title": "Didn’t like what the cards said: can you draw again?",
+    "lead": "You can, nobody will slap your hand. But the second card answers a different question: what was wrong with the first one."
+   },
+   "urls": [],
+   "key": "approved:ask-again"
+  },
+  {
    "id": "8867c8cd",
    "kind": "rubric",
    "topic": "tarot",
@@ -288,28 +310,6 @@
     "https://www.selfgazer.com/blog/tarot-yes-or-no-cards-list"
    ],
    "key": "approved:tarot-yes-no"
-  },
-  {
-   "id": "259d9974",
-   "kind": "rubric",
-   "topic": "tarot",
-   "rubric": {
-    "uk": "Колонка",
-    "en": "Column"
-   },
-   "publishedAt": "2027-01-04T18:55:00.000Z",
-   "status": "live",
-   "indexable": false,
-   "uk": {
-    "title": "Відповідь карт не сподобалась: чи можна тягнути ще раз",
-    "lead": "Можна, ніхто по руках не дасть. Тільки друга карта відповість уже на інше запитання: чим вам не вгодила перша."
-   },
-   "en": {
-    "title": "Didn’t like what the cards said: can you draw again?",
-    "lead": "You can, nobody will slap your hand. But the second card answers a different question: what was wrong with the first one."
-   },
-   "urls": [],
-   "key": "approved:ask-again"
   },
   {
    "id": "bdc3431b",
@@ -400,6 +400,28 @@
    "key": "approved:angry-five-breaths"
   },
   {
+   "id": "eade2684",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T09:55:00.000Z",
+   "status": "hidden",
+   "indexable": false,
+   "uk": {
+    "title": "Як пережити день, коли все валиться з рук",
+    "lead": "Розлили каву, запізнилися, надіслали листа не тому. Ще немає одинадцятої. Рятувати треба вже не ранок, а решту дня."
+   },
+   "en": {
+    "title": "How to get through a day when everything goes wrong",
+    "lead": "You spilled the coffee, came late and sent a letter to the wrong person. It is not even eleven. What needs saving now is the rest of the day, the morning is gone."
+   },
+   "urls": [],
+   "key": "approved:day-falls-apart"
+  },
+  {
    "id": "47c1d354",
    "kind": "rubric",
    "topic": "self-development",
@@ -424,26 +446,26 @@
    "key": "approved:stop-procrastinating"
   },
   {
-   "id": "eade2684",
+   "id": "2fee3950",
    "kind": "rubric",
-   "topic": "self-development",
+   "topic": "jyotish",
    "rubric": {
     "uk": "Колонка",
     "en": "Column"
    },
-   "publishedAt": "2027-01-04T09:55:00.000Z",
-   "status": "live",
+   "publishedAt": "2027-01-04T08:55:00.000Z",
+   "status": "hidden",
    "indexable": false,
    "uk": {
-    "title": "Як пережити день, коли все валиться з рук",
-    "lead": "Розлили каву, запізнилися, надіслали листа не тому. Ще немає одинадцятої. Рятувати треба вже не ранок, а решту дня."
+    "title": "У якому періоді життя ви зараз: індійський рахунок на 120 років",
+    "lead": "Двоє народилися одного року. В одного зараз 20 років Венери, у другого 18 років Раху, і живуть вони наче в різних фільмах."
    },
    "en": {
-    "title": "How to get through a day when everything goes wrong",
-    "lead": "You spilled the coffee, came late and sent a letter to the wrong person. It is not even eleven. What needs saving now is the rest of the day, the morning is gone."
+    "title": "Which period of life are you in? The Indian count of 120 years",
+    "lead": "Two people were born in the same year. One is in the 20 years of Venus, the other in the 18 years of Rahu, and they seem to live in different films."
    },
    "urls": [],
-   "key": "approved:day-falls-apart"
+   "key": "approved:period-of-life"
   },
   {
    "id": "d9305349",
@@ -468,26 +490,26 @@
    "key": "approved:your-indian-sign"
   },
   {
-   "id": "2fee3950",
+   "id": "0a9af5c2",
    "kind": "rubric",
-   "topic": "jyotish",
+   "topic": "astrology",
    "rubric": {
     "uk": "Колонка",
     "en": "Column"
    },
-   "publishedAt": "2027-01-04T08:55:00.000Z",
-   "status": "live",
+   "publishedAt": "2027-01-04T07:55:00.000Z",
+   "status": "hidden",
    "indexable": false,
    "uk": {
-    "title": "У якому періоді життя ви зараз: індійський рахунок на 120 років",
-    "lead": "Двоє народилися одного року. В одного зараз 20 років Венери, у другого 18 років Раху, і живуть вони наче в різних фільмах."
+    "title": "Ви Лев, а ваша пара Рак. Чи зійдетеся?",
+    "lead": "Знак, який ви про себе знаєте, показує лише, де в день вашого народження було Сонце. Для стосунків астрологи дивляться ще щонайменше на три світила."
    },
    "en": {
-    "title": "Which period of life are you in? The Indian count of 120 years",
-    "lead": "Two people were born in the same year. One is in the 20 years of Venus, the other in the 18 years of Rahu, and they seem to live in different films."
+    "title": "You are a Leo and your partner is a Cancer. Will it work?",
+    "lead": "The sign you know yourself by only shows where the Sun was on the day you were born. For relationships astrologers look at three more lights at least."
    },
    "urls": [],
-   "key": "approved:period-of-life"
+   "key": "approved:are-you-a-match"
   },
   {
    "id": "1f50fcd4",
@@ -512,28 +534,6 @@
     "https://chani.com/astro-education/how-can-i-work-with-my-astrology-chart-if-i-dont-know-my-birth-time"
    ],
    "key": "approved:ascendant-without-time"
-  },
-  {
-   "id": "0a9af5c2",
-   "kind": "rubric",
-   "topic": "astrology",
-   "rubric": {
-    "uk": "Колонка",
-    "en": "Column"
-   },
-   "publishedAt": "2027-01-04T07:55:00.000Z",
-   "status": "live",
-   "indexable": false,
-   "uk": {
-    "title": "Ви Лев, а ваша пара Рак. Чи зійдетеся?",
-    "lead": "Знак, який ви про себе знаєте, показує лише, де в день вашого народження було Сонце. Для стосунків астрологи дивляться ще щонайменше на три світила."
-   },
-   "en": {
-    "title": "You are a Leo and your partner is a Cancer. Will it work?",
-    "lead": "The sign you know yourself by only shows where the Sun was on the day you were born. For relationships astrologers look at three more lights at least."
-   },
-   "urls": [],
-   "key": "approved:are-you-a-match"
   },
   {
    "id": "d27e2297",
@@ -3583,5 +3583,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:05:49.630Z"
+ "updatedAt": "2027-01-02T10:05:52.122Z"
 }
