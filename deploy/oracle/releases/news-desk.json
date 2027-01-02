@@ -1,0 +1,594 @@
+{
+ "version": 1,
+ "base": "c3381fec335184366946084ea68f286659be1d49",
+ "files": [
+  {
+   "path": "apps/web/app/[locale]/editorial/page.tsx",
+   "before": "a8a592ebc60d51f46699d6895db54d371218e316",
+   "after": "56158a477f635b178ce25b01fc0c364cff25a0a3"
+  },
+  {
+   "path": "apps/web/app/[locale]/news/[slug]/page.tsx",
+   "before": "9b2cd94fd2f968165d8ed0ceda72500790c1fc9a",
+   "after": "85ac61808d29961243ca55cef839c34bfee9c151"
+  },
+  {
+   "path": "apps/web/app/components/AdminDashboard.tsx",
+   "before": "f9e7eeb6648537feb5899e04f8cdafc5538c15be",
+   "after": "e6670f220aaa4056b6cfaadb50f1a1a70e35b8e8"
+  },
+  {
+   "path": "apps/web/app/components/EditorialTabs.tsx",
+   "before": null,
+   "after": "f6aa441ae617d2ba17c7a54ab1bdff0dda2b7bb9"
+  },
+  {
+   "path": "apps/web/app/components/EditorialTextEditor.tsx",
+   "before": "9caf9a3b21080d6f7c6e6eeed40f7dacca25d77f",
+   "after": "2ac96101ef5845d02d5c1aa0b034a6e1b2b867e6"
+  },
+  {
+   "path": "apps/web/app/components/GlobalAccount.tsx",
+   "before": "51cf12569b94a9ca264a3165d4cd91fe0be423ee",
+   "after": "371ba5f2fcbe73751a44c0dde23b4fe23431a580"
+  },
+  {
+   "path": "apps/web/app/components/NewsDesk.module.css",
+   "before": null,
+   "after": "ef3cab91187fefd350aba8fc23d4d91e4b178394"
+  },
+  {
+   "path": "apps/web/app/components/NewsDesk.tsx",
+   "before": null,
+   "after": "3355221d08f2fe67eda92c6f090b3d8761f6ae77"
+  },
+  {
+   "path": "apps/web/app/components/RoleManagement.tsx",
+   "before": "6e1714f456c663365761a0570d44f56dc89d7fac",
+   "after": "d801d9f9b24c62298b97cd134faed8460b32fb1c"
+  },
+  {
+   "path": "apps/web/app/components/news/AutoStory.tsx",
+   "before": "d43fde1f11b8a4c75a6ba1e6d23cd30f0ffa5a99",
+   "after": "78def8672f71e2373d200d574acdf7bda43eac8f"
+  },
+  {
+   "path": "apps/web/app/components/news/NewsPortal.tsx",
+   "before": "467ecfe8a80244d8de394f9feb7ff8915a288cb0",
+   "after": "61505b7246c63b8e12e0db5809b3a059f3fc618f"
+  },
+  {
+   "path": "apps/web/app/components/news/StoryText.tsx",
+   "before": null,
+   "after": "0c24d1e6cba4c7eaeb28fca951c3c94841ed37d7"
+  },
+  {
+   "path": "apps/web/app/sitemap.ts",
+   "before": "6efff0bafc9413e424510edf5af4a12ce9076a09",
+   "after": "59576c093939b8801cb79f328c6af913c11feb87"
+  },
+  {
+   "path": "apps/web/lib/auto-news.ts",
+   "before": "d521add8734504a349089c4fb18f1f6c9f76f8d5",
+   "after": "2c3093372e526b63a261999e27760a722395d95c"
+  },
+  {
+   "path": "apps/web/lib/news-cover.ts",
+   "before": "5f108f243d88cbc4940eb7b50648a33e517d1982",
+   "after": "619f747782ea4584d4a37730f71eeaa849444fd8"
+  },
+  {
+   "path": "apps/web/lib/news-desk.ts",
+   "before": null,
+   "after": "c0855190a4b3ac683a73546ecec8f7827184482c"
+  }
+ ],
+ "checks": [
+  {
+   "path": "/sitemap.xml",
+   "html": [
+    "<urlset",
+    "<lastmod>",
+    "/uk/news<",
+    "/uk/panchanga/kyiv<",
+    "/uk/eclipses/2027<",
+    "/uk/yoga<",
+    "/uk/my-universe<"
+   ],
+   "absent": [
+    "/community<",
+    "/passport/",
+    "/horoscope/leo/2027<",
+    "/vedic/leo/2027<",
+    "/panchanga/lviv<",
+    "/yoga/gentle-breath<"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\"",
+    "/uk/horoscope/leo/opengraph-image"
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo",
+   "html": [
+    "data-testid=\"day-head\"",
+    "data-testid=\"course-strip\"",
+    "/en/horoscope/leo/opengraph-image"
+   ]
+  },
+  {
+   "path": "/uk/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow",
+    "/uk/news/opengraph-image"
+   ],
+   "text": [
+    "Новини астрології та неба"
+   ]
+  },
+  {
+   "path": "/en/news",
+   "html": [
+    "data-testid=\"today-notes\"",
+    "data-testid=\"day-card\"",
+    "data-testid=\"news-lead\"",
+    "data-testid=\"news-signs\"",
+    "/news/covers/",
+    "content=\"index, follow",
+    "/en/news/opengraph-image"
+   ],
+   "text": [
+    "Astrology and sky news"
+   ]
+  },
+  {
+   "path": "/uk/horoscope",
+   "bundle": [
+    "consent-bar"
+   ],
+   "html": [
+    "/uk/horoscope/opengraph-image"
+   ]
+  },
+  {
+   "path": "/uk/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\"",
+    "/uk/astrology/jyotish/opengraph-image"
+   ],
+   "text": [
+    "Безкоштовний калькулятор натальної карти Джйотіш",
+    "Джйотіш — індійська традиція астрології.",
+    "Чи зберігаєте ви мої дані?",
+    "Ось чотири речі, які допоможуть її зрозуміти.",
+    "Безкоштовні уроки українською",
+    "офіційний сайт Galaxiora"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/en/astrology/jyotish",
+   "html": [
+    "data-testid=\"menu-button\"",
+    "id=\"site-menu\"",
+    "data-testid=\"natal-trust\"",
+    "data-testid=\"passport-start\"",
+    "data-testid=\"site-sections-hub\"",
+    "data-testid=\"r33-jyotish-guide\"",
+    "/pedia/how-to-read-vedic-d1-chart\"",
+    "/en/astrology/jyotish/opengraph-image"
+   ],
+   "text": [
+    "Free Vedic Birth Chart Calculator",
+    "Jyotish is the Indian tradition of astrology.",
+    "Do you keep my details?",
+    "Here are four things that help you understand it.",
+    "official Galaxiora website"
+   ],
+   "bundle": [
+    "natal_date_submitted",
+    "natal_full_form_used",
+    "natal-highlights",
+    "no-time-reading",
+    "expert-data",
+    "your-day",
+    "next-steps",
+    "book-area-"
+   ],
+   "absent": [
+    "data-testid=\"g32-organic-jyotish\""
+   ]
+  },
+  {
+   "path": "/uk/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/uk/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/uk/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/uk/yoga\""
+   ]
+  },
+  {
+   "path": "/en/horoscope/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic/leo/2027",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/lviv",
+   "html": [
+    "content=\"noindex, follow"
+   ]
+  },
+  {
+   "path": "/en/panchanga/kyiv",
+   "html": [
+    "content=\"index, follow"
+   ]
+  },
+  {
+   "path": "/en/yoga/gentle-breath",
+   "html": [
+    "content=\"index, follow",
+    "rel=\"canonical\" href=\"https://galaxiora.com/en/yoga\""
+   ]
+  },
+  {
+   "path": "/uk/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/uk/pedia/panchanga-time-by-city\"",
+    "/uk/panchanga/opengraph-image"
+   ],
+   "text": [
+    "Тітхі й накшатра сьогодні",
+    "Панчанга — індійський місячний календар."
+   ],
+   "absent": [
+    "Визначаємо місто"
+   ]
+  },
+  {
+   "path": "/en/panchanga",
+   "html": [
+    "data-testid=\"panchanga-sky-today\"",
+    "data-testid=\"panchanga-faq\"",
+    "/en/pedia/panchanga-time-by-city\"",
+    "/en/panchanga/opengraph-image"
+   ],
+   "text": [
+    "Tithi and nakshatra today",
+    "Panchang is the Indian lunar calendar."
+   ],
+   "absent": [
+    "Finding your city"
+   ]
+  },
+  {
+   "path": "/uk/privacy",
+   "text": [
+    "Замовлення, консультації та партнерські посилання"
+   ]
+  },
+  {
+   "path": "/en/privacy",
+   "text": [
+    "Orders, consultations and partner links"
+   ]
+  },
+  {
+   "path": "/uk/courses",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/offer",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/academy",
+   "absent": [
+    "Усі рівні й ціни"
+   ],
+   "text": [
+    "Перевірити диплом"
+   ]
+  },
+  {
+   "path": "/uk/partners",
+   "text": [
+    "Партнери Galaxiora",
+    "Стати партнером",
+    "Напишіть нам",
+    "Для редакцій"
+   ],
+   "absent": [
+    "Партнерські інтеграції",
+    "Партнерська програма: "
+   ]
+  },
+  {
+   "path": "/en/partners",
+   "text": [
+    "Galaxiora partners",
+    "Become a partner",
+    "For editors"
+   ]
+  },
+  {
+   "path": "/uk/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\"",
+    "/uk/tarot/opengraph-image"
+   ],
+   "absent": [
+    "human-readings",
+    "Євгенія"
+   ]
+  },
+  {
+   "path": "/en/tarot",
+   "html": [
+    "data-testid=\"tarot-faq\"",
+    "/en/tarot/opengraph-image"
+   ],
+   "absent": [
+    "human-readings",
+    "Yevheniia"
+   ]
+  },
+  {
+   "path": "/uk/report",
+   "status": 404,
+   "html": [
+    "<html"
+   ]
+  },
+  {
+   "path": "/uk/about",
+   "text": [
+    "усіма 16 картами",
+    "Про проєкт Galaxiora"
+   ],
+   "html": [
+    "/uk/opengraph-image",
+    "data-testid=\"about-chart\""
+   ]
+  },
+  {
+   "path": "/en/about",
+   "text": [
+    "all 16 charts",
+    "About the Galaxiora project"
+   ],
+   "html": [
+    "/en/opengraph-image",
+    "data-testid=\"about-chart\""
+   ]
+  },
+  {
+   "path": "/uk/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "Усі 16 карт в одній таблиці",
+    "Венера на 14°12′ Діви у D9 потрапляє до Тельця."
+   ],
+   "absent": [
+    "Варга N4"
+   ]
+  },
+  {
+   "path": "/en/astrology/divisional-charts",
+   "html": [
+    "id=\"d60\"",
+    "content=\"index, follow"
+   ],
+   "text": [
+    "All 16 charts in one table",
+    "Venus at 14°12′ Virgo falls in Taurus in D9."
+   ],
+   "absent": [
+    "N4 division"
+   ]
+  },
+  {
+   "path": "/uk/my-universe",
+   "html": [
+    "content=\"index, follow",
+    "data-testid=\"my-universe\""
+   ],
+   "text": [
+    "Мій всесвіт",
+    "Звідки береться порада дня"
+   ]
+  },
+  {
+   "path": "/en/my-universe",
+   "html": [
+    "content=\"index, follow",
+    "data-testid=\"my-universe\""
+   ],
+   "text": [
+    "My Universe",
+    "Where the advice of the day comes from"
+   ]
+  },
+  {
+   "path": "/uk/horoscope/vedic",
+   "html": [
+    "/uk/horoscope/vedic/opengraph-image"
+   ]
+  },
+  {
+   "path": "/en/horoscope",
+   "html": [
+    "/en/horoscope/opengraph-image"
+   ]
+  },
+  {
+   "path": "/en/horoscope/vedic",
+   "html": [
+    "/en/horoscope/vedic/opengraph-image"
+   ]
+  },
+  {
+   "path": "/uk/blog",
+   "text": [
+    "Блог Galaxiora",
+    "Стати автором"
+   ]
+  },
+  {
+   "path": "/en/blog",
+   "text": [
+    "Galaxiora Blog",
+    "Become an author"
+   ]
+  },
+  {
+   "path": "/uk/editorial",
+   "text": [
+    "Керування матеріалами"
+   ],
+   "bundle": [
+    "news-desk/"
+   ]
+  },
+  {
+   "path": "/en/editorial",
+   "text": [
+    "Content management"
+   ],
+   "bundle": [
+    "news-desk/"
+   ]
+  }
+ ],
+ "preserve": [
+  "/uk/yoga",
+  "/uk/pedia",
+  "/uk/tarot",
+  "/uk/nakshatra",
+  "/uk/about",
+  "/uk/horoscope/my-sign",
+  "/uk/horoscope/compatibility",
+  "/en/yoga",
+  "/en/pedia",
+  "/en/tarot",
+  "/en/nakshatra",
+  "/en/about",
+  "/en/horoscope/my-sign",
+  "/en/horoscope/compatibility"
+ ],
+ "apiFiles": [
+  {
+   "path": "apps/api/prisma/migrations/20270101180000_news_desk/migration.sql",
+   "before": null,
+   "after": "ce34c70a565568a077180073a552611290e2eceb"
+  },
+  {
+   "path": "apps/api/prisma/schema.prisma",
+   "before": "7d383270038b94872b68dd518f58bb5227404a45",
+   "after": "5af68d9f478f5f256e6312eefe2ee72aada315fc"
+  },
+  {
+   "path": "apps/api/src/admin.ts",
+   "before": "184f639136f43c785b15c7adba620f30f1a9c817",
+   "after": "4ec240dcdc8e4105af6c31d25d8637ae82bbf5da"
+  },
+  {
+   "path": "apps/api/src/authors.ts",
+   "before": "8e44eea7d8ead84d8bb984c71c79a4e683776bdf",
+   "after": "cef2c0185261529869f4ae072bbcd1f574b3c1d7"
+  },
+  {
+   "path": "apps/api/src/nest.ts",
+   "before": "36ef0d80d0be4d0874cf383dd4602e21d844e58e",
+   "after": "9260e1c997ef1365f194db518fd0ac2ca8dcc48b"
+  },
+  {
+   "path": "apps/api/src/news-branch.ts",
+   "before": null,
+   "after": "992f6516f8fe6d00a6256c4c4f1903e027f89606"
+  },
+  {
+   "path": "apps/api/src/news-desk-domain.ts",
+   "before": null,
+   "after": "7205176e7fdd6e031f29bdf992d4fa925251ec2e"
+  },
+  {
+   "path": "apps/api/src/news-desk.ts",
+   "before": null,
+   "after": "abc0e58bb75ce1921df9736285f6ae3a66ac1ac6"
+  },
+  {
+   "path": "apps/api/src/visitor-analytics.ts",
+   "before": "395c1d50e2820ffe67dff737ef554702bc68d807",
+   "after": "4f48487c1d42be8deca6c0208d58bb54d2c4a0cf"
+  }
+ ]
+}

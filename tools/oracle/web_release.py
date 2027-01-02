@@ -224,11 +224,14 @@ def read_plan(path):
                    # Texts of the birth-chart reading; no calculation, database or AI provider file.
                    "apps/api/src/reader10.ts", "apps/api/src/reader10-plain.ts", "apps/api/src/reader10-areas.ts",
                    "apps/api/src/reader10-texts.ts", "apps/api/src/reader-n6-timing.ts",
-                   # Sales, experts and partners; the only profile with a reviewed additive database step.
+                   # Sales, experts and partners; with a reviewed additive database step.
                    "apps/api/prisma/schema.prisma",
                    "apps/api/prisma/migrations/20261228170000_billing_core/migration.sql",
                    "apps/api/prisma/migrations/20261228190000_expert_profiles/migration.sql",
                    "apps/api/prisma/migrations/20261229120000_consultations_referrals/migration.sql",
+                   # News written on the site: two new tables, docs/news-desk.md.
+                   "apps/api/prisma/migrations/20270101180000_news_desk/migration.sql",
+                   "apps/api/src/news-desk.ts", "apps/api/src/news-desk-domain.ts", "apps/api/src/news-branch.ts",
                    "apps/api/src/main.ts",
                    "apps/api/src/nest.ts",
                    "apps/api/src/academy-controller.ts",

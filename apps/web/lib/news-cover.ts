@@ -5,7 +5,7 @@ import {TAROT_LIBRARY} from './tarot-meanings.ts';
 import {tarotDeckArt} from './tarot-art.ts';
 export const SIGN_SLUGS=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'] as const;
 export const COVERS=['mercury','venus','venus-dusk','mars','mars-close','jupiter','saturn','sun','moon-full','moon-first','moon-last','moon-new','moon-hills','eclipse-solar','eclipse-lunar','milky-way','meteors','lake-moon','dawn-hills','sea-sunrise','forest-mist','dunes','candle','lamps-river','lotus','stones',...SIGN_SLUGS.map(s=>'sign-'+s)] as const;
-export type Cover={src:string;small:string;cards?:string[]};
+export type Cover={src:string;small:string;cards?:string[];own?:true};
 export const cover=(name:string):Cover=>({src:'/news/covers/'+name+'.webp',small:'/news/covers/'+name+'-sm.webp'});
 const hash=(s:string)=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const POOL:Record<NewsTopic,string[]>={
@@ -29,7 +29,9 @@ export function cardsInTitle(titleEn:string){
  return TAROT_LIBRARY.map(c=>({c,at:t.search(new RegExp('[^a-z](the )?'+c.name.en.toLowerCase().replace(/^the /,'')+'[^a-z]'))})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at).map(x=>x.c).slice(0,2);
 }
 /** `used` keeps one page from showing the same picture twice while others are free. */
-export function storyCover(o:{id:string;topic:NewsTopic;titleEn:string},used?:Set<string>):Cover{
+export function storyCover(o:{id:string;topic:NewsTopic;titleEn:string;cover?:string},used?:Set<string>):Cover{
+ // A picture of our own, uploaded in the editor.
+ if(o.cover)return {src:'/api/v1/news-desk/media/'+o.cover,small:'/api/v1/news-desk/media/'+o.cover,own:true};
  const take=(names:string[])=>{const start=hash(o.id)%names.length,order=names.map((_,i)=>names[(start+i)%names.length]),name=order.find(n=>!used?.has(n))||order[0];used?.add(name);return cover(name);};
  if(o.topic==='tarot'||o.topic==='self-development'){
   const cards=cardsInTitle(o.titleEn).map(c=>tarotDeckArt(c.id)?.src).filter((x):x is string=>!!x);

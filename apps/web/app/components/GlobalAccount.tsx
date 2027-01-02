@@ -24,7 +24,7 @@ export default function GlobalAccount({locale}:{locale:PortalLocale}){
  const widgetIdRef=useRef<string|null>(null);
  const [visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [expertUnread,setExpertUnread]=useState(0);
- const [author,setAuthor]=useState(false);
+ const [author,setAuthor]=useState(false),[newsDesk,setNewsDesk]=useState(false);
  const [social,setSocial]=useState<SocialSettings>({google:false,apple:false,linked:[]});
  useEffect(()=>{
   if(!open)return;
@@ -36,10 +36,12 @@ export default function GlobalAccount({locale}:{locale:PortalLocale}){
   return()=>{alive=false};
  },[open,user?.id]);
  useEffect(()=>{
-  if(!open||!user?.id){setAuthor(false);return;}
+  if(!open||!user?.id){setAuthor(false);setNewsDesk(false);return;}
   let alive=true;
   fetch('/api/v1/editorial/me',{cache:'no-store',credentials:'same-origin'})
    .then(r=>readApiJson<{role:string|null}>(r)).then(r=>{if(alive)setAuthor(r.role==='AUTHOR')}).catch(()=>{});
+  fetch('/api/v1/news-desk/me',{cache:'no-store',credentials:'same-origin'})
+   .then(r=>readApiJson<{role:string|null}>(r)).then(r=>{if(alive)setNewsDesk(!!r.role)}).catch(()=>{});
   return()=>{alive=false};
  },[open,user?.id]);
  useEffect(()=>{
@@ -214,6 +216,7 @@ export default function GlobalAccount({locale}:{locale:PortalLocale}){
     <small>{user.role} · {user.subscription?.tier==='PREMIUM'?'Premium':'Free'}</small>
     <Link href={'/'+locale+'/my-universe'} onClick={()=>setOpen(false)}>{uk?'Мій всесвіт':'My Universe'}</Link>
      <Link href={portalPath(locale,'account')} onClick={()=>setOpen(false)}>{uk?'Акаунт і запитання':'Account & questions'}</Link>
+     {newsDesk&&<Link href={'/'+locale+'/editorial#news'} onClick={()=>setOpen(false)}>{uk?'Писати новини':'Write news'}</Link>}
      {author&&<Link href={'/'+locale+'/editorial'} onClick={()=>setOpen(false)}>{uk?'Мої статті':'My articles'}</Link>}
     {(social.google||social.apple)&&<div className="as-social-connections">
      <span>{uk?'Способи входу (необов’язково)':'Optional sign-in methods'}</span>

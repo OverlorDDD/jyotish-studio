@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {CHANNELS,SLOTS,alsoToday,article,attend,choose,duty,eventDays,moonCover,morning,run,special,telegram} from './social/post.mjs';
+import {CHANNELS,SLOTS,allowedRows,alsoToday,askDesk,article,attend,choose,duty,eventDays,moonCover,morning,run,special,telegram} from './social/post.mjs';
 import {SPECIAL} from './social/special.mjs';
 import {STARS,WEEKDAYS,dayNumber,dayText,extra,starAt} from './social/day.mjs';
 import {NAKSHATRA_GUIDES} from '../apps/web/lib/nakshatra-guides.ts';
@@ -98,7 +98,7 @@ const folder=(...rows)=>{const dir=mkdtempSync(join(tmpdir(),'s-')),news=mkdtemp
 test('a second run adds nothing, and one failed channel is repeated alone',async()=>{
  const o=folder(full(row('0000000a','yoga','Yoga in 2027'))),calls=[];let broken=true,saves=0;
  const send=async chat=>{calls.push(chat);if(chat===CHANNELS.en.chat&&broken)throw Error('Telegram: down');return 7;};
- const go=()=>run({...o,slot:EVENING,now:NOW,send,render:()=>Buffer.from('x'),log(){},saved(){saves++;}});
+ const go=()=>run({...o,desk:async()=>[],slot:EVENING,now:NOW,send,render:()=>Buffer.from('x'),log(){},saved(){saves++;}});
  assert.equal(await go(),1);broken=false;assert.equal(await go(),0);assert.equal(await go(),0);
  assert.deepEqual(calls,['@galaxiora_ua','@galaxiora_en','@galaxiora_en']);assert.equal(saves,2,'each post is remembered at once');
 });
@@ -112,14 +112,14 @@ test('a late run posts what is due, skips what is too late and never posts at ni
 });
 test('a run on duty waits for the next post and leaves when it is too far',async()=>{
  const rows=['yoga','tarot','vedic'].map((t,i)=>full(row('0000000'+i,t,'Subject '+i+' in 2027'))),o=folder(...rows),sent=[];let t=Date.parse('2027-01-02T10:00:00+02:00'),refreshed=0;
- const go=()=>attend({...o,clock:()=>t,sleep:async ms=>{t+=ms;},send:async(chat,post)=>{sent.push(new Date(t).toISOString().slice(11,16)+chat.slice(-3));return 1;},day:async city=>({...F.tomorrow,date:'2027-01-02',location:city}),render:()=>Buffer.from('x'),refresh(){refreshed++;},log(){}});
+ const go=()=>attend({...o,desk:async()=>[],clock:()=>t,sleep:async ms=>{t+=ms;},send:async(chat,post)=>{sent.push(new Date(t).toISOString().slice(11,16)+chat.slice(-3));return 1;},day:async city=>({...F.tomorrow,date:'2027-01-02',location:city}),render:()=>Buffer.from('x'),refresh(){refreshed++;},log(){}});
  assert.equal(await go(),0);assert.deepEqual(sent,['08:00_ua','08:00_en','11:00_ua','11:00_en']);assert.equal(refreshed,2);
  t=Date.parse('2027-01-02T15:00:00+02:00');assert.equal(await go(),0);assert.deepEqual(sent.slice(4),['17:00_ua','17:00_en']);
  t=Date.parse('2027-01-02T20:00:00+02:00');await go();assert.equal(sent.length,6);
 });
 test('a post that fails is tried once in a run, and the run goes on',async()=>{
  const o=folder();let t=Date.parse('2027-01-02T10:00:00+02:00'),tries=0;
- assert.equal(await attend({...o,clock:()=>t,sleep:async ms=>{t+=ms;},send:async()=>1,day:async()=>{tries++;throw Error('down');},render:()=>Buffer.from('x'),log(){}}),1);assert.equal(tries,2);
+ assert.equal(await attend({...o,desk:async()=>[],clock:()=>t,sleep:async ms=>{t+=ms;},send:async()=>1,day:async()=>{tries++;throw Error('down');},render:()=>Buffer.from('x'),log(){}}),1);assert.equal(tries,2);
 });
 test('the token never reaches an error message',async()=>{
  const send=telegram('SECRET',async()=>({status:401,json:async()=>({ok:false,description:'bad SECRET'})}));
@@ -134,7 +134,7 @@ test('a post written by hand takes the slot in both channels',async()=>{
  for(const [when,x] of Object.entries(SPECIAL)){const [date,at]=when.split(' ');assert.ok(SLOTS.some(s=>s.at===at));assert.ok(Number.isFinite(Date.parse(date)));
   for(const lang of ['uk','en']){const p=special(date,at,lang);assert.ok(plain(p.text).length<=1024);assert.match(p.text,new RegExp('galaxiora\\.com/'+lang+'/'+x.path+'\\?utm_source=telegram'));assert.ok(readFileSync(p.file).length>1000);}}
  const o=folder(full(row('0000000a','astronomy','Look south at midnight on 31 December'))),texts=[];
- const go=()=>run({...o,slot:EVENING,now:Date.parse('2026-12-31T19:00:00+02:00'),send:async(chat,post)=>{texts.push(post.text);return 1;},render:()=>Buffer.from('x'),log(){}});
+ const go=()=>run({...o,desk:async()=>[],slot:EVENING,now:Date.parse('2026-12-31T19:00:00+02:00'),send:async(chat,post)=>{texts.push(post.text);return 1;},render:()=>Buffer.from('x'),log(){}});
  assert.equal(await go(),0);await go();assert.equal(texts.length,2);assert.match(texts[0],/Що зараз робить кожен знак/);assert.match(texts[1],/What each sign is doing/);
  assert.equal(special('2027-01-02','19:00','uk'),null);
 });
@@ -143,4 +143,20 @@ test('on a holiday the evening follows the holiday, not the nearest or newest sk
  const at=Date.parse('2026-12-31T17:00:00Z');
  assert.equal(choose([sky,vow],state(),at).id,'0000000b');assert.equal(choose([sky,vow],state({id:'1',topic:'self-development'}),at).id,'0000000b');
  assert.equal(choose([sky],state(),at).id,'0000000a','without a holiday article the usual order stays');
+});
+
+test('the site decides what may be posted: taken down, barred, corrected, one language, no answer',async()=>{
+ const base=[row('0000000a','yoga','Yoga in 2027'),row('0000000b','tarot','Tarot in 2027'),row('0000000c','vedic','Temples in 2027')];
+ const own={...row('0000000d','tarot','Моя колода','Вступ.','2026-12-30T12:00:00.000Z'),key:'site:0000000d',languages:['uk'],uk:{title:'Моя колода',lead:'Вступ.'},ai:false};
+ const desk=[{id:'0000000a',show:false},{id:'0000000b',show:true,telegram:false,row:base[1]},{id:'0000000c',show:true,telegram:true,row:{...base[2],uk:{title:'Виправлено',lead:'Вступ.'}}},{id:'0000000d',show:true,telegram:true,row:own}];
+ assert.deepEqual(allowedRows(base,desk).map(r=>r.id).sort(),['0000000c','0000000d']);
+ assert.deepEqual(await askDesk(async()=>({status:404})),[]);
+ await assert.rejects(askDesk(async()=>{throw Error('offline');},async()=>{}),/none is posted/);
+ const o=folder(...base.map(full)),texts={};
+ const fromSite=async id=>({...full(desk.find(x=>x.id===id).row),languages:id==='0000000d'?['uk']:undefined});
+ const go=extra=>run({...o,slot:MIDDAY,now:NOW,desk:async()=>desk,fromSite,send:async(chat,post)=>{texts[chat]=post.text;return 1;},render:()=>Buffer.from('x'),log(){},...extra});
+ assert.equal(await go(),0);
+ assert.match(texts['@galaxiora_ua'],/Моя колода|Виправлено/);assert.match(texts['@galaxiora_en'],/Temples in 2027/,'a text in Ukrainian only never goes to the English channel');
+ const none=folder(...base.map(full));let sent=0;
+ await assert.rejects(run({...none,slot:MIDDAY,now:NOW,desk:async()=>{throw Error('no answer');},send:async()=>{sent++;},render:()=>Buffer.from('x'),log(){}}));assert.equal(sent,0);
 });

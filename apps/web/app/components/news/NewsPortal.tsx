@@ -17,7 +17,7 @@ import {plainEvent} from '../../../lib/event-plain';
 import {cover,eventCover,reportCover,storyCover,type Cover} from '../../../lib/news-cover';
 import {SIGNS,glyph} from '../../../lib/horoscope-signs';
 import {cardOfDay,todayNotes,type TodayNote} from '../../../lib/today-notes';
-import {autoPath,fetchAutoIndex,timely,type AutoRow} from '../../../lib/auto-news';
+import {autoPath,fetchAutoIndex,inLocale,timely,type AutoRow} from '../../../lib/auto-news';
 import {TAROT_DECK_BACK,tarotDeckArt} from '../../../lib/tarot-art';
 import {nakshatraLabel,tithiLabel,varaLabel} from '../../../lib/panchanga-city-day';
 
@@ -56,7 +56,7 @@ export function ownStory(i:NewsItem,locale:NewsLocale):Story|null{
 /** An event whose article is not published yet still leads the page and opens the sky calendar. */
 const eventCard=(e:SkyEvent,locale:NewsLocale):Story|undefined=>{const p=plainEvent(e);return p?{key:'event',href:'/'+locale+'/panchanga?date='+kyivDate(new Date(e.atUtc)),topic:'astrology',kicker:short(e.atUtc,locale),title:p.title[locale],text:p.text[locale],at:Date.parse(e.atUtc),date:short(e.atUtc,locale),cover:cover(eventCover(e))}:undefined;};
 export const autoStory=(r:AutoRow,locale:NewsLocale,used:Set<string>):Story=>({key:r.id,href:autoPath(r,locale),topic:r.topic,kicker:locale==='uk'?TOPIC_COPY[r.topic].uk:TOPIC_COPY[r.topic].en,title:r[locale].title,text:r[locale].lead,
- at:Date.parse(r.publishedAt),date:short(r.publishedAt,locale),cover:storyCover({id:r.id,topic:r.topic,titleEn:r.en.title},used)});
+ at:Date.parse(r.publishedAt),date:short(r.publishedAt,locale),cover:storyCover({id:r.id,topic:r.topic,titleEn:r.en.title,cover:r.cover},used)});
 const mark=(s:Story)=>s.id?{'data-story-id':s.id,'data-published':new Date(s.at).toISOString()}:{};
 function Card({s,size='md',eager}:{s:Story;size?:'lg'|'md'|'sm';eager?:boolean}){
  return <article className={hub.card+' '+hub[size]} {...mark(s)}><CoverArt cover={s.cover} large={size==='lg'} eager={eager}/>
@@ -132,7 +132,8 @@ export async function TodayPanel({locale}:{locale:NewsLocale}){
 
 export default async function NewsPortal({locale,topic}:{locale:NewsLocale;topic?:NewsTopic}){
  const now=Date.now(),today=kyivDate(new Date(now)),uk=locale==='uk',sky=!topic||SKY_TOPICS.includes(topic);
- const [autos,own,all,popular]=await Promise.all([fetchAutoIndex(),fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),sky?fetchSkyEvents(kyivDate(new Date(now-2*DAY)),30):Promise.resolve([] as SkyEvent[]),topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)]);
+ const [every,own,all,popular]=await Promise.all([fetchAutoIndex(),fetchNewsFeed({locale,scope:'own',limit:48,sort:'latest'}),sky?fetchSkyEvents(kyivDate(new Date(now-2*DAY)),30):Promise.resolve([] as SkyEvent[]),topic?Promise.resolve([] as NewsItem[]):fetchPopular(locale)]);
+ const autos=inLocale(every,locale);
  const events=all.filter(e=>!(e.kind==='sidereal_ingress'&&e.body==='Moon')),items=own.items.filter(isOwn),used=new Set<string>();
  // The front page is for news; columns without a date wait on their topic pages.
  const rows=topic?autos:autos.filter(timely);

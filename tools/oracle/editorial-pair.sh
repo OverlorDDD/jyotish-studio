@@ -36,11 +36,11 @@ pair_prepare(){
  next=$(sudo -n mktemp -d "$root/api-ed2-${target:0:8}-XXXXXXXX");sudo -n chown "$(id -u):$(id -g)" "$next";chmod --reference="$old" "$next"
  stage_workspace "$old" "$next" news4:/usr/bin/node
  run_check api-overlay "$target" "$next"
- if [[ "$release" == business-flow ]];then
+ if with_database;then
   business_collect "$next" && business_db plan || fail 'Database plan stopped, nothing changed'
   business_generate "$next" > "$record/api-generate.log" 2>&1 || { tail -15 "$record/api-generate.log";fail 'Prisma client generation failed'; }
  fi
- if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors ]];then report_renderer "$next" || fail 'PDF renderer cannot load the birth report';fi
+ if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors || "$release" == news-desk ]];then report_renderer "$next" || fail 'PDF renderer cannot load the birth report';fi
  (cd "$next"; /usr/bin/node --input-type=module -e 'import sharp from "sharp"; if(!sharp.versions.webp)process.exit(1)'; /usr/bin/node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json) > "$record/api-build.log" 2>&1 || { tail -30 "$record/api-build.log";fail 'API candidate typecheck failed'; }
  if sudo -n test -f "$old/.env";then
   sudo -n cmp -s "$old/.env" "$next/.env" || fail 'API dotenv changed while staging'
@@ -51,7 +51,7 @@ pair_prepare(){
  printf '%s\n' "$current" > "$record/api-previous";printf '%s\n' "$next$suffix" > "$record/api-next";printf '%s\n' "$planned" > "$record/api-name"
  printf '%s\n' "$launcher" > "$record/api-launcher"
  printf '[Service]\nWorkingDirectory=%s\nExecStart=\nExecStart=/usr/bin/python3 %s/%s api %s /usr/bin/node\n' "$next$suffix" "$next" "$launcher" "$next" > "$record/api-override.conf"
- if [[ "$release" == business-flow ]];then business_settings || fail 'Business settings file is unsafe';printf 'PASS staged independent API candidate; database not changed yet\n'
+ if with_database;then { [[ "$release" != business-flow ]] || business_settings; } || fail 'Business settings file is unsafe';printf 'PASS staged independent API candidate; database not changed yet\n'
  else printf 'PASS staged independent API candidate; no DB migration\n';fi
 }
 # The PDF renderer of the diplomas must also be able to build the birth report, tested on the staged files only.
@@ -76,9 +76,10 @@ pair_check_web(){ python3 -I "$runtime/editorial_pair.py" web "$1"; }
 # The reading release must show its own texts, calculated for an invented birth.
 pair_feature(){
  if [[ "$release" == reading-texts ]];then python3 -I "$runtime/editorial_pair.py" reading "$1" || return 1;fi
- if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors ]];then report_verify "$1" || return 1;fi
- if [[ "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors ]];then python3 -I "$runtime/editorial_pair.py" book "$1" || return 1;fi
- if [[ "$release" == business-flow ]];then business_verify "$1" && business_db verify;fi
+ if [[ "$release" == site-cleanup || "$release" == natal-book || "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors || "$release" == news-desk ]];then report_verify "$1" || return 1;fi
+ if [[ "$release" == site-book || "$release" == d60-chapter || "$release" == blog-authors || "$release" == news-desk ]];then python3 -I "$runtime/editorial_pair.py" book "$1" || return 1;fi
+ if [[ "$release" == business-flow ]];then { business_verify "$1" && business_db verify; } || return 1;fi
+ if [[ "$release" == news-desk ]];then { news_desk_verify "$1" && business_db verify; } || return 1;fi
 }
 pair_verify(){ python3 -I "$runtime/editorial_pair.py" api "$1";pair_feature "$1";pair_check_web "$1"; }
 pair_activate(){

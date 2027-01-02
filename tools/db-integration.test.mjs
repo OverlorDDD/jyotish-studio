@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
@@ -19,6 +20,11 @@ if(!['postgresql:','postgres:'].includes(parsed.protocol)||parsed.pathname!=='/g
  !['localhost','127.0.0.1'].includes(parsed.hostname))
  throw Error('Refusing a non-local or non-galaxiora_a1_test database');
 const port=Number(process.env.A1_API_PORT||45721),base='http://127.0.0.1:'+port;
+// The news-data branch, served from memory.
+const branchId=randomUUID().slice(0,8),branchStory={id:branchId,kind:'rubric',topic:'tarot',rubric:null,publishedAt:new Date(Date.now()-864e5).toISOString(),status:'live',indexable:false,key:'own:test',
+ uk:{title:'Стара назва',lead:'Вступ.'},en:{title:'Old title',lead:'Lead.'}};
+const branchServer=createServer((q,r)=>{const full={...branchStory,uk:{...branchStory.uk,sections:[{heading:'Розділ',paragraphs:['Абзац.']}]},en:{...branchStory.en,sections:[{heading:'Part',paragraphs:['Text.']}]},sources:[],links:[]};
+ const body=q.url==='/index.json'?{v:1,items:[branchStory]}:q.url==='/articles/'+branchId+'.json'?full:null;r.writeHead(body?200:404,{'Content-Type':'application/json'});r.end(JSON.stringify(body));});
 const prisma=new PrismaClient(),nonce=randomUUID().slice(0,8);
 let child,log='',mediaDir;
 const request=async(path,{method='GET',cookie,origin,fetchSite,body}={})=>{
@@ -43,9 +49,10 @@ async function register(label){
  return {id:user.id,email:user.email,cookie:result.cookie};
 }
 async function start(){
+ await new Promise(done=>branchServer.listen(0,'127.0.0.1',done));
  mediaDir=await mkdtemp(join(tmpdir(),'ed2-integration-'));
  child=spawn(process.execPath,['node_modules/tsx/dist/cli.mjs','--tsconfig','apps/api/tsconfig.json','apps/api/src/main.ts'],{cwd:root,
-  env:{...process.env,EDITORIAL_MEDIA_DIR:mediaDir,PORT:String(port),WEB_PORT:'3000',AI_MODE:'local',TAROT_AI_ENABLED:'false',
+  env:{...process.env,AUTO_NEWS_BASE:'http://127.0.0.1:'+branchServer.address().port,EDITORIAL_MEDIA_DIR:mediaDir,PORT:String(port),WEB_PORT:'3000',AI_MODE:'local',TAROT_AI_ENABLED:'false',
    AUTH_SECRET:'a1-test-only-session-signing-secret-0123456789'},stdio:['ignore','pipe','pipe']});
  const onData=data=>{log=(log+String(data)).slice(-5000);};
  child.stdout.on('data',onData);child.stderr.on('data',onData);child.on('error',onData);
@@ -303,6 +310,43 @@ test('A1 live Postgres: account access, quotas, concurrency and CSRF',{timeout:9
    assert.equal(yoga.status,201,JSON.stringify(yoga.data).slice(0,450));
    assert.equal(yoga.data.document.safety,undefined);
   });
+  await t.test('News desk: rights, one list, decisions above the branch, dates and revisions',async()=>{
+   const desk='/api/v1/news-desk/',act=(id,action,expectedRevision,cookie=admin.cookie,more={})=>post(desk+'stories/'+id+'/action',{action,expectedRevision,...more},cookie);
+   const patch=(path,body,cookie,origin=base)=>request(path,{method:'PATCH',body,cookie,origin});
+   const document={topic:'tarot',texts:{uk:{title:'Колода з ринку',lead:'Вступ.',body:'## Розділ\n\nТекст.'}},sources:[],ai:false};
+   const open=async id=>(await request(desk+'public')).data.items.find(x=>x.id===id);
+   // Nobody without the right, and no foreign pages.
+   assert.equal((await request(desk+'list')).status,401);assert.equal((await request(desk+'list',{cookie:a.cookie})).status,403);
+   assert.deepEqual((await request(desk+'me')).data,{role:null});assert.equal((await post(desk+'stories',{document},admin.cookie,'https://evil.example')).status,403);
+   assert.equal((await patch('/api/v1/admin/users/'+a.id+'/news-editor',{enabled:true},a.cookie)).status,403);
+   assert.equal((await patch('/api/v1/admin/users/'+a.id+'/news-editor',{enabled:true},admin.cookie)).status,200);
+   assert.deepEqual((await request(desk+'me',{cookie:a.cookie})).data,{role:'EDITOR'});
+   // The editor writes and sends, and cannot go online, open Google or see the robot's articles.
+   const made=await post(desk+'stories',{document,indexable:true,telegram:true},a.cookie);assert.equal(made.status,201,JSON.stringify(made.data));
+   const id=made.data.id;assert.match(id,/^[0-9a-f]{8}$/);assert.equal(made.data.indexable,false);assert.equal(made.data.telegram,false);
+   assert.equal((await act(id,'publish',1,a.cookie)).status,403);assert.equal((await request(desk+'stories/'+branchId,{cookie:a.cookie})).status,404);
+   assert.equal((await act(id,'submit',1,a.cookie)).status,201);assert.equal((await patch(desk+'stories/'+id,{document,expectedRevision:2},a.cookie)).status,403);
+   assert.equal((await request(desk+'public/'+id)).status,404);assert.equal(await open(id),undefined,'a draft is not named in public');
+   assert.equal((await request('/api/v1/admin/overview',{cookie:admin.cookie})).data.newsToReview,1);
+   // The administrator schedules, moves and publishes.
+   assert.equal((await act(id,'schedule',2,admin.cookie,{at:new Date(Date.now()-6e4).toISOString()})).status,400);
+   const planned=await act(id,'schedule',2,admin.cookie,{at:new Date(Date.now()+36e5).toISOString()});assert.equal(planned.data.tab,'planned',JSON.stringify(planned.data));
+   assert.equal((await request(desk+'public/'+id)).status,404);assert.equal((await act(id,'publish',2)).status,409,'a stale window changes nothing');
+   const live=await act(id,'publish',3);assert.equal(live.data.tab,'site');
+   const shown=(await request(desk+'public/'+id)).data;assert.deepEqual(shown.languages,['uk']);assert.equal(shown.ai,false);assert.equal((await open(id)).telegram,false);
+   const renamed=await patch(desk+'stories/'+id,{document:{...document,texts:{uk:{...document.texts.uk,title:'Інша назва'}}},expectedRevision:4,indexable:true},admin.cookie);
+   assert.equal(renamed.data.address.uk,'Колода з ринку');assert.equal(renamed.data.indexable,true);
+   // An article of the branch: corrected, taken down, returned to its first text.
+   const first=(await request(desk+'list?tab=site',{cookie:admin.cookie})).data.items;assert.ok(first.some(x=>x.id===branchId&&x.revision===0)&&first.some(x=>x.id===id));
+   const source=(await request(desk+'stories/'+branchId,{cookie:admin.cookie})).data;
+   const fixed=await patch(desk+'stories/'+branchId,{document:{...source.document,ai:false,texts:{...source.document.texts,uk:{...source.document.texts.uk,title:'Виправлена назва'}}},expectedRevision:0},admin.cookie);
+   assert.equal(fixed.status,200,JSON.stringify(fixed.data));assert.equal(fixed.data.document.ai,true);
+   const item=(await open(branchId)).row;assert.equal(item.uk.title,'Виправлена назва');assert.equal(item.address.uk,'Стара назва');
+   assert.equal((await act(branchId,'hide',1)).status,201);assert.deepEqual(await open(branchId),{id:branchId,show:false});assert.equal((await request(desk+'public/'+branchId)).status,404);
+   assert.equal((await act(branchId,'restore',2)).data.tab,'site');assert.equal((await act(branchId,'original',3)).data.document.texts.uk.title,'Стара назва');
+   assert.equal(await prisma.newsDeskVersion.count({where:{storyId:branchId}}),4);
+   assert.equal((await patch('/api/v1/admin/users/'+a.id+'/news-editor',{enabled:false},admin.cookie)).status,200);assert.equal((await request(desk+'list',{cookie:a.cookie})).status,403);
+  });
   await t.test('logout clears browser cookie',async()=>{
    const out=await post('/api/v1/account/logout',{},b.cookie);
    assert.equal(out.status,201);assert.equal(out.cookie,'jyotish_session=');
@@ -315,6 +359,7 @@ test('A1 live Postgres: account access, quotas, concurrency and CSRF',{timeout:9
    await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(1000)]);
    if(child.exitCode===null)child.kill('SIGKILL');
   }
+  branchServer.close();
   await prisma.$disconnect();
   if(mediaDir)await rm(mediaDir,{recursive:true,force:true});
  }
