@@ -662,6 +662,31 @@
    "key": "approved:hand-to-phone"
   },
   {
+   "id": "f70db809",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Зорепади 2027 року: три ночі, щоб загадати бажання, і дві, які можна проспати",
+    "lead": "Зорепадів щороку багато, а щастить не з кожним: усе вирішує Місяць. Ми порахували, коли він зійде й сяде над Києвом у кожну з головних ночей."
+   },
+   "en": {
+    "title": "Meteor showers of 2027: three nights to make a wish and two you can sleep through",
+    "lead": "There are many meteor showers every year, and not all of them are lucky: the Moon decides. We worked out when it rises and sets over Kyiv on each of the main nights."
+   },
+   "urls": [
+    "https://www.amsmeteors.org/calendar/?y=2027",
+    "https://www.imo.net/meteor-shower-calendar-2027/"
+   ],
+   "key": "approved:meteors-2027"
+  },
+  {
    "id": "4dda60b8",
    "kind": "rubric",
    "topic": "astronomy",
@@ -704,6 +729,31 @@
    },
    "urls": [],
    "key": "approved:how-signs-get-angry"
+  },
+  {
+   "id": "580c7eb5",
+   "kind": "rubric",
+   "topic": "vedic",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Сказали, що у вас закрита чакра? Сім чакр простими словами і що з цим робити",
+    "lead": "Якщо після такої фрази вам назвали ціну «відкриття», не поспішайте. У старих індійських книжках чакри не лікували, їх малювали в уяві."
+   },
+   "en": {
+    "title": "Were you told your chakra is closed? The seven chakras in plain words and what to do about it",
+    "lead": "If a price for “opening” it came right after that sentence, take your time. In the old Indian books chakras were not treated, they were pictured in the mind."
+   },
+   "urls": [
+    "https://en.wikipedia.org/wiki/Chakra",
+    "https://medium.com/@hareesh_59037/the-real-story-on-the-chakras-b321fd662daa"
+   ],
+   "key": "approved:seven-chakras"
   },
   {
    "id": "cded0a8f",
@@ -3439,5 +3489,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:01:57.529Z"
+ "updatedAt": "2027-01-02T10:03:10.449Z"
 }

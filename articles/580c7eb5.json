@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "id": "580c7eb5",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Сказали, що у вас закрита чакра? Сім чакр простими словами і що з цим робити",
+  "lead": "Якщо після такої фрази вам назвали ціну «відкриття», не поспішайте. У старих індійських книжках чакри не лікували, їх малювали в уяві.",
+  "sections": [
+   {
+    "heading": "Що це таке",
+    "paragraphs": [
+     "«Чакра» санскритом означає «колесо». Так називали точки вздовж хребта, на яких зосереджують увагу під час медитації. На знімку їх не знайти: наука жодних чакр у тілі не виявила, та й автори трактатів говорили про образи для уяви, а не про органи."
+    ]
+   },
+   {
+    "heading": "Сім точок знизу догори",
+    "paragraphs": [
+     "Муладгара біля основи хребта: опора й безпека. Свадгіштгана внизу живота: бажання та задоволення. Маніпура біля пупка: воля.",
+     "Анахата посередині грудей: любов і співчуття. Вішуддга в горлі: уміння сказати своє. Аджня між бровами: увага, її ще звуть третім оком. Сахасрара на маківці: те, що більше за нас."
+    ]
+   },
+   {
+    "heading": "Чого вам, мабуть, не сказали",
+    "paragraphs": [
+     "Чакр не завжди було сім. У різних традиціях їх налічували 5, 6, 9, 21 і навіть 28, залежно від вправи. Сімку зробила знаменитою одна книжка: 1919 року англієць Джон Вудрофф переклав трактат XVI століття, і Захід вирішив, що так було завжди.",
+     "Кольори веселки ще молодші. Їх у 1927 році розписав у своїй книжці Чарльз Ледбітер. А звичку пояснювати чакрами страх, гроші чи стосунки додали вже західні автори минулого століття."
+    ]
+   },
+   {
+    "heading": "Що робити, якщо «закрита»",
+    "paragraphs": [
+     "Спершу видихнути: зіпсувати чакру неможливо, і прокляття в цьому немає. Слово «закрита» найчастіше описує щось знайоме. Важко сказати «ні», кажуть про горло. Після сварки тисне в грудях, кажуть про серце.",
+     "Тож беріть це як підказку, куди подивитися. Сядьте рівно, покладіть долоню на те місце й зробіть 10 спокійних видихів, стежачи лише за теплом руки. А потім зробіть справу, про яку воно нагадує: скажіть, вибачте, відмовтеся.",
+     "Якщо біль чи тиснення не минають, ідіть до лікаря, а не на «чистку». І якщо вас лякають, а відразу потім продають, це вже не про чакри."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Were you told your chakra is closed? The seven chakras in plain words and what to do about it",
+  "lead": "If a price for “opening” it came right after that sentence, take your time. In the old Indian books chakras were not treated, they were pictured in the mind.",
+  "sections": [
+   {
+    "heading": "What it is",
+    "paragraphs": [
+     "“Chakra” is Sanskrit for “wheel”. It was the name for points along the spine on which attention is placed in meditation. A scan will not find them: science has discovered no chakras in the body, and the authors of the treatises were speaking of images for the mind and not of organs."
+    ]
+   },
+   {
+    "heading": "Seven points from the bottom up",
+    "paragraphs": [
+     "Muladhara at the base of the spine: support and safety. Svadhisthana in the lower belly: desire and pleasure. Manipura at the navel: will.",
+     "Anahata in the middle of the chest: love and compassion. Vishuddha in the throat: the ability to say what is yours. Ajna between the eyebrows: attention, also called the third eye. Sahasrara at the crown: that which is greater than us."
+    ]
+   },
+   {
+    "heading": "What you were probably not told",
+    "paragraphs": [
+     "There were not always seven. Different traditions counted 5, 6, 9, 21 and even 28, depending on the exercise. One book made seven famous: in 1919 the Englishman John Woodroffe translated a treatise of the 16th century, and the West decided it had always been so.",
+     "The rainbow colours are younger still. Charles Leadbeater set them out in his book in 1927. And the habit of explaining fear, money or relationships by chakras was added by Western authors of the last century."
+    ]
+   },
+   {
+    "heading": "What to do if it is “closed”",
+    "paragraphs": [
+     "First, breathe out: a chakra cannot be broken, and there is no curse in it. The word “closed” mostly describes something familiar. It is hard to say no, and people speak of the throat. Your chest feels tight after a quarrel, and they speak of the heart.",
+     "So take it as a hint about where to look. Sit straight, put your palm on the spot and make 10 calm breaths out, following only the warmth of the hand. Then do the thing it reminds you of: say it, apologise, refuse.",
+     "If pain or tightness does not pass, go to a doctor and not to a “cleansing”. And if someone frightens you and then sells you something at once, it is no longer about chakras."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Chakra",
+   "url": "https://en.wikipedia.org/wiki/Chakra",
+   "publisher": "Wikipedia"
+  },
+  {
+   "title": "The Real Story on the Chakras",
+   "url": "https://medium.com/@hareesh_59037/the-real-story-on-the-chakras-b321fd662daa",
+   "publisher": "Christopher Wallis"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:seven-chakras"
+}
