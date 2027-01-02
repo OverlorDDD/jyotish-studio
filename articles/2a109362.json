@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "2a109362",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T10:36:11.934Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Робите ідеально, але занадто довго: як навчитися вчасно відпускати свій проєкт",
+  "lead": "Навчіться зупинятися в ту мить, коли річ уже готова виконувати свою задачу. Місяць у Хасті робить людину вимогливою до себе. Хаста — одна з 27 накшатр, зоряних стоянок Місяця.",
+  "sections": [
+   {
+    "heading": "Чому ви прагнете досконалості",
+    "paragraphs": [
+     "Назва цієї зірки перекладається як «рука», а її головним символом є відкрита долоня. Хаста опікується всім, що людина створює, лагодить, виліковує чи малює власноруч. Сонячний бог Савітар надихає на роботу руками, тому Місяць у Хасті при народженні наділяє людину хистом до ремесел.",
+     "Ця зоряна стоянка повністю розташована в сузір'ї Діви, тому її вплив дарує любов до порядку й точності. Управитель накшатри — Місяць — додає вправним рукам живої уяви та виняткової уважності до дрібниць. Ви швидко вчитеся нового й миттєво знаходите практичний вихід із заплутаних ситуацій. Проте ця ж уважність змушує вас шукати мізерні недоліки там, де інші бачать готовий результат."
+    ]
+   },
+   {
+    "heading": "Коли варто розтиснути кулак",
+    "paragraphs": [
+     "Головний урок для людей із сильним впливом Хасти полягає у вмінні вчасно завершувати будь-який процес. Традиція називає майстрів Хасти спритними й дотепними. Відкрита долоня символізує готовність віддати результат роботи замість тримання його в кулаці через напругу. Надмірна вимогливість до себе лише гальмує справу, яку ви могли б уже віддати іншим.",
+     "Щоб зупинитися, згадайте про символ своєї зірки — вільну руку, що відпускає зроблене. Тримайте проект рівно стільки, скільки потрібно для справи. Якщо ви помітили, що п’ятий раз переробляєте одну й ту саму лінію, просто розтисніть пальці."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Doing it perfectly but too slowly: how to learn to let go of your project",
+  "lead": "Stop working the moment a task is complete. If you were born with the Moon in Hasta, you demand too much of yourself. Hasta is one of the 27 lunar mansions in the Indian zodiac.",
+  "sections": [
+   {
+    "heading": "Why you seek perfection",
+    "paragraphs": [
+     "The name of this star means “the hand,” and its symbol is an open palm. It oversees everything you make, mend, heal, or draw yourself. The solar god Savitar provides the inspiration to work. Because Hasta lies entirely in Virgo, your focus stays on order and accuracy.",
+     "With the Moon as your ruler, you have a nimble mind and a sharp eye for detail. You learn new crafts quickly and find practical solutions to tangled problems. Yet, this same attention makes you hunt for flaws where others see a finished result."
+    ]
+   },
+   {
+    "heading": "When to release the work",
+    "paragraphs": [
+     "The main lesson for a person influenced by Hasta is to finish on time. Tradition describes these masters as witty and skilled. The open palm symbol represents the readiness to give away the result rather than gripping it tight.",
+     "Excessive self-criticism only stalls the project you could have already delivered. When you catch yourself editing a line for the fifth time, look at your hand. It is meant to release what you have done. Hold your project only as long as the task requires."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "nakshatra/hasta",
+   "label": {
+    "uk": "Усе про зорю Хаста",
+    "en": "All about Hasta"
+   }
+  }
+ ],
+ "key": "own:jyotish:star-hasta",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   7,
+   6,
+   7,
+   7
+  ],
+  "cost": {
+   "uk": 3,
+   "en": 2
+  },
+  "headline": 9
+ }
+}

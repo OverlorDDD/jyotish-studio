@@ -1298,6 +1298,50 @@
    "key": "approved:dot-on-forehead"
   },
   {
+   "id": "2a109362",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T10:36:11.934Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Робите ідеально, але занадто довго: як навчитися вчасно відпускати свій проєкт",
+    "lead": "Навчіться зупинятися в ту мить, коли річ уже готова виконувати свою задачу. Місяць у Хасті робить людину вимогливою до себе. Хаста — одна з 27 накшатр, зоряних стоянок Місяця."
+   },
+   "en": {
+    "title": "Doing it perfectly but too slowly: how to learn to let go of your project",
+    "lead": "Stop working the moment a task is complete. If you were born with the Moon in Hasta, you demand too much of yourself. Hasta is one of the 27 lunar mansions in the Indian zodiac."
+   },
+   "urls": [],
+   "key": "own:jyotish:star-hasta"
+  },
+  {
+   "id": "1964cc7b",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-02T10:36:07.934Z",
+   "status": "preview",
+   "indexable": false,
+   "uk": {
+    "title": "Ви домосіди, а партнер хоче в гори? Як ужитися Раку та Стрільцю",
+    "lead": "Для спільного вечора Раку та Стрільцю потрібно змінити звичну поведінку: вогняному знаку варто стати делікатнішим, а водному — почати говорити про образи вголос."
+   },
+   "en": {
+    "title": "Homebody vs. adventurer: how Cancer and Sagittarius find common ground",
+    "lead": "Cancers and Sagittarians need to change their habits to make a shared evening work: the fire sign should act with more care, and the water sign must voice their hurts aloud."
+   },
+   "urls": [],
+   "key": "own:astrology:pair-cancer-sagittarius"
+  },
+  {
    "id": "aa753d74",
    "kind": "rubric",
    "topic": "yoga",
@@ -4009,5 +4053,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:12:44.698Z"
+ "updatedAt": "2027-01-02T11:09:59.753Z"
 }

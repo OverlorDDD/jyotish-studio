@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "1964cc7b",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-02T10:36:07.934Z",
+ "status": "preview",
+ "indexable": false,
+ "uk": {
+  "title": "Ви домосіди, а партнер хоче в гори? Як ужитися Раку та Стрільцю",
+  "lead": "Для спільного вечора Раку та Стрільцю потрібно змінити звичну поведінку: вогняному знаку варто стати делікатнішим, а водному — почати говорити про образи вголос.",
+  "sections": [
+   {
+    "heading": "Чому ви так по-різному бачите затишок",
+    "paragraphs": [
+     "Рак, народжений із 21 червня по 22 липня, сприймає свій дім як безпечне та затишне гніздо. Цим знаком керує Місяць, тому для такої людини на першому місці стоять спокій і пам’ять серця. Рак дбає про близьких усім серцем і чекає у відповідь на ніжність та вірність. Йому критично важливо знати, що його почуття бережуть і не висміюють.",
+     "Стрілець, народжений із 22 листопада по 21 грудня, шукає не тиші, а простору для дихання, нових знань та постійного руху. Стрілець кохає доти, доки відчуває свободу та бачить перед собою спільну з партнером мету. Будь-яка спроба приручити його чи замкнути в чотирьох стінах викликає опір."
+    ]
+   },
+   {
+    "heading": "Як знайти спільну мову воді та вогню",
+    "paragraphs": [
+     "Вода і вогонь відчувають сильне притягання, проте вони часто користуються різними емоційними мовами. Стрільцю варто бути стриманішим і делікатнішим у словах, щоб випадково не зачепити вразливу душу партнера. Раку важливо говорити, а не мовчати. Чесна розмова допомагає перетворити пристрасть на міцний союз.",
+     "Знак Сонця — це не весь прогноз. Для точного прогнозу астрологи також порівнюють положення Місяця, Венери та Марса в моментах народження обох людей. Спільні філософські розмови до самого ранку можуть стати тим містком, що поєднає любов до дому з жагою до пригод. Важливо знайти спільну мету."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Homebody vs. adventurer: how Cancer and Sagittarius find common ground",
+  "lead": "Cancers and Sagittarians need to change their habits to make a shared evening work: the fire sign should act with more care, and the water sign must voice their hurts aloud.",
+  "sections": [
+   {
+    "heading": "Why you see comfort differently",
+    "paragraphs": [
+     "Cancers, born 21 June–22 July, view their home as a secure nest. Ruled by the Moon, they value quiet and the memory of the heart. They care for loved ones deeply and look for loyalty and tenderness in return. For a Cancer, it is vital to know that their feelings are safe and never mocked.",
+     "Sagittarians, born 22 November–21 December, seek space for their lungs, new ideas, and constant motion. Ruled by Jupiter, they love when there is a shared goal nearby. Any attempt to tame them or close them in four walls causes resistance."
+    ]
+   },
+   {
+    "heading": "How water and fire find common ground",
+    "paragraphs": [
+     "Water and fire feel a strong pull, but they often use different emotional languages. A Sagittarius should be careful with their words to avoid stinging a partner. A Cancer needs to speak up rather than stay silent. Honest talk helps turn passion into a solid union.",
+     "The Sun sign is not the whole forecast. Astrology also looks at the positions of the Moon, Venus, and Mars at birth. Philosophical talks until morning can act as a bridge, linking a love for home with a hunger for adventure."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/compatibility",
+   "label": {
+    "uk": "Перевірити свою пару",
+    "en": "Check your match"
+   }
+  }
+ ],
+ "key": "own:astrology:pair-cancer-sagittarius",
+ "model": "gemini-3.1-flash-lite",
+ "quality": {
+  "marks": [
+   8,
+   7,
+   6,
+   6
+  ],
+  "cost": {
+   "uk": 2,
+   "en": 3
+  },
+  "headline": 9
+ }
+}
