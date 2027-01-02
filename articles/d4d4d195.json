@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "d4d4d195",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-22T10:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Сьогодні Місяць зійде величезний. Це ваш мозок вас дурить, і ось як його зловити",
+  "lead": "Повний Місяць 22 січня з’явиться на сході приблизно тоді, коли сідає Сонце. Візьміть аркуш паперу: буде фокус.",
+  "sections": [
+   {
+    "heading": "Фокус із трубочкою",
+    "paragraphs": [
+     "Знайдіть місце, де видно обрій, і дочекайтеся, поки Місяць вийде з-за дахів. Здається завбільшки з будинок? Скрутіть аркуш у вузьку трубочку, щоб він ледь у неї вміщався, і закріпіть скотчем.",
+     "Через три години, коли він висітиме високо й здаватиметься маленьким, гляньте крізь ту саму трубочку. Він заповнить її так само.",
+     "Без паперу теж можна: витягніть руку й прикрийте Місяць нігтем мізинця. Угорі й унизу ніготь закриває його однаково."
+    ]
+   },
+   {
+    "heading": "Тоді чому ми бачимо велетня",
+    "paragraphs": [
+     "Цього досі ніхто до кінця не пояснив, хоча питають ще з часів Арістотеля. Найпростіша здогадка: поруч стоять дерева й хати, і мозок порівнює.",
+     "Та астронавти на орбіті бачать той самий обман, а дерев там немає. Інша здогадка каже, що небо ми уявляємо сплюснутим, ніби стеля: обрій далеко, верх близько. Далеке мозок збільшує."
+    ]
+   },
+   {
+    "heading": "Чому він помаранчевий",
+    "paragraphs": [
+     "А ось колір справжній. Світло низького Місяця йде крізь товщу повітря, сині промені дорогою розсіюються, а жовті й червоні доходять.",
+     "Повітря його ще й трохи сплющує знизу. Виходить, біля обрію Місяць насправді навіть ледь менший, ніж угорі."
+    ]
+   },
+   {
+    "heading": "Як зняти його великим",
+    "paragraphs": [
+     "На телефоні вийде цятка, бо камера не вірить у казки. Відійдіть якнайдалі від гарного дерева чи дзвіниці, щоб Місяць став поруч, і наближайте. Чим далі ви від дзвіниці, тим більшим він здаватиметься біля неї.",
+     "Є ще спосіб скасувати чари. Станьте до Місяця спиною, нахиліться й подивіться на нього між ніг. У багатьох він одразу зменшується. Сусідам поясните, що це наука."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Tonight the Moon will rise enormous. It is your brain fooling you, and here is how to catch it",
+  "lead": "The full Moon of 22 January appears in the east at about the time the Sun sets. Take a sheet of paper: there will be a trick.",
+  "sections": [
+   {
+    "heading": "The trick with the tube",
+    "paragraphs": [
+     "Find a place with a view of the horizon and wait for the Moon to come out from behind the roofs. Does it look as big as a house? Roll the sheet into a narrow tube that it barely fits into, and fix it with tape.",
+     "Three hours later, when it hangs high and seems small, look through the same tube. It will fill it just as before.",
+     "You can do without paper: stretch out your arm and cover the Moon with the nail of your little finger. High or low, the nail covers it equally."
+    ]
+   },
+   {
+    "heading": "Then why do we see a giant",
+    "paragraphs": [
+     "Nobody has fully explained it yet, although people have been asking since Aristotle. The simplest guess: there are trees and houses next to it, and the brain compares.",
+     "But astronauts in orbit see the same trick, and there are no trees there. Another guess says we imagine the sky flattened like a ceiling: the horizon is far, the top is near. What is far the brain enlarges."
+    ]
+   },
+   {
+    "heading": "Why it is orange",
+    "paragraphs": [
+     "The colour, though, is real. The light of a low Moon goes through a great depth of air, the blue rays scatter on the way, and the yellow and red ones arrive.",
+     "The air also flattens it a little from below. So near the horizon the Moon is in fact even slightly smaller than overhead."
+    ]
+   },
+   {
+    "heading": "How to photograph it big",
+    "paragraphs": [
+     "On a phone you will get a dot, because a camera does not believe in fairy tales. Step as far as you can from a handsome tree or a bell tower so that the Moon stands beside it, and zoom in. The farther you are from the tower, the bigger the Moon will look next to it.",
+     "There is another way to break the spell. Turn your back to the Moon, bend over and look at it between your legs. For many people it shrinks at once. Tell the neighbours it is science."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "The Moon Illusion: Why Does the Moon Look So Big Sometimes?",
+   "url": "https://science.nasa.gov/solar-system/moon/the-moon-illusion-why-does-the-moon-look-so-big-sometimes/",
+   "publisher": "NASA"
+  }
+ ],
+ "links": [
+  {
+   "path": "panchanga",
+   "label": {
+    "uk": "Час сходу Місяця у вашому місті",
+    "en": "Moonrise time in your city"
+   }
+  }
+ ],
+ "key": "approved:big-moon-horizon"
+}

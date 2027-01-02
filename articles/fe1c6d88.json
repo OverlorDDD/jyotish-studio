@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "fe1c6d88",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-08T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Йога раз на тиждень: чи є сенс? Добра новина для зайнятих",
+  "lead": "Ви купили абонемент на три заняття, ходите на одне й картаєте себе. Лікарі в Бостоні порівняли обидва варіанти.",
+  "sections": [
+   {
+    "heading": "Дослід на 95 спинах",
+    "paragraphs": [
+     "Зібрали 95 дорослих, у яких давно болів поперек. Одні ходили на йогу раз на тиждень, інші двічі, і так 12 тижнів. Усіх просили трохи займатися ще й удома.",
+     "Полегшало обом групам, і приблизно однаково. Друге заняття не зашкодило, але й помітної переваги не дало. Дослідники порадили починати з одного: дешевше й легше не кинути."
+    ]
+   },
+   {
+    "heading": "Чого раз на тиждень не дасть",
+    "paragraphs": [
+     "Це про спину, а гнучкість і сила люблять частіше. Якщо мрієте торкнутися підлоги чи встояти на руках, одного заняття замало: за шість днів тіло забуває половину розмови.",
+     "Виручають короткі шматки. 10 хвилин удома тричі на тиждень дають тілу три нагадування, і для них не треба ні зали, ні сумки."
+    ]
+   },
+   {
+    "heading": "Розклад, який витримують",
+    "paragraphs": [
+     "Понеділок або вівторок: 10 хвилин, спина й плечі. Четвер: 10 хвилин, ноги. Вихідні: одне довге заняття, у залі або з відео.",
+     "Пропустили, не відпрацьовуйте подвійно. Просто прийдіть на наступне. М’язам після незвичного навантаження потрібна доба-дві, тож перепочинок теж у плані."
+    ]
+   },
+   {
+    "heading": "А щодня можна?",
+    "paragraphs": [
+     "Можна, якщо чергувати: сильне заняття, наступного дня м’яке. Болить той самий суглоб щоразу, зупиніться на тиждень і покажіть його лікареві.",
+     "Перевірити, чи вистачає вам вашого темпу, легко. Запишіть сьогодні, докуди дістаєте руками, стоячи з рівними ногами. Повторіть за місяць."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Yoga once a week: is there any point? Good news for busy people",
+  "lead": "You bought a pass for three classes, go to one and scold yourself. Doctors in Boston compared the two options.",
+  "sections": [
+   {
+    "heading": "An experiment on 95 backs",
+    "paragraphs": [
+     "They brought together 95 adults whose lower backs had hurt for a long time. Some did yoga once a week, others twice, for 12 weeks. All were asked to practise a little at home as well.",
+     "Both groups felt better, and by about the same amount. The second class did no harm but gave no noticeable advantage either. The researchers suggested starting with one: it is cheaper and easier to keep up."
+    ]
+   },
+   {
+    "heading": "What once a week will not give",
+    "paragraphs": [
+     "That was about the back, while suppleness and strength like it more often. If you dream of touching the floor or standing on your hands, one class is too little: in six days the body forgets half of the conversation.",
+     "Short pieces help out. 10 minutes at home three times a week give the body three reminders, and they need neither a studio nor a bag."
+    ]
+   },
+   {
+    "heading": "A timetable people can keep",
+    "paragraphs": [
+     "Monday or Tuesday: 10 minutes, back and shoulders. Thursday: 10 minutes, legs. Weekend: one long class, in a studio or with a video.",
+     "Missed one? Do not make up for it twice over. Just come to the next. After an unusual load muscles need a day or two, so rest is part of the plan too."
+    ]
+   },
+   {
+    "heading": "And every day?",
+    "paragraphs": [
+     "You can, if you take turns: a strong class, then a soft one the next day. If the same joint hurts every time, stop for a week and show it to a doctor.",
+     "It is easy to check whether your pace is enough. Write down today how far your hands reach when you stand with straight legs. Repeat it in a month."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Weekly Yoga Class Yields Similar Lower Back Pain Relief as Twice Weekly Classes",
+   "url": "https://www.bumc.bu.edu/camed/2013/07/02/weekly-yoga-class-yields-similar-lower-back-pain-relief-as-twice-weekly-classes-for-low-income-minority-patients/",
+   "publisher": "Boston University"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:how-often-yoga"
+}

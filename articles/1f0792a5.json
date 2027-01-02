@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "1f0792a5",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-07T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Собака мордою вниз: чому болять зап’ястки й що змінити за хвилину",
+  "lead": "Усі кажуть, що в цій позі відпочивають. Якщо ваші руки з цим не згодні, річ, найімовірніше, у трьох дрібницях.",
+  "sections": [
+   {
+    "heading": "Куди падає вага",
+    "paragraphs": [
+     "Подивіться на свою долоню. Знизу, біля зап’ястка, вона м’яка й слабка, а під пальцями товста й міцна. Новачок переносить вагу на низ, і суглоб стискається.",
+     "Посуньте її вперед. Розчепірте пальці й притисніть до килимка основу великого та вказівного, ніби хочете лишити відбиток. Складка на зап’ястку хай лежить рівно, уздовж переднього краю килимка."
+    ]
+   },
+   {
+    "heading": "Зігніть коліна, так можна",
+    "paragraphs": [
+     "Поки ноги прямі, а під колінами тягне, таз не йде вгору, і все тіло завалюється на руки. Зігніть коліна, відірвіть п’яти й потягніться тазом до стелі та назад.",
+     "Відчули, як рукам стало легше? Вага перейшла в ноги. П’яти на підлозі ніхто не вимагає, у багатьох вони не торкнуться її ніколи."
+    ]
+   },
+   {
+    "heading": "Якщо все одно болить",
+    "paragraphs": [
+     "Скрутіть край килимка або рушник і підкладіть під основу долонь: кут у зап’ястку стане меншим. Ще м’якше стати на передпліччя.",
+     "А найлагідніший варіант робиться біля столу. Покладіть долоні на край, відійдіть на два кроки й опустіть спину між руками. Спина тягнеться так само, зап’ястки відпочивають."
+    ]
+   },
+   {
+    "heading": "Хвилина перед заняттям",
+    "paragraphs": [
+     "Покрутіть кистями по 5 разів у кожен бік, стисніть і розчепірте пальці 10 разів. Особливо якщо перед тим пів дня друкували.",
+     "Гострий біль, оніміння або набряк означають: зупиніться. Не минає за тиждень, покажіть лікареві."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Downward dog: why your wrists hurt and what to change in a minute",
+  "lead": "Everyone says this pose is a rest. If your hands disagree, three small things are most likely to blame.",
+  "sections": [
+   {
+    "heading": "Where the weight falls",
+    "paragraphs": [
+     "Look at your palm. At the bottom, near the wrist, it is soft and weak, and under the fingers it is thick and firm. A beginner drops the weight to the bottom, and the joint is squeezed.",
+     "Move it forward. Spread your fingers and press the base of the thumb and the index finger into the mat as if you wanted to leave a print. Let the crease of the wrist lie straight, along the front edge of the mat."
+    ]
+   },
+   {
+    "heading": "Bend your knees, it is allowed",
+    "paragraphs": [
+     "While your legs are straight and the backs of the knees pull, the hips cannot rise, and the whole body falls on the hands. Bend the knees, lift the heels and reach your hips up and back.",
+     "Did your hands feel lighter? The weight has moved into the legs. Nobody demands heels on the floor; many people’s will never touch it."
+    ]
+   },
+   {
+    "heading": "If it still hurts",
+    "paragraphs": [
+     "Roll up the edge of the mat or a towel and slide it under the heels of your hands: the angle at the wrist becomes smaller. Going down on the forearms is softer still.",
+     "The gentlest version is done at a table. Put your palms on the edge, take two steps back and lower your back between your arms. The back stretches just as much, and the wrists rest."
+    ]
+   },
+   {
+    "heading": "A minute before class",
+    "paragraphs": [
+     "Circle your hands 5 times each way, then clench and spread your fingers 10 times. Especially if you have been typing for half the day.",
+     "Sharp pain, numbness or swelling mean: stop. If it does not pass in a week, see a doctor."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "The Weight Distribution Secret Inside Downward Facing Dog Pose",
+   "url": "https://yogauonline.com/yoga-practice-teaching-tips/yoga-teaching/the-weight-distribution-secret-inside-downward-facing-dog-pose-that-protects-your-wrists/",
+   "publisher": "YogaUOnline"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Розминка для кистей",
+    "en": "Warm-up for the wrists"
+   }
+  }
+ ],
+ "key": "approved:down-dog-wrists"
+}

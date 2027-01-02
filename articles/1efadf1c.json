@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "1efadf1c",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-07T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Пробували медитувати й нічого не відчули? Ось як почати вдома, щоб вийшло",
+  "lead": "Ви сиділи, чухався ніс, згадалася пральна машина. Вітаю, це вона й була, медитація. Лишилося зробити її зручнішою.",
+  "sections": [
+   {
+    "heading": "Чого насправді чекати",
+    "paragraphs": [
+     "Чекають тиші в голові, світла, сліз. А приходить список покупок. Здається, що не виходить, і на третій день килимок їде під ліжко.",
+     "Насправді вправа складається з одного руху: помітити, що думка вас повела, і повернутися. Повернулися двадцять разів, отже, двадцять разів її зробили."
+    ]
+   },
+   {
+    "heading": "Сядьте так, щоб не терпіти",
+    "paragraphs": [
+     "Стілець підходить краще за підлогу. Стопи рівно, спина не торкається спинки або торкається, руки на колінах. Очі можна не заплющувати, а дивитися на одну точку на підлозі.",
+     "Поставте таймер на 5 хвилин із тихим сигналом, щоб не підглядати на годинник."
+    ]
+   },
+   {
+    "heading": "П’ять хвилин по кроках",
+    "paragraphs": [
+     "Перша хвилина: послухайте кімнату. Холодильник, сусіди, машина внизу. Нічого не оцінюйте. Далі знайдіть місце, де найкраще чути дихання: ніздрі, груди або живіт. Лишайтеся там. Рахуйте видихи від одного до десяти й починайте знову. Збилися на четвертому, вертайтеся до одного без докорів.",
+     "Остання хвилина: відпустіть рахунок і просто посидьте. Сигнал пролунав, не схоплюйтеся, поворушіть пальцями."
+    ]
+   },
+   {
+    "heading": "Коли це почне працювати",
+    "paragraphs": [
+     "У нью-йоркському досліді 42 людини, які раніше не медитували, слухали щодня 13 хвилин практики. За місяць різниці майже не було. За два вони стали менш тривожними й краще зосереджувалися.",
+     "Тому дайте собі вісім тижнів, а перші два робіть по 5 хвилин. Прив’яжіть це до того, що й так робите щоранку: почистили зуби, сіли."
+    ]
+   },
+   {
+    "heading": "Якщо стало гірше",
+    "paragraphs": [
+     "Іноді в тиші підіймається тривога чи старий біль. Розплющте очі, встаньте й пройдіться. Повторюється щоразу, зупиніться й поговоріть із психологом."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Tried to meditate and felt nothing? Here is how to start at home so that it works",
+  "lead": "You sat, your nose itched, you remembered the washing machine. Congratulations, that was it, the meditation. It only remains to make it more comfortable.",
+  "sections": [
+   {
+    "heading": "What to really expect",
+    "paragraphs": [
+     "People expect silence in the head, light, tears. What comes is a shopping list. It seems to have failed, and on day three the mat goes under the bed.",
+     "In fact the exercise consists of one movement: notice that a thought has led you away, and come back. If you came back twenty times, you did it twenty times."
+    ]
+   },
+   {
+    "heading": "Sit so that you need not endure it",
+    "paragraphs": [
+     "A chair is better than the floor. Feet flat, your back touching the chair or not, hands on your knees. You need not close your eyes: look at one spot on the floor.",
+     "Set a timer for 5 minutes with a quiet signal, so that you do not peek at the clock."
+    ]
+   },
+   {
+    "heading": "Five minutes step by step",
+    "paragraphs": [
+     "Minute one: listen to the room. The fridge, the neighbours, a car below. Judge nothing.",
+     "Then find the place where you feel your breath best: the nostrils, the chest or the belly. Stay there. Count your breaths out from one to ten and start again. Lost count at four? Go back to one without reproach.",
+     "The last minute: let go of the counting and simply sit. When the signal sounds, do not jump up, move your fingers first."
+    ]
+   },
+   {
+    "heading": "When it begins to work",
+    "paragraphs": [
+     "In a New York experiment 42 people who had never meditated listened to 13 minutes of practice a day. After a month there was almost no difference. After two they were less anxious and concentrated better.",
+     "So give yourself eight weeks, and for the first two do 5 minutes. Tie it to something you do every morning anyway: teeth brushed, sit down."
+    ]
+   },
+   {
+    "heading": "If you feel worse",
+    "paragraphs": [
+     "Sometimes anxiety or an old pain rises in the silence. Look around, get up, walk to the window and back. If it happens every time, stop and talk to a psychologist."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики з підказками",
+    "en": "Guided practices"
+   }
+  }
+ ],
+ "key": "approved:meditate-at-home"
+}

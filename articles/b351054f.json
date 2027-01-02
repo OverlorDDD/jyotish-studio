@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "id": "b351054f",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-08T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Накрило перед розмовою з начальником? Дихання по квадрату 4-4-4-4 за одну хвилину",
+  "lead": "Чотири рахунки, чотири сторони, нікому не видно. Можна робити в ліфті, у черзі й просто на нараді.",
+  "sections": [
+   {
+    "heading": "Як дихати",
+    "paragraphs": [
+     "Видихніть. Вдихайте носом, рахуючи до 4. Затримайте дихання на 4. Видихайте на 4. Почекайте ще 4. Це один квадрат, приблизно 16 секунд.",
+     "Чотири квадрати займуть трохи більше хвилини. Очима можна обводити щось прямокутне: двері, вікно, екран. Рахуйте в зручному темпі, не за секундоміром."
+    ]
+   },
+   {
+    "heading": "Де зазвичай помиляються",
+    "paragraphs": [
+     "Набирають повітря під саме горло, і затримка стає тортурою. Вдихайте на дві третини, а живіт хай рухається разом із грудьми.",
+     "Якщо 4 забагато, дихайте на 3. Коло стало меншим, користь та сама. Стиснулися щелепи й плечі? Опустіть їх під час видиху."
+    ]
+   },
+   {
+    "heading": "Чи це справді працює",
+    "paragraphs": [
+     "У Стенфорді 111 людей місяць дихали по 5 хвилин на день, кожна група по-своєму. Тривога зменшилася в усіх, і в тих, хто дихав рівно, як у квадраті, теж.",
+     "Найбільше настрій поліпшився від іншого способу: подвійний вдих носом, а потім довгий-довгий видих ротом. Запам’ятайте обидва. Квадрат збирає перед справою, довгий видих відпускає після неї."
+    ]
+   },
+   {
+    "heading": "Коли не треба",
+    "paragraphs": [
+     "За кермом і у воді дихання не затримуйте. Під час вагітності, при хворому серці або легенях спершу спитайте лікаря, чи можна вам паузи.",
+     "Запаморочилося, зупиніться й дихайте як звичайно. А потренуватися краще сьогодні, поки спокійно: тоді в потрібну хвилину рахунок згадається сам."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Nerves before a talk with your boss? Box breathing 4-4-4-4 in one minute",
+  "lead": "Four counts, four sides, and nobody can see it. You can do it in a lift, in a queue or right in the meeting.",
+  "sections": [
+   {
+    "heading": "How to breathe",
+    "paragraphs": [
+     "Breathe out. Breathe in through the nose, counting to 4. Hold for 4. Breathe out for 4. Wait another 4. That is one box, about 16 seconds.",
+     "Four boxes take a little over a minute. You can trace something rectangular with your eyes: a door, a window, a screen. Count at a comfortable pace, not by a stopwatch."
+    ]
+   },
+   {
+    "heading": "Where people usually go wrong",
+    "paragraphs": [
+     "They fill up right to the throat, and the pause becomes torture. Breathe in two thirds of the way, and let the belly move together with the chest.",
+     "If 4 is too much, breathe for 3. The box is smaller, the benefit is the same. Have your jaw and shoulders tightened? Let them drop as you breathe out."
+    ]
+   },
+   {
+    "heading": "Does it really work",
+    "paragraphs": [
+     "At Stanford 111 people breathed for 5 minutes a day for a month, each group in its own way. Anxiety fell in all of them, including those who breathed evenly, as in the box.",
+     "Mood improved most with another method: a double breath in through the nose and then a long, long breath out through the mouth. Remember both. The box gathers you before a task, the long breath out lets you go after it."
+    ]
+   },
+   {
+    "heading": "When not to do it",
+    "paragraphs": [
+     "Do not hold your breath at the wheel or in water. In pregnancy, or with a heart or lung condition, first ask a doctor whether pauses are all right for you.",
+     "Dizzy? Stop and go back to your ordinary breath. And it is better to practise today, while you are calm: then at the right minute the count will come by itself."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "‘Cyclic sighing’ can help breathe away anxiety",
+   "url": "https://med.stanford.edu/news/insights/2023/02/cyclic-sighing-can-help-breathe-away-anxiety.html",
+   "publisher": "Stanford Medicine"
+  },
+  {
+   "title": "How Box Breathing Can Help You Destress",
+   "url": "https://health.clevelandclinic.org/box-breathing-benefits",
+   "publisher": "Cleveland Clinic"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga/gentle-breath",
+   "label": {
+    "uk": "Дихати разом із підказкою",
+    "en": "Breathe along with the guide"
+   }
+  }
+ ],
+ "key": "approved:box-breathing"
+}

@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "0ac101c3",
+ "kind": "rubric",
+ "topic": "meditation",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-09T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Постійно накручуєте себе? 9 із 10 тривог так і не збулися, коли їх перевірили",
+  "lead": "Студентів із сильною тривожністю попросили записувати кожне «а раптом». Потім звірили записи з життям.",
+  "sections": [
+   {
+    "heading": "Що показав щоденник",
+    "paragraphs": [
+     "29 людей 10 днів занотовували все, чого боялися, а далі відмічали, чи це сталося. Не справдився 91% передбачень. У кількох людей не збулося жодне.",
+     "І ті, хто побачив більше промахів, тривожилися потім менше. Папір переконав краще за втішання друзів."
+    ]
+   },
+   {
+    "heading": "Призначте тривозі годину",
+    "paragraphs": [
+     "Заборонити собі думати не вийде. Зате можна відкласти. Виберіть 20–30 хвилин удень, скажімо о 17:30, і не пізно ввечері, щоб не взяти це в ліжко.",
+     "Серед дня прийшла думка «а раптом мене звільнять», запишіть три слова й скажіть: «О пів на шосту». Коли час настане, половина списку здасться вам дивною."
+    ]
+   },
+   {
+    "heading": "Розділіть аркуш навпіл",
+    "paragraphs": [
+     "Ліворуч те, на що можна вплинути: не здав звіт, болить зуб. Допишіть найменший крок і час. «Зателефонувати завтра о 9».",
+     "Праворуч решта: що подумала колега, чи буде криза. Тут кроку немає, і саме цю половину голова любить жувати найдужче. Прочитали, закрили зошит."
+    ]
+   },
+   {
+    "heading": "Якщо крутить просто зараз",
+    "paragraphs": [
+     "Станьте й назвіть уголос п’ять речей, які бачите, чотири, яких можете торкнутися, три звуки. Думка потребує уваги, а ви щойно віддали її шафі. Потім спитайте себе: «Що я роблю в найближчі десять хвилин?» І робіть саме це."
+    ]
+   },
+   {
+    "heading": "Коли потрібна людина, а не вправа",
+    "paragraphs": [
+     "Якщо тривога щодня заважає спати, їсти чи виходити з дому, зверніться до лікаря або психотерапевта. Це лікують, і часто досить успішно.",
+     "А сьогодні почніть свій список. Поставте дату й нагадування за 10 днів: перевірити, скільки збулося."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Always winding yourself up? 9 out of 10 worries never came true when somebody checked",
+  "lead": "Students with strong anxiety were asked to write down every “what if”. Then the notes were compared with life.",
+  "sections": [
+   {
+    "heading": "What the diary showed",
+    "paragraphs": [
+     "For 10 days 29 people noted everything they feared and later marked whether it had happened. 91% of the predictions did not come true. For several people not a single one did.",
+     "And those who saw more misses worried less afterwards. Paper was more convincing than comforting friends."
+    ]
+   },
+   {
+    "heading": "Give your worry an appointment",
+    "paragraphs": [
+     "You will not manage to forbid yourself to think. But you can postpone it. Choose 20–30 minutes in the daytime, say at 17:30, and not late in the evening, so as not to take it to bed.",
+     "If “what if they fire me” comes at noon, write down three words and say: “At half past five.” When the time comes, half the list will look strange to you."
+    ]
+   },
+   {
+    "heading": "Divide the page in two",
+    "paragraphs": [
+     "On the left, what you can influence: a report not handed in, a sore tooth. Add the smallest step and a time. “Ring tomorrow at 9.”",
+     "On the right, the rest: what a colleague thought, whether there will be a crisis. There is no step here, and it is this half the mind most loves to chew on. Read it, close the notebook."
+    ]
+   },
+   {
+    "heading": "If your head is spinning right now",
+    "paragraphs": [
+     "Stand up and name aloud five things you can see, four you can touch, three sounds. A thought needs attention, and you have just given yours to the wardrobe.",
+     "Then ask yourself: “What am I doing in the next ten minutes?” And do exactly that."
+    ]
+   },
+   {
+    "heading": "When you need a person and not an exercise",
+    "paragraphs": [
+     "If worry stops you from sleeping, eating or leaving the house every day, see a doctor or a psychotherapist. It is treated, and often quite successfully.",
+     "And today begin your list. Put the date and a reminder in 10 days: check how many came true."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Exposing Worry’s Deceit: Percentage of Untrue Worries",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7233480",
+   "publisher": "Behavior Therapy"
+  },
+  {
+   "title": "How To Stop Overthinking",
+   "url": "https://health.clevelandclinic.org/how-to-stop-overthinking",
+   "publisher": "Cleveland Clinic"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga/five-senses",
+   "label": {
+    "uk": "Практика «П’ять відчуттів»",
+    "en": "The Five Senses practice"
+   }
+  }
+ ],
+ "key": "approved:stop-overthinking"
+}

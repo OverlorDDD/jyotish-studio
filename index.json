@@ -68,6 +68,30 @@
    "key": "approved:three-cards-love"
   },
   {
+   "id": "0998c2de",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-02-04T14:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Затемнення 6 і 20 лютого 2027: що побачимо в Україні й чи варто їх боятися",
+    "lead": "Перше пройде далеко від нас, друге висітиме просто над головою, але більшість його проспить. Ось години за Києвом."
+   },
+   "en": {
+    "title": "The eclipses of 6 and 20 February 2027: what we will see in Ukraine and whether to fear them",
+    "lead": "The first will pass far away from us; the second will hang right overhead, but most people will sleep through it. Here are the hours in Kyiv time."
+   },
+   "urls": [
+    "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2027Feb06Apath.html"
+   ],
+   "key": "approved:february-eclipses"
+  },
+  {
    "id": "79f9c1c3",
    "kind": "rubric",
    "topic": "tarot",
@@ -88,6 +112,174 @@
    },
    "urls": [],
    "key": "approved:does-he-love-me"
+  },
+  {
+   "id": "d4d4d195",
+   "kind": "rubric",
+   "topic": "astronomy",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-22T10:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Сьогодні Місяць зійде величезний. Це ваш мозок вас дурить, і ось як його зловити",
+    "lead": "Повний Місяць 22 січня з’явиться на сході приблизно тоді, коли сідає Сонце. Візьміть аркуш паперу: буде фокус."
+   },
+   "en": {
+    "title": "Tonight the Moon will rise enormous. It is your brain fooling you, and here is how to catch it",
+    "lead": "The full Moon of 22 January appears in the east at about the time the Sun sets. Take a sheet of paper: there will be a trick."
+   },
+   "urls": [
+    "https://science.nasa.gov/solar-system/moon/the-moon-illusion-why-does-the-moon-look-so-big-sometimes/"
+   ],
+   "key": "approved:big-moon-horizon"
+  },
+  {
+   "id": "0ac101c3",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-09T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Постійно накручуєте себе? 9 із 10 тривог так і не збулися, коли їх перевірили",
+    "lead": "Студентів із сильною тривожністю попросили записувати кожне «а раптом». Потім звірили записи з життям."
+   },
+   "en": {
+    "title": "Always winding yourself up? 9 out of 10 worries never came true when somebody checked",
+    "lead": "Students with strong anxiety were asked to write down every “what if”. Then the notes were compared with life."
+   },
+   "urls": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7233480",
+    "https://health.clevelandclinic.org/how-to-stop-overthinking"
+   ],
+   "key": "approved:stop-overthinking"
+  },
+  {
+   "id": "fe1c6d88",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-08T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Йога раз на тиждень: чи є сенс? Добра новина для зайнятих",
+    "lead": "Ви купили абонемент на три заняття, ходите на одне й картаєте себе. Лікарі в Бостоні порівняли обидва варіанти."
+   },
+   "en": {
+    "title": "Yoga once a week: is there any point? Good news for busy people",
+    "lead": "You bought a pass for three classes, go to one and scold yourself. Doctors in Boston compared the two options."
+   },
+   "urls": [
+    "https://www.bumc.bu.edu/camed/2013/07/02/weekly-yoga-class-yields-similar-lower-back-pain-relief-as-twice-weekly-classes-for-low-income-minority-patients/"
+   ],
+   "key": "approved:how-often-yoga"
+  },
+  {
+   "id": "b351054f",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-08T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Накрило перед розмовою з начальником? Дихання по квадрату 4-4-4-4 за одну хвилину",
+    "lead": "Чотири рахунки, чотири сторони, нікому не видно. Можна робити в ліфті, у черзі й просто на нараді."
+   },
+   "en": {
+    "title": "Nerves before a talk with your boss? Box breathing 4-4-4-4 in one minute",
+    "lead": "Four counts, four sides, and nobody can see it. You can do it in a lift, in a queue or right in the meeting."
+   },
+   "urls": [
+    "https://med.stanford.edu/news/insights/2023/02/cyclic-sighing-can-help-breathe-away-anxiety.html",
+    "https://health.clevelandclinic.org/box-breathing-benefits"
+   ],
+   "key": "approved:box-breathing"
+  },
+  {
+   "id": "5490f823",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-07T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Розійшлися, а думки вертаються? Три способи, які перевірили на людях із розбитим серцем",
+    "lead": "Ви вже видалили номер, але пам’ятаєте його напам’ять. У лабораторії з такими людьми провели дослід, і одна порада в ньому вийшла несподіваною."
+   },
+   "en": {
+    "title": "You broke up and the thoughts keep coming back? Three ways tested on people with a broken heart",
+    "lead": "You have deleted the number but still know it by heart. Such people took part in a laboratory experiment, and one of its tips turned out to be a surprise."
+   },
+   "urls": [
+    "https://time.com/5287211/how-to-get-over-a-breakup/"
+   ],
+   "key": "approved:stop-thinking-about-ex"
+  },
+  {
+   "id": "1f0792a5",
+   "kind": "rubric",
+   "topic": "yoga",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-07T12:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Собака мордою вниз: чому болять зап’ястки й що змінити за хвилину",
+    "lead": "Усі кажуть, що в цій позі відпочивають. Якщо ваші руки з цим не згодні, річ, найімовірніше, у трьох дрібницях."
+   },
+   "en": {
+    "title": "Downward dog: why your wrists hurt and what to change in a minute",
+    "lead": "Everyone says this pose is a rest. If your hands disagree, three small things are most likely to blame."
+   },
+   "urls": [
+    "https://yogauonline.com/yoga-practice-teaching-tips/yoga-teaching/the-weight-distribution-secret-inside-downward-facing-dog-pose-that-protects-your-wrists/"
+   ],
+   "key": "approved:down-dog-wrists"
+  },
+  {
+   "id": "1efadf1c",
+   "kind": "rubric",
+   "topic": "meditation",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-07T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Пробували медитувати й нічого не відчули? Ось як почати вдома, щоб вийшло",
+    "lead": "Ви сиділи, чухався ніс, згадалася пральна машина. Вітаю, це вона й була, медитація. Лишилося зробити її зручнішою."
+   },
+   "en": {
+    "title": "Tried to meditate and felt nothing? Here is how to start at home so that it works",
+    "lead": "You sat, your nose itched, you remembered the washing machine. Congratulations, that was it, the meditation. It only remains to make it more comfortable."
+   },
+   "urls": [],
+   "key": "approved:meditate-at-home"
   },
   {
    "id": "cd93bcec",
@@ -3817,5 +4009,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:11:47.301Z"
+ "updatedAt": "2027-01-02T10:12:44.698Z"
 }

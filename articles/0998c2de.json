@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "0998c2de",
+ "kind": "rubric",
+ "topic": "astronomy",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-02-04T14:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Затемнення 6 і 20 лютого 2027: що побачимо в Україні й чи варто їх боятися",
+  "lead": "Перше пройде далеко від нас, друге висітиме просто над головою, але більшість його проспить. Ось години за Києвом.",
+  "sections": [
+   {
+    "heading": "6 лютого: вогняне кільце за океаном",
+    "paragraphs": [
+     "Місяць стане точно перед Сонцем, але буде задалеко, щоб закрити його цілком. Навколо чорного круга лишиться яскравий обідок. У найкращій точці кільце протримається 7 хвилин 51 секунду, це дуже довго.",
+     "Найбільша фаза о 18:00 за Києвом. Кільце побачать у Чилі, Аргентині, Уругваї, Бразилії та на заході Африки. В Україні Сонце на той час уже сяде, тож лишається трансляція."
+    ]
+   },
+   {
+    "heading": "20–21 лютого: тінь на повному Місяці",
+    "paragraphs": [
+     "О 23:12 у суботу Місяць зайде в зовнішню, бліду тінь Землі. О 01:12 він буде в ній найглибше, о 03:13 вийде.",
+     "Червоним він не стане. Шукайте легку сіру димку з одного боку, ніби на Місяць дихнули. Видно її простим оком приблизно від пів на першу до другої, якщо небо чисте."
+    ]
+   },
+   {
+    "heading": "Чи можна дивитися",
+    "paragraphs": [
+     "На Місяць скільки завгодно. На Сонце без спеціального фільтра ніколи: ні в окулярах від сонця, ні крізь плівку, ні в телефон із збільшенням. Це для тих, хто саме поїде до Бразилії."
+    ]
+   },
+   {
+    "heading": "А що кажуть астрологи",
+    "paragraphs": [
+     "Затемнення здавна вважали крапкою: щось добігає кінця, щоб звільнити місце. Лютневе сонячне припадає на Водолія, і астрологи читають його як час нових друзів та сміливих планів.",
+     "Радять просте: тиждень біля затемнення не рубати з плеча, великі рішення спершу переспати. Порада годиться й у той рік, коли ніхто нікого не затуляє."
+    ]
+   },
+   {
+    "heading": "Коли буде наше",
+    "paragraphs": [
+     "2 серпня 2027-го. Тоді Місяць надкусить Сонце просто над Україною, на півдні Іспанії й у Єгипті настане ніч серед дня. Окуляри з фільтром купуйте навесні, у липні їх розберуть."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The eclipses of 6 and 20 February 2027: what we will see in Ukraine and whether to fear them",
+  "lead": "The first will pass far away from us; the second will hang right overhead, but most people will sleep through it. Here are the hours in Kyiv time.",
+  "sections": [
+   {
+    "heading": "6 February: a ring of fire across the ocean",
+    "paragraphs": [
+     "The Moon will stand exactly in front of the Sun but will be too far away to cover it all. A bright rim will remain around the black disc. At the best spot the ring will last 7 minutes 51 seconds, which is very long.",
+     "The greatest phase is at 18:00 Kyiv time. The ring will be seen in Chile, Argentina, Uruguay, Brazil and the west of Africa. In Ukraine the Sun will have set by then, so a broadcast is what remains."
+    ]
+   },
+   {
+    "heading": "20–21 February: a shadow on the full Moon",
+    "paragraphs": [
+     "At 23:12 on Saturday the Moon will enter the outer, pale shadow of the Earth. At 01:12 it will be deepest in it, and at 03:13 it will leave.",
+     "It will not turn red. Look for a light grey haze on one side, as if somebody had breathed on the Moon. With a clear sky it can be seen by eye from about half past midnight to two."
+    ]
+   },
+   {
+    "heading": "Is it safe to look",
+    "paragraphs": [
+     "At the Moon, as long as you like. At the Sun without a special filter, never: not in sunglasses, not through film, not with a zoomed-in phone. That is for those who are just off to Brazil."
+    ]
+   },
+   {
+    "heading": "And what astrologers say",
+    "paragraphs": [
+     "An eclipse has long been seen as a full stop: something comes to an end to make room. The February solar one falls in Aquarius, and astrologers read it as a time of new friends and bold plans.",
+     "Their advice is simple: in the week around an eclipse do not act in haste, and sleep on big decisions. It is good advice even in a year when nobody covers anybody."
+    ]
+   },
+   {
+    "heading": "When will ours be",
+    "paragraphs": [
+     "On 2 August 2027. That day the Moon will bite into the Sun right above Ukraine, while night will fall at midday in the south of Spain and in Egypt. Buy glasses with a filter in spring; in July they will be sold out."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Path of the Annular Solar Eclipse of 2027 Feb 06",
+   "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2027Feb06Apath.html",
+   "publisher": "NASA"
+  }
+ ],
+ "links": [
+  {
+   "path": "eclipses/2027",
+   "label": {
+    "uk": "Усі затемнення 2027 року",
+    "en": "All eclipses of 2027"
+   }
+  }
+ ],
+ "key": "approved:february-eclipses"
+}

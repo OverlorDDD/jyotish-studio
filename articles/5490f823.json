@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "5490f823",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-07T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Розійшлися, а думки вертаються? Три способи, які перевірили на людях із розбитим серцем",
+  "lead": "Ви вже видалили номер, але пам’ятаєте його напам’ять. У лабораторії з такими людьми провели дослід, і одна порада в ньому вийшла несподіваною.",
+  "sections": [
+   {
+    "heading": "Кого покликали",
+    "paragraphs": [
+     "24 людини від 20 до 37 років, покинуті або ті, хто пішов сам. Разом вони були в середньому 2,5 року, і всі ще сумували. Їм показували фото колишніх, а перед тим просили думати по-різному."
+    ]
+   },
+   {
+    "heading": "Що спрацювало, а що ні",
+    "paragraphs": [
+     "Перший спосіб: згадувати погане. Як він спізнювався, як вона не слухала. Любові справді меншало, але й настрій псувався, принаймні на якийсь час.",
+     "Другий: думати про щось приємне й зовсім інше, наприклад про улюблену їжу. Ставало веселіше, а кохання лишалося на місці.",
+     "Третій: казати собі «любити того, кого вже нема поруч, нормально». Почуття не змінилися, зате фото вже не било так сильно. До речі, мозок спокійніше зустрічав фотографію після кожного з трьох."
+    ]
+   },
+   {
+    "heading": "Як скласти з цього план",
+    "paragraphs": [
+     "Увечері, коли тягне написати, дістаньте список «чому ми розійшлися» й прочитайте. Складіть його завчасно, у ясний день, бо вночі пам’ять показує лише відпустку.",
+     "Одразу після списку робіть щось, що забирає руки й голову: готуйте, дзвоніть подрузі, складайте пазл. Так погане зменшить любов, а приємне підніме настрій."
+    ]
+   },
+   {
+    "heading": "Що тримає рану відкритою",
+    "paragraphs": [
+     "Сторіс. Ви дивитеся одну хвилину, а потім годину розгадуєте, хто тримав камеру. Приховайте сторінку на місяць, видаляти нікого не обов’язково.",
+     "Спільні речі складіть у коробку й віддайте комусь на зберігання. Викинете потім, коли буде байдуже."
+    ]
+   },
+   {
+    "heading": "Чи це мине",
+    "paragraphs": [
+     "У більшості людей біль слабшає хвилями: три легкі дні, один жахливий, потім п’ять легких. Поганий день посеред добрих ще не означає, що ви повернулися на початок.",
+     "Якщо ж місяцями не їсться, не спиться або не хочеться жити, не лишайтеся з цим на самоті: розкажіть близькій людині й зверніться до лікаря чи на лінію підтримки вже сьогодні."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "You broke up and the thoughts keep coming back? Three ways tested on people with a broken heart",
+  "lead": "You have deleted the number but still know it by heart. Such people took part in a laboratory experiment, and one of its tips turned out to be a surprise.",
+  "sections": [
+   {
+    "heading": "Who was invited",
+    "paragraphs": [
+     "24 people aged 20 to 37, some left behind and some who had walked away. They had been together for 2.5 years on average, and all were still sad. They were shown photos of their exes, and before that were asked to think in different ways."
+    ]
+   },
+   {
+    "heading": "What worked and what did not",
+    "paragraphs": [
+     "The first way: remember the bad things. How he was always late, how she never listened. Love did shrink, but the mood sank as well, at least for a while.",
+     "The second: think of something pleasant and quite different, such as your favourite food. It cheered people up, and love stayed where it was.",
+     "The third: tell yourself “it is all right to love someone who is no longer there”. The feelings did not change, but the photo no longer hit so hard. In fact the brain met the picture more calmly after each of the three."
+    ]
+   },
+   {
+    "heading": "How to make a plan out of this",
+    "paragraphs": [
+     "In the evening, when you long to write, take out the list “why we broke up” and read it. Make it beforehand, on a clear day, because at night memory shows only the holiday.",
+     "Right after the list do something that takes up your hands and head: cook, ring a friend, do a jigsaw. That way the bad lessens the love, and the pleasant lifts the mood."
+    ]
+   },
+   {
+    "heading": "What keeps the wound open",
+    "paragraphs": [
+     "Stories on social media. You watch for a minute and then spend an hour guessing who held the camera. Hide the page for a month; you need not delete anybody.",
+     "Put the shared things in a box and give it to somebody to keep. You can throw them away later, when you no longer care."
+    ]
+   },
+   {
+    "heading": "Will it pass",
+    "paragraphs": [
+     "For most people the pain weakens in waves: three easy days, one awful one, then five easy ones. A bad day among good ones does not mean you are back at the start.",
+     "But if for months you cannot eat or sleep, or do not want to live, do not stay alone with it: tell someone close and contact a doctor or a helpline today."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "The Best Way to Get Over a Breakup, According to Science",
+   "url": "https://time.com/5287211/how-to-get-over-a-breakup/",
+   "publisher": "Time"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практика «П’ять відчуттів»",
+    "en": "The Five Senses practice"
+   }
+  }
+ ],
+ "key": "approved:stop-thinking-about-ex"
+}
