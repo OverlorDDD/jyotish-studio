@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "id": "d9305349",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T08:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Ви все життя читали чужий гороскоп? Перевірте свій знак за індійською астрологією",
+  "lead": "В Індії більшість із нас виявляється сусіднім знаком: Лев стає Раком, Козоріг Стрільцем. Нижче дати, за якими видно відповідь за пів хвилини.",
+  "sections": [
+   {
+    "heading": "Ваш знак за індійським рахунком",
+    "paragraphs": [
+     "Від 14 січня до 11 лютого Козоріг, від 12 лютого до 13 березня Водолій, від 14 березня до 12 квітня Риби.",
+     "З 13 квітня до 13 травня Овен, з 14 травня до 14 червня Телець, від 15 червня до 15 липня Близнюки.",
+     "Від 16 липня до 15 серпня Рак, від 16 серпня до 15 вересня Лев, від 16 вересня до 16 жовтня Діва.",
+     "Між 17 жовтня й 15 листопада Терези, від 16 листопада до 15 грудня Скорпіон, від 16 грудня до 13 січня Стрілець. На межі дата рік у рік зсувається на день, тож перевірте свій рік у калькуляторі."
+    ]
+   },
+   {
+    "heading": "Чому вийшло інакше",
+    "paragraphs": [
+     "Обидві системи ділять небо на 12 рівних частин, тільки лічать від різних точок. Захід починає від весняного рівнодення. Індія прив’язує початок до самих зір.",
+     "Близько 1700 років тому ці точки збігалися. Але земна вісь повільно описує коло, як дзиґа, і за цей час вони розійшлися більш як на 24 градуси. Це чотири п’ятих знака, тому збіг лишився тільки в тих, хто народився в останні дні свого західного знака."
+    ]
+   },
+   {
+    "heading": "То котрий справжній",
+    "paragraphs": [
+     "Обидва, бо відповідають на різні запитання. Західний знак описує, ким ви прагнете бути. Індійський астролог узагалі менше зважає на Сонце: для нього головний знак Місяця, який показує, як ви відчуваєте.",
+     "Спробуйте так. Прочитайте опис обох своїх знаків і підкресліть те, що сказали б про вас друзі. Якщо роками дивувалися, чому опис «не про мене», другий може виявитися ближчим."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Have you been reading someone else’s horoscope all your life? Check your sign in Indian astrology",
+  "lead": "In India most of us turn out to be the sign next door: a Leo becomes a Cancer, a Capricorn a Sagittarius. The dates below give the answer in half a minute.",
+  "sections": [
+   {
+    "heading": "Your sign by the Indian count",
+    "paragraphs": [
+     "From 14 January to 11 February Capricorn, from 12 February to 13 March Aquarius, from 14 March to 12 April Pisces.",
+     "From 13 April to 13 May Aries, from 14 May to 14 June Taurus, from 15 June to 15 July Gemini.",
+     "From 16 July to 15 August Cancer, from 16 August to 15 September Leo, from 16 September to 16 October Virgo.",
+     "From 17 October to 15 November Libra, from 16 November to 15 December Scorpio, from 16 December to 13 January Sagittarius. On the border the date moves by a day from year to year, so check your year in the calculator."
+    ]
+   },
+   {
+    "heading": "Why it came out different",
+    "paragraphs": [
+     "Both systems cut the sky into 12 equal parts, only they count from different points. The West starts from the spring equinox. India ties the beginning to the stars themselves.",
+     "About 1,700 years ago the two points matched. But the Earth’s axis slowly draws a circle, like a spinning top, and since then they have drifted more than 24 degrees apart. That is four fifths of a sign, so only those born in the last days of their Western sign still match."
+    ]
+   },
+   {
+    "heading": "So which one is real",
+    "paragraphs": [
+     "Both, because they answer different questions. The Western sign describes who you strive to be. An Indian astrologer pays less attention to the Sun in general: the main one is the sign of the Moon, which shows how you feel.",
+     "Try this. Read the descriptions of both your signs and underline what your friends would say about you. If for years you wondered why the description was “not me”, the second may be closer."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "horoscope/my-sign",
+   "label": {
+    "uk": "Перевірити свій знак за датою",
+    "en": "Check your sign by date"
+   }
+  }
+ ],
+ "key": "approved:your-indian-sign"
+}

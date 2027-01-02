@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "8867c8cd",
+ "kind": "rubric",
+ "topic": "tarot",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T18:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Таро «так чи ні»: які карти кажуть «так», а які радять ще зачекати",
+  "lead": "Інколи хочеться не філософії, а короткої відповіді. Таро вміє й так, якщо заздалегідь домовитися, що вважати за «так».",
+  "sections": [
+   {
+    "heading": "Карти, які кажуть «так»",
+    "paragraphs": [
+     "Найрадісніше «так» у Сонця, Зірки та Світу. Імператриця, Закохані, Колісниця, Сила й Маг теж за вас. Усі чотири Тузи читають як «так, починайте»: Туз це завжди перший крок.",
+     "Помірність каже «так, але без поспіху». Справедливість: «так, якщо граєте чесно». І, хоч як дивно, Смерть багато тарологів теж читають як «так»: старе скінчилося, дорога вільна."
+    ]
+   },
+   {
+    "heading": "Карти, які просять зачекати",
+    "paragraphs": [
+     "Повішений: ще не час, подивіться з іншого боку. Відлюдник і Верховна Жриця: ви знаєте не все, спершу дізнайтеся. Місяць: зараз погано видно, і відповідь буде неточна. Блазень каже «так», але з усмішкою: чи ви взагалі дивилися під ноги?"
+    ]
+   },
+   {
+    "heading": "Карти, які кажуть «ні»",
+    "paragraphs": [
+     "Їх у старших арканах лише дві. Вежа: не в такому вигляді, щось тут уже тріщить. Диявол: ви хочете цього не тому, що воно вам потрібне.",
+     "Серед молодших гальмують П’ятірка Кубків, Десятка Мечів і Трійка Мечів. Жодна з них не каже «ніколи». Вони кажуть «не так, як ви це зараз уявляєте»."
+    ]
+   },
+   {
+    "heading": "Як питати, щоб не заплутатися",
+    "paragraphs": [
+     "Ставте запитання про дію і про себе: «Чи варто мені написати їй цього тижня?» На «чи він повернеться?» карта відповість туманом, бо вирішує він.",
+     "Домовтеся до тасування: перевернуту карту читаєте як «так, але пізніше» або повертаєте прямо. Одне запитання, одна карта. Випало «ні», а рука вже тягнеться по другу? Отже, відповідь ви знали й без колоди, і це теж корисно.",
+     "Здоров’я, суд і гроші сюди не несіть. На такі «так чи ні» відповідають лікар, юрист і калькулятор."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Yes or no Tarot: which cards say yes and which advise you to wait",
+  "lead": "Sometimes you want a short answer and no philosophy. Tarot can do that too, if you agree beforehand on what counts as a yes.",
+  "sections": [
+   {
+    "heading": "Cards that say yes",
+    "paragraphs": [
+     "The happiest yes belongs to the Sun, the Star and the World. The Empress, the Lovers, the Chariot, Strength and the Magician are also on your side. All four Aces read as “yes, begin”: an Ace is always a first step.",
+     "Temperance says “yes, but don’t hurry”. Justice: “yes, if you play fair”. And, strange as it sounds, many readers take Death as a yes as well: the old is over, the road is clear."
+    ]
+   },
+   {
+    "heading": "Cards that ask you to wait",
+    "paragraphs": [
+     "The Hanged Man: not yet, look at it from another side. The Hermit and the High Priestess: you do not know everything, find out first. The Moon: visibility is poor now, and the answer will be inexact. The Fool says yes, but with a smile: did you look where you are going at all?"
+    ]
+   },
+   {
+    "heading": "Cards that say no",
+    "paragraphs": [
+     "Among the major arcana there are only two. The Tower: not in this form, something is already cracking here. The Devil: you want it for some reason other than needing it.",
+     "Among the minor ones the Five of Cups, the Ten of Swords and the Three of Swords put the brakes on. None of them says “never”. They say “not the way you imagine it now”."
+    ]
+   },
+   {
+    "heading": "How to ask without getting lost",
+    "paragraphs": [
+     "Ask about an action and about yourself: “Should I write to her this week?” To “will he come back?” the card will answer with fog, because he is the one who decides.",
+     "Agree before you shuffle: a reversed card means “yes, but later”, or you turn it the right way up. One question, one card. It said no and your hand is already reaching for another? Then you knew the answer without the deck, and that is useful too.",
+     "Do not bring health, court or money here. Such yes-or-no questions are answered by a doctor, a lawyer and a calculator."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Complete Tarot Yes or No Cards List",
+   "url": "https://www.selfgazer.com/blog/tarot-yes-or-no-cards-list",
+   "publisher": "Selfgazer"
+  }
+ ],
+ "links": [
+  {
+   "path": "tarot",
+   "label": {
+    "uk": "Витягнути карту",
+    "en": "Draw a card"
+   }
+  }
+ ],
+ "key": "approved:tarot-yes-no"
+}

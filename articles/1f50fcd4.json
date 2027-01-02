@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "1f50fcd4",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Вас сприймають не таким, як ви є? Як дізнатися свій асцендент, навіть без часу народження",
+  "lead": "Асцендент це знак, який сходив на обрії, коли ви народилися. За ним астрологи читають перше враження: яким вас бачать, доки не познайомилися ближче.",
+  "sections": [
+   {
+    "heading": "Чому час такий важливий",
+    "paragraphs": [
+     "За добу над обрієм по черзі проходять усі 12 знаків, тож асцендент міняється приблизно кожні дві години. Двоє близнюків, народжених із перервою на обід, можуть мати різний.",
+     "«Дві години» це в середньому. Ми порахували для широти Києва: Діва, Терези, Лев і Скорпіон сходять по 2 години 48 хвилин, а Риби й Овен проскакують за 55 хвилин. Тому людей з асцендентом у Діві в Україні втричі більше, ніж з асцендентом у Рибах."
+    ]
+   },
+   {
+    "heading": "Підказка, яка працює без калькулятора",
+    "paragraphs": [
+     "На світанку сходить той самий знак, у якому стоїть Сонце. Народилися Козерогом удосвіта, асцендент теж Козоріг або сусідній знак. Народилися, коли Сонце сідало, асцендент протилежний: для Козорога це Рак.",
+     "Ось приклад на всю добу. Київ, 5 січня 1995 року: до 7-ї ранку Стрілець, до 9-ї Козоріг, до 10-ї Водолій, далі швидко Риби, Овен і Телець, з 13-ї Близнюки, з 15-ї Рак, увечері Лев, після 20-ї Діва. Навіть якщо мама пам’ятає тільки «після обіду», лишається два-три знаки замість дванадцяти."
+    ]
+   },
+   {
+    "heading": "Де шукати свій час",
+    "paragraphs": [
+     "Спершу спитайте рідних, але не «о котрій», а «було темно чи світло, встигли пообідати, хто чергував». Такі речі пам’ятають краще за цифри. Час буває на бирці з пологового, у дитячому альбомі, у листах і телеграмах родичам.",
+     "Можна звернутися й до архіву пологового, хоча старі записи зберігають не скрізь."
+    ]
+   },
+   {
+    "heading": "Якщо часу немає ніде",
+    "paragraphs": [
+     "Прочитайте описи двох-трьох знаків, які лишилися, і дайте прочитати їх комусь, хто пам’ятає вашу першу зустріч. Не собі: перше враження про себе людина не бачить.",
+     "А решта карти від цього не зникає. Сонце у ваш день стоїть в одному знаку майже завжди, Місяць здебільшого теж, і для них вистачить дати."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "People see you differently from who you are? How to find your ascendant even without a birth time",
+  "lead": "The ascendant is the sign that was rising on the horizon when you were born. Astrologers read the first impression from it: how you look to people who do not know you yet.",
+  "sections": [
+   {
+    "heading": "Why the time matters so much",
+    "paragraphs": [
+     "All 12 signs pass over the horizon in one day, so the ascendant changes about every two hours. Twins born with a lunch break between them may have different ones.",
+     "“Two hours” is an average. We worked it out for the latitude of Kyiv: Virgo, Libra, Leo and Scorpio take 2 hours 48 minutes to rise, while Pisces and Aries slip by in 55 minutes. So in Ukraine there are three times more people with a Virgo ascendant than with a Pisces one."
+    ]
+   },
+   {
+    "heading": "A hint that works without a calculator",
+    "paragraphs": [
+     "At dawn the rising sign is the one the Sun is in. If you were born a Capricorn at daybreak, your ascendant is Capricorn too, or a neighbour. If you were born as the Sun went down, it is the opposite sign: Cancer for a Capricorn.",
+     "Here is a whole day as an example. Kyiv, 5 January 1995: until 7 in the morning Sagittarius, until 9 Capricorn, until 10 Aquarius, then quickly Pisces, Aries and Taurus, from 13:00 Gemini, from 15:00 Cancer, in the evening Leo, after 20:00 Virgo. Even if your mother remembers only “after lunch”, two or three signs remain out of twelve."
+    ]
+   },
+   {
+    "heading": "Where to look for your time",
+    "paragraphs": [
+     "Ask your family first, but not “at what time”. Ask whether it was dark or light, whether they had eaten, who was on duty. Such things are remembered better than figures. The time can be on the hospital tag, in a baby album, in letters and telegrams to relatives.",
+     "You can also write to the archive of the maternity hospital, though old records are not kept everywhere."
+    ]
+   },
+   {
+    "heading": "If the time is nowhere to be found",
+    "paragraphs": [
+     "Read the descriptions of the two or three signs that are left and give them to someone who remembers meeting you for the first time. Do not judge it yourself: nobody sees the first impression they make.",
+     "The rest of the chart does not disappear. On your day the Sun stands in one sign almost always, the Moon mostly does too, and for them the date is enough."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "What if I don’t know my birth time?",
+   "url": "https://chani.com/astro-education/how-can-i-work-with-my-astrology-chart-if-i-dont-know-my-birth-time",
+   "publisher": "CHANI"
+  }
+ ],
+ "links": [
+  {
+   "path": "horoscope/my-sign",
+   "label": {
+    "uk": "Дізнатися свої знаки за датою",
+    "en": "Find your signs by date"
+   }
+  }
+ ],
+ "key": "approved:ascendant-without-time"
+}

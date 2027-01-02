@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "47c1d354",
+ "kind": "rubric",
+ "topic": "self-development",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-04T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Як перестати відкладати справи: річ не в лінощах, і це можна виправити сьогодні",
+  "lead": "Ледачому байдуже. А ви про цю справу пам’ятаєте вже третій тиждень, і щоразу від неї трохи нудить.",
+  "sections": [
+   {
+    "heading": "Від чого ви тікаєте насправді",
+    "paragraphs": [
+     "Згадайте, що саме ви відкладаєте. Зателефонувати в податкову, відповісти на незручний лист, відкрити результати. Більшість таких справ короткі, просто біля кожної живе неприємне почуття: сором, нудьга, страх зробити погано.",
+     "Відклали, і почуття зникло. Мозок запам’ятав: спрацювало. Завтра він запропонує те саме, а до справи додасться ще й докір."
+    ]
+   },
+   {
+    "heading": "Несподівана порада: пробачте собі",
+    "paragraphs": [
+     "Канадські психологи спостерігали за 134 студентами перед двома іспитами. Перед першим багато хто відкладав підготовку до останнього. Ті, хто не картав себе за це, а пробачив, перед другим відкладали менше й склали його краще.",
+     "Логіка проста. Поки ви себе лаєте, справа пахне ще гірше, і до неї ще менше хочеться підходити."
+    ]
+   },
+   {
+    "heading": "Як зрушити за п’ять хвилин",
+    "paragraphs": [
+     "Назвіть почуття вголос: «Я не дзвоню, бо боюся, що накричать». Половина його сили в тому, що воно безіменне.",
+     "Зменште перший крок до смішного. Не «зробити звіт», а «відкрити файл і написати заголовок». Не «розібрати шафу», а «вийняти одну полицю».",
+     "Поставте таймер на п’ять хвилин і коли він задзвенить, можете кинути. Справді можете, інакше наступного разу ви собі не повірите. Найчастіше рука вже не зупиниться."
+    ]
+   },
+   {
+    "heading": "Що робити завтра вранці",
+    "paragraphs": [
+     "Виберіть одну справу, від якої нудить найдужче, і поставте її першою, до пошти й новин. Напишіть на папірці лише перший крок і покладіть поруч із чашкою чи ключами.",
+     "Не вийшло й цього разу? Запишіть, на якому місці ви звернули вбік, пробачте собі ще раз і знову поставте таймер на п’ять хвилин."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How to stop putting things off: it is not laziness, and you can start fixing it today",
+  "lead": "A lazy person does not care. You have been thinking about this task for three weeks, and it makes you slightly sick every time.",
+  "sections": [
+   {
+    "heading": "What you are really running from",
+    "paragraphs": [
+     "Think of what exactly you put off. Calling the tax office, answering an awkward letter, opening test results. Most of these things are short, but an unpleasant feeling lives next to each: shame, boredom, fear of doing it badly.",
+     "You put it off, and the feeling is gone. The brain remembers that it worked. Tomorrow it will suggest the same, with a reproach added on top."
+    ]
+   },
+   {
+    "heading": "Unexpected advice: forgive yourself",
+    "paragraphs": [
+     "Canadian psychologists followed 134 students before two exams. Before the first many of them left the preparation to the last moment. Those who did not scold themselves for it but forgave it put things off less before the second, and did better in it.",
+     "The logic is simple. While you are blaming yourself, the task smells even worse, and you want to go near it even less."
+    ]
+   },
+   {
+    "heading": "How to get moving in five minutes",
+    "paragraphs": [
+     "Name the feeling aloud: “I’m not calling because I’m afraid they’ll shout.” Half of its power is in having no name.",
+     "Shrink the first step until it is funny. Instead of “do the report”, “open the file and write the heading”. Instead of “sort out the wardrobe”, “empty one shelf”.",
+     "Set a timer for five minutes, and when it rings you may quit. You really may, or next time you will not believe yourself. Most often the hand will not stop."
+    ]
+   },
+   {
+    "heading": "What to do tomorrow morning",
+    "paragraphs": [
+     "Choose the one task that makes you feel worst and put it first, before mail and news. Write only the first step on a slip of paper and leave it next to your cup or keys.",
+     "Did not work this time either? Write down the place where you turned aside, forgive yourself once more and set the timer for five minutes again."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "The cure for procrastination? Forgive yourself!",
+   "url": "https://bps.org.uk/research-digest/cure-procrastination-forgive-yourself",
+   "publisher": "British Psychological Society"
+  }
+ ],
+ "links": [],
+ "key": "approved:stop-procrastinating"
+}

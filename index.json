@@ -266,6 +266,30 @@
    "key": "approved:gift-for-capricorn"
   },
   {
+   "id": "8867c8cd",
+   "kind": "rubric",
+   "topic": "tarot",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T18:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Таро «так чи ні»: які карти кажуть «так», а які радять ще зачекати",
+    "lead": "Інколи хочеться не філософії, а короткої відповіді. Таро вміє й так, якщо заздалегідь домовитися, що вважати за «так»."
+   },
+   "en": {
+    "title": "Yes or no Tarot: which cards say yes and which advise you to wait",
+    "lead": "Sometimes you want a short answer and no philosophy. Tarot can do that too, if you agree beforehand on what counts as a yes."
+   },
+   "urls": [
+    "https://www.selfgazer.com/blog/tarot-yes-or-no-cards-list"
+   ],
+   "key": "approved:tarot-yes-no"
+  },
+  {
    "id": "259d9974",
    "kind": "rubric",
    "topic": "tarot",
@@ -376,6 +400,30 @@
    "key": "approved:angry-five-breaths"
   },
   {
+   "id": "47c1d354",
+   "kind": "rubric",
+   "topic": "self-development",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T09:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Як перестати відкладати справи: річ не в лінощах, і це можна виправити сьогодні",
+    "lead": "Ледачому байдуже. А ви про цю справу пам’ятаєте вже третій тиждень, і щоразу від неї трохи нудить."
+   },
+   "en": {
+    "title": "How to stop putting things off: it is not laziness, and you can start fixing it today",
+    "lead": "A lazy person does not care. You have been thinking about this task for three weeks, and it makes you slightly sick every time."
+   },
+   "urls": [
+    "https://bps.org.uk/research-digest/cure-procrastination-forgive-yourself"
+   ],
+   "key": "approved:stop-procrastinating"
+  },
+  {
    "id": "eade2684",
    "kind": "rubric",
    "topic": "self-development",
@@ -398,6 +446,28 @@
    "key": "approved:day-falls-apart"
   },
   {
+   "id": "d9305349",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T08:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Ви все життя читали чужий гороскоп? Перевірте свій знак за індійською астрологією",
+    "lead": "В Індії більшість із нас виявляється сусіднім знаком: Лев стає Раком, Козоріг Стрільцем. Нижче дати, за якими видно відповідь за пів хвилини."
+   },
+   "en": {
+    "title": "Have you been reading someone else’s horoscope all your life? Check your sign in Indian astrology",
+    "lead": "In India most of us turn out to be the sign next door: a Leo becomes a Cancer, a Capricorn a Sagittarius. The dates below give the answer in half a minute."
+   },
+   "urls": [],
+   "key": "approved:your-indian-sign"
+  },
+  {
    "id": "2fee3950",
    "kind": "rubric",
    "topic": "jyotish",
@@ -418,6 +488,30 @@
    },
    "urls": [],
    "key": "approved:period-of-life"
+  },
+  {
+   "id": "1f50fcd4",
+   "kind": "rubric",
+   "topic": "astrology",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-04T07:55:00.000Z",
+   "status": "live",
+   "indexable": false,
+   "uk": {
+    "title": "Вас сприймають не таким, як ви є? Як дізнатися свій асцендент, навіть без часу народження",
+    "lead": "Асцендент це знак, який сходив на обрії, коли ви народилися. За ним астрологи читають перше враження: яким вас бачать, доки не познайомилися ближче."
+   },
+   "en": {
+    "title": "People see you differently from who you are? How to find your ascendant even without a birth time",
+    "lead": "The ascendant is the sign that was rising on the horizon when you were born. Astrologers read the first impression from it: how you look to people who do not know you yet."
+   },
+   "urls": [
+    "https://chani.com/astro-education/how-can-i-work-with-my-astrology-chart-if-i-dont-know-my-birth-time"
+   ],
+   "key": "approved:ascendant-without-time"
   },
   {
    "id": "0a9af5c2",
@@ -3489,5 +3583,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:03:10.449Z"
+ "updatedAt": "2027-01-02T10:05:49.630Z"
 }
