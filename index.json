@@ -270,6 +270,28 @@
    "key": "approved:holy-cow"
   },
   {
+   "id": "80080da4",
+   "kind": "rubric",
+   "topic": "jyotish",
+   "rubric": {
+    "uk": "Колонка",
+    "en": "Column"
+   },
+   "publishedAt": "2027-01-05T08:55:00.000Z",
+   "status": "hidden",
+   "indexable": false,
+   "uk": {
+    "title": "Поганий гороскоп: чи можна його «виправити»",
+    "lead": "Карту народження не перепишеш, планети вже стояли там, де стояли. Проте в Індії на важке місце в карті мають відповідь, і найчастіше вона безплатна."
+   },
+   "en": {
+    "title": "A bad horoscope: can you “fix” it?",
+    "lead": "A birth chart cannot be rewritten, the planets stood where they stood. But India has an answer for a hard spot in a chart, and most often it is free."
+   },
+   "urls": [],
+   "key": "approved:fix-a-bad-horoscope"
+  },
+  {
    "id": "ce689926",
    "kind": "rubric",
    "topic": "jyotish",
@@ -294,26 +316,26 @@
    "key": "approved:saturn-seven-years"
   },
   {
-   "id": "80080da4",
+   "id": "bac2ef74",
    "kind": "rubric",
-   "topic": "jyotish",
+   "topic": "astrology",
    "rubric": {
     "uk": "Колонка",
     "en": "Column"
    },
-   "publishedAt": "2027-01-05T08:55:00.000Z",
-   "status": "live",
+   "publishedAt": "2027-01-05T07:55:00.000Z",
+   "status": "hidden",
    "indexable": false,
    "uk": {
-    "title": "Поганий гороскоп: чи можна його «виправити»",
-    "lead": "Карту народження не перепишеш, планети вже стояли там, де стояли. Проте в Індії на важке місце в карті мають відповідь, і найчастіше вона безплатна."
+    "title": "Що подарувати Козорогу, який каже «мені нічого не треба»",
+    "lead": "Він не кокетує: потрібне він давно купив собі сам, ще й порівняв три магазини. Дні народження Козорогів тривають до 19 січня, час подумати є."
    },
    "en": {
-    "title": "A bad horoscope: can you “fix” it?",
-    "lead": "A birth chart cannot be rewritten, the planets stood where they stood. But India has an answer for a hard spot in a chart, and most often it is free."
+    "title": "What to give a Capricorn who says “I don’t need anything”",
+    "lead": "This is no pose: whatever they needed they bought long ago, after comparing three shops. Capricorn birthdays run until 19 January, so there is time to think."
    },
    "urls": [],
-   "key": "approved:fix-a-bad-horoscope"
+   "key": "approved:gift-for-capricorn"
   },
   {
    "id": "5521cfa0",
@@ -336,28 +358,6 @@
    },
    "urls": [],
    "key": "approved:capricorn-or-aquarius"
-  },
-  {
-   "id": "bac2ef74",
-   "kind": "rubric",
-   "topic": "astrology",
-   "rubric": {
-    "uk": "Колонка",
-    "en": "Column"
-   },
-   "publishedAt": "2027-01-05T07:55:00.000Z",
-   "status": "live",
-   "indexable": false,
-   "uk": {
-    "title": "Що подарувати Козорогу, який каже «мені нічого не треба»",
-    "lead": "Він не кокетує: потрібне він давно купив собі сам, ще й порівняв три магазини. Дні народження Козорогів тривають до 19 січня, час подумати є."
-   },
-   "en": {
-    "title": "What to give a Capricorn who says “I don’t need anything”",
-    "lead": "This is no pose: whatever they needed they bought long ago, after comparing three shops. Capricorn birthdays run until 19 January, so there is time to think."
-   },
-   "urls": [],
-   "key": "approved:gift-for-capricorn"
   },
   {
    "id": "259d9974",
@@ -3677,5 +3677,5 @@
    "key": "astrology:2026-12-25:0"
   }
  ],
- "updatedAt": "2027-01-02T10:07:51.639Z"
+ "updatedAt": "2027-01-02T10:07:54.263Z"
 }
