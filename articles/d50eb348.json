@@ -1,0 +1,102 @@
+{
+ "v": 1,
+ "id": "d50eb348",
+ "kind": "rubric",
+ "topic": "astrology",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T07:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Рік Кози ще не настав. А якщо ви народилися в січні, то й тварина у вас, мабуть, інша",
+  "lead": "Китайський Новий рік починається не 1 січня, а 6 лютого. Доти триває рік Коня, і з чужою твариною живе чимало січневих іменинників.",
+  "sections": [
+   {
+    "heading": "Чому дата стрибає",
+    "paragraphs": [
+     "Китайський рік починається з нового Місяця між 21 січня й 20 лютого, тому дата щоразу інша. Цього разу це субота, 6 лютого 2027-го, і тоді ж настане рік Вогняної Кози.",
+     "Хто народився раніше за новий Місяць свого року, належить ще попередній тварині. Таблиця «рік і звір» про це мовчить, тому січневі й лютневі діти роками носять не той знак."
+    ]
+   },
+   {
+    "heading": "Перевірте себе",
+    "paragraphs": [
+     "Поруч із роком дата, з якої діє його тварина. Народилися раніше, беріть попередню.",
+     "1980: 16 лютого, Мавпа. 1981: 5 лютого, Півень. 1982: 25 січня, Собака. 1983: 13 лютого, Свиня. 1984: 2 лютого, Щур. 1985: 20 лютого, Бик. 1986: 9 лютого, Тигр. 1987: 29 січня, Кролик. 1988: 17 лютого, Дракон. 1989: 6 лютого, Змія.",
+     "1990: 27 січня, Кінь. 1991: 15 лютого, Коза. 1992: 4 лютого, Мавпа. 1993: 23 січня, Півень. 1994: 10 лютого, Собака. 1995: 31 січня, Свиня. 1996: 19 лютого, Щур. 1997: 7 лютого, Бик. 1998: 28 січня, Тигр. 1999: 16 лютого, Кролик.",
+     "2000: 5 лютого, Дракон. 2001: 24 січня, Змія. 2002: 12 лютого, Кінь. 2003: 1 лютого, Коза. 2004: 22 січня, Мавпа. 2005: 9 лютого, Півень. 2006: 29 січня, Собака. 2007: 18 лютого, Свиня. 2008: 7 лютого, Щур. 2009: 26 січня, Бик."
+    ]
+   },
+   {
+    "heading": "Чого чекають від Кози",
+    "paragraphs": [
+     "Кінь біг і не питав дороги. Козу в Китаї описують як м’яку, домашню й творчу, їй важливіше мир, ніж перемога. Після року гонитви це звучить як обіцянка перепочинку.",
+     "Своїми вона вважає Кролика й Свиню. Бикові з нею тісно: він любить порядок, а вона настрій."
+    ]
+   },
+   {
+    "heading": "Що встигнути до 6 лютого",
+    "paragraphs": [
+     "За звичаєм старий рік не заносять у новий. Поверніть борги й чужі книжки, виметіть хату до свята, бо в сам день мітлу ховають, щоб не вимести удачу.",
+     "Виходить, другий шанс на новорічні обіцянки цілком законний. Якщо січневі вже тріснули, почніть знову за місяць, разом із півтора мільярдом людей."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "The Year of the Goat has not begun. And if you were born in January, your animal is probably different",
+  "lead": "The Chinese New Year starts on 6 February, not on 1 January. Until then it is still the Year of the Horse, and plenty of January people live with the wrong animal.",
+  "sections": [
+   {
+    "heading": "Why the date jumps",
+    "paragraphs": [
+     "The Chinese year begins with a new Moon between 21 January and 20 February, so the date is different each time. This time it is Saturday, 6 February 2027, and that is when the Year of the Fire Goat begins.",
+     "Anyone born before the new Moon of their year still belongs to the previous animal. The “year and beast” table keeps quiet about it, so January and February children carry the wrong sign for years."
+    ]
+   },
+   {
+    "heading": "Check yourself",
+    "paragraphs": [
+     "Next to each year is the date from which its animal counts. If you were born earlier, take the previous one.",
+     "1980: 16 February, Monkey. 1981: 5 February, Rooster. 1982: 25 January, Dog. 1983: 13 February, Pig. 1984: 2 February, Rat. 1985: 20 February, Ox. 1986: 9 February, Tiger. 1987: 29 January, Rabbit. 1988: 17 February, Dragon. 1989: 6 February, Snake.",
+     "1990: 27 January, Horse. 1991: 15 February, Goat. 1992: 4 February, Monkey. 1993: 23 January, Rooster. 1994: 10 February, Dog. 1995: 31 January, Pig. 1996: 19 February, Rat. 1997: 7 February, Ox. 1998: 28 January, Tiger. 1999: 16 February, Rabbit.",
+     "2000: 5 February, Dragon. 2001: 24 January, Snake. 2002: 12 February, Horse. 2003: 1 February, Goat. 2004: 22 January, Monkey. 2005: 9 February, Rooster. 2006: 29 January, Dog. 2007: 18 February, Pig. 2008: 7 February, Rat. 2009: 26 January, Ox."
+    ]
+   },
+   {
+    "heading": "What is expected of the Goat",
+    "paragraphs": [
+     "The Horse ran and did not ask the way. In China the Goat is described as gentle, homely and creative, and peace matters more to it than victory. After a year of chasing, that sounds like a promise of rest.",
+     "It counts the Rabbit and the Pig as its own. The Ox feels cramped beside it: he loves order, and the Goat loves moods."
+    ]
+   },
+   {
+    "heading": "What to do before 6 February",
+    "paragraphs": [
+     "By custom the old year is not carried into the new one. Return debts and borrowed books, and sweep the house before the holiday, because on the day itself the broom is hidden so as not to sweep out the luck.",
+     "So a second chance at New Year’s resolutions is perfectly lawful. If the January ones have already cracked, begin again in a month, together with a billion and a half people."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Chinese zodiac years",
+   "url": "https://www.discoverchinesezodiac.com/years.htm",
+   "publisher": "Discover Chinese Zodiac"
+  }
+ ],
+ "links": [
+  {
+   "path": "horoscope",
+   "label": {
+    "uk": "Гороскоп для вашого знака",
+    "en": "Horoscope for your sign"
+   }
+  }
+ ],
+ "key": "approved:goat-year-january"
+}

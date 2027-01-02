@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "ac8138ef",
+ "kind": "rubric",
+ "topic": "jyotish",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T09:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Під якою зорею ви народилися? В Індії за нею вибирають дитині ім’я",
+  "lead": "Знак зодіаку ділять із вами сотні мільйонів людей. Індійська «зоря народження» точніша: їх 27, і кожна править лише близько доби.",
+  "sections": [
+   {
+    "heading": "Де її шукати",
+    "paragraphs": [
+     "Місяць обходить небо за 27 діб із хвостиком, і щоночі зупиняється біля іншої групи зір. Індійці назвали ці зупинки накшатрами. За легендою, це 27 сестер, дружин Місяця, і він ночує в кожної по черзі, а найдовше затримується в улюбленої, Рохіні.",
+     "Ваша зоря та, біля якої Місяць стояв, коли ви народилися. Дату введіть у наш калькулятор, а якщо Місяць того дня якраз переходив, знадобиться й година."
+    ]
+   },
+   {
+    "heading": "Ім’я з першого складу",
+    "paragraphs": [
+     "Кожну накшатру ділять на чотири частини, і кожна має свій склад. Священник називає його батькам, і вони добирають ім’я на цей склад. Тому в індійця часто два імені: одне в паспорті, а друге, «зоряне», знає тільки родина."
+    ]
+   },
+   {
+    "heading": "27 образів",
+    "paragraphs": [
+     "У кожної зорі свій малюнок, і за ним її запам’ятовують. Ашвіні: голова коня, ті, хто рушає першим. Рохіні: віз із врожаєм. Мрігашіра: олень, який вічно щось шукає. Пушья: корова, яка годує всіх. Магха: трон і пам’ять про предків.",
+     "Хаста: долоня, майстерні руки. Сваті: паросток на вітрі, гнеться й не ламається. Шравана: вухо, той, хто вміє слухати. Мула: жмут коренів, доходить до суті. Реваті: риба, що проводить інших через воду."
+    ]
+   },
+   {
+    "heading": "Що з цим робити",
+    "paragraphs": [
+     "Прочитайте опис своєї зорі й пошукайте, де він справджується не у великому, а в дрібному: як ви заходите в кімнату, що помічаєте першим.",
+     "Раз на 27 днів Місяць повертається до вашої зорі. У багатьох родинах це маленький щомісячний день народження: того дня не сваряться й роблять щось приємне собі. Гарний звичай, і запозичити його можна без дозволу."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Which star were you born under? In India it helps choose a child’s name",
+  "lead": "You share your zodiac sign with hundreds of millions of people. The Indian “birth star” is more exact: there are 27, and each one rules for only about a day.",
+  "sections": [
+   {
+    "heading": "Where to look for it",
+    "paragraphs": [
+     "The Moon goes round the sky in 27 days and a bit, and every night it stops by another group of stars. Indians called these stops nakshatras. According to legend they are 27 sisters, the wives of the Moon, and he spends a night with each in turn, staying longest with his favourite, Rohini.",
+     "Your star is the one the Moon stood by when you were born. Enter the date in our calculator, and if the Moon was crossing over on that day, you will need the hour as well."
+    ]
+   },
+   {
+    "heading": "A name from the first syllable",
+    "paragraphs": [
+     "Each nakshatra is divided into four parts, and each part has its own syllable. A priest tells it to the parents, and they pick a name that begins with it. So an Indian often has two names: one in the passport and a second, “starry” one that only the family knows."
+    ]
+   },
+   {
+    "heading": "27 pictures",
+    "paragraphs": [
+     "Every star has its picture, and that is how it is remembered. Ashwini: a horse’s head, those who set off first. Rohini: a cart with the harvest. Mrigashira: a deer that is always looking for something. Pushya: a cow that feeds everybody. Magha: a throne and the memory of ancestors.",
+     "Hasta: a palm, skilful hands. Swati: a sprout in the wind that bends and does not break. Shravana: an ear, one who knows how to listen. Mula: a bunch of roots, getting to the heart of things. Revati: a fish that leads others through the water."
+    ]
+   },
+   {
+    "heading": "What to do with it",
+    "paragraphs": [
+     "Read the description of your star and look for where it comes true in small things: how you walk into a room, what you notice first.",
+     "Once every 27 days the Moon comes back to your star. In many families it is a small monthly birthday: nobody quarrels that day and everyone does something nice for themselves. It is a good custom, and you may borrow it without asking."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "The 27 Nakshatras",
+   "url": "https://hindutone.com/astrology/27-nakshatras-list-names-deities-lords-meaning/",
+   "publisher": "HinduTone"
+  }
+ ],
+ "links": [
+  {
+   "path": "horoscope/my-sign",
+   "label": {
+    "uk": "Дізнатися свою зорю за датою",
+    "en": "Find your star by date"
+   }
+  }
+ ],
+ "key": "approved:birth-star"
+}

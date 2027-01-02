@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "aa460e51",
+ "kind": "rubric",
+ "topic": "vedic",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T16:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "На йозі всі співають «Ом», а ви вдаєте, що теж? Ось що це означає і як не зніяковіти",
+  "lead": "У словнику його не перекладено, бо це не слово. Індійські тексти кажуть сміливіше: у цьому звуці весь світ.",
+  "sections": [
+   {
+    "heading": "Три звуки й тиша",
+    "paragraphs": [
+     "«Ом» складається з трьох: А, У, М. Один із давніх трактатів, «Мандук’я-упанішада», пояснює, навіщо. А це день, коли ми не спимо. У це сни. М це глибокий сон без снів.",
+     "А четверта частина найважливіша, і її не чути. Це тиша після звуку. Заради неї, власне, й співають."
+    ]
+   },
+   {
+    "heading": "Де ви його вже чули",
+    "paragraphs": [
+     "Індуси починають ним молитву й читання священних книг, співають на весіллях. Буддисти теж мають його в мантрах, наприклад у відомій «Ом мані падме гум». А знак ॐ, схожий на трійку з хвостиком і крапкою, це просто ті самі літери, написані разом.",
+     "Чи мусите ви в щось вірити, щоб співати? У залі йоги ніхто не перевіряє. Можна слухати мовчки, і це не буде неповагою."
+    ]
+   },
+   {
+    "heading": "Як співати, щоб не зніяковіти",
+    "paragraphs": [
+     "Сядьте рівно й видихніть. На вдиху наберіть повітря, але не під саме горло. Почніть «а» в грудях, нехай воно саме закруглиться в «о-у», а потім закрийте губи й тягніть «м», доки видих не скінчиться.",
+     "«М» робіть довшим за решту. Притуліть палець до губ або до грудей, і відчуєте дрож. Голосно не треба, красиво теж.",
+     "Потім не поспішайте з другим. Посидьте в тиші на один вдих і видих, це й була та четверта частина. Трьох разів вистачить."
+    ]
+   },
+   {
+    "heading": "Для чого це звичайній людині",
+    "paragraphs": [
+     "Найпростіше пояснення таке: поки ви співаєте, видих розтягується, а на довгому видиху тіло заспокоюється. Думати про роботу й тягнути «м» водночас майже неможливо.",
+     "Спробуйте сьогодні у ванній із зачиненими дверима, там і луна добра. Якщо паморочиться голова, зупиніться й подихайте звичайно."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Everyone at yoga chants “Om” and you pretend to? Here is what it means and how not to feel awkward",
+  "lead": "No dictionary translates it, because it is not a word. Indian texts put it more boldly: this sound holds the whole world.",
+  "sections": [
+   {
+    "heading": "Three sounds and a silence",
+    "paragraphs": [
+     "“Om” is made of three: A, U, M. One of the old treatises, the Mandukya Upanishad, explains why. A is the day, when we are awake. U is dreams. M is deep sleep without dreams.",
+     "The fourth part is the most important, and you cannot hear it. It is the silence after the sound. That is really what the chanting is for."
+    ]
+   },
+   {
+    "heading": "Where you have heard it already",
+    "paragraphs": [
+     "Hindus begin prayers and the reading of holy books with it and sing it at weddings. Buddhists have it in their mantras too, for instance in the well-known “Om mani padme hum”. And the sign ॐ, which looks like a three with a tail and a dot, is simply the same letters written together.",
+     "Do you have to believe in something to chant? Nobody checks in a yoga studio. You may listen in silence, and it will not be disrespectful."
+    ]
+   },
+   {
+    "heading": "How to chant without embarrassment",
+    "paragraphs": [
+     "Sit straight and breathe out. Breathe in, but not right up to the throat. Start the “a” in the chest, let it round itself into “o-u”, then close your lips and draw out the “m” until the breath ends.",
+     "Make the “m” longer than the rest. Touch a finger to your lips or chest and you will feel the tremble. It need not be loud, nor beautiful.",
+     "Then do not hurry with the second one. Sit in silence for one breath in and out: that was the fourth part. Three times is enough."
+    ]
+   },
+   {
+    "heading": "What it gives an ordinary person",
+    "paragraphs": [
+     "The simplest explanation is this: while you chant, the breath out stretches, and on a long breath out the body calms down. To think about work and draw out an “m” at the same time is almost impossible.",
+     "Try it today in the bathroom with the door shut, where the echo is good as well. If your head spins, stop and breathe as usual."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Om",
+   "url": "https://en.wikipedia.org/wiki/Om",
+   "publisher": "Wikipedia"
+  }
+ ],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:om-meaning"
+}

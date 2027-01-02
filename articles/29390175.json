@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "29390175",
+ "kind": "rubric",
+ "topic": "yoga",
+ "rubric": {
+  "uk": "Колонка",
+  "en": "Column"
+ },
+ "publishedAt": "2027-01-06T12:55:00.000Z",
+ "status": "live",
+ "indexable": false,
+ "uk": {
+  "title": "Йога вдома для тих, хто дерев’яний: перші 10 хвилин без шпагатів і сорому",
+  "lead": "Не дістаєте руками до підлоги? Чудово, саме для цього й придумали зігнуті коліна. Усе нижче робиться в піжамі.",
+  "sections": [
+   {
+    "heading": "Що приготувати",
+    "paragraphs": [
+     "Килимок або складена ковдра, стілець поруч і дві товсті книжки. Одяг, у якому можна присісти. Їсти краще не пізніше ніж за дві години до початку.",
+     "Дихайте носом і рівно. Це ваш прилад: щойно дихання збилося, ви перестаралися, відступіть на крок."
+    ]
+   },
+   {
+    "heading": "Перші п’ять хвилин: розбудити спину",
+    "paragraphs": [
+     "Станьте на руки й коліна. На вдиху м’яко прогніться й підніміть груди, на видиху округліть спину. 8 разів, у темпі дихання.",
+     "Сядьте тазом на п’яти, руки витягніть уперед, лоб покладіть на підлогу або на книжки. Це поза дитини, постійте в ній 5 подихів. Не дістаєте тазом до п’ят, підкладіть подушку.",
+     "Упріться руками, підніміть таз угору й зігніть коліна стільки, скільки просять. Це і є знаменитий собака. 3 подихи, відпочинок, ще раз."
+    ]
+   },
+   {
+    "heading": "Другі п’ять хвилин: ноги й тиша",
+    "paragraphs": [
+     "Крок правою ногою вперед, ліве коліно на підлозі, руки на стегні або на стільці. 5 подихів, потім інша нога. Відчуєте спереду на стегні те місце, яке мовчало за столом увесь рік.",
+     "Ляжте, зігніть коліна, поставте стопи на ширину таза й підніміть таз на вдиху, опустіть на видиху. 6 разів. Наостанок полежте дві хвилини, нічого не роблячи. Цю частину пропускають найчастіше, а дарма."
+    ]
+   },
+   {
+    "heading": "Чого чекати й коли зупинитися",
+    "paragraphs": [
+     "Завтра м’язи трохи понивають, це звичайно. Гострий біль, затерпла нога чи запаморочення означають: вийдіть із пози зараз.",
+     "Після операції, під час вагітності або з хворою спиною спершу спитайте лікаря. Решті раджу повторити через день. На п’ятий раз ви помітите, що шнурки зав’язуються без зітхання."
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "Yoga at home for stiff people: the first 10 minutes without splits or shame",
+  "lead": "Can’t reach the floor with your hands? Excellent, that is what bent knees were invented for. Everything below can be done in pyjamas.",
+  "sections": [
+   {
+    "heading": "What to prepare",
+    "paragraphs": [
+     "A mat or a folded blanket, a chair nearby and two thick books. Clothes you can squat in. It is better not to eat for two hours before you begin.",
+     "Breathe evenly through the nose. This is your gauge: as soon as the breath breaks, you have overdone it, so take a step back."
+    ]
+   },
+   {
+    "heading": "The first five minutes: wake the back",
+    "paragraphs": [
+     "Get on your hands and knees. Breathing in, gently arch and lift the chest; breathing out, round the back. 8 times, at the pace of your breath.",
+     "Sit your hips back on your heels, stretch your arms forward and rest your forehead on the floor or on the books. This is the child’s pose; stay for 5 breaths. If your hips do not reach your heels, slide a pillow in between.",
+     "Press into your hands, lift the hips and bend your knees as much as they ask. This is the famous dog. 3 breaths, a rest, and once more."
+    ]
+   },
+   {
+    "heading": "The second five minutes: legs and silence",
+    "paragraphs": [
+     "Step the right foot forward, left knee on the floor, hands on the thigh or on the chair. 5 breaths, then the other leg. At the front of the hip you will feel the place that kept quiet at the desk all year.",
+     "Lie down, bend your knees, put your feet hip-width apart, lift the hips as you breathe in and lower them as you breathe out. 6 times. Finally lie for two minutes doing nothing. This is the part people skip most, and they should not."
+    ]
+   },
+   {
+    "heading": "What to expect and when to stop",
+    "paragraphs": [
+     "Tomorrow your muscles may ache a little, which is normal. Sharp pain, a numb leg or dizziness mean: come out of the pose now.",
+     "After surgery, in pregnancy or with a bad back ask a doctor first. Everyone else can repeat it every other day. By the fifth time you will notice that you tie your shoelaces without a sigh."
+    ]
+   }
+  ]
+ },
+ "sources": [],
+ "links": [
+  {
+   "path": "yoga",
+   "label": {
+    "uk": "Практики йоги",
+    "en": "Yoga practices"
+   }
+  }
+ ],
+ "key": "approved:home-yoga-start"
+}
