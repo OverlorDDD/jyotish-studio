@@ -35,11 +35,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Чому вас тягне до тих самих людей: що астрологи шукають у карті",
+    "title": "Чому я закохуюся в однакових людей? Астрологи показують одну точку в карті",
     "lead": "Нове ім’я, нова зачіска, а через пів року ви знову сваритеся про те саме. Астролог на це відкрив би вашу карту й подивився на захід."
    },
    "en": {
-    "title": "Why you are drawn to the same kind of people: what astrologers look for in a chart",
+    "title": "Why do I keep falling for the same kind of people? Astrologers point to one spot in the chart",
     "lead": "A new name, a new haircut, and half a year later you are quarrelling about the same thing. An astrologer would open your chart and look to the west."
    },
    "urls": [],
@@ -101,11 +101,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Що було б із нами, якби зник Місяць",
+    "title": "Що буде, якщо Місяць зникне: перша ніч, перший місяць і Земля, яка лягла на бік",
     "lead": "Завтра новий Місяць, і вночі його не видно зовсім. Уявімо, що він більше не повернеться."
    },
    "en": {
-    "title": "What would happen to us if the Moon disappeared",
+    "title": "What happens if the Moon disappears: the first night, the first month and an Earth lying on its side",
     "lead": "Tomorrow is the new moon, and at night it cannot be seen at all. Let us imagine it never comes back."
    },
    "urls": [],
@@ -145,11 +145,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Прокручуєте в голові розмову о третій ночі? Як вийти з цього кола",
+    "title": "Прокинулися о третій ночі й крутите в голові стару розмову? Як зупинити думки й заснути",
     "lead": "У цій розмові ви нарешті дотепні, а він мовчить і червоніє. Шкода, що будильник о сьомій."
    },
    "en": {
-    "title": "Replaying a conversation at three in the morning? How to get off the loop",
+    "title": "Awake at three in the morning, replaying an old conversation? How to stop the thoughts and fall asleep",
     "lead": "In this conversation you are witty at last, and the other person blushes and says nothing. A pity the alarm is set for seven."
    },
    "urls": [],
@@ -235,11 +235,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Чоловіки й йога: чому колись нею займалися майже лише вони",
+    "title": "Йога не для чоловіків? Колись на неї не хотіли брати саме жінок",
     "lead": "У 1938 році жінку не хотіли брати на йогу, бо вона жінка, та ще й іноземка. Сьогодні чоловік заглядає в зал і питає, чи він тут не один."
    },
    "en": {
-    "title": "Men and yoga: why almost nobody else used to practise it",
+    "title": "Yoga is not for men? It was women they once refused to teach",
     "lead": "In 1938 a woman was refused yoga lessons because she was a woman, and a foreigner too. Today a man looks into the studio and asks whether he is the only one."
    },
    "urls": [],
@@ -417,11 +417,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "П’ять помилок новачка, через які болять коліна й зап’ястки",
+    "title": "Болять коліна після йоги? П’ять помилок, які можна виправити вже сьогодні",
     "lead": "Після першого заняття мають гудіти м’язи. Суглоби мають мовчати. Якщо в них болить, пошукайте себе в цьому списку."
    },
    "en": {
-    "title": "Five beginner’s mistakes that make your knees and wrists hurt",
+    "title": "Do your knees hurt after yoga? Five mistakes you can fix today",
     "lead": "After a first class your muscles should be humming. Your joints should be silent. If they hurt, look for yourself in this list."
    },
    "urls": [],
@@ -641,12 +641,12 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Дві планети, яких не існує, але вони є в кожному індійському гороскопі",
-    "lead": "Вам 18, 37 або 56? Тоді приблизно зараз вони повертаються туди, де стояли в день вашого народження."
+    "title": "Вам 18, 37 чи 56 років? В Індії кажуть, що саме час усе переглянути. Раху й Кету простими словами",
+    "lead": "Є дві планети, яких на небі ніхто не бачив. У ці роки вони повертаються туди, де стояли в день вашого народження."
    },
    "en": {
-    "title": "Two planets that do not exist, yet sit in every Indian horoscope",
-    "lead": "Are you 18, 37 or 56? Then about now they are coming back to where they stood on the day you were born."
+    "title": "Are you 18, 37 or 56? In India they say it is time to look at your life again. Rahu and Ketu in plain words",
+    "lead": "There are two planets nobody has ever seen in the sky. In these years they come back to where they stood on the day you were born."
    },
    "urls": [],
    "key": "approved:two-invisible-planets"
@@ -839,11 +839,11 @@
    "status": "live",
    "indexable": false,
    "uk": {
-    "title": "Рука тягнеться до телефона? Вправа на десять секунд",
+    "title": "Як менше сидіти в телефоні: вправа на 10 секунд, яка нічого не забороняє",
     "lead": "Телефон уже в руці, екран ще темний. Один вдих, один видих і запитання: «Навіщо?»"
    },
    "en": {
-    "title": "Hand reaching for the phone? A ten-second exercise",
+    "title": "How to spend less time on your phone: a 10-second exercise that forbids nothing",
     "lead": "The phone is already in your hand, the screen still dark. One breath in, one breath out and a question: “What for?”"
    },
    "urls": [],
